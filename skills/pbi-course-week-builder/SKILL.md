@@ -46,6 +46,8 @@ If he accepts, the report must meet the contract defined in the `rubric-feedback
 
 Once the lesson's questions are approved, offer to hand off to `rubric-feedback-docx` to draft the rubric for those ids, with the correct answers already computed in step 3. Open questions (reasoning, interpretation) stay open and are marked "teacher judgment".
 
+Before publishing a graded task, use the feedback skill's rubric/report coherence check: every full-credit requirement must appear as an explicit instruction in the student learning report and as a criterion in that assignment's rubric. For future dashboard tasks, state the required independent screen organization and design choices, full-screen evidence, personal work/file name and its required location. A renamed copy alone is not independent design. Keep the originality levels and point deductions in the assignment rubric; do not duplicate them here or add them retroactively to issued tasks.
+
 ## Rules that always hold
 
 - Students: second person plural ("פתחו"). Teacher: infinitive, present plural or neutral wording ("לבדוק", "פותחים", "לרשותך"). No gendered address.

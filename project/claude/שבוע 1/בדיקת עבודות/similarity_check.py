@@ -6,16 +6,18 @@ similarity_check.py: איתור דמיון חשוד בין הגשות של תל�
 מה הוא בודק:
   1. טקסט: רצפי מילים זהים בין שני תלמידים, אחרי שמסירים שורות תבנית וצירופים שמופיעים אצל הרבה תלמידים
      (למשל ניסוח מהרמזים באפליקציה). מספרים נכונים זהים (15,120 או 14,492) לא נחשבים דמיון.
-  2. צילומי מסך: קובצי תמונה זהים בתוכן (MD5) אצל תלמידים שונים.
+  2. צילומי מסך נפרדים או מוטמעים ב-Word: קבצים זהים או פיקסלים זהים אצל תלמידים שונים.
 
 הוא מסמן חשד, ולא קובע העתקה. ההחלטה בידי המורה. בכיתה עובדים בזוגות בחלק מהצעדים.
 
-מבנה התיקייה: תיקייה לכל תלמיד (כמו ב-Download all submissions של Moodle), ובה onlinetext.html או
-קובצי txt, md, html, docx וקובצי תמונה. בלי תיקיות משנה, מקבצים לפי שם הקובץ עד "_assignsubmission".
+מבנה התיקייה: תיקיות Moodle לכל תלמיד, גם בתוך תיקיות קבוצה. זהות ההגשה נשמרת במפתח.
+בלי מזהה Moodle משתמשים בנתיב תיקיית התלמיד, ולא בתיקיית הקבוצה העליונה. יש לבדוק את רשימת השיוכים בדוח.
 
 שימוש:
   python3 similarity_check.py תיקיית_ההגשות [תיקיית_פלט]
-כותב similarity_report.md ו-similarity_report.json. Python 3 בלבד, בלי ספריות נוספות.
+כותב similarity_report.md ו-similarity_report.json. Python 3; Pillow מאפשר השוואת פיקסלים.
+בלי Pillow עדיין משווים בתים ומדווחים על המגבלה. חיתוך, שינוי גודל או שם קובץ חדש בתוך התמונה
+דורשים גם התבוננות של המודל; אי-זיהוי אוטומטי אינו הוכחת מקוריות. אין לכלי סמכות לקבוע ניקוד.
 """
 import difflib
 import hashlib
@@ -25,7 +27,12 @@ import os
 import re
 import sys
 import zipfile
+import io
 from html.parser import HTMLParser
+try:
+    from PIL import Image
+except ImportError:
+    Image = None
 
 IMG_EXT = {".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp"}
 TEXT_EXT = {".txt", ".md", ".html", ".htm", ".docx"}
@@ -78,12 +85,28 @@ def norm_line(line):
 def student_key(root, path):
     rel = os.path.relpath(path, root)
     parts = rel.split(os.sep)
+    for part in reversed(parts[:-1]):
+        if MOODLE_NAME.match(part):
+            return part.strip()
+    root_name = os.path.basename(os.path.normpath(root))
+    if MOODLE_NAME.match(root_name):
+        return root_name
     if len(parts) > 1:
-        top = parts[0]
-    else:
-        top = os.path.splitext(parts[0])[0]
-    m = MOODLE_NAME.match(top)
-    return (m.group(1) if m else top).strip()
+        return os.path.join(*parts[:-1])
+    return os.path.splitext(parts[0])[0].strip()
+
+
+def image_record(path, data, member=None):
+    result = {"source": path + ("!" + member if member else ""), "path": path, "member": member,
+              "sha256": hashlib.sha256(data).hexdigest(), "pixel_sha256": None}
+    if Image is not None:
+        try:
+            with Image.open(io.BytesIO(data)) as source:
+                im = source.convert("RGBA")
+                result["pixel_sha256"] = hashlib.sha256(str(im.size).encode() + im.tobytes()).hexdigest()
+        except Exception as exc:
+            result["decode_error"] = str(exc)
+    return result
 
 
 def collect(root, outdir):
@@ -102,10 +125,25 @@ def collect(root, outdir):
             key = student_key(root, path)
             s = students.setdefault(key, {"text": [], "images": [], "unread": []})
             if ext in IMG_EXT:
-                s["images"].append(path)
+                try:
+                    with open(path, "rb") as f:
+                        s["images"].append(image_record(path, f.read()))
+                except OSError:
+                    s["unread"].append(path)
             else:
                 t = read_text(path)
                 (s["text"] if t.strip() else s["unread"]).append((path, t))
+                if ext == ".docx":
+                    try:
+                        with zipfile.ZipFile(path) as package:
+                            for member in package.namelist():
+                                if member.startswith("word/media/") and not member.endswith("/"):
+                                    s["images"].append(image_record(path, package.read(member), member))
+                        # An image-only Word file is readable, just without written answers.
+                        if not t and (path, t) in s["unread"]:
+                            s["unread"].remove((path, t))
+                    except (OSError, zipfile.BadZipFile):
+                        s["unread"].append(path)
     return students
 
 
@@ -121,6 +159,9 @@ def main(argv):
     outdir = os.path.abspath(argv[2]) if len(argv) > 2 else root
     os.makedirs(outdir, exist_ok=True)
     students = collect(root, outdir)
+    if not students:
+        print("לא נמצאו הגשות לבדיקה; אין לדווח שהבדיקה הושלמה.")
+        return 1
     names = sorted(students)
     n = len(names)
 
@@ -162,13 +203,18 @@ def main(argv):
     # צילומי מסך זהים בתוכן
     by_hash = {}
     for k in names:
-        for p in students[k]["images"]:
-            h = hashlib.md5(open(p, "rb").read()).hexdigest()
-            by_hash.setdefault(h, []).append((k, os.path.relpath(p, root)))
-    dup_images = [{"md5": h, "files": v} for h, v in by_hash.items() if len({k for k, _ in v}) > 1]
+        for image in students[k]["images"]:
+            h = image["pixel_sha256"] or image["sha256"]
+            source = os.path.relpath(image["path"], root) + ("!" + image["member"] if image["member"] else "")
+            by_hash.setdefault(h, []).append((k, source))
+    dup_images = [{"sha256": h, "files": v} for h, v in by_hash.items() if len({k for k, _ in v}) > 1]
 
     pairs.sort(key=lambda p: (p["level"] != "strong", -p["longest_run_words"], -p["shared_rare_phrases"]))
     report = {"students": n, "pairs": pairs, "identical_screenshots": dup_images, "too_short_to_compare": short,
+              "student_keys": names, "pixel_comparison_available": Image is not None,
+              "image_decode_errors": [im for k in names for im in students[k]["images"] if "decode_error" in im],
+              "unread": {k: students[k]["unread"] for k in names if students[k]["unread"]},
+              "limitations": "No automatic ownership, resize/crop or renamed-dashboard judgment; inspect evidence and approved sharing.",
               "no_text_found": [k for k in names if not students[k]["text"]],
               "no_image_found": [k for k in names if not students[k]["images"]]}
     with open(os.path.join(outdir, "similarity_report.json"), "w", encoding="utf-8") as f:
@@ -177,10 +223,14 @@ def main(argv):
     out = ["# דוח דמיון בין הגשות", "",
            "הדוח מסמן חשד בלבד. בכיתה עובדים בזוגות בחלק מהצעדים, ולכן ההחלטה למורה.", "",
            "תלמידים שנבדקו: %d" % n, ""]
+    out += ["## שיוך הגשות", "", *["- " + k for k in names], "",
+            "השווה את הרשימה למצבת ההגשות. המודל אחראי לזהות שיוך חסר או קבוצה שאוחדה בטעות.", "",
+            "השוואת פיקסלים זמינה: " + ("כן" if Image is not None else "לא; הושוו קבצים זהים בלבד"),
+            "אין זיהוי אוטומטי מלא של חיתוך/שינוי גודל או שינוי שם בתוך צילום. נדרשת התבוננות, ולא נקבע כאן ניקוד.", ""]
     out += ["## צילומי מסך זהים", ""]
     if dup_images:
         for d in dup_images:
-            out.append("- אותו קובץ בתוכן: " + "; ".join("%s (%s)" % (k, f) for k, f in d["files"]))
+            out.append("- תמונה זהה בבתים או בפיקסלים: " + "; ".join("%s (%s)" % (k, f) for k, f in d["files"]))
     else:
         out.append("לא נמצאו.")
     out += ["", "## טקסט דומה", ""]
@@ -199,6 +249,8 @@ def main(argv):
         out += ["", "## לא נמצא טקסט שנקרא", "", ", ".join(report["no_text_found"])]
     if report["no_image_found"]:
         out += ["", "## לא נמצא קובץ תמונה", "", ", ".join(report["no_image_found"])]
+    if report["unread"] or report["image_decode_errors"]:
+        out += ["", "## מגבלות קריאה הדורשות בדיקה", "", json.dumps({"unread": report["unread"], "image_decode_errors": report["image_decode_errors"]}, ensure_ascii=False)]
     with open(os.path.join(outdir, "similarity_report.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(out) + "\n")
     print("נבדקו %d תלמידים: %d זוגות חשודים, %d קובצי תמונה זהים. נכתבו similarity_report.md ו-similarity_report.json ב-%s"
