@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="he" dir="rtl" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>יעילות בדיקת עבודות</title>
+  <link rel="stylesheet" href="../../design-system/components/bundle.css">
+  <link rel="stylesheet" href="report.css">
+  <script src="runs.js" defer></script>
+  <script src="metrics.js" defer></script>
+  <script src="report.js" defer></script>
+</head>
+<body class="da da-stage">
+<main class="da-doc">
+  <header class="da-doc__head">
+    <div><div class="da-caption">מידע ונתונים · דוח למורה</div><h1>יעילות בדיקת עבודות</h1></div>
+    <a class="da-caption" href="../../README.md">לקורס</a>
+  </header>
+  <div class="controls">
+    <div><label for="run">מחזור הבדיקה</label><select id="run"></select></div>
+    <div><label for="baseline">השוואה למחזור קודם</label><select id="baseline"><option value="">אין מחזור השוואה</option></select></div>
+    <button class="da-btn da-btn--primary" type="button" id="print">הדפסת הדוח</button>
+  </div>
+  <p class="da-caption" id="scope"></p>
+  <section class="da-section" aria-live="polite" aria-atomic="true">
+    <span class="da-chip da-chip--attention" id="status">● בודק את הנתונים</span>
+    <h2 id="finding">טוען את סיכום הבדיקה</h2>
+    <p id="finding-detail"></p>
+    <p id="change" hidden></p>
+  </section>
+  <div class="da-kpis">
+    <div class="da-kpi"><div class="da-kpi__value" id="submissions">—</div><div class="da-kpi__label">הגשות פעילות</div></div>
+    <div class="da-kpi"><div class="da-kpi__value" id="coverage">—</div><div class="da-kpi__label">מסמכי משוב שתואמים לאקסל</div></div>
+    <div class="da-kpi"><div class="da-kpi__value compact" id="minutes">לא תועד</div><div class="da-kpi__label">דקות מורה להגשה</div></div>
+  </div>
+  <p class="da-caption evidence-note">התאמה לאקסל בודקת חישוב ושלמות מסירה. היא אינה מודדת את איכות ההסבר או את תרומתו ללמידה.</p>
+  <section class="da-section">
+    <h2>מה נמדד ומה עדיין חסר</h2>
+    <div class="table-scroll" role="region" aria-label="מדדי הבדיקה" tabindex="0"><table class="da-table"><thead><tr><th scope="col">מדד</th><th scope="col">במחזור זה</th><th scope="col">משמעות</th></tr></thead><tbody id="metrics"></tbody></table></div>
+  </section>
+  <section class="da-section"><h2>רשמים מהבדיקה</h2><div id="observations"></div></section>
+  <aside class="da-callout da-callout--watch"><span class="da-callout__label">הצעד הבא</span><p id="recommendation"></p></aside>
+  <section class="da-section">
+    <details><summary>איך מבחינים בין יעילות שנמדדה ליעילות משוערת</summary>
+      <ol>
+        <li><strong>מודדים מאמץ אמיתי.</strong> זמן עבודה פעיל של המורה, כולל בדיקה, הכרעות במחוון ותיקונים. זמן המתנה או פער בין הודעות אינו זמן עבודה פעיל.</li>
+        <li><strong>משווים עבודה דומה.</strong> דקות להגשה שהושלמה, תוך הבחנה בין שאלות סגורות, נימוקים פתוחים וצילומים. הגשה משופרת היא בדיקה חוזרת, ולא תלמיד נוסף.</li>
+        <li><strong>מפרידים סיבות לתיקון.</strong> טעות בבדיקה, שינוי מדיניות של המורה וליטוש ניסוח נרשמים בנפרד. כולם עשויים לצרוך זמן, אך אינם אותה בעיית איכות.</li>
+        <li><strong>בודקים איכות במדגם.</strong> לצד אימות החישוב לכל ההגשות, המורה בודק מדגם מגוון לאחר התייצבות המחוון: נכונות ההערה, התאמתה לתשובה והערך הלימודי. מתעדים הסכמות ושגיאות מהותיות.</li>
+        <li><strong>לא מסיקים מהירות על חשבון למידה.</strong> הערה מוכנה מתאימה יכולה לקצר סקירה; הסבר אישי עשוי לדרוש זמן נוסף מוצדק. מידע שלא תועד נשאר חסר, ולא הופך לאפס או לחיסכון משוער מספרי.</li>
+      </ol>
+      <p>אפשר לתאר קיצור זמן שנמדד בלי לטעון שהשיטה גרמה לו. קיצור זמן בלי בדיקת איכות מספקת מסומן במפורש כיעילות שטרם אומתה.</p>
+      <p><a href="README.md">הגדרות המדדים והוראות לעדכון הדוח</a></p>
+    </details>
+  </section>
+  <section class="da-section"><details><summary>מקורות ומגבלות</summary><ol id="sources"></ol></details></section>
+  <footer class="da-caption">הדוח כולל נתונים מצרפיים בלבד. כל מחזור נשמר בנפרד; מחוונים וציוני תלמידים אינם משתנים מתוך הדוח.</footer>
+  <noscript><p>יש להפעיל JavaScript להצגת הרשומות. הנתונים זמינים בקובץ runs.js שבאותה תיקייה.</p></noscript>
+</main>
+</body></html>
