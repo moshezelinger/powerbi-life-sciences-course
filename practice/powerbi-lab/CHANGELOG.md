@@ -18,3 +18,13 @@
 - Added nonadditive distinct-total feedback, removed the misleading filtered-row percentage, and documented source percentage scaling.
 - Added practice CSV downloads, Desktop instructions and self-report labeling.
 - Counted coaching and opened Desktop help separately; preserved historical attempts without overclaiming independence.
+
+
+## 2026-11-30 · metacognitive checkpoints
+
+- Added selective planning, monitoring and correction-reflection stops in missions metric, filters and transfer.
+- Added independent structured checkpoint content to lesson JSON, with lighter scaffolding in the final task.
+- Preserved first plans and revisions, autosaved drafts, timestamps and workspace evidence in local progress and JSON export.
+- Invalidated stale monitoring after changes to fields, aggregation, filters, layout, plan or transfer answer.
+- Added a non-scored process section to the printable learning report. Existing completions and attainment records remain intact.
+- Added five focused process-integrity tests; all 14 tests pass. Browser QA covers no-error completion, correction completion, stale monitoring, reload, export and the independent task.

@@ -40,3 +40,12 @@ Revision 2 preserves previous attempts and archives old completion snapshots. Ch
 ## Validation
 
 Calculation tests cover field summarization, blanks vs zero, missing Florida values with valid California/Texas comparisons, nonadditive distinct totals, validation gates and assistance tracking. Browser QA covers all six practical tasks, report vs source table filtering, Count vs Count (Distinct), missing-data rendering and coaching records. Actual Power BI Desktop execution on school computers remains a teacher check; the website does not claim that validation.
+
+
+## Metacognitive checkpoints (2026-11-30)
+
+Only the aggregation, combined-Slicer and independent-transfer missions add short process stops: a plan before opening the detailed instructions, monitoring after interacting with the workspace, and a reflection if an incorrect conceptual or practical attempt was corrected. The final task gives less sentence scaffolding. Other missions keep the original flow.
+
+Texts are locally autosaved; explicitly saved plans preserve their first version and subsequent revisions. Monitoring records contain the actual workspace configuration and must be updated if that configuration, the transfer response or the plan changes. After a successful technical correction, the short reflection completes the selected mission. Blank text is rejected; no automated judgment of the quality or correctness of the prose is made.
+
+The learning report displays the first and latest plan, the latest check and the correction reflection, separately from first-attempt accuracy and hint usage. JSON retains all saved versions, timestamps and workspace snapshots. A recorded process is not a metacognition score, proof of learning gains or verification of Desktop performance. Existing completions, storage keys, task IDs and scoring records are preserved; older work without this evidence is marked unrecorded.

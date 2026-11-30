@@ -18,3 +18,12 @@ Prerequisite completion unlocks the next mission. Completed work remains availab
 The simulation reduces scaffolding in the final task. Authentic Desktop transfer is suggested but not claimed to be observed or graded by the website. The numerical final response is derived from the same BRFSS subset as the workspace.
 
 Revision 2 reframes the module around Power BI operations: assigning fields, selecting a summarization, adding Slicers and checking the resulting visual. The study domain remains background. Successful simulated actions do not certify execution in Desktop. All source-subset downloads preserve the same practice data for transfer; full-course files can yield different counts.
+
+
+## Planning, monitoring and evaluating the method
+
+At three meaningful decisions, students state how they will act and how they will know the result fits the question. Earlier stops offer sentence stems; the independent task asks for an approach and evidence with less scaffolding. Detailed click instructions are disclosed after the plan is saved, while the workspace stays available for exploration.
+
+After practical experimentation, the learner records the check they performed. Configuration changes invalidate the relevance of the prior check and require an update, without changing the original record. After correcting a conceptual or practical error, the learner states what they changed and what they will check next time. This closes a correction cycle rather than assigning a prose grade.
+
+These are formative process records, not additional attainment marks. Technical success, initial answers, assistance and reported strategy remain separate. No automatic assessment of metacognitive skill is inferred from having typed a sentence. Existing completed work is not retrospectively gated. The report supports a teacher conversation about the strategy and a subsequent independent Desktop task.

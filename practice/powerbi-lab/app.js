@@ -1,3 +1,4 @@
+import {thinking, workspaceKey, saveThinking, thinkingGate, correctedWork, thinkingStatus} from './metacognition.js';
 import {filterRows, summarize, groupValues, estimateStatus, withoutAssistance, OPERATIONS, uniqueValues, validateAction} from './engine.js';
 
 const $ = s => document.querySelector(s);
@@ -51,7 +52,7 @@ function toast(message){$('#toast').textContent=message;$('#toast').classList.ad
 function render(){
   const previousFocus=document.activeElement;
   let focusSelector='';
-  if(previousFocus?.id && ['dimension','value-field','aggregation','slicer-field','transfer-answer'].includes(previousFocus.id)) focusSelector='#'+previousFocus.id;
+  if(previousFocus?.id && ['dimension','value-field','aggregation','slicer-field','transfer-answer','thinking-plan','thinking-monitor','thinking-reflect'].includes(previousFocus.id)) focusSelector='#'+previousFocus.id;
   else if(previousFocus?.dataset?.filter) focusSelector=`[data-filter="${previousFocus.dataset.filter}"][data-value="${previousFocus.dataset.value}"]`;
   else if(previousFocus?.dataset?.view) focusSelector=`[data-view="${previousFocus.dataset.view}"]`;
   else if(previousFocus?.dataset?.chart) focusSelector=`[data-chart="${previousFocus.dataset.chart}"]`;
@@ -77,15 +78,18 @@ function render(){
         <section class="coach" id="mission" tabindex="-1" aria-label="המשימה הנוכחית">
           <div class="coach-top"><span class="mission-label">${icon('target')}${l.tag}</span><span class="step-counter">${current+1} / ${lessons.length}</span></div>
           <div class="phase-line"><span class="${!p.attempts.includes(l.correct)?'current':'done'}">ניבוי</span><i></i><span class="${p.attempts.includes(l.correct)&&!p.done?'current':p.done?'done':''}">התנסות</span><i></i><span class="${p.done?'current':''}">הבנה</span></div>
+          ${renderThinking(l,p,'plan')}
           <h2 class="question">${l.question}</h2>
           <div class="options" role="group" aria-label="בחירת תשובה">${l.options.map((option,i)=>{const chosen=p.attempts[p.attempts.length-1]===i,correct=p.attempts.includes(l.correct);return `<button class="option ${chosen?(i===l.correct?'correct':'incorrect'):''}" data-answer="${i}" ${correct?'disabled':''}><span class="option-letter">${String.fromCharCode(65+i)}</span><span>${option}</span>${chosen?`<span class="answer-symbol">${i===l.correct?'✓':'×'}</span>`:''}</button>`}).join('')}</div>
           ${renderFeedback(l,p)}
-          <div class="action-task"><div class="task-title">${icon('spark')}מתרגלים פעולה ב־Power BI</div><p>${l.action}</p><details class="desktop-note" id="desktop-guidance"><summary>${icon('book')}איך מבצעים ב־Power BI Desktop?</summary><p>${l.desktop}</p><p>לשחזור אותן תוצאות: הורידו את קובץ התרגול המצומצם מסרגל המעבדה וטענו אותו דרך Get data / Text/CSV. התוצאות בקובץ הקורס המלא עשויות להיות שונות.</p><label><input type="checkbox" id="desktop-practice" ${p.desktopPractice?'checked':''}> ניסיתי גם ב־Desktop (דיווח עצמי)</label></details><a class="mobile-open-lab" href="#lab">פתיחת המעבדה</a>
+          <div class="action-task"><div class="task-title">${icon('spark')}מתרגלים פעולה ב־Power BI</div><p>${!l.metacognition||thinking(p).plan.length?l.action:'שמרו את התכנית שלכם כדי לפתוח את הנחיות הביצוע. אפשר לחקור את המעבדה גם לפני כן.'}</p><details class="desktop-note" id="desktop-guidance" ${l.metacognition&&!thinking(p).plan.length?'hidden':''}><summary>${icon('book')}איך מבצעים ב־Power BI Desktop?</summary><p>${l.desktop}</p><p>לשחזור אותן תוצאות: הורידו את קובץ התרגול המצומצם מסרגל המעבדה וטענו אותו דרך Get data / Text/CSV. התוצאות בקובץ הקורס המלא עשויות להיות שונות.</p><label><input type="checkbox" id="desktop-practice" ${p.desktopPractice?'checked':''}> ניסיתי גם ב־Desktop (דיווח עצמי)</label></details><a class="mobile-open-lab" href="#lab">פתיחת המעבדה</a>
           ${l.task==='transfer'?`<label class="transfer-input">האחוז שמצאתם <span class="answer-field"><input type="text" inputmode="decimal" id="transfer-answer" aria-label="האחוז שמצאתם" value="${esc(state.transferAnswer)}" placeholder="למשל 12.3" dir="ltr"><span>%</span></span></label>`:''}
+          ${renderThinking(l,p,'monitor')}
           ${actionError?`<p class="action-error" role="alert">${actionError}</p>`:''}
-          ${p.done?`<div class="completed-task">${icon('check')}המשימה הושלמה${withoutAssistance(p.completion)?' ללא עזרה שנפתחה או הכוונה במשוב':''}</div>`:`<button class="primary-button check-action" data-action="validate" ${!p.attempts.includes(l.correct)?'disabled':''}>${icon('check')}בדיקת הביצוע שלי</button>`}
+          ${p.pendingCompletion?`<div class="completed-task">${icon('check')}הביצוע הטכני מתאים לשאלה. נשאר לתעד את הלקח מהתיקון.</div>`:p.done?`<div class="completed-task">${icon('check')}המשימה הושלמה${withoutAssistance(p.completion)?' ללא עזרה שנפתחה או הכוונה במשוב':''}</div>`:`<button class="primary-button check-action" data-action="validate" ${!p.attempts.includes(l.correct)?'disabled':''}>${icon('check')}בדיקת הביצוע שלי</button>`}
           <button class="hint-button" data-action="hint" ${p.hints>=3?'disabled':''}>${icon('bulb')}${p.hints?'רמז נוסף':'אפשר רמז?'}<span>${p.hints}/3</span></button>
           ${p.hints?`<div class="hint-content" role="status">${l.hints[Math.min(p.hints,3)-1]}</div>`:''}</div>
+          ${renderThinking(l,p,'reflect')}
           ${p.done?`<div class="insight"><span class="eyebrow">הרעיון שלוקחים הלאה</span><p>${l.insight}</p></div><details class="desktop-note"><summary>${icon('book')}לנסות גם ב־Power BI Desktop</summary><p>${l.desktop}</p></details><button class="primary-button next-button" data-action="${current===lessons.length-1?'summary':'next'}">${current===lessons.length-1?'לצפייה בדוח הלמידה':'ממשיכים למשימה הבאה'}</button>`:''}
         </section>
         <section class="lab-container" id="lab" tabindex="-1" aria-label="מעבדת הנתונים">
@@ -101,6 +105,21 @@ function render(){
   bind();
   if(focusSelector){const target=$(focusSelector);if(target&&!target.disabled)target.focus({preventScroll:true});}
 }
+function renderThinking(l,p,phase){
+  if(!l.metacognition)return '';
+  const t=thinking(p),config=l.metacognition,records=t[phase],saved=records.at(-1);
+  if(phase==='monitor'&&!t.plan.length)return '';
+  if(phase==='reflect'&&(!correctedWork(l,p)||(!p.pendingCompletion&&!p.done)))return '';
+  const titles={plan:'לפני הפעולה: תכנון',monitor:'אחרי ההתנסות: בדיקת התוצאה',reflect:'אחרי התיקון: לקח לפעם הבאה'};
+  const buttons={plan:'שמירת התכנית',monitor:'שמירת בדיקת התוצאה',reflect:p.pendingCompletion?'שמירת הלקח והשלמת המשימה':'שמירת הלקח'};
+  const stale=phase==='monitor'&&saved&&saved.workspaceKey!==workspaceKey(state);
+  return `<section class="thinking-stop" aria-label="${titles[phase]}"><h3>${titles[phase]}</h3>${phase==='plan'?`<p class="thinking-goal">המטרה: ${esc(config.goal)}</p>`:''}${saved?`<p class="thinking-saved"><strong>תועד:</strong> ${esc(saved.text)}</p>${stale?'<p class="thinking-stale">הדוח השתנה מאז התיעוד. בדקו שוב ושמרו עדכון.</p>':''}`:''}<details ${!saved||stale?'open':''}><summary>${saved?'עדכון המשפט שלי':'משפט אחד על דרך העבודה'}</summary><label for="thinking-${phase}">${esc(config[phase])}</label><textarea id="thinking-${phase}" data-thinking="${phase}" rows="2" maxlength="1200" placeholder="${esc(config[phase+'Placeholder']||'תיקנתי... ובפעם הבאה אבדוק...')}">${esc(t.drafts[phase]??saved?.text??'')}</textarea><button class="outline-button" data-save-thinking="${phase}">${buttons[phase]}</button></details>${phase==='plan'?'<p class="thinking-note-small">אפשר לעדכן את התכנית בהמשך. המשפטים נשמרים לתיעוד, ללא ציון אוטומטי.</p>':''}</section>`;
+}
+function recordWorkspaceChange(){
+ const p=progress();if(!lessons[current].metacognition)return;
+ const t=thinking(p);t.workspaceChanges++;p.pendingCompletion=null;
+}
+function finishCompletion(p,snapshot){p.done=true;p.completion||=snapshot;p.pendingCompletion=null;}
 function renderFeedback(l,p){
   if(!p.attempts.length)return '';
   const last=p.attempts.at(-1),correct=last===l.correct;
@@ -170,19 +189,31 @@ function renderModel(){
 function bind(){
   document.querySelectorAll('[data-lesson]').forEach(b=>b.onclick=()=>openLesson(Number(b.dataset.lesson)));
   document.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{const p=progress();p.attempts.push(Number(b.dataset.answer));actionError='';render();});
-  document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{state.view=b.dataset.view;pagination=0;actionError='';render();});
-  document.querySelectorAll('[data-remove-slicer]').forEach(b=>b.onclick=()=>{state.slicerFields=state.slicerFields.filter(f=>f!==b.dataset.removeSlicer);delete state.filters[b.dataset.removeSlicer];actionError='';render();});
-  document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{const field=b.dataset.filter,v=b.dataset.value,a=state.filters[field]||[];state.filters[field]=a.includes(v)?a.filter(x=>x!==v):[...a,v];state.selectedId=null;pagination=0;actionError='';render();});
-  document.querySelectorAll('[data-chart]').forEach(b=>b.onclick=()=>{state.chart=b.dataset.chart;actionError='';render();});
+  document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{state.view=b.dataset.view;recordWorkspaceChange();pagination=0;actionError='';render();});
+  document.querySelectorAll('[data-remove-slicer]').forEach(b=>b.onclick=()=>{state.slicerFields=state.slicerFields.filter(f=>f!==b.dataset.removeSlicer);delete state.filters[b.dataset.removeSlicer];recordWorkspaceChange();actionError='';render();});
+  document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{const field=b.dataset.filter,v=b.dataset.value,a=state.filters[field]||[];state.filters[field]=a.includes(v)?a.filter(x=>x!==v):[...a,v];state.selectedId=null;recordWorkspaceChange();pagination=0;actionError='';render();});
+  document.querySelectorAll('[data-chart]').forEach(b=>b.onclick=()=>{state.chart=b.dataset.chart;recordWorkspaceChange();actionError='';render();});
   document.querySelectorAll('[data-field]').forEach(b=>b.onclick=()=>{selectedField=b.dataset.field;render();});
-  document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{state.selectedId=b.dataset.id;pagination=0;actionError='';render();});
+  document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{state.selectedId=b.dataset.id;recordWorkspaceChange();pagination=0;actionError='';render();});
   document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{pagination+=Number(b.dataset.page);render();});
-  if($('#dimension'))$('#dimension').onchange=e=>{state.dimension=e.target.value;actionError='';render();};
-  if($('#value-field'))$('#value-field').onchange=e=>{state.valueField=e.target.value;state.operation=['id','question'].includes(state.valueField)?'count':'sum';actionError='';render();};
-  if($('#aggregation'))$('#aggregation').onchange=e=>{state.operation=e.target.value;actionError='';render();};
+  if($('#dimension'))$('#dimension').onchange=e=>{state.dimension=e.target.value;recordWorkspaceChange();actionError='';render();};
+  if($('#value-field'))$('#value-field').onchange=e=>{state.valueField=e.target.value;state.operation=['id','question'].includes(state.valueField)?'count':'sum';recordWorkspaceChange();actionError='';render();};
+  if($('#aggregation'))$('#aggregation').onchange=e=>{state.operation=e.target.value;recordWorkspaceChange();actionError='';render();};
   if($('#desktop-guidance'))$('#desktop-guidance').ontoggle=e=>{if(e.target.open&&!progress().done){progress().desktopHelp=(progress().desktopHelp||0)+1;save();}};
   if($('#desktop-practice'))$('#desktop-practice').onchange=e=>{progress().desktopPractice=e.target.checked;save();};
-  if($('#transfer-answer'))$('#transfer-answer').oninput=e=>{state.transferAnswer=e.target.value;save();};
+  if($('#transfer-answer'))$('#transfer-answer').oninput=e=>{state.transferAnswer=e.target.value;recordWorkspaceChange();save();};
+  document.querySelectorAll('[data-thinking]').forEach(input=>input.oninput=()=>{thinking(progress()).drafts[input.dataset.thinking]=input.value;save();});
+  document.querySelectorAll('[data-save-thinking]').forEach(button=>button.onclick=()=>{
+    const phase=button.dataset.saveThinking,p=progress();
+    const result=saveThinking(p,phase,$('#thinking-'+phase).value,state);
+    if(!result.ok){toast(result.message);return;}
+    if(phase==='plan')p.pendingCompletion=null;
+    if(phase==='reflect'&&p.pendingCompletion){
+      if(p.pendingCompletion.thinkingWorkspaceKey===workspaceKey(state)&&!thinkingGate(lessons[current],p,state))finishCompletion(p,p.pendingCompletion);
+      else {p.pendingCompletion=null;actionError='הדוח השתנה. בדקו שוב את הביצוע לפני השלמת המשימה.';}
+    }
+    save();render();toast('דרך העבודה תועדה. אפשר לעדכן אותה בהמשך.');
+  });
   document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>action(b.dataset.action));
 }
 function openLesson(i){
@@ -190,16 +221,22 @@ function openLesson(i){
   save();current=i;state=normalizeState(storeData.workspaces[i]||freshState(lessons[i].dataset));selectedField='';pagination=0;actionError='';render();$('#mission').focus({preventScroll:true});
 }
 function action(name){
-  if(name==='add-slicer'){const f=$('#slicer-field').value;if(!state.slicerFields.includes(f))state.slicerFields.push(f);actionError='';render();}
+  if(name==='add-slicer'){const f=$('#slicer-field').value;if(!state.slicerFields.includes(f))state.slicerFields.push(f);recordWorkspaceChange();actionError='';render();}
   if(name==='home'){openLesson(current);return;}
-  if(name==='reset-filters'){state.filters={};state.selectedId=null;pagination=0;actionError='';render();toast('הסינונים נוקו. נתוני המקור נשארו שלמים.');}
-  if(name==='data-table'){state.view='table';pagination=0;render();}
-  if(name==='clear-id'){state.selectedId=null;pagination=0;render();}
+  if(name==='reset-filters'){state.filters={};state.selectedId=null;recordWorkspaceChange();pagination=0;actionError='';render();toast('הסינונים נוקו. נתוני המקור נשארו שלמים.');}
+  if(name==='data-table'){state.view='table';recordWorkspaceChange();pagination=0;render();}
+  if(name==='clear-id'){state.selectedId=null;recordWorkspaceChange();pagination=0;render();}
   if(name==='hint'){const p=progress();if(p.hints<3)p.hints++;render();}
   if(name==='validate'){
     const p=progress(),l=lessons[current];if(!p.attempts.includes(l.correct))return;
+    const missingThinking=thinkingGate(l,p,state);if(missingThinking){actionError=missingThinking;render();return;}
     const result=validateAction(l.task,state,data);
-    if(result.ok){p.done=true;p.completion ||= {at:new Date().toISOString(),hints:p.hints,helpFeedback:p.helpFeedback||0,desktopHelp:p.desktopHelp||0,assistanceTracked:!p.historicalAssistanceUnknown,revision:2,actionFailures:p.actionFailures,workspace:structuredClone(state)};actionError='';render();toast('הביצוע מתאים לשאלה. ממשיכים להבנה.');}
+    if(result.ok){
+      const snapshot={at:new Date().toISOString(),hints:p.hints,helpFeedback:p.helpFeedback||0,desktopHelp:p.desktopHelp||0,assistanceTracked:!p.historicalAssistanceUnknown,revision:2,actionFailures:p.actionFailures,workspace:structuredClone(state),thinkingWorkspaceKey:workspaceKey(state),thinkingAtValidation:p.thinking?structuredClone(p.thinking):null};
+      if(l.metacognition&&correctedWork(l,p)&&!p.done){p.pendingCompletion=snapshot;}
+      else finishCompletion(p,snapshot);
+      actionError='';render();if(p.pendingCompletion)$('#thinking-reflect')?.focus({preventScroll:false});toast(p.pendingCompletion?'הביצוע מתאים. תעדו לקח קצר מהתיקון.':'הביצוע מתאים לשאלה. ממשיכים להבנה.');
+    }
     else {p.actionFailures++;p.helpFeedback=(p.helpFeedback||0)+1;actionError=result.message;render();}
   }
   if(name==='next')openLesson(current+1);
@@ -217,13 +254,17 @@ function showSources(){
  modal(`<span class="eyebrow">על המעבדה</span><h2>נתונים אמיתיים. מרחב ניסוי ממוקד.</h2><p>מעבדת למידה לתלמידי מידע ונתונים: מזהים את משמעות השורה, בוחרים מדד, מסננים ובודקים את המסקנה. סביבת העבודה באנגלית ובכיוון LTR, ושכבת ההוראה בעברית.</p><h3>מקורות הנתונים</h3><div class="source-block"><strong>Portal | נתוני לכידות מכרסמים</strong><p>197 רשומות מקובץ הקורס, 2025; מינים DM ו־PB; מזהה חיה לא ריק וזוויג M או F. שדות הועתקו ללא שינוי ערכים; התאריך הורכב מיום, חודש ושנה. התוצאות מתייחסות למדגם המצומצם בלבד.</p><a href="${sources.portal.source}" target="_blank" rel="noopener">למאגר הקורס ב־GitHub</a><small dir="ltr">Source commit: ${sources.portal.snapshot}</small></div><div class="source-block"><strong>CDC | BRFSS</strong><p>18 שורות מתוך תמונת קובץ הקורס (60,060 שורות פעילות גופנית): Q047, מדינות CA / TX / FL, שנים 2021 ו־2023, קבוצות Total / Female / Male. אלו אומדני סקר משוקללים, לא תשובות פרטניות. המדגם נטען מקובץ קיים ואינו מתעדכן בזמן אמת.</p><a href="${sources.brfss.source}" target="_blank" rel="noopener">למקור הנתונים ב־CDC</a></div><h3>מה ההדמיה תומכת בו?</h3><p>בחירת שדה ופעולת סיכום (Count, Count (Distinct), Sum, Average, Minimum, Maximum), הוספת Slicers, חיתוך בין שדות ואיחוד ערכים בתוך שדה, עמודות, טבלאות ומילון נתונים. זהו תרגול של חלק מהפעולות בלבד; הוספת Slicer בהדמיה מקוצרת בהשוואה לתוכנה. החישובים משתמשים באותם נתוני מקור. Count ו־Count (Distinct) נבדלים גם בטיפול בריקים; אין להסיר ריקים אוטומטית כדי לגרום להם להסכים.</p><p>אין כאן חיבור ל־Power BI Desktop, עורך Power Query, מנוע DAX, עריכת קשרים או הסקה סטטיסטית. התרגול מכין לחשיבה וליישום בתוכנה.</p><h3>ההתקדמות שלכם</h3><p>${storageOK?'נשמרת בדפדפן ובמכשיר הנוכחיים בלבד. אין העברת ציונים למורה ואין סנכרון בין מכשירים. אפשר לייצא דוח JSON בסיום או בכל שלב.':'שמירה בדפדפן אינה זמינה כרגע. ייצאו דוח למידה לפני סגירת הדף.'}</p><button class="danger-link" id="reset-progress">איפוס ההתקדמות במכשיר הזה</button>`);
  $('#reset-progress').onclick=()=>{modal('<h2>להתחיל מחדש?</h2><p>האיפוס מסיר את התשובות, הרמזים וההתקדמות ששמורים בדפדפן הזה. אפשר לייצא דוח לפני האיפוס.</p><div class="dialog-actions"><button class="outline-button" id="cancel-reset">ביטול</button><button class="primary-button" id="confirm-reset">איפוס והתחלה מחדש</button></div>');$('#cancel-reset').onclick=()=>$('#info-dialog').close();$('#confirm-reset').onclick=()=>{storeData={version:1,current:0,progress:[],workspaces:{}};current=0;state=freshState('portal');selectedField='';actionError='';pagination=0;save();$('#info-dialog').close();render();};};
 }
-function reportObject(){return {app:'לפני הקליק',version:1,exportedAt:new Date().toISOString(),sourceSnapshots:sources,lessons:lessons.map((l,i)=>{const p=progress(i);return {id:l.id,title:l.title,competency:l.competency,completed:p.done,firstAttemptCorrect:p.attempts.length?p.attempts[0]===l.correct:null,attempts:p.attempts.map(a=>({option:l.options[a],correct:a===l.correct})),hintCount:p.hints,helpFeedbackCount:p.helpFeedback??(p.completion?.assistanceTracked?0:null),desktopGuidanceOpenings:p.desktopHelp??null,previousCompletions:p.previousCompletions||[],desktopPracticeSelfReported:!!p.desktopPractice,actionFailures:p.actionFailures,correctedMisconception:p.attempts.length>1&&p.attempts[0]!==l.correct&&p.attempts.includes(l.correct),completion:p.completion||null,workspace:storeData.workspaces[i]||null};})};}
+function reportObject(){return {app:'לפני הקליק',version:1,exportedAt:new Date().toISOString(),sourceSnapshots:sources,lessons:lessons.map((l,i)=>{const p=progress(i);return {id:l.id,title:l.title,competency:l.competency,completed:p.done,thinkingStatus:thinkingStatus(l,p),thinking:p.thinking||null,thinkingNotAutomaticallyScored:true,pendingTechnicalValidation:p.pendingCompletion||null,firstAttemptCorrect:p.attempts.length?p.attempts[0]===l.correct:null,attempts:p.attempts.map(a=>({option:l.options[a],correct:a===l.correct})),hintCount:p.hints,helpFeedbackCount:p.helpFeedback??(p.completion?.assistanceTracked?0:null),desktopGuidanceOpenings:p.desktopHelp??null,previousCompletions:p.previousCompletions||[],desktopPracticeSelfReported:!!p.desktopPractice,actionFailures:p.actionFailures,correctedMisconception:p.attempts.length>1&&p.attempts[0]!==l.correct&&p.attempts.includes(l.correct),completion:p.completion||null,workspace:storeData.workspaces[i]||null};})};}
+function renderThinkingReport(){
+ return `<section class="thinking-report"><h3>דרך העבודה שתיעדתי</h3><p>זהו תיעוד עצמי של תכנון, בדיקה ותיקון, ולא ציון למטה־קוגניציה או הוכחה לביצוע ב־Desktop.</p>${lessons.map((l,i)=>{if(!l.metacognition)return '';const p=progress(i),t=p.thinking;return `<article><h4>${esc(l.label)}</h4><p>${thinkingStatus(l,p)}</p>${[['plan','התכנית הראשונה'],['monitor','איך בדקתי'],['reflect','הלקח מהתיקון']].map(([phase,label])=>{const r=phase==='plan'?t?.plan?.[0]:t?.[phase]?.at(-1);return `<p><strong>${label}:</strong> ${r?esc(r.text):phase==='reflect'&&p.done&&!correctedWork(l,p)?'לא נדרש: לא תועד תיקון במשימה זו':'טרם תועד'}</p>`;}).join('')}${t?.plan?.length>1?`<p><strong>התכנית המעודכנת:</strong> ${esc(t.plan.at(-1).text)}</p>`:''}</article>`;}).join('')}</section>`;
+}
 function showSummary(){
   const attempts=lessons.filter((_,i)=>progress(i).attempts.length),correct=attempts.filter(l=>progress(lessons.indexOf(l)).attempts[0]===l.correct).length;
   const done=storeData.progress.filter(p=>p?.done).length,unassisted=storeData.progress.filter(p=>p?.done&&withoutAssistance(p.completion)).length;
   const hints=storeData.progress.reduce((a,p)=>a+(p?.hints||0)+(p?.helpFeedback||0)+(p?.desktopHelp||0),0);
-  modal(`<span class="eyebrow">התהליך שלכם, כפי שהוא</span><h2>${done===lessons.length?'סיימתם את המסלול. ההרגלים ממשיכים.':'כל משימה מוסיפה עוד הרגל.'}</h2><p>ניבוי בניסיון ראשון וביצוע ללא עזרה שנפתחה או הכוונה במשוב נמדדים בנפרד. נתוני עזרה שלא נמדדו בגרסה הישנה אינם נחשבים לביצוע עצמאי. תשובה שתוקנה היא חלק מתהליך הלמידה.</p><div class="summary-stats"><div><strong>${done}/${lessons.length}</strong><span>משימות הושלמו</span></div><div><strong>${attempts.length?correct+'/'+attempts.length:'(Blank)'}</strong><span>ניבוי נכון בניסיון ראשון</span></div><div><strong>${unassisted}/${done||'(Blank)'}</strong><span>ללא עזרה נוספת שנמדדה</span></div><div><strong>${hints}</strong><span>פתיחות עזרה ומשוב מכוון</span></div></div><div class="summary-table-wrap"><table class="summary-table"><thead><tr><th>מיומנות</th><th>ניסיון ראשון</th><th>רמזים</th><th>הכוונה במשוב</th><th>ביצוע</th></tr></thead><tbody>${lessons.map((l,i)=>{const p=progress(i);return `<tr><td>${l.label}</td><td>${p.attempts.length?(p.attempts[0]===l.correct?'נכון':p.attempts.includes(l.correct)?'תוקן':'לתרגול'):'טרם נענה'}</td><td>${p.hints}</td><td>${p.helpFeedback??(p.completion?.assistanceTracked?0:'לא תועד בעבר')}${p.desktopHelp?' + '+p.desktopHelp+' עזרי Desktop':''}</td><td>${p.done?'הושלם':'טרם הושלם'}</td></tr>`}).join('')}</tbody></table></div><p class="summary-advice">${done===lessons.length?'הצעד הבא: חזרו ל־Power BI Desktop, בחרו אוכלוסייה חדשה ונסחו שאלה משלכם. שמרו צילום מסך עם הסינונים, המדד והפרשנות.':'המשיכו מהמשימה הפתוחה במסלול. אפשר לחזור למשימות שהושלמו כדי לנסות סינונים ומדדים אחרים.'}</p><div class="dialog-actions"><button class="primary-button" id="download-report">${icon('download')}ייצוא דוח JSON</button><button class="outline-button" id="print-report">הדפסת הדוח</button></div><p class="small-note">הצלחה בהדמיה אינה מאמתת ביצוע ב־Desktop; הסימון על התנסות בתוכנה הוא דיווח עצמי. הדוח ללא שם תלמיד. ההתקדמות נשמרת בדפדפן הנוכחי בלבד.</p>`,true);
+  modal(`<span class="eyebrow">התהליך שלכם, כפי שהוא</span><h2>${done===lessons.length?'סיימתם את המסלול. ההרגלים ממשיכים.':'כל משימה מוסיפה עוד הרגל.'}</h2><p>ניבוי בניסיון ראשון וביצוע ללא עזרה שנפתחה או הכוונה במשוב נמדדים בנפרד. נתוני עזרה שלא נמדדו בגרסה הישנה אינם נחשבים לביצוע עצמאי. תשובה שתוקנה היא חלק מתהליך הלמידה.</p><div class="summary-stats"><div><strong>${done}/${lessons.length}</strong><span>משימות הושלמו</span></div><div><strong>${attempts.length?correct+'/'+attempts.length:'(Blank)'}</strong><span>ניבוי נכון בניסיון ראשון</span></div><div><strong>${unassisted}/${done||'(Blank)'}</strong><span>ללא עזרה נוספת שנמדדה</span></div><div><strong>${hints}</strong><span>פתיחות עזרה ומשוב מכוון</span></div></div><div class="summary-table-wrap"><table class="summary-table"><thead><tr><th>מיומנות</th><th>ניסיון ראשון</th><th>רמזים</th><th>הכוונה במשוב</th><th>ביצוע</th></tr></thead><tbody>${lessons.map((l,i)=>{const p=progress(i);return `<tr><td>${l.label}</td><td>${p.attempts.length?(p.attempts[0]===l.correct?'נכון':p.attempts.includes(l.correct)?'תוקן':'לתרגול'):'טרם נענה'}</td><td>${p.hints}</td><td>${p.helpFeedback??(p.completion?.assistanceTracked?0:'לא תועד בעבר')}${p.desktopHelp?' + '+p.desktopHelp+' עזרי Desktop':''}</td><td>${p.done?'הושלם':'טרם הושלם'}</td></tr>`}).join('')}</tbody></table></div><p class="summary-advice">${done===lessons.length?'הצעד הבא: חזרו ל־Power BI Desktop, בחרו אוכלוסייה חדשה ונסחו שאלה משלכם. שמרו צילום מסך עם הסינונים, המדד והפרשנות.':'המשיכו מהמשימה הפתוחה במסלול. אפשר לחזור למשימות שהושלמו כדי לנסות סינונים ומדדים אחרים.'}</p>${renderThinkingReport()}<div class="dialog-actions"><button class="primary-button" id="download-report">${icon('download')}ייצוא דוח JSON</button><button class="outline-button" id="print-report">הדפסת הדוח</button></div><p class="small-note">הצלחה בהדמיה אינה מאמתת ביצוע ב־Desktop; הסימון על התנסות בתוכנה הוא דיווח עצמי. הדוח ללא שם תלמיד. ההתקדמות נשמרת בדפדפן הנוכחי בלבד.</p>`,true);
   $('#download-report').onclick=()=>download(new Blob([JSON.stringify(reportObject(),null,2)],{type:'application/json'}),'before-the-click-learning-report.json');
   $('#print-report').onclick=()=>window.print();
 }
 boot();
+
