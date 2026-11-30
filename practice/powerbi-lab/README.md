@@ -2,7 +2,13 @@
 
 A Hebrew learning module inspired by Power BI, built from the shared conversation at https://chatgpt.com/share/6b0d7c59-5cbc-83ed-a461-4e25fcf857b5.
 
-Six complete missions teach row grain, unique counts, intersecting filters, chart construction and transfer from ecological events to population survey estimates. Every displayed value and hands-on check uses the same source rows.
+The default page is a guided route for course lessons 1–6. It presents one decision per card, with a hint and immediate feedback. Six missions grant ten local progress points each. Two six-question quiz versions report knowledge scores separately. Pairing works by dragging, clicking or keyboard. The optional workspace opens via `?lab=1` and retains the original workspace records under its existing storage key.
+
+The guided route uses `course-content.js` for mission IDs, lesson references, examples and answer keys. Portal illustrations with invented rows are labeled as teaching examples. Course figures are taken from the student learning report, and the BRFSS missing-record example reads from the repository snapshot. Guided cards model selected effects of Power Query commands on small examples. Full Desktop workflows are linked at the end of each mission.
+
+## Extended workspace
+
+Six workspace missions teach row grain, unique counts, intersecting filters, chart construction and transfer from ecological events to population survey estimates. Every displayed value and hands-on check uses the same source rows.
 
 ## Run and verify
 
@@ -33,7 +39,7 @@ Slicers combine with AND across fields and OR within a field; deleting a Slicer 
 
 Survey calculations display the actual requested aggregate, with a warning when multiple population estimates are mixed. Maximum is only used to read a specified estimate after filters isolate one source row. Missing source values retain their category and source footnote while valid comparisons remain visible. No missing percentage is replaced with zero. Source percentages use a 0–100 scale and must not be given ordinary Percentage formatting without a scale adjustment.
 
-There is no Power Query, relationship editing, star-schema modeler, statistical testing, survey pooling or live refresh. Dataset slices are snapshots, not the whole studies. Distinct counts across plots are nonadditive: subgroup counts total 91, while the full distinct count is 87. The source IDs are inherited from the course file. BRFSS Total overlaps Female and Male; sample_size is not a population denominator.
+The extended workspace does not simulate Power Query, relationship editing, star-schema modeler, statistical testing, survey pooling or live refresh. Dataset slices are snapshots, not the whole studies. Distinct counts across plots are nonadditive: subgroup counts total 91, while the full distinct count is 87. The source IDs are inherited from the course file. BRFSS Total overlaps Female and Male; sample_size is not a population denominator.
 
 Revision 2 preserves previous attempts and archives old completion snapshots. Changed practical tasks must be validated again. New guidance tracking includes opened hints, Desktop instructions and failed-check coaching. Historical unmeasured assistance is not classified as independent performance. The report does not certify Desktop proficiency.
 
@@ -44,8 +50,8 @@ Calculation tests cover field summarization, blanks vs zero, missing Florida val
 
 ## Metacognitive checkpoints (2026-11-30)
 
-Only the aggregation, combined-Slicer and independent-transfer missions add short process stops: a plan before opening the detailed instructions, monitoring after interacting with the workspace, and a reflection if an incorrect conceptual or practical attempt was corrected. The final task gives less sentence scaffolding. Other missions keep the original flow.
+The aggregation, combined-Slicer and independent-transfer missions offer optional process notes: a plan before opening the detailed instructions, monitoring after interacting with the workspace, and a reflection if an incorrect conceptual or practical attempt was corrected. The final task gives less sentence scaffolding. Other missions keep the original flow.
 
-Texts are locally autosaved; explicitly saved plans preserve their first version and subsequent revisions. Monitoring records contain the actual workspace configuration and must be updated if that configuration, the transfer response or the plan changes. After a successful technical correction, the short reflection completes the selected mission. Blank text is rejected; no automated judgment of the quality or correctness of the prose is made.
+Texts are locally autosaved; explicitly saved plans preserve their first version and subsequent revisions. Monitoring records contain the actual workspace configuration and must be updated if that configuration, the transfer response or the plan changes. A successful technical check completes the mission. A reflection can be added separately. Blank text is rejected; no automated judgment of the quality or correctness of the prose is made.
 
 The learning report displays the first and latest plan, the latest check and the correction reflection, separately from first-attempt accuracy and hint usage. JSON retains all saved versions, timestamps and workspace snapshots. A recorded process is not a metacognition score, proof of learning gains or verification of Desktop performance. Existing completions, storage keys, task IDs and scoring records are preserved; older work without this evidence is marked unrecorded.

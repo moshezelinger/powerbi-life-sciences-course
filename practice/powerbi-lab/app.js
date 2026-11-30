@@ -1,5 +1,5 @@
 import {thinking, workspaceKey, saveThinking, thinkingGate, correctedWork, thinkingStatus} from './metacognition.js';
-import {filterRows, summarize, groupValues, estimateStatus, withoutAssistance, OPERATIONS, uniqueValues, validateAction} from './engine.js';
+import {filterRows, summarize, groupValues, estimateStatus, OPERATIONS, uniqueValues, validateAction} from './engine.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -42,6 +42,9 @@ async function boot(){
     for(const p of storeData.progress){if(p?.done&&p.completion?.revision!==2){p.previousCompletions=[...(p.previousCompletions||[]),p.completion];p.done=false;p.completion=null;p.historicalAssistanceUnknown=true;}}
     const firstOpen=lessons.findIndex((_,i)=>!progress(i).done);
     current=Math.min(Math.max(0,current),firstOpen<0?lessons.length-1:firstOpen);
+    const missionId = new URLSearchParams(location.search).get('mission');
+    const requested = lessons.findIndex(lesson => lesson.id === missionId);
+    if (requested >= 0) current = requested;
     state=normalizeState(storeData.workspaces[current]||freshState(lessons[current].dataset));
     render();
   } catch(e){ $('#app').innerHTML=`<main class="load-error"><h1>המעבדה לא נטענה</h1><p>בדקו את החיבור ונסו לרענן את הדף. ההתקדמות שכבר נשמרה תישאר בדפדפן.</p><button onclick="location.reload()">טעינה מחדש</button></main>`;console.error(e); }
@@ -58,18 +61,18 @@ function render(){
   else if(previousFocus?.dataset?.chart) focusSelector=`[data-chart="${previousFocus.dataset.chart}"]`;
   save();
   const l=lessons[current],p=progress(),done=storeData.progress.filter(p=>p?.done).length;
-  const firstOpen=lessons.findIndex((_,i)=>!progress(i).done);
+  const notesOpen = $('#optional-thinking')?.open;
   $('#app').innerHTML=`
   <header class="app-header">
     <a class="brand" href="#" data-action="home"><span class="brand-symbol"><i></i><i></i><i></i></span><span><strong>לפני הקליק<span class="brand-dot">.</span></strong><small>תרגול והבנה ב־Power BI</small></span></a>
     <div class="header-course"><span class="eyebrow">מידע ונתונים</span><span>מהשאלה אל המדד</span></div>
-    <div class="header-actions"><button class="text-button" data-action="sources">${icon('info')}<span>על המעבדה</span></button><button class="outline-button" data-action="summary">${icon('download')}<span>דוח למידה</span></button></div>
+    <div class="header-actions"><a class="outline-button" href="./">למסלול הקצר</a><button class="text-button" data-action="sources">${icon('info')}<span>על המעבדה</span></button><button class="outline-button" data-action="summary">${icon('download')}<span>דוח למידה</span></button></div>
   </header>
   <div class="app-body">
     <aside class="curriculum" aria-label="מסלול הלמידה">
       <div class="course-label">המסלול שלכם</div><h2>לחשוב לפני<br>שבונים דוח.</h2><p class="course-intro">שש משימות קטנות.<br>תרגול שממשיכים ב־Power BI.</p>
       <div class="course-progress"><span>${done} מתוך ${lessons.length} הושלמו</span><strong>${Math.round(done/lessons.length*100)}%</strong><div class="progress-track"><div style="width:${done/lessons.length*100}%"></div></div></div>
-      <nav class="lesson-nav">${lessons.map((lesson,i)=>{const q=progress(i),locked=firstOpen>=0&&i>firstOpen;return `<button class="lesson-link ${i===current?'active':''} ${q.done?'completed':''}" data-lesson="${i}" ${locked?'disabled':''} aria-current="${i===current?'step':'false'}"><span class="lesson-mark">${q.done?icon('check'):locked?icon('lock'):`<span>${i+1}</span>`}</span><span>${esc(lesson.label)}<small>${lesson.duration}</small></span></button>`}).join('')}</nav>
+      <nav class="lesson-nav">${lessons.map((lesson,i)=>{const q=progress(i);return `<button class="lesson-link ${i===current?'active':''} ${q.done?'completed':''}" data-lesson="${i}" aria-current="${i===current?'step':'false'}"><span class="lesson-mark">${q.done?icon('check'):`<span>${i+1}</span>`}</span><span>${esc(lesson.label)}<small>${lesson.duration}</small></span></button>`}).join('')}</nav>
       <div class="sidebar-bottom">${icon('book')}<span>מנבאים. מתנסים.<br>מבינים. מעבירים הלאה.</span></div>
     </aside>
     <main class="main-content">
@@ -78,18 +81,20 @@ function render(){
         <section class="coach" id="mission" tabindex="-1" aria-label="המשימה הנוכחית">
           <div class="coach-top"><span class="mission-label">${icon('target')}${l.tag}</span><span class="step-counter">${current+1} / ${lessons.length}</span></div>
           <div class="phase-line"><span class="${!p.attempts.includes(l.correct)?'current':'done'}">ניבוי</span><i></i><span class="${p.attempts.includes(l.correct)&&!p.done?'current':p.done?'done':''}">התנסות</span><i></i><span class="${p.done?'current':''}">הבנה</span></div>
-          ${renderThinking(l,p,'plan')}
+          
           <h2 class="question">${l.question}</h2>
           <div class="options" role="group" aria-label="בחירת תשובה">${l.options.map((option,i)=>{const chosen=p.attempts[p.attempts.length-1]===i,correct=p.attempts.includes(l.correct);return `<button class="option ${chosen?(i===l.correct?'correct':'incorrect'):''}" data-answer="${i}" ${correct?'disabled':''}><span class="option-letter">${String.fromCharCode(65+i)}</span><span>${option}</span>${chosen?`<span class="answer-symbol">${i===l.correct?'✓':'×'}</span>`:''}</button>`}).join('')}</div>
           ${renderFeedback(l,p)}
-          <div class="action-task"><div class="task-title">${icon('spark')}מתרגלים פעולה ב־Power BI</div><p>${!l.metacognition||thinking(p).plan.length?l.action:'שמרו את התכנית שלכם כדי לפתוח את הנחיות הביצוע. אפשר לחקור את המעבדה גם לפני כן.'}</p><details class="desktop-note" id="desktop-guidance" ${l.metacognition&&!thinking(p).plan.length?'hidden':''}><summary>${icon('book')}איך מבצעים ב־Power BI Desktop?</summary><p>${l.desktop}</p><p>לשחזור אותן תוצאות: הורידו את קובץ התרגול המצומצם מסרגל המעבדה וטענו אותו דרך Get data / Text/CSV. התוצאות בקובץ הקורס המלא עשויות להיות שונות.</p><label><input type="checkbox" id="desktop-practice" ${p.desktopPractice?'checked':''}> ניסיתי גם ב־Desktop (דיווח עצמי)</label></details><a class="mobile-open-lab" href="#lab">פתיחת המעבדה</a>
+          <div class="action-task"><div class="task-title">${icon('spark')}מתרגלים פעולה ב־Power BI</div><p>${l.action}</p><details class="desktop-note" id="desktop-guidance"><summary>${icon('book')}איך מבצעים ב־Power BI Desktop?</summary><p>${l.desktop}</p><p>לשחזור אותן תוצאות: הורידו את קובץ התרגול המצומצם מסרגל המעבדה וטענו אותו דרך Get data / Text/CSV. התוצאות בקובץ הקורס המלא עשויות להיות שונות.</p><label><input type="checkbox" id="desktop-practice" ${p.desktopPractice?'checked':''}> ניסיתי גם ב־Desktop (דיווח עצמי)</label></details><a class="mobile-open-lab" href="#lab">פתיחת המעבדה</a>
           ${l.task==='transfer'?`<label class="transfer-input">האחוז שמצאתם <span class="answer-field"><input type="text" inputmode="decimal" id="transfer-answer" aria-label="האחוז שמצאתם" value="${esc(state.transferAnswer)}" placeholder="למשל 12.3" dir="ltr"><span>%</span></span></label>`:''}
-          ${renderThinking(l,p,'monitor')}
+
           ${actionError?`<p class="action-error" role="alert">${actionError}</p>`:''}
-          ${p.pendingCompletion?`<div class="completed-task">${icon('check')}הביצוע הטכני מתאים לשאלה. נשאר לתעד את הלקח מהתיקון.</div>`:p.done?`<div class="completed-task">${icon('check')}המשימה הושלמה${withoutAssistance(p.completion)?' ללא עזרה שנפתחה או הכוונה במשוב':''}</div>`:`<button class="primary-button check-action" data-action="validate" ${!p.attempts.includes(l.correct)?'disabled':''}>${icon('check')}בדיקת הביצוע שלי</button>`}
+          ${p.pendingCompletion?`<div class="completed-task">${icon('check')}הביצוע הטכני מתאים לשאלה. נשאר לתעד את הלקח מהתיקון.</div>`:p.done?`<div class="completed-task">${icon('check')}המשימה הושלמה</div>`:`<button class="primary-button check-action" data-action="validate" ${!p.attempts.includes(l.correct)?'disabled':''}>${icon('check')}בדיקת הביצוע שלי</button>`}
           <button class="hint-button" data-action="hint" ${p.hints>=3?'disabled':''}>${icon('bulb')}${p.hints?'רמז נוסף':'אפשר רמז?'}<span>${p.hints}/3</span></button>
           ${p.hints?`<div class="hint-content" role="status">${l.hints[Math.min(p.hints,3)-1]}</div>`:''}</div>
-          ${renderThinking(l,p,'reflect')}
+          ${l.metacognition ? `<details class="desktop-note" id="optional-thinking" ${notesOpen ? 'open' : ''}><summary>לתעד את דרך העבודה (רשות)</summary>
+            ${renderThinking(l,p,'plan')}${renderThinking(l,p,'monitor')}${renderThinking(l,p,'reflect')}
+          </details>` : ''}
           ${p.done?`<div class="insight"><span class="eyebrow">הרעיון שלוקחים הלאה</span><p>${l.insight}</p></div><details class="desktop-note"><summary>${icon('book')}לנסות גם ב־Power BI Desktop</summary><p>${l.desktop}</p></details><button class="primary-button next-button" data-action="${current===lessons.length-1?'summary':'next'}">${current===lessons.length-1?'לצפייה בדוח הלמידה':'ממשיכים למשימה הבאה'}</button>`:''}
         </section>
         <section class="lab-container" id="lab" tabindex="-1" aria-label="מעבדת הנתונים">
@@ -218,7 +223,7 @@ function bind(){
 }
 function openLesson(i){
   if(i<0||i>=lessons.length)return;
-  save();current=i;state=normalizeState(storeData.workspaces[i]||freshState(lessons[i].dataset));selectedField='';pagination=0;actionError='';render();$('#mission').focus({preventScroll:true});
+  save();if ($('#optional-thinking')) $('#optional-thinking').open = false;current=i;state=normalizeState(storeData.workspaces[i]||freshState(lessons[i].dataset));selectedField='';pagination=0;actionError='';render();$('#mission').focus({preventScroll:true});
 }
 function action(name){
   if(name==='add-slicer'){const f=$('#slicer-field').value;if(!state.slicerFields.includes(f))state.slicerFields.push(f);recordWorkspaceChange();actionError='';render();}
@@ -229,12 +234,11 @@ function action(name){
   if(name==='hint'){const p=progress();if(p.hints<3)p.hints++;render();}
   if(name==='validate'){
     const p=progress(),l=lessons[current];if(!p.attempts.includes(l.correct))return;
-    const missingThinking=thinkingGate(l,p,state);if(missingThinking){actionError=missingThinking;render();return;}
+    
     const result=validateAction(l.task,state,data);
     if(result.ok){
       const snapshot={at:new Date().toISOString(),hints:p.hints,helpFeedback:p.helpFeedback||0,desktopHelp:p.desktopHelp||0,assistanceTracked:!p.historicalAssistanceUnknown,revision:2,actionFailures:p.actionFailures,workspace:structuredClone(state),thinkingWorkspaceKey:workspaceKey(state),thinkingAtValidation:p.thinking?structuredClone(p.thinking):null};
-      if(l.metacognition&&correctedWork(l,p)&&!p.done){p.pendingCompletion=snapshot;}
-      else finishCompletion(p,snapshot);
+      finishCompletion(p,snapshot);
       actionError='';render();if(p.pendingCompletion)$('#thinking-reflect')?.focus({preventScroll:false});toast(p.pendingCompletion?'הביצוע מתאים. תעדו לקח קצר מהתיקון.':'הביצוע מתאים לשאלה. ממשיכים להבנה.');
     }
     else {p.actionFailures++;p.helpFeedback=(p.helpFeedback||0)+1;actionError=result.message;render();}
@@ -260,9 +264,9 @@ function renderThinkingReport(){
 }
 function showSummary(){
   const attempts=lessons.filter((_,i)=>progress(i).attempts.length),correct=attempts.filter(l=>progress(lessons.indexOf(l)).attempts[0]===l.correct).length;
-  const done=storeData.progress.filter(p=>p?.done).length,unassisted=storeData.progress.filter(p=>p?.done&&withoutAssistance(p.completion)).length;
+  const done=storeData.progress.filter(p=>p?.done).length;
   const hints=storeData.progress.reduce((a,p)=>a+(p?.hints||0)+(p?.helpFeedback||0)+(p?.desktopHelp||0),0);
-  modal(`<span class="eyebrow">התהליך שלכם, כפי שהוא</span><h2>${done===lessons.length?'סיימתם את המסלול. ההרגלים ממשיכים.':'כל משימה מוסיפה עוד הרגל.'}</h2><p>ניבוי בניסיון ראשון וביצוע ללא עזרה שנפתחה או הכוונה במשוב נמדדים בנפרד. נתוני עזרה שלא נמדדו בגרסה הישנה אינם נחשבים לביצוע עצמאי. תשובה שתוקנה היא חלק מתהליך הלמידה.</p><div class="summary-stats"><div><strong>${done}/${lessons.length}</strong><span>משימות הושלמו</span></div><div><strong>${attempts.length?correct+'/'+attempts.length:'(Blank)'}</strong><span>ניבוי נכון בניסיון ראשון</span></div><div><strong>${unassisted}/${done||'(Blank)'}</strong><span>ללא עזרה נוספת שנמדדה</span></div><div><strong>${hints}</strong><span>פתיחות עזרה ומשוב מכוון</span></div></div><div class="summary-table-wrap"><table class="summary-table"><thead><tr><th>מיומנות</th><th>ניסיון ראשון</th><th>רמזים</th><th>הכוונה במשוב</th><th>ביצוע</th></tr></thead><tbody>${lessons.map((l,i)=>{const p=progress(i);return `<tr><td>${l.label}</td><td>${p.attempts.length?(p.attempts[0]===l.correct?'נכון':p.attempts.includes(l.correct)?'תוקן':'לתרגול'):'טרם נענה'}</td><td>${p.hints}</td><td>${p.helpFeedback??(p.completion?.assistanceTracked?0:'לא תועד בעבר')}${p.desktopHelp?' + '+p.desktopHelp+' עזרי Desktop':''}</td><td>${p.done?'הושלם':'טרם הושלם'}</td></tr>`}).join('')}</tbody></table></div><p class="summary-advice">${done===lessons.length?'הצעד הבא: חזרו ל־Power BI Desktop, בחרו אוכלוסייה חדשה ונסחו שאלה משלכם. שמרו צילום מסך עם הסינונים, המדד והפרשנות.':'המשיכו מהמשימה הפתוחה במסלול. אפשר לחזור למשימות שהושלמו כדי לנסות סינונים ומדדים אחרים.'}</p>${renderThinkingReport()}<div class="dialog-actions"><button class="primary-button" id="download-report">${icon('download')}ייצוא דוח JSON</button><button class="outline-button" id="print-report">הדפסת הדוח</button></div><p class="small-note">הצלחה בהדמיה אינה מאמתת ביצוע ב־Desktop; הסימון על התנסות בתוכנה הוא דיווח עצמי. הדוח ללא שם תלמיד. ההתקדמות נשמרת בדפדפן הנוכחי בלבד.</p>`,true);
+  modal(`<span class="eyebrow">התהליך שלכם, כפי שהוא</span><h2>${done===lessons.length?'סיימתם את המסלול. ההרגלים ממשיכים.':'כל משימה מוסיפה עוד הרגל.'}</h2><p>אפשר לחזור למשימות ולהתנסות שוב. רמזים ומשוב זמינים לאורך התרגול.</p><div class="summary-stats"><div><strong>${done}/${lessons.length}</strong><span>משימות הושלמו</span></div><div><strong>${attempts.length?correct+'/'+attempts.length:'(Blank)'}</strong><span>ניבוי נכון בניסיון ראשון</span></div><div><strong>${hints}</strong><span>פתיחות עזרה ומשוב מכוון</span></div></div><div class="summary-table-wrap"><table class="summary-table"><thead><tr><th>מיומנות</th><th>ניסיון ראשון</th><th>רמזים</th><th>הכוונה במשוב</th><th>ביצוע</th></tr></thead><tbody>${lessons.map((l,i)=>{const p=progress(i);return `<tr><td>${l.label}</td><td>${p.attempts.length?(p.attempts[0]===l.correct?'נכון':p.attempts.includes(l.correct)?'תוקן':'לתרגול'):'טרם נענה'}</td><td>${p.hints}</td><td>${p.helpFeedback??(p.completion?.assistanceTracked?0:'לא תועד בעבר')}${p.desktopHelp?' + '+p.desktopHelp+' עזרי Desktop':''}</td><td>${p.done?'הושלם':'טרם הושלם'}</td></tr>`}).join('')}</tbody></table></div><p class="summary-advice">${done===lessons.length?'הצעד הבא: חזרו ל־Power BI Desktop, בחרו אוכלוסייה חדשה ונסחו שאלה משלכם. שמרו צילום מסך עם הסינונים, המדד והפרשנות.':'המשיכו מהמשימה הפתוחה במסלול. אפשר לחזור למשימות שהושלמו כדי לנסות סינונים ומדדים אחרים.'}</p>${renderThinkingReport()}<div class="dialog-actions"><button class="primary-button" id="download-report">${icon('download')}ייצוא דוח JSON</button><button class="outline-button" id="print-report">הדפסת הדוח</button></div><p class="small-note">הצלחה בהדמיה אינה מאמתת ביצוע ב־Desktop; הסימון על התנסות בתוכנה הוא דיווח עצמי. הדוח ללא שם תלמיד. ההתקדמות נשמרת בדפדפן הנוכחי בלבד.</p>`,true);
   $('#download-report').onclick=()=>download(new Blob([JSON.stringify(reportObject(),null,2)],{type:'application/json'}),'before-the-click-learning-report.json');
   $('#print-report').onclick=()=>window.print();
 }

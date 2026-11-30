@@ -1,0 +1,396 @@
+import { courseUrl, missions, quizRounds } from './course-content.js';
+import { summarize } from './engine.js';
+
+const root = document.querySelector('#app');
+const storageKey = 'before-the-click-course-v1';
+const pointsPerMission = 10;
+const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+})[char]);
+let saved;
+let storageAvailable = true;
+try {
+  saved = JSON.parse(localStorage.getItem(storageKey));
+} catch {
+  saved = null;
+}
+const progress = saved?.version === 1 ? saved : { version: 1, missions: {}, quizzes: [], activeQuiz: null };
+let page = 'route';
+let mission = missions.find(item => item.id === progress.current) ?? missions[0];
+let choice = null;
+let assignments = [];
+let selectedPiece = null;
+let feedback = null;
+let showHint = false;
+let quiz = progress.activeQuiz;
+let missingExample;
+
+function save() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(progress));
+  } catch {
+    storageAvailable = false;
+  }
+}
+
+function completed(item) {
+  return (progress.missions[item.id] ?? 0) >= item.steps.length;
+}
+
+function resetInteraction() {
+  choice = null;
+  assignments = [];
+  selectedPiece = null;
+  feedback = null;
+  showHint = false;
+}
+
+function navigate(nextPage) {
+  page = nextPage;
+  resetInteraction();
+  render(true);
+}
+
+function startMission(id) {
+  mission = missions.find(item => item.id === id);
+  progress.current = id;
+  save();
+  navigate('mission');
+}
+
+function render(focus = false) {
+  const done = missions.filter(completed).length;
+  const next = (!completed(mission) && progress.missions[mission.id]) ? mission : missions.find(item => !completed(item));
+  const content = {
+    route: () => renderRoute(next),
+    mission: renderMission,
+    quiz: renderQuiz
+  }[page]();
+  document.querySelector('#toast').textContent = '';
+  root.innerHTML = `
+    <header class="guided-header">
+      <button class="guided-brand" type="button" data-go="route">לפני הקליק <small dir="ltr">Power BI</small></button>
+      <nav aria-label="ניווט ראשי">
+        <button type="button" data-go="route" aria-current="${page !== 'quiz' ? 'page' : 'false'}">מסלול</button>
+        <button type="button" data-go="quiz" aria-current="${page === 'quiz' ? 'page' : 'false'}">חידון ידע</button>
+      </nav>
+    </header>
+    <main class="guided-main" id="mission" tabindex="-1">
+      <p class="guided-progress"><strong>${done} מתוך ${missions.length} משימות</strong><span>${done * pointsPerMission} נקודות התקדמות</span></p>
+      ${content}
+      <footer>${storageAvailable ? 'ההתקדמות נשמרת בדפדפן הזה. התרגול אישי ואינו מיועד להגשה.' : 'השמירה בדפדפן אינה זמינה כרגע. ההתקדמות נשמרת עד סגירת הדף.'}</footer>
+    </main>`;
+  bind();
+  if (focus) {
+    root.querySelector('h1').focus();
+  }
+}
+
+function renderRoute(next) {
+  const started = next && (progress.missions[next.id] ?? 0) > 0;
+  return `
+    <section class="guided-card guided-intro">
+      <p class="guided-label">תרגול לשיעורים 1–6</p>
+      <h1 tabindex="-1">מה הפעולה משנה ב־Power BI?</h1>
+      <p>בכל משימה בוחרים פעולה, רואים מה השתנה ובודקים אם התוצאה עונה על השאלה.</p>
+      ${next ? `<button class="guided-primary" data-open="${next.id}">${started ? 'להמשיך' : 'להתחיל'}: ${next.title}</button>` :
+        '<button class="guided-primary" data-go="quiz">לחידון הידע</button>'}
+    </section>
+    <ol class="guided-route">
+      ${missions.map(item => `<li><button type="button" data-open="${item.id}">
+        <span class="guided-number">${item.lesson}</span>
+        <span><strong>${item.title}</strong><small>${item.skill}</small></span>
+        ${completed(item) ? '<span class="guided-done">הושלם</span>' : ''}
+      </button></li>`).join('')}
+    </ol>
+    <p class="guided-links"><a href="?lab=1">מעבדת התנסות בשדות ובסלייסרים</a> · <a href="${courseUrl}">דוח הלמידה של הקורס</a></p>`;
+}
+
+function renderMission() {
+  const index = reviewIndex ?? progress.missions[mission.id] ?? 0;
+  const step = mission.steps[index];
+  const next = missions.find(item => item.lesson > mission.lesson && !completed(item)) ?? missions.find(item => !completed(item));
+  if (!step) {
+    return `<section class="guided-card">
+      <p class="guided-label">שיעור ${mission.lesson} · המשימה הושלמה · ${pointsPerMission} נקודות</p>
+      <h1 tabindex="-1">${mission.title}</h1>
+      <p>${mission.steps.at(-1).match ? mission.steps.at(-1).feedback : mission.steps.at(-1).feedback[mission.steps.at(-1).correct]}</p>
+      <details><summary>איך מיישמים ב־Power BI Desktop?</summary>
+        <p>${mission.desktop}</p><a href="${courseUrl}#l${mission.lesson}">שיעור ${mission.lesson} בדוח הלמידה</a>
+      </details>
+      ${mission.lab ? `<p><a href="?lab=1&amp;mission=${mission.lab}">לנסות בסביבת ההתנסות</a></p>` : ''}
+      <div class="guided-actions">
+        ${next ? `<button class="guided-primary" data-open="${next.id}">למשימה הבאה</button>` : '<button class="guided-primary" data-go="quiz">לחידון הידע</button>'}
+        <button type="button" data-review>לתרגל שוב</button>
+        <button type="button" data-go="route">למסלול</button>
+      </div>
+    </section>`;
+  }
+  return `<section class="guided-card">
+    <p class="guided-label">שיעור ${mission.lesson} · ${index + 1} מתוך ${mission.steps.length}</p>
+    <h1 tabindex="-1">${step.title}</h1>
+    <p class="guided-question">${step.prompt}</p>
+    ${feedback && step.effectType ? '' : renderObservation(step)}
+    ${renderInteraction(step)}
+    ${feedback ? renderFeedback(step, false) : ''}
+    <div class="guided-actions">
+      ${feedback?.correct ? '<button class="guided-primary" data-next>להמשיך</button>' :
+        '<button class="guided-primary" data-check>בדיקה</button><button type="button" data-hint>רמז</button>'}
+    </div>
+    ${showHint ? `<p class="guided-hint" tabindex="-1">${step.hint}</p>` : ''}
+    <details class="guided-source"><summary>מקור הדוגמה</summary><p>${mission.source}</p><a href="${courseUrl}#l${mission.lesson}">לשיעור בדוח הלמידה</a></details>
+  </section>`;
+}
+
+function renderObservation(step) {
+  if (step.series) return renderSeries(step.series);
+  if (step.observation === 'missing') {
+    if (!missingExample) return '<p>דוגמת הנתונים אינה זמינה כרגע.</p>';
+    return renderTable({
+      headers: ['locationabbr', 'yearstart', 'קבוצה', 'data_value'],
+      rows: [[missingExample.state, missingExample.year, 'נשים', missingExample.data_value]]
+    });
+  }
+  return step.table ? renderTable(step.table) : '';
+}
+
+function renderTable({ headers, rows }) {
+  return `<div class="guided-table"><table>
+    <thead><tr>${headers.map(header => `<th scope="col"><bdi>${escape(header)}</bdi></th>`).join('')}</tr></thead>
+    <tbody>${rows.map(row => `<tr>${row.map(value => `<td><bdi>${value == null ? 'ריק' : escape(value)}</bdi></td>`).join('')}</tr>`).join('')}</tbody>
+  </table></div>`;
+}
+
+function renderSeries(series) {
+  const xs = [64, 184, 304];
+  const y = value => 105 - value * 4;
+  const coords = series.map(([, value], index) => `${xs[index]},${y(value)}`).join(' ');
+  const label = 'חוסר פעילות בבוגרי קולג׳: ' + series.map(([year, value]) => `${year}: ${value}%`).join(', ');
+  return `<svg class="guided-series" viewBox="0 0 368 140" role="img" aria-label="${escape(label)}">
+    <path d="M45 22V105H323" fill="none" stroke="#78918c"/>
+    <text x="34" y="29" text-anchor="end">20%</text>
+    <text x="34" y="109" text-anchor="end">0%</text>
+    <polyline points="${coords}" fill="none" stroke="#145c4e" stroke-width="3"/>
+    ${series.map(([year, value], index) => `
+      <circle cx="${xs[index]}" cy="${y(value)}" r="4" fill="#145c4e"/>
+      <text x="${xs[index]}" y="${y(value) - 10}" text-anchor="middle">${value}%</text>
+      <text x="${xs[index]}" y="127" text-anchor="middle">${year}</text>`).join('')}
+  </svg>`;
+}
+
+function renderActionResult(item, answer) {
+  if (item.effectType === 'portal-clean') {
+    const { headers, rows } = item.table;
+    if (answer === 2) return renderTable({ headers: headers.slice(0, 2), rows: rows.map(row => row.slice(0, 2)) });
+    return renderTable({ headers, rows: rows.filter(row => answer === 0 ? row[2] !== 'NA' : row[2] !== null) });
+  }
+  if (item.effectType === 'replace-label') {
+    const { headers, rows } = item.table;
+    const [short, full] = rows.map(([value]) => value);
+    const result = answer === 0 ? [[full]] : rows.map(([value]) =>
+      [answer === 1 ? value.replace('sch', 'school') : value === short ? full : value]);
+    return renderTable({ headers, rows: result });
+  }
+  if (item.operations) {
+    const [field, operation] = item.operations[answer];
+    const { headers, rows } = item.table;
+    const records = rows.map(row => Object.fromEntries(headers.map((header, index) => [header, row[index]])));
+    return `<p><strong>${summarize(records, field, operation)}</strong> · ${escape(item.effects[answer])}</p>`;
+  }
+  return '';
+}
+
+function renderInteraction(item) {
+  if (!item.match) {
+    return `<div class="guided-options" role="group" aria-label="אפשרויות תשובה">
+      ${item.options.map((option, i) => `<button type="button" data-choice="${i}" aria-pressed="${choice === i}" ${feedback?.locked ? 'disabled' : ''}><bdi>${escape(option)}</bdi></button>`).join('')}
+    </div>`;
+  }
+  const { slots, pieces } = item.match;
+  const disabled = feedback?.locked ? 'disabled' : '';
+  return `
+    <p class="guided-help">גררו אפשרות ליעד, או בחרו אפשרות ואז לחצו על היעד.</p>
+    <div class="guided-pieces" role="group" aria-label="אפשרויות להתאמה">
+      ${pieces.map((piece, i) => `<button type="button" data-piece="${i}" draggable="${!disabled}" aria-pressed="${selectedPiece === i}" ${disabled}><bdi>${escape(piece)}</bdi></button>`).join('')}
+    </div>
+    <div class="guided-slots" role="group" aria-label="יעדי התאמה">
+      ${slots.map((slot, i) => `<button type="button" data-slot="${i}" ${disabled}>
+        <strong>${escape(slot)}</strong><span><bdi>${escape(pieces[assignments[i]] ?? 'בחירת אפשרות')}</bdi></span>
+      </button>`).join('')}
+    </div>`;
+}
+
+function renderFeedback(item, isQuiz) {
+  const { correct, answer } = feedback;
+  const message = isQuiz ? item.explanation :
+    item.match ? (correct ? item.feedback : 'בדקו שוב מה התפקיד של כל שדה בתצוגה.') : item.feedback[answer];
+  const result = isQuiz || item.match ? '' : renderActionResult(item, answer);
+  const solution = isQuiz && !correct ? (item.match ? item.match.slots.map((slot, index) => `${slot} = ${item.match.pieces[item.match.correct[index]]}`).join(' · ') : item.options[item.correct]) : '';
+  const footnote = correct && item.observation === 'missing' && missingExample?.footnote;
+  return `<div class="guided-feedback ${correct ? 'good' : 'retry'}" tabindex="-1" role="status">
+    <strong>${correct ? 'נכון' : isQuiz ? 'כדאי לחזור על זה' : 'אפשר לנסות שוב'}</strong>
+    ${result}
+    ${solution ? `<p>תשובה: <bdi>${escape(solution)}</bdi></p>` : ''}
+    <p>${escape(message)}</p>
+    ${footnote ? `<details><summary>הערת המקור באנגלית</summary><p dir="ltr">${escape(footnote)}</p></details>` : ''}
+  </div>`;
+}
+
+function renderQuiz() {
+  if (!quiz) {
+    const last = progress.quizzes.at(-1);
+    return `<section class="guided-card">
+      <h1 tabindex="-1">חידון ידע</h1>
+      <p>שש שאלות, אחת מכל שיעור. החידון בודק מה הפעולה עושה, איך מבצעים אותה ואיך יודעים שהתוצאה תומכת במסקנה.</p>
+      ${last ? `<p>ציון אחרון: <strong>${last.score}/6</strong></p>` : ''}
+      <div class="guided-actions">${quizRounds.map((_, i) =>
+        `<button class="${i === 0 ? 'guided-primary' : ''}" data-round="${i}">גרסה ${i + 1}</button>`).join('')}</div>
+    </section>`;
+  }
+  const items = quizRounds[quiz.round];
+  if (quiz.answers.length >= items.length) {
+    const score = quiz.answers.filter(Boolean).length;
+    const review = items.filter((_, index) => !quiz.answers[index]);
+    return `<section class="guided-card">
+      <h1 tabindex="-1">ציון החידון: ${score} מתוך ${items.length}</h1>
+      <p>${review.length ? 'כדאי לחזור על השיעורים הבאים:' : 'עניתם נכון על כל השאלות.'}</p>
+      ${review.length ? `<ul>${review.map(item => `<li>שיעור ${item.lesson} · ${item.kind}: ${missions[item.lesson - 1].title}</li>`).join('')}</ul>` : ''}
+      <div class="guided-actions"><button class="guided-primary" data-round="${(quiz.round + 1) % quizRounds.length}">לגרסה השנייה</button><button data-go="route">למסלול</button></div>
+    </section>`;
+  }
+  const item = items[quiz.answers.length];
+  return `<section class="guided-card">
+    <p class="guided-label">שאלה ${quiz.answers.length + 1} מתוך ${items.length} · ${item.kind}</p>
+    <h1 tabindex="-1">${item.prompt}</h1>
+    ${renderInteraction(item)}
+    ${feedback ? renderFeedback(item, true) : ''}
+    <div class="guided-actions">${feedback ?
+      '<button class="guided-primary" data-next>להמשיך</button>' : '<button class="guided-primary" data-check>בדיקה</button>'}</div>
+  </section>`;
+}
+
+let reviewIndex = null;
+
+function currentItem() {
+  return page === 'quiz' ? quizRounds[quiz.round][quiz.answers.length] :
+    mission.steps[reviewIndex ?? progress.missions[mission.id] ?? 0];
+}
+
+function setAssignment(slot, piece) {
+  if (piece === null || piece === undefined || feedback?.locked) return;
+  assignments = assignments.map(value => value === piece ? undefined : value);
+  assignments[slot] = piece;
+  selectedPiece = null;
+  feedback = null;
+  render();
+  root.querySelector(`[data-slot="${slot}"]`)?.focus({ preventScroll: true });
+}
+
+function check() {
+  const item = currentItem();
+  if (!item) return;
+  const ready = item.match ? item.match.slots.every((_, index) => assignments[index] !== undefined) : choice !== null;
+  if (!ready) {
+    document.querySelector('#toast').textContent = item.match ? 'התאימו אפשרות לכל אחד מהיעדים.' : 'בחרו תשובה כדי לבדוק אותה.';
+    return;
+  }
+  const correct = item.match ? item.match.correct.every((expected, index) => assignments[index] === expected) : choice === item.correct;
+  feedback = { correct, answer: choice, locked: correct || page === 'quiz' };
+  if (page === 'quiz') {
+    quiz.pending = { feedback, choice, assignments };
+    save();
+  }
+  render();
+  root.querySelector('.guided-feedback').focus();
+}
+
+function nextStep() {
+  if (page === 'quiz') {
+    quiz.answers.push(feedback.correct);
+    delete quiz.pending;
+    if (quiz.answers.length === quizRounds[quiz.round].length) {
+      progress.quizzes.push({ round: quiz.round, score: quiz.answers.filter(Boolean).length });
+      progress.activeQuiz = null;
+    }
+  } else if (reviewIndex !== null) {
+    reviewIndex = reviewIndex + 1 < mission.steps.length ? reviewIndex + 1 : null;
+  } else {
+    progress.missions[mission.id] = (progress.missions[mission.id] ?? 0) + 1;
+  }
+  save();
+  resetInteraction();
+  render(true);
+}
+
+function openQuiz() {
+  navigate('quiz');
+  if (quiz?.pending) {
+    ({ feedback, choice, assignments } = quiz.pending);
+    render(true);
+  }
+}
+
+function bind() {
+  root.querySelectorAll('[data-go]').forEach(button => button.onclick = () => {
+    reviewIndex = null;
+    if (button.dataset.go === 'quiz') openQuiz();
+    else navigate('route');
+  });
+  root.querySelectorAll('[data-open]').forEach(button => button.onclick = () => {
+    reviewIndex = null;
+    startMission(button.dataset.open);
+  });
+  root.querySelectorAll('[data-round]').forEach(button => button.onclick = () => {
+    quiz = { round: Number(button.dataset.round), answers: [] };
+    progress.activeQuiz = quiz;
+    save();
+    navigate('quiz');
+  });
+  root.querySelector('[data-review]')?.addEventListener('click', () => {
+    reviewIndex = 0;
+    navigate('mission');
+  });
+  root.querySelectorAll('[data-choice]').forEach(button => button.onclick = () => {
+    choice = Number(button.dataset.choice);
+    feedback = null;
+    render();
+    root.querySelector(`[data-choice="${choice}"]`).focus({ preventScroll: true });
+  });
+  root.querySelectorAll('[data-piece]').forEach(button => {
+    const piece = Number(button.dataset.piece);
+    button.onclick = () => {
+      selectedPiece = piece;
+      render();
+      root.querySelector(`[data-piece="${piece}"]`).focus({ preventScroll: true });
+    };
+    button.ondragstart = event => event.dataTransfer.setData('text/plain', String(piece));
+  });
+  root.querySelectorAll('[data-slot]').forEach(button => {
+    const slot = Number(button.dataset.slot);
+    button.onclick = () => setAssignment(slot, selectedPiece);
+    button.ondragover = event => event.preventDefault();
+    button.ondrop = event => {
+      event.preventDefault();
+      const value = event.dataTransfer.getData('text/plain');
+      if (/^\d+$/.test(value) && currentItem()?.match?.pieces[Number(value)] !== undefined) {
+        setAssignment(slot, Number(value));
+      }
+    };
+  });
+  root.querySelector('[data-check]')?.addEventListener('click', check);
+  root.querySelector('[data-next]')?.addEventListener('click', nextStep);
+  root.querySelector('[data-hint]')?.addEventListener('click', () => {
+    showHint = true;
+    render();
+    root.querySelector('.guided-hint').focus();
+  });
+}
+
+render();
+fetch('data/brfss.json')
+  .then(response => response.ok ? response.json() : [])
+  .then(rows => {
+    missingExample = rows.find(row => row.state === 'FL' && row.year === 2021 && row.population === 'Female' && row.data_value === null);
+    if (page === 'mission' && currentItem()?.observation === 'missing') render();
+  })
+  .catch(() => {});

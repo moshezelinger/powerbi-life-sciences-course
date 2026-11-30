@@ -6,13 +6,24 @@
   <meta name="theme-color" content="#172d35">
   <meta name="description" content="לפני הקליק, מעבדת חשיבה עם נתונים. מנבאים, מתנסים ומבינים מה המספרים באמת אומרים.">
   <title>לפני הקליק | מעבדת חשיבה עם נתונים</title>
-  <link rel="stylesheet" href="styles.css">
+
 </head>
 <body>
   <a class="skip" href="#mission">דילוג למשימה</a>
   <div id="app"><div class="loading">טוענים את המעבדה…</div></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <dialog id="info-dialog" aria-label="מידע על המעבדה"></dialog>
-  <script type="module" src="app.js"></script>
+  <script type="module">
+    const lab = new URLSearchParams(location.search).get('lab') === '1';
+    const css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = lab ? 'styles.css' : 'guided.css';
+    document.head.append(css);
+    document.body.classList.toggle('guided', !lab);
+    import(lab ? './app.js' : './guided.js').catch(error => {
+      document.querySelector('#app').textContent = 'המעבדה לא נטענה. נסו לרענן את הדף.';
+      console.error(error);
+    });
+  </script>
 </body>
 </html>
