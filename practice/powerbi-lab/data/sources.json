@@ -1,0 +1,18 @@
+{
+  "portal": {
+    "name": "Portal",
+    "source": "https://github.com/moshezelinger/powerbi-life-sciences-course",
+    "snapshot": "88703f45c77f42d5208db7bf3f3f7a5dde469131",
+    "filename": "Portal_rodents_2016_2026.csv",
+    "filters": "year = 2025; species in DM, PB; nonempty id; sex in M, F",
+    "raw_sha256": "3a9a9bab883464e01fd1c1f24ec6905f1c07482b4712e8cebbb7097491e560e4"
+  },
+  "brfss": {
+    "name": "CDC BRFSS",
+    "source": "https://data.cdc.gov/d/hn4x-zwk7",
+    "filename": "brfss.csv",
+    "filters": "questionid = Q047; yearstart in 2021, 2023; locationabbr in CA, TX, FL; stratificationcategory1 in Sex, Total",
+    "raw_sha256": "f5f17429e10d3960680b3dd98a129261601282d403a15d09fa9ca2f6dced7dc0",
+    "note": "Course source snapshot available in workspace, 60060 rows; no claim of live retrieval."
+  }
+}
