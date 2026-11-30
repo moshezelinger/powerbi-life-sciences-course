@@ -48,7 +48,6 @@ body.guided {
 .guided-table th { background: var(--surface-soft); border-bottom: 2px solid var(--border-strong); }
 .guided-options, .guided-slots { display: grid; gap: var(--space-3); }
 .guided-options button { padding: var(--space-4); }
-.guided-options button[aria-pressed="true"]::before { content: '● '; font-weight: 700; }
 .guided-actions, .guided-pieces { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-block: var(--space-5); }
 .guided [aria-pressed="true"] { background: var(--surface-tint); border-color: var(--blue-text); box-shadow: inset 0 0 0 1px var(--blue-text); }
 .guided-slots { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }

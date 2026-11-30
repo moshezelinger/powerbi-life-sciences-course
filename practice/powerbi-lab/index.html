@@ -15,7 +15,7 @@
   <dialog id="info-dialog" aria-label="מידע על המעבדה"></dialog>
   <script type="module">
     const lab = new URLSearchParams(location.search).get('lab') === '1';
-    for (const href of ['course-theme.css?v=1', lab ? 'styles.css?v=5' : 'guided.css?v=5']) {
+    for (const href of ['course-theme.css?v=1', lab ? 'styles.css?v=5' : 'guided.css?v=6']) {
       const css = document.createElement('link');
       css.rel = 'stylesheet';
       css.href = href;
