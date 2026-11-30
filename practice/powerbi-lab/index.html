@@ -15,7 +15,7 @@
   <dialog id="info-dialog" aria-label="מידע על המעבדה"></dialog>
   <script type="module">
     const lab = new URLSearchParams(location.search).get('lab') === '1';
-    for (const href of ['course-theme.css?v=1', lab ? 'styles.css?v=4' : 'guided.css?v=5']) {
+    for (const href of ['course-theme.css?v=1', lab ? 'styles.css?v=5' : 'guided.css?v=5']) {
       const css = document.createElement('link');
       css.rel = 'stylesheet';
       css.href = href;
@@ -24,7 +24,7 @@
     document.body.classList.toggle('guided', !lab);
     document.body.classList.add('da');
     document.body.classList.toggle('lab-page', lab);
-    import(lab ? './app.js?v=4' : './guided.js?v=5').catch(error => {
+    import(lab ? './app.js?v=5' : './guided.js?v=5').catch(error => {
       document.querySelector('#app').textContent = 'המעבדה לא נטענה. נסו לרענן את הדף.';
       console.error(error);
     });

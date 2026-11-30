@@ -85,3 +85,6 @@ body.lab-page { background: var(--surface-soft); font: 1.0625rem/1.65 var(--font
   .lab-page .sim-main, .lab-page .report-canvas, .lab-page .build-pane { min-width: 0; }
   .lab-page .main-content { padding-inline: var(--space-3); }
 }
+.lab-page .brand { color: var(--ink); text-decoration: none; }
+.lab-page .action-task > p { color: var(--ink); }
+.lab-page .filter-chip { border-color: var(--border-strong); }

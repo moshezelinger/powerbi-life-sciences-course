@@ -158,7 +158,7 @@ function renderReport(rows){
  const ambiguous=isPercent()&&groups.some(g=>g.count>1);
  const missing=groups.filter(g=>g.missing),distinct=state.operation==='distinct';
  const subtotal=distinct?groups.reduce((sum,g)=>sum+(g.value??0),0):null;
- return `<div class="report-area"><div class="report-canvas"><div class="report-heading"><span class="report-eyebrow">POWER BI | PRACTICE</span><h2>${portal?'Build a visual. Check the result.':'Filter first. Read the estimate.'}</h2><span>${portal?'Portal | selected 2025 records':'BRFSS | Q047 | no activity outside regular work in the past month'}</span></div>
+ return `<div class="report-area"><div class="report-canvas"><div class="report-heading"><h2 dir="rtl">תצוגת הדוח</h2><span>${portal?'Portal | selected 2025 records':'BRFSS | Q047 | no activity outside regular work in the past month'}</span></div>
  <div class="kpi-row"><div class="kpi-card"><span>Rows after report filters</span><strong>${rows.length}</strong><small>${portal?'Capture records, not different animals':'Estimate records, not people'}</small></div><div class="kpi-card featured"><span>${metricName()}</span><strong>${number(val)}${isPercent()&&val!==null?'<em>%</em>':''}</strong><small>${!state.valueField?'Assign a field & aggregation':isPercent()&&status==='missing'?'Source value not available':isPercent()&&status==='multiple'?'Calculation across multiple estimates':!rows.length?'No matching rows | blank result':'Current report filter context'}</small></div></div>
  <div class="metric-explanation" dir="rtl">${metricMeaning()}${state.valueField==='id'&&distinct?' לדוגמה: אותו מזהה בשלוש לכידות נספר פעם אחת.':''}</div>
  ${state.valueField==='recordID'&&!['count','distinct'].includes(state.operation)?'<p class="data-warning" dir="rtl">recordID הוא מזהה ולא כמות. לחישוב מספר אירועי הלכידה השתמשו בספירה, ולא בסכום המזהים.</p>':''}
@@ -266,13 +266,28 @@ function showSources(){
  $('#reset-progress').onclick=()=>{modal('<h2>להתחיל מחדש?</h2><p>האיפוס מסיר את התשובות, הרמזים וההתקדמות ששמורים בדפדפן הזה. אפשר לייצא דוח לפני האיפוס.</p><div class="dialog-actions"><button class="outline-button" id="cancel-reset">ביטול</button><button class="primary-button" id="confirm-reset">איפוס והתחלה מחדש</button></div>');$('#cancel-reset').onclick=()=>$('#info-dialog').close();$('#confirm-reset').onclick=()=>{storeData={version:1,current:0,progress:[],workspaces:{}};current=practiceIndices()[0];state=freshState(lessons[current].dataset, lessons[current].task);selectedField='';actionError='';pagination=0;$('#info-dialog').close();openLesson(current);};};
 }
 function reportObject(){return {app:'לפני הקליק',version:1,exportedAt:new Date().toISOString(),sourceSnapshots:sources,lessons:lessons.map((l,i)=>{const p=progress(i);return {id:l.id,title:l.title,competency:l.competency,completed:p.done,thinkingStatus:thinkingStatus(l,p),thinking:p.thinking||null,thinkingNotAutomaticallyScored:true,pendingTechnicalValidation:p.pendingCompletion||null,firstAttemptCorrect:p.attempts.length?p.attempts[0]===l.correct:null,attempts:p.attempts.map(a=>({option:l.options[a],correct:a===l.correct})),hintCount:p.hints,helpFeedbackCount:p.helpFeedback??(p.completion?.assistanceTracked?0:null),desktopGuidanceOpenings:p.desktopHelp??null,previousCompletions:p.previousCompletions||[],desktopPracticeSelfReported:!!p.desktopPractice,actionFailures:p.actionFailures,correctedMisconception:p.attempts.length>1&&p.attempts[0]!==l.correct&&p.attempts.includes(l.correct),completion:p.completion||null,workspace:storeData.workspaces[i]||null};})};}
-function renderThinkingReport(){
- return `<section class="thinking-report"><h3>דרך העבודה שתיעדתי</h3><p>זהו תיעוד עצמי של תכנון, בדיקה ותיקון, ולא ציון למטה־קוגניציה או הוכחה לביצוע ב־Desktop.</p>${lessons.map((l,i)=>{if(!l.metacognition)return '';const p=progress(i),t=p.thinking;return `<article><h4>${esc(l.label)}</h4><p>${thinkingStatus(l,p)}</p>${[['plan','התכנית הראשונה'],['monitor','איך בדקתי'],['reflect','הלקח מהתיקון']].map(([phase,label])=>{const r=phase==='plan'?t?.plan?.[0]:t?.[phase]?.at(-1);return `<p><strong>${label}:</strong> ${r?esc(r.text):phase==='reflect'&&p.done&&!correctedWork(l,p)?'לא נדרש: לא תועד תיקון במשימה זו':'טרם תועד'}</p>`;}).join('')}${t?.plan?.length>1?`<p><strong>התכנית המעודכנת:</strong> ${esc(t.plan.at(-1).text)}</p>`:''}</article>`;}).join('')}</section>`;
+function renderThinkingReport() {
+  const entries = lessons.flatMap((lesson, index) => {
+    const notes = progress(index).thinking;
+    if (!notes) return [];
+    const rows = [
+      ['התכנית הראשונה', notes.plan?.[0]],
+      ['התכנית המעודכנת', notes.plan?.length > 1 ? notes.plan.at(-1) : null],
+      ['איך בדקתי', notes.monitor?.at(-1)],
+      ['הלקח מהתיקון', notes.reflect?.at(-1)]
+    ].filter(([, record]) => record);
+    return rows.length ? [{ label: lesson.label, rows }] : [];
+  });
+  if (!entries.length) return '';
+  return `<section class="thinking-report"><h3>דרך העבודה שתיעדתי</h3>
+    ${entries.map(entry => `<article><h4>${esc(entry.label)}</h4>
+      ${entry.rows.map(([label, record]) => `<p><strong>${label}</strong><br>${esc(record.text)}</p>`).join('')}
+    </article>`).join('')}</section>`;
 }
 function showSummary() {
   const done = completedCount();
   const indices = practiceIndices();
-  const archived = lessons.filter((lesson, i) => !indices.includes(i) && (progress(i).done || progress(i).attempts.length));
+  const archived = lessons.filter((lesson, i) => !indices.includes(i) && (progress(i).done || progress(i).attempts.length || storeData.workspaces[i]));
   modal(`<div class="da-doc__head"><h2>דוח המעבדה</h2></div>
     <div class="da-kpis"><div class="da-kpi"><div class="da-kpi__value"><bdi>${done}/${indices.length}</bdi></div><div class="da-kpi__label">משימות יישום שהושלמו</div></div></div>
     <div class="summary-table-wrap"><table class="da-table summary-table"><thead><tr><th scope="col">משימה</th><th scope="col">מצב</th></tr></thead><tbody>${indices.map(i =>
