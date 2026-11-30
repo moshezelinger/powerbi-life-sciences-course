@@ -349,7 +349,7 @@ function check() {
   if (!item) return;
   const ready = responseReady(item, { choice, assignments });
   if (!ready) {
-    document.querySelector('#toast').textContent = item.match ? 'התאימו אפשרות לכל אחד מהיעדים.' : 'בחרו תשובה כדי לבדוק אותה.';
+    document.querySelector('#toast').textContent = item.match ? 'התאימו אפשרות לכל אחד מהיעדים.' : page === 'quiz' ? 'בחרו תשובה לפני ההמשך.' : 'בחרו תשובה כדי לבדוק אותה.';
     return;
   }
   if (page === 'quiz') {

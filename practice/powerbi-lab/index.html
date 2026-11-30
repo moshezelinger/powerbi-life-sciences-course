@@ -17,11 +17,11 @@
     const lab = new URLSearchParams(location.search).get('lab') === '1';
     const css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = lab ? 'styles.css' : 'guided.css?v=3';
+    css.href = lab ? 'styles.css' : 'guided.css?v=4';
     document.head.append(css);
     document.body.classList.toggle('guided', !lab);
     document.body.classList.toggle('da', !lab);
-    import(lab ? './app.js?v=3' : './guided.js?v=3').catch(error => {
+    import(lab ? './app.js?v=3' : './guided.js?v=4').catch(error => {
       document.querySelector('#app').textContent = 'המעבדה לא נטענה. נסו לרענן את הדף.';
       console.error(error);
     });
