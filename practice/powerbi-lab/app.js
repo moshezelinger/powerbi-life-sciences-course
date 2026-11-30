@@ -9,6 +9,14 @@ const icons={chart:'M4 20V10h4v10M10 20V4h4v16M16 20v-7h4v7',table:'M3 4h18v16H3
 const icon = (name, cls='') => `<svg class="icon ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[name]??icons.chart}"/></svg>`;
 
 let lessons, data, sources;
+const practiceIds = ['visual', 'filters', 'transfer'];
+const practiceIndices = () => practiceIds.map(id => lessons.findIndex(lesson => lesson.id === id));
+const completedCount = () => practiceIndices().filter(index => progress(index).done).length;
+const nextPractice = () => {
+  const indices = practiceIndices();
+  const position = indices.indexOf(current);
+  return position < 0 ? indices[0] : indices[position + 1];
+};
 let storeData;
 try { storeData = JSON.parse(localStorage.getItem(key) || 'null'); } catch {}
 if(!storeData || storeData.version !== 1 || !Array.isArray(storeData.progress)) storeData={version:1,current:0,progress:[],workspaces:{}};
@@ -19,7 +27,10 @@ function save() {
   try { localStorage.setItem(key,JSON.stringify(storeData)); } catch { storageOK=false; }
 }
 function progress(i=current) { return storeData.progress[i] ||= {attempts:[],hints:0,helpFeedback:0,desktopHelp:0,actionFailures:0,done:false}; }
-function freshState(dataset) { return {dataset,view:'report',valueField:'',operation:'count',dimension:'',chart:'column',filters:{},slicerFields:[],selectedId:null,transferAnswer:''}; }
+function freshState(dataset, task) {
+  const preset = task === 'filter' ? { valueField: 'recordID', dimension: 'species' } : { valueField: '', dimension: '' };
+  return { dataset, ...preset, view: 'report', operation: 'count', chart: 'column', filters: {}, slicerFields: [], selectedId: null, transferAnswer: '' };
+}
 function normalizeState(workspace){
  if(!workspace.valueField && workspace.metric){const m={captures:['recordID','count'],animals:['id','distinct'],records:['question','count'],estimate:['data_value','max']}[workspace.metric];if(m)[workspace.valueField,workspace.operation]=m;delete workspace.metric;}
  workspace.valueField??='';workspace.operation??='count';workspace.slicerFields??=Object.keys(workspace.filters||{});return workspace;
@@ -35,17 +46,16 @@ const fieldIcon=f=>['recordID','id'].includes(f)?'#':['data_value','wgt','sample
 async function boot(){
   try {
     [lessons, data, sources] = await Promise.all([
-      fetchJSON('data/lessons.json?v=3'),
+      fetchJSON('data/lessons.json?v=4'),
       Promise.all([fetchJSON('data/portal.json'),fetchJSON('data/brfss.json')]).then(([portal,brfss])=>({portal,brfss})),
       fetchJSON('data/sources.json')
     ]);
-    for(const p of storeData.progress){if(p?.done&&p.completion?.revision!==2){p.previousCompletions=[...(p.previousCompletions||[]),p.completion];p.done=false;p.completion=null;p.historicalAssistanceUnknown=true;}}
-    const firstOpen=lessons.findIndex((_,i)=>!progress(i).done);
-    current=Math.min(Math.max(0,current),firstOpen<0?lessons.length-1:firstOpen);
+    const indices = practiceIndices();
     const missionId = new URLSearchParams(location.search).get('mission');
     const requested = lessons.findIndex(lesson => lesson.id === missionId);
     if (requested >= 0) current = requested;
-    state=normalizeState(storeData.workspaces[current]||freshState(lessons[current].dataset));
+    else if (!indices.includes(current)) current = indices.find(index => !progress(index).done) ?? indices[0];
+    state=normalizeState(storeData.workspaces[current]||freshState(lessons[current].dataset, lessons[current].task));
     render();
   } catch(e){ $('#app').innerHTML=`<main class="load-error"><h1>המעבדה לא נטענה</h1><p>בדקו את החיבור ונסו לרענן את הדף. ההתקדמות שכבר נשמרה תישאר בדפדפן.</p><button onclick="location.reload()">טעינה מחדש</button></main>`;console.error(e); }
 }
@@ -60,48 +70,49 @@ function render(){
   else if(previousFocus?.dataset?.view) focusSelector=`[data-view="${previousFocus.dataset.view}"]`;
   else if(previousFocus?.dataset?.chart) focusSelector=`[data-chart="${previousFocus.dataset.chart}"]`;
   save();
-  const l=lessons[current],p=progress(),done=storeData.progress.filter(p=>p?.done).length;
+  const l=lessons[current],p=progress(),done=completedCount();
   const notesOpen = $('#optional-thinking')?.open;
   $('#app').innerHTML=`
-  <header class="app-header">
-    <a class="brand" href="#" data-action="home"><span class="brand-symbol"><i></i><i></i><i></i></span><span><strong>לפני הקליק<span class="brand-dot">.</span></strong><small>תרגול והבנה ב־Power BI</small></span></a>
-    <div class="header-course"><span class="eyebrow">מידע ונתונים</span><span>מהשאלה אל המדד</span></div>
-    <div class="header-actions"><a class="outline-button" href="./">למסלול הקצר</a><button class="text-button" data-action="sources">${icon('info')}<span>על המעבדה</span></button><button class="outline-button" data-action="summary">${icon('download')}<span>דוח למידה</span></button></div>
+  <header class="app-header da-brandbar">
+    <a class="brand" href="./"><span><strong>לפני הקליק</strong><small>מידע ונתונים · Power BI</small></span></a>
+    <nav class="header-actions" aria-label="ניווט ראשי">
+      <a class="outline-button" href="./">התנסות</a><a class="outline-button" href="?quiz=1">חידון Power BI</a>
+      <button class="outline-button" data-action="summary">דוח המעבדה</button>
+    </nav>
   </header>
   <div class="app-body">
-    <aside class="curriculum" aria-label="מסלול הלמידה">
-      <div class="course-label">המסלול שלכם</div><h2>לחשוב לפני<br>שבונים דוח.</h2><p class="course-intro">שש משימות קטנות.<br>תרגול שממשיכים ב־Power BI.</p>
-      <div class="course-progress"><span>${done} מתוך ${lessons.length} הושלמו</span><strong>${Math.round(done/lessons.length*100)}%</strong><div class="progress-track"><div style="width:${done/lessons.length*100}%"></div></div></div>
-      <nav class="lesson-nav">${lessons.map((lesson,i)=>{const q=progress(i);return `<button class="lesson-link ${i===current?'active':''} ${q.done?'completed':''}" data-lesson="${i}" aria-current="${i===current?'step':'false'}"><span class="lesson-mark">${q.done?icon('check'):`<span>${i+1}</span>`}</span><span>${esc(lesson.label)}<small>${lesson.duration}</small></span></button>`}).join('')}</nav>
-      <div class="sidebar-bottom">${icon('book')}<span>מנבאים. מתנסים.<br>מבינים. מעבירים הלאה.</span></div>
+    <aside class="curriculum" aria-label="משימות המעבדה">
+      <h2>מעבדת יישום</h2>
+      <div class="course-progress"><span>${done} מתוך ${practiceIds.length} הושלמו</span><div class="progress-track" aria-hidden="true"><div style="width:${done / practiceIds.length * 100}%"></div></div></div>
+      <nav class="lesson-nav" aria-label="משימות יישום">${practiceIndices().map((i, index) => {
+        const lesson = lessons[i];
+        const done = progress(i).done;
+        return `<button class="lesson-link ${i === current ? 'active' : ''}" data-lesson="${i}" aria-current="${i === current ? 'step' : 'false'}"><span class="lesson-mark" aria-hidden="true">${done ? icon('check') : index + 1}</span><span>${esc(lesson.label)}${done ? '<small>הושלם</small>' : ''}</span></button>`;
+      }).join('')}</nav>
     </aside>
     <main class="main-content">
-      <div class="chapter-heading"><div><div class="eyebrow"><span class="teal-dot"></span>מודול 01 <span class="divider">/</span> שדות, סיכום וסינון ב־Power BI</div><h1>${l.title}</h1><p>${l.subtitle}</p></div><span class="dataset-badge">${icon('grid')}<bdi>${state.dataset==='portal'?'PORTAL | 2025':'BRFSS | 2021 / 2023'}</bdi></span></div>
+      <div class="chapter-heading"><div><h1>${l.title}</h1><p>${l.subtitle}</p></div><span class="dataset-badge"><bdi>${state.dataset === 'portal' ? 'PORTAL | 2025' : 'BRFSS | 2021 / 2023'}</bdi></span></div>
       <div class="learning-layout">
         <section class="coach" id="mission" tabindex="-1" aria-label="המשימה הנוכחית">
-          <div class="coach-top"><span class="mission-label">${icon('target')}${l.tag}</span><span class="step-counter">${current+1} / ${lessons.length}</span></div>
-          <div class="phase-line"><span class="${!p.attempts.includes(l.correct)?'current':'done'}">ניבוי</span><i></i><span class="${p.attempts.includes(l.correct)&&!p.done?'current':p.done?'done':''}">התנסות</span><i></i><span class="${p.done?'current':''}">הבנה</span></div>
-          
-          <h2 class="question">${l.question}</h2>
-          <div class="options" role="group" aria-label="בחירת תשובה">${l.options.map((option,i)=>{const chosen=p.attempts[p.attempts.length-1]===i,correct=p.attempts.includes(l.correct);return `<button class="option ${chosen?(i===l.correct?'correct':'incorrect'):''}" data-answer="${i}" ${correct?'disabled':''}><span class="option-letter">${String.fromCharCode(65+i)}</span><span>${option}</span>${chosen?`<span class="answer-symbol">${i===l.correct?'✓':'×'}</span>`:''}</button>`}).join('')}</div>
-          ${renderFeedback(l,p)}
-          <div class="action-task"><div class="task-title">${icon('spark')}מתרגלים פעולה ב־Power BI</div><p>${l.action}</p><details class="desktop-note" id="desktop-guidance"><summary>${icon('book')}איך מבצעים ב־Power BI Desktop?</summary><p>${l.desktop}</p><p>לשחזור אותן תוצאות: הורידו את קובץ התרגול המצומצם מסרגל המעבדה וטענו אותו דרך Get data / Text/CSV. התוצאות בקובץ הקורס המלא עשויות להיות שונות.</p><label><input type="checkbox" id="desktop-practice" ${p.desktopPractice?'checked':''}> ניסיתי גם ב־Desktop (דיווח עצמי)</label></details><a class="mobile-open-lab" href="#lab">פתיחת המעבדה</a>
+          <h2 class="question">משימת היישום</h2>
+          <div class="action-task"><p>${l.action}</p><details class="desktop-note" id="desktop-guidance"><summary>${icon('book')}איך מבצעים ב־Power BI Desktop?</summary><p>${l.desktop}</p><p>לשחזור אותן תוצאות: הורידו את קובץ התרגול המצומצם מסרגל המעבדה וטענו אותו דרך Get data / Text/CSV. התוצאות בקובץ הקורס המלא עשויות להיות שונות.</p><label><input type="checkbox" id="desktop-practice" ${p.desktopPractice?'checked':''}> ניסיתי גם ב־Desktop (דיווח עצמי)</label></details><a class="mobile-open-lab" href="#lab">פתיחת המעבדה</a>
           ${l.task==='transfer'?`<label class="transfer-input">האחוז שמצאתם <span class="answer-field"><input type="text" inputmode="decimal" id="transfer-answer" aria-label="האחוז שמצאתם" value="${esc(state.transferAnswer)}" placeholder="למשל 12.3" dir="ltr"><span>%</span></span></label>`:''}
 
           ${actionError?`<p class="action-error" role="alert">${actionError}</p>`:''}
-          ${p.pendingCompletion?`<div class="completed-task">${icon('check')}הביצוע הטכני מתאים לשאלה. נשאר לתעד את הלקח מהתיקון.</div>`:p.done?`<div class="completed-task">${icon('check')}המשימה הושלמה</div>`:`<button class="primary-button check-action" data-action="validate" ${!p.attempts.includes(l.correct)?'disabled':''}>${icon('check')}בדיקת הביצוע שלי</button>`}
+          ${p.done?`<div class="completed-task">${icon('check')}המשימה הושלמה</div>`:`<button class="primary-button check-action" data-action="validate">${icon('check')}בדיקת הביצוע שלי</button>`}
           <button class="hint-button" data-action="hint" ${p.hints>=3?'disabled':''}>${icon('bulb')}${p.hints?'רמז נוסף':'אפשר רמז?'}<span>${p.hints}/3</span></button>
           ${p.hints?`<div class="hint-content" role="status">${l.hints[Math.min(p.hints,3)-1]}</div>`:''}</div>
           ${l.metacognition ? `<details class="desktop-note" id="optional-thinking" ${notesOpen ? 'open' : ''}><summary>לתעד את דרך העבודה (רשות)</summary>
             ${renderThinking(l,p,'plan')}${renderThinking(l,p,'monitor')}${renderThinking(l,p,'reflect')}
           </details>` : ''}
-          ${p.done?`<div class="insight"><span class="eyebrow">הרעיון שלוקחים הלאה</span><p>${l.insight}</p></div><details class="desktop-note"><summary>${icon('book')}לנסות גם ב־Power BI Desktop</summary><p>${l.desktop}</p></details><button class="primary-button next-button" data-action="${current===lessons.length-1?'summary':'next'}">${current===lessons.length-1?'לצפייה בדוח הלמידה':'ממשיכים למשימה הבאה'}</button>`:''}
+          ${p.done ? `<div class="insight da-callout"><strong>מה בדקנו?</strong><p>${l.insight}</p></div>
+            <button class="primary-button next-button" data-action="${nextPractice() === undefined ? 'summary' : 'next'}">${nextPractice() === undefined ? 'לדוח המעבדה' : 'למשימת היישום הבאה'}</button>` : ''}
         </section>
         <section class="lab-container" id="lab" tabindex="-1" aria-label="מעבדת הנתונים">
-          <div class="lab-caption"><span>${icon('chart')}המעבדה שלכם</span><span class="caption-light">אותם נתונים. כל התצוגות.</span></div>
+          <div class="lab-caption"><span>סביבת העבודה</span></div>
           <div class="simulation" dir="ltr">${renderLab()}</div>
           <a class="mobile-back-mission" href="#mission">חזרה למשימה ולבדיקת הביצוע</a><div class="lab-footnote">${icon('info')}<p>${state.dataset==='portal'?'נתוני אמת מתוך קובץ הקורס: לכידות בשנת 2025, המינים DM ו־PB, עם מזהה חיה וזוויג ידועים. המדגם אינו מייצג את כל המחקר.':'נתוני אמת מתוך תמונת קובץ הקורס של CDC: שאלה Q047, שלוש מדינות, שתי שנים ושלוש קבוצות. אלו אומדנים באחוזים, לא נתוני משיבים בודדים.'}</p></div>
-          <div class="thinking-note"><span class="small-symbol">?</span><div><strong>רגע לפני שמסיקים מסקנה</strong><p>${state.dataset==='portal'?'האם המספר מתאר אירועים, חיות שונות או מינים?':'על איזו מדינה, שנה וקבוצת אוכלוסייה התוצאה מדברת?'}</p></div></div>
+
         </section>
       </div>
       <footer class="page-footer"><span>הדמיה לימודית ממוקדת בהשראת Power BI | אינה מחוברת לתוכנת Desktop</span><button data-action="sources">מקורות וגבולות ההדמיה</button></footer>
@@ -125,17 +136,12 @@ function recordWorkspaceChange(){
  const t=thinking(p);t.workspaceChanges++;p.pendingCompletion=null;
 }
 function finishCompletion(p,snapshot){p.done=true;p.completion||=snapshot;p.pendingCompletion=null;}
-function renderFeedback(l,p){
-  if(!p.attempts.length)return '';
-  const last=p.attempts.at(-1),correct=last===l.correct;
-  return `<div class="quiz-feedback ${correct?'success':'retry'}" role="status"><strong>${correct?'הכיוון נכון. עכשיו נבצע את הפעולה.':'ננסה שוב: מה הפעולה הזו מודדת?'}</strong><p>${l.rationales[last]}</p></div>${correct?`<details class="all-rationales"><summary>למה האפשרויות האחרות לא מתאימות?</summary>${l.options.map((a,i)=>`<p><strong>${String.fromCharCode(65+i)} | ${esc(a)}</strong><br>${l.rationales[i]}</p>`).join('')}</details>`:''}`;
-}
 function renderLab(){
   const rows=state.view==='table'?data[state.dataset]:filterRows(data[state.dataset],state.filters), portal=state.dataset==='portal';
   return `<div class="sim-title"><span class="pbi-mark"><i></i><i></i><i></i></span><strong>${portal?'Portal field study':'BRFSS survey lab'}</strong><span class="sim-file">Learning workspace</span></div>
   <div class="ribbon"><span class="ribbon-tab">Home</span><button data-action="reset-filters" title="Clear all filters">${icon('reset')}Clear filters</button><button data-action="data-table">${icon('table')}Show data</button><button data-action="export-csv">${icon('download')}Practice CSV</button></div>
   <div class="sim-layout"><nav class="view-rail" aria-label="Workspace views">${[['report','chart','Report'],['table','table','Table'],['model','model','Model']].map(([view,i,label])=>`<button class="${state.view===view?'active':''}" data-view="${view}" aria-label="${label}" title="${label}" aria-pressed="${state.view===view}">${icon(i)}<span>${label}</span></button>`).join('')}</nav>
-  <div class="sim-main"><div class="sim-context"><span><b>${portal?'Portal':'BRFSS'}</b> <span class="slash">/</span> ${state.view==='report'?'Report canvas':state.view==='table'?'Table view':'Data model'}</span><span>${rows.length} ${state.view==='table'?'source rows':'filtered rows'}</span></div>
+  <div class="sim-main"><div class="sim-context"><span><b>${portal?'Portal':'BRFSS'}</b> <span class="slash">/</span> ${state.view==='report'?'Report canvas':state.view==='table'?'Table view':'Data model'}</span>${state.view === 'table' ? `<span>${rows.length} source rows</span>` : ''}</div>
   ${state.view==='report'?renderFilters():''}
   ${state.view==='report'?renderReport(rows):state.view==='table'?renderTable(rows):renderModel()}
   <div class="sim-status"><span class="status-dot"></span>All results calculated from source rows<span class="status-right">${portal?'Snapshot | 2025':'Q047 | Percent | Adults'}</span></div></div>
@@ -160,13 +166,12 @@ function renderReport(rows){
  <div class="chart-card"><div class="chart-heading"><strong>${metricName()}${state.dimension?' by '+state.dimension:''}</strong><span>${state.chart==='column'?'Column chart':'Table visual'}</span></div>${!state.valueField||!state.dimension?'<div class="chart-empty" dir="rtl"><strong>בוחרים שדות לפני שמפרשים מספר</strong><p>בחרו שדה לציר ושדה לסיכום בחלונית Build visual.</p></div>':state.chart==='column'?renderChart(groups):`<div class="mini-table"><table><thead><tr><th>${state.dimension}</th><th>${metricName()}</th></tr></thead><tbody>${groups.map(g=>`<tr><td>${esc(g.label)}</td><td>${number(g.value)}${isPercent()&&g.value!==null?'%':''}</td></tr>`).join('')}</tbody><tfoot><tr><th>Total</th><td>${number(val)}${isPercent()&&val!==null?'%':''}</td></tr></tfoot></table></div>`}<div class="chart-axis-caption">${state.dimension}<span>${isPercent()?'Percent (source scale: 0 עד 100)':''}</span></div></div>
  ${missing.length?`<div class="data-warning" dir="rtl"><strong>נתון חסר במקור: ${missing.map(g=>esc(g.label)).join(', ')}</strong><p>חסר אינו אפס. ${state.dataset==='brfss'?'הערת המקור: המידע אינו זמין בגלל מדגם לא מספיק או אי־דיווח. ההערה אינה מכריעה איזו סיבה חלה כאן.':'אין ערך מספרי בשדה שנבחר.'}</p></div>`:''}
  ${distinct&&subtotal!==null&&val!==null&&subtotal!==val?`<div class="data-warning" dir="rtl">סכום הספירות בקבוצות הוא ${subtotal}, אבל הספירה בכלל הרשומות המסוננות היא ${val}. אותו מזהה מופיע ביותר מקבוצה אחת; הסך הכול מחושב מחדש, ולא מחבר את העמודות.</div>`:''}
- <div class="context-card"><div><span class="context-label">SOURCE ROWS</span><strong>${rows.length} <small>after report filters</small></strong></div></div>
  ${!portal?'<p class="survey-caution" dir="rtl">data_value כבר מכיל אחוז בסולם 0 עד 100. אין לבחור בתוכנה עיצוב Percentage בלי להתאים את הסולם. השוואה כאן אינה בדיקת מובהקות.</p>':''}
  </div><aside class="build-pane"><div class="pane-title">Build visual</div><span class="pane-label">Visual type</span><div class="chart-options">${['column','table'].map(t=>`<button data-chart="${t}" class="${state.chart===t?'selected':''}" aria-label="${t==='column'?'Column chart':'Table visual'}" aria-pressed="${state.chart===t}">${icon(t==='column'?'chart':'table')}<span>${t==='column'?'Column':'Table'}</span></button>`).join('')}</div>
  <label class="well-label" for="dimension">${state.chart==='column'?'X-axis':'Columns (group)'}</label><div class="select-wrap"><select id="dimension" aria-label="${state.chart==='column'?'X-axis':'Columns (group)'}"><option value="">Choose field</option>${(portal?['species','sex','plot']:['state','year','population']).map(f=>`<option value="${f}" ${f===state.dimension?'selected':''}>${f}</option>`).join('')}</select></div>
  <label class="well-label" for="value-field">${state.chart==='column'?'Y-axis':'Columns (summarized field)'}</label><div class="select-wrap"><select id="value-field" aria-label="${state.chart==='column'?'Y-axis':'Columns (summarized field)'}"><option value="">Choose field</option>${(portal?['recordID','id','wgt']:['data_value','sample_size','question']).map(f=>`<option value="${f}" ${f===state.valueField?'selected':''}>${f}</option>`).join('')}</select></div>
  <label class="well-label" for="aggregation">Summarization</label><div class="select-wrap"><select id="aggregation" aria-label="Summarization" ${!state.valueField?'disabled':''}>${Object.entries(OPERATIONS).filter(([op])=>!['id','question'].includes(state.valueField)||['count','distinct'].includes(op)).map(([op,label])=>`<option value="${op}" ${op===state.operation?'selected':''}>${label}</option>`).join('')}</select></div>
- <div class="metric-meaning" dir="rtl">${metricMeaning()}</div><div class="pane-title data-pane-title">Data</div><div class="field-list">${Object.keys(fields[state.dataset]).map(f=>`<button data-field="${f}" class="field-row" title="${esc(fields[state.dataset][f])}"><span>${fieldIcon(f)}</span>${f}</button>`).join('')}</div>${selectedField&&fields[state.dataset][selectedField]?`<div class="field-note" dir="rtl"><bdi>${selectedField}</bdi><p>${fields[state.dataset][selectedField]}</p></div>`:''}
+ <div class="pane-title data-pane-title">Data</div><div class="field-list">${Object.keys(fields[state.dataset]).map(f=>`<button data-field="${f}" class="field-row" title="${esc(fields[state.dataset][f])}"><span>${fieldIcon(f)}</span>${f}</button>`).join('')}</div>${selectedField&&fields[state.dataset][selectedField]?`<div class="field-note" dir="rtl"><bdi>${selectedField}</bdi><p>${fields[state.dataset][selectedField]}</p></div>`:''}
  </aside></div>`;
 }
 function renderChart(groups){
@@ -176,7 +181,7 @@ function renderChart(groups){
   const max=isPercent()?100:Math.max(4,Math.ceil(rawMax/scale)*scale);
   const width=520,height=255,left=45,right=16,top=32,bottom=42,plotW=width-left-right,plotH=height-top-bottom,slot=plotW/groups.length,barW=Math.min(86,slot*.54);
   const label=groups.map(g=>`${g.label}: ${g.value===null?'No data':number(g.value)}${isPercent()&&g.value!==null?'%':''}`).join(', ');
-  return `<svg class="bar-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(metricName()+' by '+state.dimension+'. '+label)}"><title>${esc(label)}</title>${[...new Set([0,.25,.5,.75,1].map(t=>isPercent()?max*t:Math.round(max*t)))].map(tick=>{const y=top+plotH*(1-tick/max);return `<line x1="${left}" y1="${y}" x2="${width-right}" y2="${y}" stroke="#e7eeef" stroke-dasharray="3 4"/><text x="${left-9}" y="${y+4}" text-anchor="end" class="axis-text">${number(tick)}</text>`}).join('')}${groups.map((g,i)=>{const h=(g.value??0)/max*plotH,x=left+i*slot+(slot-barW)/2,y=top+plotH-h;if(g.value===null)return `<g><text x="${x+barW/2}" y="${top+plotH-12}" text-anchor="middle" class="axis-text">No data</text><text x="${x+barW/2}" y="${height-15}" text-anchor="middle" class="axis-text">${esc(g.label)}</text></g>`;return `<g><rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="5" fill="${i%2?'#75baae':'#207e71'}"/><text x="${x+barW/2}" y="${y-9}" text-anchor="middle" class="bar-value">${g.value===null?'No data':number(g.value)}${isPercent()&&g.value!==null?'%':''}</text><text x="${x+barW/2}" y="${height-15}" text-anchor="middle" class="axis-text">${esc(g.label)}</text></g>`}).join('')}</svg>`;
+  return `<svg class="bar-chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(metricName()+' by '+state.dimension+'. '+label)}"><title>${esc(label)}</title>${[...new Set([0,.25,.5,.75,1].map(t=>isPercent()?max*t:Math.round(max*t)))].map(tick=>{const y=top+plotH*(1-tick/max);return `<line x1="${left}" y1="${y}" x2="${width-right}" y2="${y}" stroke="var(--border)" stroke-dasharray="3 4"/><text x="${left-9}" y="${y+4}" text-anchor="end" class="axis-text">${number(tick)}</text>`}).join('')}${groups.map((g,i)=>{const h=(g.value??0)/max*plotH,x=left+i*slot+(slot-barW)/2,y=top+plotH-h;if(g.value===null)return `<g><text x="${x+barW/2}" y="${top+plotH-12}" text-anchor="middle" class="axis-text">No data</text><text x="${x+barW/2}" y="${height-15}" text-anchor="middle" class="axis-text">${esc(g.label)}</text></g>`;return `<g><rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="5" fill="var(--brand-blue)" stroke="var(--blue-text)"/><text x="${x+barW/2}" y="${y-9}" text-anchor="middle" class="bar-value">${g.value===null?'No data':number(g.value)}${isPercent()&&g.value!==null?'%':''}</text><text x="${x+barW/2}" y="${height-15}" text-anchor="middle" class="axis-text">${esc(g.label)}</text></g>`}).join('')}</svg>`;
 }
 function renderTable(rows){
   const portal=state.dataset==='portal',columns=portal?['recordID','date','species','sex','plot','id']:['year','state','population','question','data_value','sample_size','footnote'];
@@ -193,7 +198,6 @@ function renderModel(){
 
 function bind(){
   document.querySelectorAll('[data-lesson]').forEach(b=>b.onclick=()=>openLesson(Number(b.dataset.lesson)));
-  document.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{const p=progress();p.attempts.push(Number(b.dataset.answer));actionError='';render();});
   document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{state.view=b.dataset.view;recordWorkspaceChange();pagination=0;actionError='';render();});
   document.querySelectorAll('[data-remove-slicer]').forEach(b=>b.onclick=()=>{state.slicerFields=state.slicerFields.filter(f=>f!==b.dataset.removeSlicer);delete state.filters[b.dataset.removeSlicer];recordWorkspaceChange();actionError='';render();});
   document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{const field=b.dataset.filter,v=b.dataset.value,a=state.filters[field]||[];state.filters[field]=a.includes(v)?a.filter(x=>x!==v):[...a,v];state.selectedId=null;recordWorkspaceChange();pagination=0;actionError='';render();});
@@ -223,7 +227,10 @@ function bind(){
 }
 function openLesson(i){
   if(i<0||i>=lessons.length)return;
-  save();if ($('#optional-thinking')) $('#optional-thinking').open = false;current=i;state=normalizeState(storeData.workspaces[i]||freshState(lessons[i].dataset));selectedField='';pagination=0;actionError='';render();$('#mission').focus({preventScroll:true});
+  const url = new URL(location.href);
+  url.searchParams.set('mission', lessons[i].id);
+  history.replaceState(null, '', url);
+  save();if ($('#optional-thinking')) $('#optional-thinking').open = false;current=i;state=normalizeState(storeData.workspaces[i]||freshState(lessons[i].dataset, lessons[i].task));selectedField='';pagination=0;actionError='';render();$('#mission').focus({preventScroll:true});
 }
 function action(name){
   if(name==='add-slicer'){const f=$('#slicer-field').value;if(!state.slicerFields.includes(f))state.slicerFields.push(f);recordWorkspaceChange();actionError='';render();}
@@ -233,17 +240,17 @@ function action(name){
   if(name==='clear-id'){state.selectedId=null;recordWorkspaceChange();pagination=0;render();}
   if(name==='hint'){const p=progress();if(p.hints<3)p.hints++;render();}
   if(name==='validate'){
-    const p=progress(),l=lessons[current];if(!p.attempts.includes(l.correct))return;
+    const p=progress(),l=lessons[current];
     
     const result=validateAction(l.task,state,data);
     if(result.ok){
       const snapshot={at:new Date().toISOString(),hints:p.hints,helpFeedback:p.helpFeedback||0,desktopHelp:p.desktopHelp||0,assistanceTracked:!p.historicalAssistanceUnknown,revision:2,actionFailures:p.actionFailures,workspace:structuredClone(state),thinkingWorkspaceKey:workspaceKey(state),thinkingAtValidation:p.thinking?structuredClone(p.thinking):null};
       finishCompletion(p,snapshot);
-      actionError='';render();if(p.pendingCompletion)$('#thinking-reflect')?.focus({preventScroll:false});toast(p.pendingCompletion?'הביצוע מתאים. תעדו לקח קצר מהתיקון.':'הביצוע מתאים לשאלה. ממשיכים להבנה.');
+      actionError='';render();if(p.pendingCompletion)$('#thinking-reflect')?.focus({preventScroll:false});toast('הביצוע מתאים לשאלה.');
     }
     else {p.actionFailures++;p.helpFeedback=(p.helpFeedback||0)+1;actionError=result.message;render();}
   }
-  if(name==='next')openLesson(current+1);
+  if(name==='next' && nextPractice() !== undefined) openLesson(nextPractice());
   if(name==='summary')showSummary();
   if(name==='sources')showSources();
   if(name==='export-csv'){
@@ -256,19 +263,28 @@ function download(blob,filename){const url=URL.createObjectURL(blob),a=document.
 function modal(content,wide=false){const d=$('#info-dialog');d.className=wide?'wide-dialog':'';d.innerHTML=`<button class="close-dialog" aria-label="סגירת החלון">${icon('close')}</button>${content}`;d.querySelector('.close-dialog').onclick=()=>d.close();if(!d.open)d.showModal();}
 function showSources(){
  modal(`<span class="eyebrow">על המעבדה</span><h2>נתונים אמיתיים. מרחב ניסוי ממוקד.</h2><p>מעבדת למידה לתלמידי מידע ונתונים: מזהים את משמעות השורה, בוחרים מדד, מסננים ובודקים את המסקנה. סביבת העבודה באנגלית ובכיוון LTR, ושכבת ההוראה בעברית.</p><h3>מקורות הנתונים</h3><div class="source-block"><strong>Portal | נתוני לכידות מכרסמים</strong><p>197 רשומות מקובץ הקורס, 2025; מינים DM ו־PB; מזהה חיה לא ריק וזוויג M או F. שדות הועתקו ללא שינוי ערכים; התאריך הורכב מיום, חודש ושנה. התוצאות מתייחסות למדגם המצומצם בלבד.</p><a href="${sources.portal.source}" target="_blank" rel="noopener">למאגר הקורס ב־GitHub</a><small dir="ltr">Source commit: ${sources.portal.snapshot}</small></div><div class="source-block"><strong>CDC | BRFSS</strong><p>18 שורות מתוך תמונת קובץ הקורס (60,060 שורות פעילות גופנית): Q047, מדינות CA / TX / FL, שנים 2021 ו־2023, קבוצות Total / Female / Male. אלו אומדני סקר משוקללים, לא תשובות פרטניות. המדגם נטען מקובץ קיים ואינו מתעדכן בזמן אמת.</p><a href="${sources.brfss.source}" target="_blank" rel="noopener">למקור הנתונים ב־CDC</a></div><h3>מה ההדמיה תומכת בו?</h3><p>בחירת שדה ופעולת סיכום (Count, Count (Distinct), Sum, Average, Minimum, Maximum), הוספת Slicers, חיתוך בין שדות ואיחוד ערכים בתוך שדה, עמודות, טבלאות ומילון נתונים. זהו תרגול של חלק מהפעולות בלבד; הוספת Slicer בהדמיה מקוצרת בהשוואה לתוכנה. החישובים משתמשים באותם נתוני מקור. Count ו־Count (Distinct) נבדלים גם בטיפול בריקים; אין להסיר ריקים אוטומטית כדי לגרום להם להסכים.</p><p>אין כאן חיבור ל־Power BI Desktop, עורך Power Query, מנוע DAX, עריכת קשרים או הסקה סטטיסטית. התרגול מכין לחשיבה וליישום בתוכנה.</p><h3>ההתקדמות שלכם</h3><p>${storageOK?'נשמרת בדפדפן ובמכשיר הנוכחיים בלבד. אין העברת ציונים למורה ואין סנכרון בין מכשירים. אפשר לייצא דוח JSON בסיום או בכל שלב.':'שמירה בדפדפן אינה זמינה כרגע. ייצאו דוח למידה לפני סגירת הדף.'}</p><button class="danger-link" id="reset-progress">איפוס ההתקדמות במכשיר הזה</button>`);
- $('#reset-progress').onclick=()=>{modal('<h2>להתחיל מחדש?</h2><p>האיפוס מסיר את התשובות, הרמזים וההתקדמות ששמורים בדפדפן הזה. אפשר לייצא דוח לפני האיפוס.</p><div class="dialog-actions"><button class="outline-button" id="cancel-reset">ביטול</button><button class="primary-button" id="confirm-reset">איפוס והתחלה מחדש</button></div>');$('#cancel-reset').onclick=()=>$('#info-dialog').close();$('#confirm-reset').onclick=()=>{storeData={version:1,current:0,progress:[],workspaces:{}};current=0;state=freshState('portal');selectedField='';actionError='';pagination=0;save();$('#info-dialog').close();render();};};
+ $('#reset-progress').onclick=()=>{modal('<h2>להתחיל מחדש?</h2><p>האיפוס מסיר את התשובות, הרמזים וההתקדמות ששמורים בדפדפן הזה. אפשר לייצא דוח לפני האיפוס.</p><div class="dialog-actions"><button class="outline-button" id="cancel-reset">ביטול</button><button class="primary-button" id="confirm-reset">איפוס והתחלה מחדש</button></div>');$('#cancel-reset').onclick=()=>$('#info-dialog').close();$('#confirm-reset').onclick=()=>{storeData={version:1,current:0,progress:[],workspaces:{}};current=practiceIndices()[0];state=freshState(lessons[current].dataset, lessons[current].task);selectedField='';actionError='';pagination=0;$('#info-dialog').close();openLesson(current);};};
 }
 function reportObject(){return {app:'לפני הקליק',version:1,exportedAt:new Date().toISOString(),sourceSnapshots:sources,lessons:lessons.map((l,i)=>{const p=progress(i);return {id:l.id,title:l.title,competency:l.competency,completed:p.done,thinkingStatus:thinkingStatus(l,p),thinking:p.thinking||null,thinkingNotAutomaticallyScored:true,pendingTechnicalValidation:p.pendingCompletion||null,firstAttemptCorrect:p.attempts.length?p.attempts[0]===l.correct:null,attempts:p.attempts.map(a=>({option:l.options[a],correct:a===l.correct})),hintCount:p.hints,helpFeedbackCount:p.helpFeedback??(p.completion?.assistanceTracked?0:null),desktopGuidanceOpenings:p.desktopHelp??null,previousCompletions:p.previousCompletions||[],desktopPracticeSelfReported:!!p.desktopPractice,actionFailures:p.actionFailures,correctedMisconception:p.attempts.length>1&&p.attempts[0]!==l.correct&&p.attempts.includes(l.correct),completion:p.completion||null,workspace:storeData.workspaces[i]||null};})};}
 function renderThinkingReport(){
  return `<section class="thinking-report"><h3>דרך העבודה שתיעדתי</h3><p>זהו תיעוד עצמי של תכנון, בדיקה ותיקון, ולא ציון למטה־קוגניציה או הוכחה לביצוע ב־Desktop.</p>${lessons.map((l,i)=>{if(!l.metacognition)return '';const p=progress(i),t=p.thinking;return `<article><h4>${esc(l.label)}</h4><p>${thinkingStatus(l,p)}</p>${[['plan','התכנית הראשונה'],['monitor','איך בדקתי'],['reflect','הלקח מהתיקון']].map(([phase,label])=>{const r=phase==='plan'?t?.plan?.[0]:t?.[phase]?.at(-1);return `<p><strong>${label}:</strong> ${r?esc(r.text):phase==='reflect'&&p.done&&!correctedWork(l,p)?'לא נדרש: לא תועד תיקון במשימה זו':'טרם תועד'}</p>`;}).join('')}${t?.plan?.length>1?`<p><strong>התכנית המעודכנת:</strong> ${esc(t.plan.at(-1).text)}</p>`:''}</article>`;}).join('')}</section>`;
 }
-function showSummary(){
-  const attempts=lessons.filter((_,i)=>progress(i).attempts.length),correct=attempts.filter(l=>progress(lessons.indexOf(l)).attempts[0]===l.correct).length;
-  const done=storeData.progress.filter(p=>p?.done).length;
-  const hints=storeData.progress.reduce((a,p)=>a+(p?.hints||0)+(p?.helpFeedback||0)+(p?.desktopHelp||0),0);
-  modal(`<span class="eyebrow">התהליך שלכם, כפי שהוא</span><h2>${done===lessons.length?'סיימתם את המסלול. ההרגלים ממשיכים.':'כל משימה מוסיפה עוד הרגל.'}</h2><p>אפשר לחזור למשימות ולהתנסות שוב. רמזים ומשוב זמינים לאורך התרגול.</p><div class="summary-stats"><div><strong>${done}/${lessons.length}</strong><span>משימות הושלמו</span></div><div><strong>${attempts.length?correct+'/'+attempts.length:'(Blank)'}</strong><span>ניבוי נכון בניסיון ראשון</span></div><div><strong>${hints}</strong><span>פתיחות עזרה ומשוב מכוון</span></div></div><div class="summary-table-wrap"><table class="summary-table"><thead><tr><th>מיומנות</th><th>ניסיון ראשון</th><th>רמזים</th><th>הכוונה במשוב</th><th>ביצוע</th></tr></thead><tbody>${lessons.map((l,i)=>{const p=progress(i);return `<tr><td>${l.label}</td><td>${p.attempts.length?(p.attempts[0]===l.correct?'נכון':p.attempts.includes(l.correct)?'תוקן':'לתרגול'):'טרם נענה'}</td><td>${p.hints}</td><td>${p.helpFeedback??(p.completion?.assistanceTracked?0:'לא תועד בעבר')}${p.desktopHelp?' + '+p.desktopHelp+' עזרי Desktop':''}</td><td>${p.done?'הושלם':'טרם הושלם'}</td></tr>`}).join('')}</tbody></table></div><p class="summary-advice">${done===lessons.length?'הצעד הבא: חזרו ל־Power BI Desktop, בחרו אוכלוסייה חדשה ונסחו שאלה משלכם. שמרו צילום מסך עם הסינונים, המדד והפרשנות.':'המשיכו מהמשימה הפתוחה במסלול. אפשר לחזור למשימות שהושלמו כדי לנסות סינונים ומדדים אחרים.'}</p>${renderThinkingReport()}<div class="dialog-actions"><button class="primary-button" id="download-report">${icon('download')}ייצוא דוח JSON</button><button class="outline-button" id="print-report">הדפסת הדוח</button></div><p class="small-note">הצלחה בהדמיה אינה מאמתת ביצוע ב־Desktop; הסימון על התנסות בתוכנה הוא דיווח עצמי. הדוח ללא שם תלמיד. ההתקדמות נשמרת בדפדפן הנוכחי בלבד.</p>`,true);
-  $('#download-report').onclick=()=>download(new Blob([JSON.stringify(reportObject(),null,2)],{type:'application/json'}),'before-the-click-learning-report.json');
-  $('#print-report').onclick=()=>window.print();
+function showSummary() {
+  const done = completedCount();
+  const indices = practiceIndices();
+  const archived = lessons.filter((lesson, i) => !indices.includes(i) && (progress(i).done || progress(i).attempts.length));
+  modal(`<div class="da-doc__head"><h2>דוח המעבדה</h2></div>
+    <div class="da-kpis"><div class="da-kpi"><div class="da-kpi__value"><bdi>${done}/${indices.length}</bdi></div><div class="da-kpi__label">משימות יישום שהושלמו</div></div></div>
+    <div class="summary-table-wrap"><table class="da-table summary-table"><thead><tr><th scope="col">משימה</th><th scope="col">מצב</th></tr></thead><tbody>${indices.map(i =>
+      `<tr><td>${esc(lessons[i].label)}</td><td><span class="da-chip ${progress(i).done ? 'da-chip--up' : 'da-chip--attention'}">${progress(i).done ? '▲ הושלם' : '● לתרגול'}</span></td></tr>`).join('')}</tbody></table></div>
+    ${archived.length ? `<details><summary>תרגולים קודמים</summary><ul>${archived.map(lesson =>
+      `<li><a href="?lab=1&amp;mission=${lesson.id}">${esc(lesson.label)}</a></li>`).join('')}</ul></details>` : ''}
+    ${renderThinkingReport()}
+    <div class="dialog-actions"><button class="primary-button" id="print-report">הדפסת דוח</button><button class="outline-button" id="download-report">ייצוא JSON</button></div>
+    <p class="small-note">הדוח מתעד את העבודה במעבדה. ההתנסות ב־Power BI Desktop היא שלב נפרד.</p>`, true);
+  $('#download-report').onclick = () => download(new Blob([JSON.stringify(reportObject(), null, 2)], {type:'application/json'}), 'before-the-click-learning-report.json');
+  $('#print-report').onclick = () => window.print();
 }
+
 boot();
 

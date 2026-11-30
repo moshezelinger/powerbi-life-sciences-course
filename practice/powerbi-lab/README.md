@@ -8,7 +8,7 @@ The guided route uses `course-content.js` for application mission IDs, lesson re
 
 ## Extended workspace
 
-Six workspace missions teach row grain, unique counts, intersecting filters, chart construction and transfer from ecological events to population survey estimates. Every displayed value and hands-on check uses the same source rows.
+The workspace presents three distinct tasks: build a comparison with distinct counts, apply intersecting report filters to a prepared metric, and independently isolate and interpret a survey estimate. The guided route introduces the concepts, and the workspace checks the result of building or filtering. Legacy task links and saved work remain readable. Every displayed value and hands-on check uses the same source rows.
 
 ## Run and verify
 
@@ -56,4 +56,4 @@ Texts are locally autosaved; explicitly saved plans preserve their first version
 
 The learning report displays the first and latest plan, the latest check and the correction reflection, separately from first-attempt accuracy and hint usage. JSON retains all saved versions, timestamps and workspace snapshots. A recorded process is not a metacognition score, proof of learning gains or verification of Desktop performance. Existing completions, storage keys, task IDs and scoring records are preserved; older work without this evidence is marked unrecorded.
 
-The guided experience consumes the shared `design-system/components/bundle.css` with light-theme variables from `design-system/tokens.json`. The report uses BrandBar, KpiCard, Bars, StatusChip and Callout patterns with text labels, keyboard focus and print rules.
+Both the guided experience and extended workspace consume the shared `design-system/components/bundle.css` with light-theme variables from `design-system/tokens.json`. The report uses BrandBar, KpiCard, Bars, StatusChip and Callout patterns with text labels, keyboard focus and print rules.

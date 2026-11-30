@@ -2,18 +2,13 @@
 
 The core learning cycle is prediction, experimentation, feedback, conceptual explanation and transfer. Mechanical UI steps are not preceded by long explanations. Optional progressive hints support action, while the concept and a bridge to Desktop appear after successful completion.
 
-The first unit has six missions:
+The guided route introduces the core operations through short decisions. The workspace checks three different observable skills:
 
-1. Detect repeated animal identity across capture events.
-2. Choose distinct animal counts instead of event counts.
-3. Intersect species and sex filters and observe the changed context.
-4. Match category axis, metric and chart type to an analytical question.
-5. Re-evaluate row grain when switching to already aggregated survey data.
-6. Independently define state, year and population, then read and interpret a single survey estimate.
+1. Build a chart that compares distinct animal counts by species.
+2. Filter an existing record count by both species and sex.
+3. Independently isolate and read a single survey estimate.
 
-Each question offers four alternatives, with a concept-specific rationale for every alternative. A wrong answer can be corrected immediately. The practical workspace remains available for exploration even before the prediction is answered. Completion requires both the correct conceptual answer and observable workspace behavior.
-
-Prerequisite completion unlocks the next mission. Completed work remains available for further exploration; completion records preserve the original validated state. The final report distinguishes first-attempt correctness, corrected misconceptions, opened hints, practical validation failures and practical completion without opened hints. None of these alone establishes mastery.
+The workspace validates the report configuration or entered result directly. It offers hints and optional process notes; the independent knowledge quiz has its own score. Previous workspace actions and answers remain in the learning record.
 
 The simulation reduces scaffolding in the final task. Authentic Desktop transfer is suggested but not claimed to be observed or graded by the website. The numerical final response is derived from the same BRFSS subset as the workspace.
 
@@ -22,7 +17,7 @@ Revision 2 reframes the module around Power BI operations: assigning fields, sel
 
 ## Planning, monitoring and evaluating the method
 
-At three meaningful decisions, students state how they will act and how they will know the result fits the question. Earlier stops offer sentence stems; the independent task asks for an approach and evidence with less scaffolding. Detailed click instructions are disclosed after the plan is saved, while the workspace stays available for exploration.
+Optional process notes allow students to state how they will act and how they will know the result fits the question. Sentence stems support the earlier prompts; the independent task asks for an approach and evidence with less scaffolding.
 
 After practical experimentation, the learner records the check they performed. Configuration changes invalidate the relevance of the prior check and require an update, without changing the original record. After correcting a conceptual or practical error, the learner states what they changed and what they will check next time. This closes a correction cycle rather than assigning a prose grade.
 

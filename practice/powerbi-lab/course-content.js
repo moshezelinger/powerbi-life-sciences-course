@@ -7,7 +7,7 @@ export const missions = [
     id: 'read-a-row', lesson: 1, title: 'מה בדיוק סופרים?', skill: 'להבחין בין רשומה, פרט ומזהה',
     source: 'דוגמת תרגול בת שלוש שורות, לפי המבנה של Portal בשיעור 1.',
     desktop: 'אחרי הטעינה פתחו Table view כדי לקרוא את השדות. בדוח הוסיפו Card, העבירו אליו את recordID והשוו בין Sum ל־Count. בדקו מה מתעדות שורות שבהן species ריקה.',
-    lab: 'grain',
+    lab: 'visual',
     steps: [
       {
         title: 'אותו פרט חזר למלכודת',
@@ -104,6 +104,7 @@ export const missions = [
   },
   {
     id: 'missing-evidence', lesson: 5, title: 'בודקים אומדנים חסרים', skill: 'להכין שאילתה לשאלה ולבדוק הערת מקור',
+    lab: 'transfer',
     source: 'רצף העבודה מבוסס על שיעור 5. דוגמת החסר מגיעה מתת־המדגם הסגור של BRFSS במעבדה.',
     desktop: 'לחיפוש חסרים פתחו שאילתה חדשה מאותו מקור דרך New Source ושמרו את שאילתת ההשכלה. סננו דרך כותרות העמודות לשאלה, לשנה, לסוג הפילוח ולמקום. בדקו null ב־data_value וקראו data_value_footnote. הציגו את התוצאה בלשונית נפרדת.',
     steps: [

@@ -1,4 +1,4 @@
-import { courseUrl, missions } from './course-content.js?v=2';
+import { courseUrl, missions } from './course-content.js?v=3';
 import { quizVersion, quizRounds } from './knowledge-quiz.js?v=3';
 import { responseReady, gradeAttempt } from './quiz-model.js?v=3';
 import { summarize } from './engine.js';
@@ -120,7 +120,7 @@ function renderRoute(next) {
         ${completed(item) ? '<span class="guided-done">הושלם</span>' : ''}
       </button></li>`).join('')}
     </ol>
-    <p class="guided-links"><a href="?lab=1">מעבדת התנסות בשדות ובסלייסרים</a> · <a href="${courseUrl}">דוח הלמידה של הקורס</a></p>`;
+    <p class="guided-links"><a href="?lab=1">מעבדת יישום: גרף, סינון ואומדן</a> · <a href="${courseUrl}">דוח הלמידה של הקורס</a></p>`;
 }
 
 function renderMission() {
@@ -135,7 +135,7 @@ function renderMission() {
       <details><summary>איך מיישמים ב־Power BI Desktop?</summary>
         <p>${mission.desktop}</p><a href="${courseUrl}#l${mission.lesson}">שיעור ${mission.lesson} בדוח הלמידה</a>
       </details>
-      ${mission.lab ? `<p><a href="?lab=1&amp;mission=${mission.lab}">לנסות בסביבת ההתנסות</a></p>` : ''}
+      ${mission.lab ? `<p><a href="?lab=1&amp;mission=${mission.lab}">לתרגול מעשי במעבדה</a></p>` : ''}
       <div class="guided-actions">
         ${next ? `<button class="guided-primary" data-open="${next.id}">למשימה הבאה</button>` : '<button class="guided-primary" data-go="quiz">לחידון הידע</button>'}
         <button type="button" data-review>לתרגל שוב</button>
