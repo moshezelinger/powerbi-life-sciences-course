@@ -2,9 +2,9 @@
 
 A Hebrew learning module inspired by Power BI, built from the shared conversation at https://chatgpt.com/share/6b0d7c59-5cbc-83ed-a461-4e25fcf857b5.
 
-The default page is a guided route for course lessons 1–6. It presents one decision per card, with a hint and immediate feedback. Six missions grant ten local progress points each. Two six-question quiz versions report knowledge scores separately. Pairing works by dragging, clicking or keyboard. The optional workspace opens via `?lab=1` and retains the original workspace records under its existing storage key.
+The default page is a guided route for course lessons 1–6. It presents one decision per card, with a hint and immediate feedback. Six missions grant ten local progress points each. An independent general Power BI quiz has two nine-question versions, three items each for conceptual, procedural and epistemic knowledge. It opens directly via `?quiz=1`, uses its own versioned storage, and reports total and per-domain scores. Prior dataset-quiz records are retained in the original course storage. Pairing works by dragging, clicking or keyboard. The optional workspace opens via `?lab=1` and retains the original workspace records under its existing storage key.
 
-The guided route uses `course-content.js` for mission IDs, lesson references, examples and answer keys. Portal illustrations with invented rows are labeled as teaching examples. Course figures are taken from the student learning report, and the BRFSS missing-record example reads from the repository snapshot. Guided cards model selected effects of Power Query commands on small examples. Full Desktop workflows are linked at the end of each mission.
+The guided route uses `course-content.js` for application mission IDs, lesson references, examples and answer keys. General quiz content lives in `knowledge-quiz.js` and does not reference the course datasets. Portal illustrations with invented rows are labeled as teaching examples. Course figures are taken from the student learning report, and the BRFSS missing-record example reads from the repository snapshot. Guided cards model selected effects of Power Query commands on small examples. Full Desktop workflows are linked at the end of each mission.
 
 ## Extended workspace
 

@@ -20,7 +20,7 @@
     css.href = lab ? 'styles.css' : 'guided.css';
     document.head.append(css);
     document.body.classList.toggle('guided', !lab);
-    import(lab ? './app.js?v=3' : './guided.js?v=1').catch(error => {
+    import(lab ? './app.js?v=3' : './guided.js?v=2').catch(error => {
       document.querySelector('#app').textContent = 'המעבדה לא נטענה. נסו לרענן את הדף.';
       console.error(error);
     });

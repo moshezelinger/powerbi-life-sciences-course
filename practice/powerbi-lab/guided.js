@@ -1,4 +1,5 @@
-import { courseUrl, missions, quizRounds } from './course-content.js';
+import { courseUrl, missions } from './course-content.js?v=2';
+import { quizVersion, quizRounds } from './knowledge-quiz.js?v=2';
 import { summarize } from './engine.js';
 
 const root = document.querySelector('#app');
@@ -15,19 +16,30 @@ try {
   saved = null;
 }
 const progress = saved?.version === 1 ? saved : { version: 1, missions: {}, quizzes: [], activeQuiz: null };
-let page = 'route';
+const quizStorageKey = 'before-the-click-general-quiz-v2';
+let knowledge;
+try {
+  knowledge = JSON.parse(localStorage.getItem(quizStorageKey));
+} catch {
+  knowledge = null;
+}
+if (knowledge?.version !== quizVersion) {
+  knowledge = { version: quizVersion, results: [], active: null };
+}
+let page = new URLSearchParams(location.search).get('quiz') === '1' ? 'quiz' : 'route';
 let mission = missions.find(item => item.id === progress.current) ?? missions[0];
 let choice = null;
 let assignments = [];
 let selectedPiece = null;
 let feedback = null;
 let showHint = false;
-let quiz = progress.activeQuiz;
+let quiz = knowledge.active;
 let missingExample;
 
 function save() {
   try {
     localStorage.setItem(storageKey, JSON.stringify(progress));
+    localStorage.setItem(quizStorageKey, JSON.stringify(knowledge));
   } catch {
     storageAvailable = false;
   }
@@ -47,6 +59,10 @@ function resetInteraction() {
 
 function navigate(nextPage) {
   page = nextPage;
+  const url = new URL(location.href);
+  if (page === 'quiz') url.searchParams.set('quiz', '1');
+  else url.searchParams.delete('quiz');
+  history.replaceState(null, '', url);
   resetInteraction();
   render(true);
 }
@@ -71,12 +87,12 @@ function render(focus = false) {
     <header class="guided-header">
       <button class="guided-brand" type="button" data-go="route">לפני הקליק <small dir="ltr">Power BI</small></button>
       <nav aria-label="ניווט ראשי">
-        <button type="button" data-go="route" aria-current="${page !== 'quiz' ? 'page' : 'false'}">מסלול</button>
-        <button type="button" data-go="quiz" aria-current="${page === 'quiz' ? 'page' : 'false'}">חידון ידע</button>
+        <button type="button" data-go="route" aria-current="${page !== 'quiz' ? 'page' : 'false'}">התנסות</button>
+        <button type="button" data-go="quiz" aria-current="${page === 'quiz' ? 'page' : 'false'}">חידון Power BI</button>
       </nav>
     </header>
     <main class="guided-main" id="mission" tabindex="-1">
-      <p class="guided-progress"><strong>${done} מתוך ${missions.length} משימות</strong><span>${done * pointsPerMission} נקודות התקדמות</span></p>
+      ${page === 'quiz' ? '' : `<p class="guided-progress"><strong>${done} מתוך ${missions.length} משימות יישום</strong><span>${done * pointsPerMission} נקודות התקדמות</span></p>`}
       ${content}
       <footer>${storageAvailable ? 'ההתקדמות נשמרת בדפדפן הזה. התרגול אישי ואינו מיועד להגשה.' : 'השמירה בדפדפן אינה זמינה כרגע. ההתקדמות נשמרת עד סגירת הדף.'}</footer>
     </main>`;
@@ -238,11 +254,11 @@ function renderFeedback(item, isQuiz) {
 
 function renderQuiz() {
   if (!quiz) {
-    const last = progress.quizzes.at(-1);
+    const last = knowledge.results.at(-1);
     return `<section class="guided-card">
-      <h1 tabindex="-1">חידון ידע</h1>
-      <p>שש שאלות, אחת מכל שיעור. החידון בודק מה הפעולה עושה, איך מבצעים אותה ואיך יודעים שהתוצאה תומכת במסקנה.</p>
-      ${last ? `<p>ציון אחרון: <strong>${last.score}/6</strong></p>` : ''}
+      <h1 tabindex="-1">מבינים פעולות ב־Power BI</h1>
+      <p>חידון עצמאי על יסודות Power BI. בכל גרסה תשע שאלות קצרות על משמעות הפעולות, אופן ביצוען והראיות שמצדיקות בחירה ומסקנה. אפשר להתחיל כאן בכל שלב.</p>
+      ${last ? `<p>ציון אחרון: <strong>${last.score}/${last.total}</strong></p>` : ''}
       <div class="guided-actions">${quizRounds.map((_, i) =>
         `<button class="${i === 0 ? 'guided-primary' : ''}" data-round="${i}">גרסה ${i + 1}</button>`).join('')}</div>
     </section>`;
@@ -253,8 +269,12 @@ function renderQuiz() {
     const review = items.filter((_, index) => !quiz.answers[index]);
     return `<section class="guided-card">
       <h1 tabindex="-1">ציון החידון: ${score} מתוך ${items.length}</h1>
-      <p>${review.length ? 'כדאי לחזור על השיעורים הבאים:' : 'עניתם נכון על כל השאלות.'}</p>
-      ${review.length ? `<ul>${review.map(item => `<li>שיעור ${item.lesson} · ${item.kind}: ${missions[item.lesson - 1].title}</li>`).join('')}</ul>` : ''}
+      <ul>${['מושגי', 'פרוצדורלי', 'אפיסטמי'].map(kind => {
+        const indices = items.map((item, index) => item.kind === kind ? index : -1).filter(index => index >= 0);
+        return `<li>ידע ${kind}: ${indices.filter(index => quiz.answers[index]).length} מתוך ${indices.length}</li>`;
+      }).join('')}</ul>
+      <p>${review.length ? 'כדאי לחזור על הנושאים הבאים:' : 'עניתם נכון על כל השאלות.'}</p>
+      ${review.length ? `<ul>${review.map(item => `<li>${item.kind} · ${item.topic}</li>`).join('')}</ul>` : ''}
       <div class="guided-actions"><button class="guided-primary" data-round="${(quiz.round + 1) % quizRounds.length}">לגרסה השנייה</button><button data-go="route">למסלול</button></div>
     </section>`;
   }
@@ -309,8 +329,8 @@ function nextStep() {
     quiz.answers.push(feedback.correct);
     delete quiz.pending;
     if (quiz.answers.length === quizRounds[quiz.round].length) {
-      progress.quizzes.push({ round: quiz.round, score: quiz.answers.filter(Boolean).length });
-      progress.activeQuiz = null;
+      knowledge.results.push({ version: quizVersion, round: quiz.round, score: quiz.answers.filter(Boolean).length, total: quiz.answers.length, answers: [...quiz.answers] });
+      knowledge.active = null;
     }
   } else if (reviewIndex !== null) {
     reviewIndex = reviewIndex + 1 < mission.steps.length ? reviewIndex + 1 : null;
@@ -342,7 +362,7 @@ function bind() {
   });
   root.querySelectorAll('[data-round]').forEach(button => button.onclick = () => {
     quiz = { round: Number(button.dataset.round), answers: [] };
-    progress.activeQuiz = quiz;
+    knowledge.active = quiz;
     save();
     navigate('quiz');
   });
@@ -386,6 +406,9 @@ function bind() {
   });
 }
 
+if (page === 'quiz' && quiz?.pending) {
+  ({ feedback, choice, assignments } = quiz.pending);
+}
 render();
 fetch('data/brfss.json')
   .then(response => response.ok ? response.json() : [])
