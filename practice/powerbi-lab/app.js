@@ -1,5 +1,5 @@
 import {thinking, workspaceKey, saveThinking, thinkingGate, correctedWork, thinkingStatus} from './metacognition.js';
-import {filterRows, summarize, groupValues, estimateStatus, OPERATIONS, uniqueValues, validateAction} from './engine.js';
+import {filterRows, summarize, groupValues, estimateStatus, OPERATIONS, uniqueValues, validateAction} from './engine.js?v=3';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -35,7 +35,7 @@ const fieldIcon=f=>['recordID','id'].includes(f)?'#':['data_value','wgt','sample
 async function boot(){
   try {
     [lessons, data, sources] = await Promise.all([
-      fetchJSON('data/lessons.json'),
+      fetchJSON('data/lessons.json?v=3'),
       Promise.all([fetchJSON('data/portal.json'),fetchJSON('data/brfss.json')]).then(([portal,brfss])=>({portal,brfss})),
       fetchJSON('data/sources.json')
     ]);
