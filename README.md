@@ -25,8 +25,7 @@
 
 ## מאיפה מתחילים?
 
-- **מפת הפעולות ב-Power BI, חזרה והכנה לבחינה (לתלמידים, שיעורים 1 עד 6):** [מפת הפעולות](https://moshezelinger.github.io/powerbi-life-sciences-course/zoom/teacher-checklist.html). סימון עצמי לכל פעולה (ביד, לחזרה, חדש לי) ודרך חלופית, עיצוב והנגשה לבחינה, פעולות שעוד נלמד (כולל חיבור טבלאות), תכנית תרגול, וסיכום מפגש עם שאלות על כל התרגילים. הקישור הישן עם ?mode=student מוביל לאותו דף.
-- **מילון משותף (לשונית במפת הפעולות):** [Excel, SQL ו-Power BI](https://moshezelinger.github.io/powerbi-life-sciences-course/zoom/teacher-checklist.html#glossary). מה משותף לאקסל ומה מייחד את Power BI ולמה זה משנה מה עושים, ההבדל בין סוג הנתונים לעמודת ID, מילים שמשמעותן שונה ב-SQL וב-Power BI, טבלת מעבר SQL, Excel ו-Power BI, ומילון מונחים עם חיפוש.
+- **מפת הפעולות ב-Power BI (לתלמידים ולמורה, שיעורים 1 עד 6):** [מפת הפעולות](https://moshezelinger.github.io/powerbi-life-sciences-course/zoom/teacher-checklist.html). בדיקת התמצאות עצמית בפעולות בתוכנה, ולא תרגול למבחן: סימון לכל פעולה (ביד, לחזרה, חדש לי) ודרך חלופית, עיצוב והנגשה, פעולות שעוד נלמד (כולל חיבור טבלאות), [מילון משותף](https://moshezelinger.github.io/powerbi-life-sciences-course/zoom/teacher-checklist.html#glossary) לאקסל, ל-SQL ול-Power BI, המלצות להכנה, וסיכום מפגש עם שאלות על כל התרגילים. למורה הדף משמש גם למעקב אחרי מה שנלמד.
 
 - **לבניית קורס או לשיפור חומר קיים:** [השבלונה הכללית והסבר השימוש](course-building-template/README.md).
 - **להתנסות בדפדפן:** [דוח הלמידה לתלמיד](https://moshezelinger.github.io/powerbi-life-sciences-course/week1/student.html) ו[מסע ההכנה למורה](https://moshezelinger.github.io/powerbi-life-sciences-course/week1/teacher.html).

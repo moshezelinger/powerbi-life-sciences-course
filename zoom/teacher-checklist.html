@@ -121,7 +121,7 @@ textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--rule);b
 .xl-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:700px){.xl-grid{grid-template-columns:1fr}}
 .xl-card{border:1px solid var(--rule);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
 .xl-why{margin-top:auto;background:var(--yellow-soft);border-radius:8px;padding:6px 10px;font-size:.95rem}
-#p-glossary section{scroll-margin-top:90px}
+#p-glossary .card{scroll-margin-top:90px}
 @media print{.term.hide{display:block}}
 [hidden]{display:none!important}
 @media print{.tabs,.no-print,.status,.toast{display:none!important}section[hidden]{display:block!important}body{background:#fff}.card{box-shadow:none}}
@@ -132,7 +132,7 @@ textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--rule);b
 <header>
   <div class="eyebrow">לתלמידי יב, מגמת מידע ונתונים, Power BI Desktop | <a href="#glossary">המילון המשותף</a></div>
   <h1>מפת הפעולות ב-Power BI</h1>
-  <p><b>בדיקת התמצאות שעושים לבד:</b> האם אני מכיר/ה את הפעולות הבסיסיות בתוכנה ואת הסדר שבו משתמשים בהן? לכל פעולה בוחרים אחת משלוש אפשרויות, ומי שניסה גם דרך אחרת להגיע לאותה תוצאה מסמן "ניסיתי דרך חלופית". הסימונים נשמרים בדפדפן הזה בלבד.</p>
+  <p><b>בדיקת התמצאות שעושים לבד:</b> האם אני מכיר/ה את הפעולות הבסיסיות בתוכנה ואת הסדר שבו משתמשים בהן? לכל פעולה מסמנים מה המצב, ואת ההסבר המלא תמצאו ב"איך משתמשים בדף?". הסימונים נשמרים בדפדפן הזה בלבד.</p>
   <p class="muted">הדף הזה איננו תרגול למבחן. הוא מראה מה כבר מוכר ומה חסר, כדי לדעת על מה לעבוד בתרגולים ובשיעור ההכנה. המבחן עצמו בודק דבר נוסף: לבחור לבד, מול שאלת חקר, אילו פעולות דרושות ולמה.</p>
   <div class="row no-print" style="margin-top:8px">
     <button class="btn" id="themeBtn" type="button">רקע כהה</button>
@@ -177,8 +177,9 @@ textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--rule);b
 <section id="p-glossary" hidden>
 <div class="card"><h2>מילון משותף: Excel, SQL ו-Power BI</h2>
  <p>כשמבינים למה Power BI עובד כמו שהוא עובד, קל יותר לזכור מה עושים ולא נתקעים כשהשאלה נראית חדשה. בלשונית הזו: מה משותף לאקסל ומה מייחד את Power BI, ההבדל בין סוג הנתונים לעמודת ID, מילים שמשמעותן שונה ב-SQL וב-Power BI, ומילון של כל המונחים.</p>
- <p class="muted">קפיצה מהירה: <a href="#gx-excel">Excel מול Power BI</a> | <a href="#id-vs-type">סוג או ID?</a> | <a href="#same-word">אותה מילה, משמעות אחרת</a> | <a href="#sql-map">טבלת המעבר</a> | <a href="#gfilters">כל המונחים</a></p></div>
-<section class="card" id="gx-excel">
+<details class="why"><summary>למה זה חשוב?</summary><div class="body"><p>בכיתה קרה שאותה מילה הובנה בשתי דרכים: "סוג" נשמע כמו עמודת ID, כשהכוונה הייתה לסוג הנתונים. כשהמילים לא משותפות, גם הסבר נכון לא עובר. וכשמבינים במה Power BI שונה מאקסל, מבינים למה עובדים בו כמו שעובדים, ולא צריך לשנן.</p></div></details>
+ <p class="muted">קפיצה מהירה: <a href="#gx-excel">Excel מול Power BI</a> | <a href="#id-vs-type">סוג או ID?</a> | <a href="#same-word">אותה מילה, משמעות אחרת</a> | <a href="#sql-map">טבלת המעבר</a> | <a href="#gfilters">מושגים</a></p></div>
+<div class="card" id="gx-excel">
  <h2>Excel ו-Power BI: מה משותף, ומה שונה</h2>
  <p>את רוב מה שעושים ב-Power BI אפשר לעשות גם באקסל: לסנן, למיין, לסכם בטבלת ציר ולבנות גרף. ההבדל איננו במה שאפשר לעשות, אלא באיך העבודה נשמרת ומה קורה כשהנתונים משתנים. ההבדל הזה מסביר כמעט כל "למה" בקורס.</p>
  <h3 style="margin-top:12px">מה כבר מוכר לכם מאקסל</h3>
@@ -187,8 +188,8 @@ textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--rule);b
  <p class="muted">בכל כרטיס: איך זה באקסל, איך זה ב-Power BI, ומה זה אומר על העבודה שלכם ועל המבחן.</p>
  <div class="xl-grid" id="xlDiff"></div>
  <details class="why" style="margin-top:12px"><summary>אז מתי אקסל מספיק?</summary><div class="body"><p>לחישוב מהיר וחד-פעמי, להקלדת נתונים ביד, ולטבלה קטנה שאף אחד לא יעדכן. ברגע שהנתונים יתעדכנו, שמישהו אחר יקרא את התוצאה, או שיש כמה טבלאות לחבר, Power BI חוסך עבודה ומונע טעויות. ושימו לב: Power Query קיים גם באקסל, כך שמה שלמדתם על ניקוי עובד גם שם.</p></div></details>
-</section>
-<section class="card feature" id="id-vs-type">
+</div>
+<div class="card feature" id="id-vs-type">
  <h2>"סוג" של עמודה זה לא עמודת ID</h2>
  <p>כשמדברים על <b>סוג הנתונים</b> (Data type) של עמודה, מתכוונים לשאלה איזה <b>סוג ערכים</b> יש בה: מספר, טקסט או תאריך. זו תכונה של כל עמודה, ולכל עמודה בטבלה יש סוג. <b>עמודת ID</b> היא עמודה אחת מסוימת, שהתפקיד שלה לזהות כל שורה.</p>
  <div class="vs">
@@ -211,40 +212,38 @@ textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--rule);b
  </table></div>
  <p><b>המלכודת:</b> <span class="chip">record_id</span> ו-<span class="chip">year</span> הן מסוג מספר שלם, ולכן Power BI מסכם אותן אוטומטית (סמל Σ). אבל אף אחת מהן איננה כמות. בשתיהן בוחרים <span class="chip">Count</span> או <span class="chip">Don't summarize</span>, לפי השאלה. כלומר: הסוג אומר מה <b>אפשר</b> לחשב, והתפקיד של העמודה אומר מה <b>הגיוני</b> לחשב.</p>
  <p class="muted">משפט לזכור: "מה הסוג?" שואלים על כל עמודה. "איפה ה-ID?" שואלים על הטבלה.</p>
-</section>
+</div>
 
-<section class="card" id="same-word">
+<div class="card" id="same-word">
  <h2>אותה מילה, משמעות אחרת</h2>
  <p class="muted">המילים שגורמות הכי הרבה אי-הבנות בכיתה. כשאחת מהן נאמרת, שווה לשאול: "ב-SQL או ב-Power BI?"</p>
  <div class="scroll"><table class="cmp" id="sameTable"><thead><tr><th>המילה</th><th>ב-SQL ובבסיסי נתונים (יא)</th><th>ב-Power BI</th></tr></thead><tbody></tbody></table></div>
-</section>
+</div>
 
-<section class="card" id="sql-map">
- <h2>מ-SQL ומאקסל ל-Power BI: אותו רעיון, שם אחר</h2>
- <p class="muted">מה שכתבתם ב-SQL כפקודה ובאקסל כנוסחה או כלחיצה, ב-Power BI עושים בשני מקומות: ב-Power Query, שבו מכינים את הנתונים והשינוי נשמר כצעד, ובדוח, שבו התוצאה משתנה לפי הבחירה ולא נשמרת בנתונים.</p>
- <div class="scroll"><table class="cmp" id="mapTable"><thead><tr><th>SQL</th><th>מה זה עושה</th><th>Excel</th><th>ב-Power Query</th><th>בדוח</th></tr></thead><tbody></tbody></table></div>
-</section>
+<div class="card" id="sql-map">
+ <h2>מ-SQL ל-Power BI: אותו רעיון, שם אחר</h2>
+ <p class="muted">מה שכתבתם ב-SQL כפקודה, ב-Power BI עושים בשני מקומות: ב-Power Query, שבו מכינים את הנתונים והשינוי נשמר כצעד, ובדוח, שבו התוצאה משתנה לפי הבחירה ולא נשמרת בנתונים.</p>
+ <div class="scroll"><table class="cmp" id="mapTable"><thead><tr><th>SQL</th><th>מה זה עושה</th><th>ב-Power Query</th><th>בדוח</th></tr></thead><tbody></tbody></table></div>
+</div>
 
-<section class="card no-print" id="gfilters">
- <h2>כל המונחים</h2>
- <input class="search" id="gq" type="search" placeholder="חיפוש בעברית או באנגלית, למשל: מפתח, Merge, NULL, XLOOKUP" aria-label="חיפוש מונח">
+<div class="card no-print" id="gfilters">
+ <h2>מושגים</h2>
+ <p class="muted">מושגים שלא הוסברו כבר למעלה. פקודות SQL ופעולות של אקסל נמצאות בטבלאות שלמעלה, ופעולות בתוכנה נמצאות בלשוניות של מפת הפעולות. כך כל דבר מוסבר במקום אחד.</p>
+ <input class="search" id="gq" type="search" placeholder="חיפוש בעברית או באנגלית, למשל: מפתח, ERD, NULL, ממוצע" aria-label="חיפוש מונח">
  <div class="glegend" style="margin-top:10px"><span class="muted">מתי נלמד:</span>
   <button class="btn" data-s="all" aria-pressed="true" type="button">הכול</button>
   <button class="btn" data-s="yaa" type="button"><span class="tag s-yaa">ביא</span></button>
   <button class="btn" data-s="pbi" type="button"><span class="tag s-pbi">ב-Power BI, שיעורים 1 עד 6</span></button>
   <button class="btn" data-s="both" type="button"><span class="tag s-both">ביא וגם עכשיו</span></button>
-  <button class="btn" data-s="xl" type="button"><span class="tag s-xl">מוכר מאקסל</span></button>
   <button class="btn" data-s="later" type="button"><span class="tag s-later">עוד לא נלמד</span></button></div>
  <div class="glegend" style="margin-top:8px"><span class="muted">תחום:</span>
   <button class="btn" data-a="all" aria-pressed="true" type="button">הכול</button>
   <button class="btn" data-a="db" type="button">מבנה נתונים</button>
-  <button class="btn" data-a="sql" type="button">SQL</button>
   <button class="btn" data-a="pq" type="button">Power Query</button>
   <button class="btn" data-a="rep" type="button">דוח וחישוב</button>
-  <button class="btn" data-a="an" type="button">ניתוח וסטטיסטיקה</button>
-  <button class="btn" data-a="xl" type="button">Excel</button></div>
+  <button class="btn" data-a="an" type="button">ניתוח וסטטיסטיקה</button></div>
  <p class="muted" id="countLine" aria-live="polite"></p>
-</section>
+</div>
 <div class="terms" id="terms"></div>
 
 <p class="muted card">"ביא" מתבסס על תוכנית הלימודים של המגמה. אם נושא מסוים לא נלמד אצלכם בפועל, התייחסו אליו כחדש.</p>
@@ -424,14 +423,15 @@ const PARTS=[
   {id:'color',en:'Colors',he:'צבע העמודות או הקווים',use:'מחליפים צבע לכל הגרף, או צובעים קבוצה אחת אחרת כדי להדגיש אותה.',exam:1,
    where:'[[Format visual]], לשונית [[Visual]]. בגרף עמודות פותחים [[Columns]], ובגרף קווים [[Lines]], ושם [[Color]]. כדי לצבוע כל סדרה בנפרד, בוחרים בראש הכרטיס על איזו סדרה ההגדרה חלה (בחלק מהגרסאות: [[Show all]]).',
    alt:'((View > Themes)) מחליף את ערכת הצבעים של כל הדוח בבת אחת.',
-   tip:'אותה קבוצה מקבלת אותו צבע בכל העמודים. לא מבדילים רק בין אדום לירוק: חלק מהאנשים לא מבחינים ביניהם.'},
+   tip:'צבע אחד בסיסי, וצבע בולט רק למה שרוצים להדגיש. אותה קבוצה מקבלת אותו צבע בכל העמודים. לא מבדילים רק בין אדום לירוק: חלק מהאנשים לא מבחינים ביניהם.'},
   {id:'labels',en:'Data labels',he:'מספרים על הגרף',use:'מציגים את הערך על כל עמודה או נקודה.',exam:1,
    where:'((Format visual > Visual > Data labels)): מפעילים את המתג. בתוך הכרטיס אפשר לקבוע גודל, צבע ומספר ספרות.',
    alt:'בגרף עם הרבה נקודות עדיף להשאיר את התוויות כבויות: הקורא רואה את המספר כשהוא עומד עם העכבר על הנקודה (Tooltip).',
    tip:'כשיש מעט עמודות, התוויות חוסכות לחפש בציר. בהרבה נקודות הן רק מעמיסות.'},
   {id:'grid',en:'Gridlines',he:'קווי רשת',use:'מחלישים או מסירים קווי רקע שלא עוזרים לקרוא.',
    where:'[[Format visual]], לשונית [[Visual]], [[Gridlines]]. בחלק מהגרסאות הם נמצאים בתוך [[X-axis]] או [[Y-axis]].',
-   alt:'מקלידים {{Gridlines}} בתיבת החיפוש שבראש החלונית.'},
+   alt:'מקלידים {{Gridlines}} בתיבת החיפוש שבראש החלונית.',
+   tip:'כל קו, מסגרת או ספרה שלא עוזרים לקרוא מסיחים את העין. בלי צללים ומסגרות מיותרים.'},
   {id:'legend',en:'Legend',he:'מקרא הגרף',use:'קובעים איפה המקרא מופיע ומה הכותרת שלו.',exam:1,
    where:'((Format visual > Visual > Legend)). המיקום ב-[[Position]], והכותרת ב-[[Title]] שבתוך אותו כרטיס.',
    alt:'[[Rename for this visual]] על השדה שבאזור [[Legend]] משנה את כותרת המקרא.'},
@@ -457,14 +457,6 @@ const PARTS=[
    how:'השוואה בין קבוצות: [[Clustered column chart]] או [[Clustered bar chart]]. שינוי לאורך זמן: [[Line chart]]. מספר אחד: [[Card]]. ערכים מדויקים: [[Table]]. חלק מתוך שלם: גרף עוגה רק כשיש עד ארבעה חלקים, אחרת עמודות.'},
   {id:'pr-zero',he:'ציר של עמודות מתחיל באפס',use:'עמודה שמתחילה מ-50 גורמת להבדל קטן להיראות ענק.',
    how:'((Format visual > Visual > Y-axis > Range > Minimum)): משאירים {{Auto}} או כותבים 0. בגרף קווים מותר להתחיל מערך אחר, כי הקורא משווה שיפוע ולא גובה.'},
-  {id:'pr-sort',he:'מיון שמספר משהו',use:'קבוצות לפי גודל, זמן לפי סדר הזמן.',
-   how:'[[Sort axis]] בשלוש הנקודות שבפינת הגרף. בשנים ממיינים לפי השנה ולא לפי הערך.'},
-  {id:'pr-noise',he:'פחות רעש',use:'כל קו, מסגרת או ספרה שלא עוזרים לקרוא מסיחים את העין.',
-   how:'מכבים קווי רשת מיותרים ([[Gridlines]]), מעגלים מספרים ([[Value decimal places]]), ולא מוסיפים צללים ומסגרות.'},
-  {id:'pr-color',he:'צבע עם משמעות',use:'צבע אחד בסיסי, וצבע בולט רק למה שחשוב.',
-   how:'[[Color]] בעיצוב הוויזואל. אותה קבוצה באותו צבע בכל העמודים. ערכות {{Accessible}} ב-((View > Themes)).'},
-  {id:'pr-names',he:'שמות שקורא מבין',use:'בלי {{Sum of}} ו-{{Count of}} בכותרות ובצירים.',exam:1,
-   how:'[[Rename for this visual]] לשדות, [[Title]] לכותרת, ושמות צירים ב-[[Title text]].'},
   {id:'pr-visible',he:'מה שחשוב להבנה גלוי בצילום',use:'מי שבודק רואה רק את הצילום, ולא את מה שבחרתם.',exam:1,
    how:'ה-Slicer והבחירה בו גלויים, שם הקובץ האישי גלוי בראש החלון, הצילום מלא ולא חתוך. אם הסינון נעשה בחלונית [[Filters]], כותבים אותו בכותרת.'},
   {id:'pr-layout',he:'סידור העמוד',use:'מה שחשוב ביותר במקום שבו העין מתחילה לקרוא, והוויזואלים מיושרים.',
@@ -575,7 +567,6 @@ const QTYPES=[
 ];
 const CONFUSE=[
  ['[[Count]]','[[Count (Distinct)]]','סופר שורות','סופר ערכים שונים'],
- ['סינון ב-Power Query','[[Slicer]] או [[Filters]] בדוח','מוציא שורות מהנתונים','מסתיר בתצוגה, ואפשר לשנות'],
  ['[[Rename]] ב-Power Query','[[Rename for this visual]]','משנה את השם בכל הדוח','משנה רק בגרף אחד'],
  ['[[Sum]]','[[Average]]','מושפע ממספר המדידות','השוואה הוגנת כשמספר המדידות שונה'],
  ['[[Remove Empty]]','[[Remove Blank Rows]]','שורות שבהן העמודה הזו ריקה','שורות שכל התאים בהן ריקים'],
@@ -673,9 +664,7 @@ function itemHTML(it){
 function renderPart(p){
  let h='<div class="card"><h2>'+esc(p.title)+'</h2><p>'+md(p.lead)+'</p><div class="meter" id="pm-'+p.id+'"></div><div class="meter alt" id="pa-'+p.id+'"></div><p class="muted" id="pt-'+p.id+'"></p></div>';
  if(p.id==='design'){
-  const ex=ALL.filter(i=>i.part==='learned'&&i.exam);
-  h+='<div class="card"><h3>מחלק 1: לתרגל עד שזה מהיר</h3><p class="muted">פעולות שכבר למדתם ושיחזרו כמעט בכל שאלה בבחינה, במיוחד בניקוי: שינוי שמות של עמודות וערכים, סינונים פשוטים ובחירת חישוב. הסימון כאן מגיע מלשונית "מה כבר למדנו".</p><ul id="examList">'+
-   ex.map(i=>'<li data-exam="'+i.id+'"><bdi class="chip" dir="ltr">'+esc(i.en)+'</bdi> '+esc(i.he)+' <span class="muted" data-examst="'+i.id+'"></span></li>').join('')+'</ul></div>';
+  h+='<div class="card"><p class="muted">חלק מהפעולות שחוזרות בכל שאלה במבחן כבר נמצאות בלשונית "מה כבר למדנו": שינוי שמות של עמודות וערכים, סינונים פשוטים ובחירת חישוב. כדי לראות אותן, עברו ללשונית הזו ולחצו על "רק לבחינה".</p></div>';
  }
  p.groups.forEach((g,gi)=>{
   h+='<details class="card group" id="g-'+g.id+'"'+(gi===0?' open':'')+'><summary><span>'+esc(g.title)+'</span>'+(g.key?'<span class="badge b-key">חשוב במיוחד</span>':'')+'<span class="badge b-opt">'+esc(g.lessons)+'</span><span class="gcount" id="gc-'+g.id+'"></span></summary><div class="inner">'+
@@ -725,7 +714,7 @@ function renderPractice(){
  '<li><b>הסבר בקול:</b> הסבירו לחבר/ה, או לעצמכם, למה בחרתם בגרף הזה ובחישוב הזה. מה שאפשר להסביר נשאר.</li>'+
  '<li><b>ארבע מטרות, לא עשרות כפתורים:</b> כל פעולה שייכת לאחת מארבע: להכין, לסנן, לסכם או להציג. כששואלים "מה אני צריך עכשיו?" ולא "איפה הכפתור?", המקרא מספיק.</li>'+
  '<li><b>דרך שנייה:</b> אחרי שפעולה ביד, נסו את הדרך החלופית שמופיעה בירוק. מי שמכיר שתי דרכים מבין מה הפעולה עושה, ולא רק איפה לוחצים.</li></ul>'+
- '<h3 style="margin-top:12px">זוגות שמתבלבלים ביניהם</h3><div style="overflow-x:auto"><table><thead><tr><th>זה</th><th>מול זה</th><th>הראשון</th><th>השני</th></tr></thead><tbody>'+
+ '<h3 style="margin-top:12px">זוגות פעולות שמתבלבלים ביניהם</h3><p class="muted">מילים שמשמעותן שונה ב-SQL וב-Power BI, כמו סינון וספירה, מוסברות בלשונית "מילון משותף".</p><div style="overflow-x:auto"><table><thead><tr><th>זה</th><th>מול זה</th><th>הראשון</th><th>השני</th></tr></thead><tbody>'+
  CONFUSE.map(r=>'<tr>'+r.map(c=>'<td>'+md(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></div>'+
 
  '<div class="card"><h3>בשיעור ההכנה למבחן</h3><p>בשיעור תקבלו משימות תרגול ותעבדו עליהן בזמן שלכם. לפני השיעור עברו על שלוש הלשוניות הראשונות וסמנו מה לחזרה. כך תדעו במה להתחיל, ותוכלו לבקש עזרה בדבר מסוים.</p></div>'+
@@ -743,7 +732,7 @@ function renderPractice(){
 function renderSummary(){
  let h='<div class="card"><h2>סיכום מפגש: שאלות על כל התרגילים עד עכשיו</h2>'+
  '<p>שאלות על כל אחד משיעורים 1 עד 6 ועל שני תרגולי הבחינה. בתרגולים עבדתם עם הרבה הוראות. כאן בודקים מה נשאר כשההוראות נעלמות, כי בשבוע הבא תקבלו שאלת חקר ותציגו אותה מקצה לקצה, לבד.</p>'+
- '<p class="muted">לכל תרגיל סמנו כמה עצמאיים הרגשתם, וענו במשפט או שניים. אין צורך לענות על הכול בבת אחת. התשובות נשמרות בדפדפן הזה.</p>'+
+ '<details class="why"><summary>למה זה חשוב?</summary><div class="body"><p>בתרגולים ההוראות עשו חלק מהחשיבה בשבילכם. כשכותבים במילים שלכם למה עשיתם כל צעד, מגלים מה באמת הבנתם ומה ביצעתם רק כי היה כתוב. מה שלא ברור כאן הוא בדיוק מה שיעצור אתכם מול שאלת חקר בלי הוראות.</p></div></details><p class="muted">לכל תרגיל סמנו כמה עצמאיים הרגשתם, וענו במשפט או שניים. אין צורך לענות על הכול בבת אחת. התשובות נשמרות בדפדפן הזה.</p>'+
  '<div class="row no-print"><button class="btn primary" type="button" id="copySum">העתקת הסיכום</button><button class="btn" type="button" id="dlSum">הורדת הסיכום כקובץ</button></div></div>';
  EXERCISES.forEach((ex,ei)=>{
   const done=!!S.done[ex.id];
@@ -882,80 +871,49 @@ const SAME=[
  ['ריק [[NULL / Blank]]','[[NULL]]: אין ערך. שונה מ-0 ומטקסט ריק.','ב-Power Query מופיע כ-[[null]]. בדוח מופיע כ-[[(Blank)]]. [[Remove Empty]] מסיר גם null וגם טקסט ריק.']
 ];
 const MAP=[
- ['SELECT col1, col2','בוחרים עמודות','הסתרה או מחיקה של עמודות','[[Choose Columns]] / [[Remove Columns]]','גוררים רק את השדות הדרושים'],
- ['WHERE','מסננים שורות','[[Filter]]','החץ בכותרת: [[Text Filters]], [[Number Filters]], [[Remove Empty]]','[[Filters]], [[Slicer]], לחיצה על גרף'],
- ['AS','שם חדש לעמודה','כותבים כותרת אחרת בתא','[[Rename]]','[[Rename for this visual]]'],
- ['ORDER BY','מיון','[[Sort]]','[[Sort Ascending]] בחץ שבכותרת','[[Sort axis]]'],
- ['DISTINCT','ערכים שונים בלבד','[[Remove Duplicates]], [[UNIQUE]]','[[Remove Duplicates]]','[[Count (Distinct)]]'],
- ['COUNT / SUM / AVG','חישוב מסכם','[[COUNT]], [[SUM]], [[AVERAGE]]','[[Group By]]','החץ שליד השדה: [[Count]], [[Sum]], [[Average]]'],
- ['GROUP BY','סיכום לפי קבוצות','[[PivotTable]], [[COUNTIF]]','[[Group By]]','שדה הקבוצה בציר או ב-[[Legend]]'],
- ['HAVING','סינון אחרי הסיכום','[[Value Filters]] בטבלת ציר','סינון על העמודה המסוכמת','[[Filters on this visual]] על השדה המסוכם'],
- ['CASE WHEN','ערך לפי תנאי','[[IF]]','[[Conditional Column]]','בהמשך: DAX'],
- ['col * 2 AS x','עמודה חדשה מחישוב','נוסחה לאורך עמודה','[[Custom Column]]','בהמשך: [[New column]], [[New measure]]'],
- ['INNER / LEFT JOIN','חיבור לפי מפתח','[[XLOOKUP]], [[VLOOKUP]]','[[Merge Queries]] עם [[Join Kind]]','קשר ([[Relationship]]) ב-[[Model view]]'],
- ['UNION','טבלה מתחת לטבלה','העתקה והדבקה מתחת','[[Append Queries]]',''],
- ['col INT, col VARCHAR','סוג הנתונים','[[Format Cells]] (לכל תא)','סמל הסוג בכותרת, [[Data Type]]','[[Column tools]] ב-[[Table view]]'],
- ['תת-שאילתה / טבלה זמנית','תוצאת ביניים','גיליון עזר','[[Reference]] או [[Duplicate]]',''],
- ['UPDATE ... SET','שינוי ערכים','[[Ctrl+H]], או הקלדה בתא','[[Replace Values]]','']
+ ['SELECT col1, col2','בוחרים עמודות','[[Choose Columns]] / [[Remove Columns]]','גוררים רק את השדות הדרושים'],
+ ['WHERE','מסננים שורות','החץ בכותרת: [[Text Filters]], [[Number Filters]], [[Remove Empty]]','[[Filters]], [[Slicer]], לחיצה על גרף'],
+ ['AS','שם חדש לעמודה','[[Rename]]','[[Rename for this visual]]'],
+ ['ORDER BY','מיון','[[Sort Ascending]] בחץ שבכותרת','[[Sort axis]]'],
+ ['DISTINCT','ערכים שונים בלבד','[[Remove Duplicates]]','[[Count (Distinct)]]'],
+ ['COUNT / SUM / AVG','חישוב מסכם','[[Group By]]','החץ שליד השדה: [[Count]], [[Sum]], [[Average]]'],
+ ['GROUP BY','סיכום לפי קבוצות','[[Group By]]','שדה הקבוצה בציר או ב-[[Legend]]'],
+ ['HAVING','סינון אחרי הסיכום','סינון על העמודה המסוכמת','[[Filters on this visual]] על השדה המסוכם'],
+ ['CASE WHEN','ערך לפי תנאי','[[Conditional Column]]','בהמשך: DAX'],
+ ['col * 2 AS x','עמודה חדשה מחישוב','[[Custom Column]]','בהמשך: [[New column]], [[New measure]]'],
+ ['INNER / LEFT JOIN','חיבור לפי מפתח','[[Merge Queries]] עם [[Join Kind]]','קשר ([[Relationship]]) ב-[[Model view]]'],
+ ['UNION','טבלה מתחת לטבלה','[[Append Queries]]',''],
+ ['col INT, col VARCHAR','סוג הנתונים','סמל הסוג בכותרת, [[Data Type]]','[[Column tools]] ב-[[Table view]]'],
+ ['תת-שאילתה / טבלה זמנית','תוצאת ביניים','[[Reference]] או [[Duplicate]]',''],
+ ['UPDATE ... SET','שינוי ערכים','[[Replace Values]]','']
 ];
 const TERMS=[
  {he:'טבלה',en:'Table',xl:'גיליון, או טבלה שיוצרים עם [[Ctrl+T]].',s:'both',a:'db',d:'אוסף שורות ועמודות על נושא אחד. כל שורה היא פריט אחד מאותו סוג.',sql:'[[CREATE TABLE]]',pbi:'בחלונית [[Data]]. כל שאילתה ב-Power Query הופכת לטבלה.'},
  {he:'רשומה, שורה',en:'Record, Row',s:'both',a:'db',d:'פריט אחד בטבלה. השאלה "מה מייצגת שורה?" היא הראשונה בכל ניתוח.',pbi:'ב-[[Table view]] רואים את השורות. בשורת המצב של Power Query רואים כמה יש.',c:'ב-BRFSS שורה היא אומדן לקבוצה, לא אדם אחד.'},
  {he:'שדה, עמודה',en:'Field, Column',s:'both',a:'db',d:'תכונה אחת של כל השורות, כמו שנה או משקל. "שדה" ו"עמודה" הם אותו דבר.',pbi:'בחלונית [[Data]] העמודות נקראות שדות. גוררים אותן לוויזואל.'},
- {he:'סוג הנתונים',en:'Data type',xl:'[[Format Cells]], אבל שם הפורמט שייך לתא ולא לעמודה.',s:'both',a:'db',d:'איזה סוג ערכים יש בעמודה: מספר שלם, עשרוני, טקסט, תאריך. לכל עמודה יש סוג.',sql:'[[INT]], [[DECIMAL]], [[VARCHAR]], [[DATE]]',pbi:'הסמל משמאל לשם העמודה ב-Power Query ([[ABC]], [[123]], [[1.2]]).',c:'זה לא עמודת ID. ראו את ההסבר בראש הדף.'},
- {he:'מזהה',en:'ID',s:'both',a:'db',d:'עמודה שהערך שלה שונה בכל שורה, ולכן מזהה אותה. המספרים בה הם שמות ולא כמויות.',pbi:'סופרים אותה ([[Count]]), לא מסכמים. לפעמים זה המפתח לחיבור טבלאות.',c:'סוג הנתונים של עמודת ID הוא לרוב מספר, אבל זה לא הופך אותה לכמות.'},
  {he:'מפתח ראשי',en:'Primary key',s:'yaa',a:'db',d:'עמודה (או כמה) שמזהה כל שורה באופן חד-ערכי. אין בה כפילויות ואין בה ריקים.',sql:'[[PRIMARY KEY]]',pbi:'אין הגדרה כזו. בודקים ב-[[Column profile]] ש-Distinct שווה ל-Count.'},
  {he:'מפתח זר',en:'Foreign key',s:'yaa',a:'db',d:'עמודה שמכילה ערכים של מפתח ראשי בטבלה אחרת, וכך מקשרת בין הטבלאות.',sql:'[[FOREIGN KEY ... REFERENCES]]',pbi:'הצד "רבים" בקשר ב-[[Model view]].'},
  {he:'תרשים ישויות קשרים',en:'ERD',s:'yaa',a:'db',d:'שרטוט של הטבלאות, העמודות והקשרים ביניהן.',pbi:'[[Model view]] הוא מעין ERD חי: רואים בו את הטבלאות ואת הקווים ביניהן.'},
- {he:'קשר בין טבלאות',en:'Relationship',s:'later',a:'db',d:'חיבור בין שתי טבלאות דרך עמודה משותפת, כך שבחירה בטבלה אחת מסננת את השנייה.',sql:'דומה ל-JOIN, אבל קבוע במודל ולא בכל שאילתה.',pbi:'גוררים עמודה לעמודה ב-[[Model view]], או [[Manage relationships]].'},
  {he:'קשר אחד לרבים',en:'One to many (1:*)',s:'both',a:'db',d:'כל שורה בטבלה אחת מתאימה להרבה שורות בטבלה השנייה. מין אחד, הרבה לכידות.',pbi:'[[Cardinality]] בהגדרות הקשר. הסוג הנפוץ והנכון ברוב המקרים.'},
  {he:'קשר רבים לרבים',en:'Many to many',s:'yaa',a:'db',d:'כמה שורות בכל צד מתאימות לכמה שורות בצד השני.',pbi:'[[Many to many]] ב-[[Cardinality]]. בדרך כלל סימן לכפילויות שכדאי לנקות.'},
- {he:'טבלת עובדות וטבלת מימד',en:'Fact / Dimension',s:'later',a:'db',d:'עובדות: מדידות ואירועים, טבלה ארוכה. מימד: תיאור של פריטים (מין, מדינה), כל פריט פעם אחת.',pbi:'המבנה המומלץ: [[Star schema]].'},
  {he:'אגם נתונים',en:'Data lake',s:'yaa',a:'db',d:'מאגר גדול של נתונים גולמיים בפורמטים שונים, לפני עיבוד.',pbi:'Power BI מתחבר למקורות כאלה דרך [[Get data]], אבל לא נעבוד איתם בקורס.'},
 
- {he:'שאילתה',en:'Query',s:'both',a:'sql',d:'ב-SQL: פקודה שמחזירה תוצאה. ב-Power Query: טבלה שמורה עם רשימת צעדים שרצה מחדש בכל רענון.',sql:'[[SELECT ... FROM ...]]',pbi:'רשימת [[Queries]] בצד שמאל של Power Query.',c:'ראו "אותה מילה, משמעות אחרת".'},
- {he:'בחירת עמודות',en:'SELECT',xl:'הסתרה או מחיקה של עמודות.',s:'both',a:'sql',d:'קובעים אילו עמודות יופיעו בתוצאה.',sql:'[[SELECT col1, col2]]',pbi:'[[Choose Columns]] ב-Power Query.'},
- {he:'תנאי סינון',en:'WHERE',xl:'סינון אוטומטי ([[Filter]]).',s:'both',a:'sql',d:'משאירים רק שורות שעומדות בתנאי.',sql:'[[WHERE year >= 2016]]',pbi:'[[Number Filters]] ואז [[Greater Than Or Equal To]].'},
- {he:'קיבוץ',en:'GROUP BY',xl:'טבלת ציר ([[PivotTable]]).',s:'both',a:'sql',d:'מסכמים לפי קבוצות: ממוצע לכל שנה, ספירה לכל מין.',sql:'[[GROUP BY year]]',pbi:'בדוח הוויזואל מקבץ לבד לפי השדה שבציר. ב-Power Query: [[Group By]] (עוד לא נלמד).'},
- {he:'מיון',en:'ORDER BY',xl:'[[Sort]].',s:'both',a:'sql',d:'סדר השורות בתוצאה.',sql:'[[ORDER BY year DESC]]',pbi:'[[Sort axis]] בגרף, או לחיצה על כותרת בוויזואל Table.'},
- {he:'ערכים ייחודיים',en:'DISTINCT',xl:'[[Remove Duplicates]], או [[UNIQUE]].',s:'both',a:'sql',d:'כל ערך פעם אחת.',sql:'[[COUNT(DISTINCT plot)]]',pbi:'[[Count (Distinct)]], כמו בספירת החלקות בתרגול Portal.'},
- {he:'פונקציות סיכום',en:'Aggregate functions',xl:'[[SUM]], [[COUNT]], [[AVERAGE]], [[COUNTIF]].',s:'both',a:'sql',d:'COUNT, SUM, AVG, MIN, MAX: מספר אחד מהרבה שורות.',pbi:'החץ שליד השדה בוויזואל.'},
- {he:'עמודה מחושבת',en:'Computed column',xl:'נוסחה שגוררים לאורך עמודה.',s:'yaa',a:'sql',d:'עמודה חדשה שמחושבת מעמודות אחרות.',sql:'[[SELECT weight / 1000 AS kg]]',pbi:'[[Custom Column]] ב-Power Query, או DAX בהמשך.'},
- {he:'ערך לפי תנאי',en:'CASE WHEN',xl:'[[IF]].',s:'yaa',a:'sql',d:'נותנים ערך שונה לפי תנאי: "ביקורת" אם החלקה ברשימה אחת, "ניסוי" אחרת.',pbi:'[[Conditional Column]] ב-Power Query.'},
- {he:'צירוף טבלאות',en:'JOIN',xl:'[[XLOOKUP]] או [[VLOOKUP]].',s:'yaa',a:'sql',d:'מחברים טבלאות לפי מפתח. INNER שומר רק התאמות, LEFT שומר את כל הטבלה השמאלית.',pbi:'[[Merge Queries]] עם [[Inner]] או [[Left Outer]], או קשר במודל.'},
- {he:'איחוד טבלאות',en:'UNION',s:'yaa',a:'sql',d:'מדביקים תוצאה של שאילתה אחת מתחת לאחרת, עם אותן עמודות.',pbi:'[[Append Queries]].'},
- {he:'תת-שאילתה',en:'Subquery',s:'yaa',a:'sql',d:'שאילתה בתוך שאילתה, שהתוצאה שלה משמשת את החיצונית.',pbi:'שאילתה שמתחילה מתוצאה של שאילתה אחרת: [[Reference]].'},
- {he:'סינון אחרי קיבוץ',en:'HAVING',s:'yaa',a:'sql',d:'כמו WHERE, אבל על התוצאה המסוכמת: רק שנים שבהן נלכדו יותר מ-100.',pbi:'מסנן על השדה המסוכם ב-[[Filters on this visual]].'},
 
  {he:'ETL',en:'Extract, Transform, Load',s:'both',a:'pq',d:'שלושה שלבים: שולפים נתונים מהמקור, משנים ומנקים, וטוענים ליעד.',pbi:'[[Get data]] שולף, Power Query משנה, [[Close & Apply]] טוען.'},
  {he:'Power Query',en:'Power Query',xl:'גם באקסל: [[Data]] ואז [[Get Data]]. אותו כלי בדיוק.',s:'both',a:'pq',d:'הכלי שבו מנקים ומכינים נתונים לפני הדוח. נלמד ביא כחלק מ-ETL.',pbi:'[[Transform data]] בלשונית Home.'},
- {he:'צעדים, המתכון',en:'Applied Steps',s:'pbi',a:'pq',d:'רשימת הפעולות שביצעתם ב-Power Query, לפי הסדר. רצה מחדש על כל קובץ מעודכן.',pbi:'חלונית [[Query Settings]] בצד ימין.'},
- {he:'פרופיל עמודה',en:'Column profile',s:'pbi',a:'pq',d:'סיכום של עמודה: כמה ערכים, כמה ריקים, כמה שונים, כמה ייחודיים.',pbi:'[[View]] ואז [[Column profile]].'},
- {he:'החלפת ערכים',en:'Replace Values',xl:'חיפוש והחלפה, [[Ctrl+H]].',s:'pbi',a:'pq',d:'מחליפים ערך אחד בערך אחר בעמודה.',sql:'דומה ל-[[UPDATE ... SET]]',pbi:'[[Replace Values]] בלשונית Home או Transform.'},
- {he:'מיזוג',en:'Merge Queries',s:'later',a:'pq',d:'מוסיפים לטבלה עמודות מטבלה אחרת לפי מפתח משותף.',sql:'[[JOIN]]',pbi:'[[Home]] ואז [[Combine]] ואז [[Merge Queries]].'},
- {he:'צירוף',en:'Append Queries',s:'later',a:'pq',d:'מדביקים טבלה מתחת לטבלה.',sql:'[[UNION]]',pbi:'[[Home]] ואז [[Combine]] ואז [[Append Queries]].'},
- {he:'הפיכת עמודות לשורות',en:'Unpivot',s:'later',a:'pq',d:'טבלה עם עמודה לכל שנה הופכת לשתי עמודות: שנה וערך.',pbi:'[[Transform]] ואז [[Unpivot Columns]].'},
- {he:'רענון',en:'Refresh',s:'later',a:'pq',d:'מריצים שוב את כל הצעדים על המקור, כולל שורות חדשות. נלמד בשיעור 7.',pbi:'[[Refresh]] בלשונית Home, ו-[[Change Source]] להחלפת קובץ.'},
 
  {he:'ויזואל',en:'Visual',s:'pbi',a:'rep',d:'רכיב אחד בדוח: גרף, טבלה, כרטיס או מסנן.',pbi:'חלונית [[Visualizations]].'},
  {he:'סיכום אוטומטי',en:'Summarization',xl:'[[Value Field Settings]] בטבלת ציר.',s:'pbi',a:'rep',d:'איך Power BI מסכם שדה מספרי כשגוררים אותו: סכום, ממוצע, ספירה, או בלי סיכום.',pbi:'החץ שליד השדה, או [[Column tools]].',c:'שנה או ID שמסוכמים בטעות נותנים מספר ענק.'},
- {he:'מסנן לחיץ',en:'Slicer',xl:'קיים גם בטבלת ציר באקסל.',s:'pbi',a:'rep',d:'ויזואל שהקורא לוחץ עליו כדי לבחור קבוצה.',pbi:'[[Slicer]] ב-[[Visualizations]].'},
  {he:'מקרא',en:'Legend',s:'pbi',a:'rep',d:'שדה שמפצל את הגרף לקווים או לעמודות בצבעים שונים, וגם התיבה שמסבירה את הצבעים.',pbi:'אזור [[Legend]] בשדות הוויזואל.',c:'במבחן "מקרא" הוא גם דף העזר עם שמות הכפתורים.'},
- {he:'מדד',en:'Measure',s:'later',a:'rep',d:'חישוב שנכתב ב-DAX ומחושב מחדש לפי הבחירה בדוח.',pbi:'[[New measure]]. רשות בקורס.'},
  {he:'DAX',en:'DAX',s:'later',a:'rep',d:'שפת הנוסחאות של Power BI, לחישובים בדוח. דומה לנוסחאות של Excel.',pbi:'שורת הנוסחה אחרי [[New measure]].'},
  {he:'דשבורד',en:'Dashboard',s:'later',a:'rep',d:'עמוד אחד שמרכז את המדדים החשובים, כך שאפשר להבין את התמונה במבט.',pbi:'בקורס: עמוד מסכם בדוח. ב-Power BI Service יש גם מונח טכני בשם הזה.'},
 
  {he:'משתנה',en:'Variable',s:'yaa',a:'an',d:'תכונה שנמדדת, כמו משקל או שנה. ב-Power BI: עמודה.',pbi:'עמודה בטבלה.'},
  {he:'משתנה קטגוריאלי ומספרי',en:'Categorical / Numeric',s:'both',a:'an',d:'קטגוריאלי: קבוצות (מין, הכנסה). מספרי: כמויות (משקל, אחוז).',pbi:'קטגוריה בציר X או ב-Legend; מספר בציר Y.',c:'לא אותו דבר כמו סוג הנתונים: שנה היא מספר, אבל לרוב משמשת כקטגוריה.'},
  {he:'ממוצע וחציון',en:'Mean / Median',s:'both',a:'an',d:'שני מדדים למרכז. חציון פחות מושפע מערכים קיצוניים.',pbi:'[[Average]], [[Median]] בחץ שליד השדה.'},
- {he:'ערך חסר',en:'Missing value, NULL',s:'both',a:'an',d:'אין ערך בתא. לא אפס, ולא תמיד "לא ענו".',sql:'[[NULL]]',pbi:'[[null]] ב-Power Query, [[(Blank)]] בדוח.',c:'ב-BRFSS תא ריק סימן פילוח אחר, לא תשובה חסרה.'},
+ {he:'ערך חסר',en:'Missing value',s:'both',a:'an',d:'אין ערך בתא. לא אפס, ולא תמיד "לא ענו". איך הוא נראה ב-SQL וב-Power BI: בטבלה "אותה מילה, משמעות אחרת".',c:'ב-BRFSS תא ריק סימן פילוח אחר, לא תשובה חסרה.'},
  {he:'ערך חריג',en:'Outlier',s:'later',a:'an',d:'ערך רחוק מאוד מהשאר. יכול להיות טעות או ממצא.',pbi:'רואים אותו בגרף ובודקים את השורה ב-[[Table view]].'},
  {he:'נרמול, השוואה הוגנת',en:'Normalization',s:'pbi',a:'an',d:'מחלקים במספר המדידות או בגודל הקבוצה כדי שאפשר יהיה להשוות.',pbi:'ממוצע במקום סכום, כמו בשיעור 3 ובחלוקה ב-10 וב-8 בתרגול Portal.',c:'בבסיסי נתונים "נרמול" הוא גם פיצול טבלאות כדי למנוע כפילויות. משמעות אחרת לגמרי.'}
- ,{he:'טבלת ציר',en:'PivotTable',s:'xl',a:'xl',d:'הכלי באקסל שמסכם טבלה לפי קבוצות: שדות לשורות, לעמודות ולערכים.',xl:'[[Insert]] ואז [[PivotTable]].',pbi:'כל ויזואל עובד כמו טבלת ציר קטנה. [[Matrix]] הוא הכי דומה.'},
- {he:'נוסחה',en:'Formula',s:'xl',a:'xl',d:'חישוב שכותבים בתא ומחשב טווח קבוע של תאים.',xl:'[[=AVERAGE(B2:B100)]]',pbi:'לרוב אין צורך: הוויזואל מסכם לבד לפי הסינון. נוסחאות ב-Power BI נכתבות ב-DAX, בהמשך.',c:'נוסחה באקסל מחשבת טווח שבחרתם. ב-Power BI אותו חישוב משתנה כשמשנים סינון.'},
- {he:'פורמט תא',en:'Format Cells',s:'xl',a:'xl',d:'קובע איך ערך בתא נראה: מספר, אחוז, תאריך.',xl:'לחיצה ימנית על תא ואז [[Format Cells]].',pbi:'שני דברים נפרדים: [[Data type]] קובע מה הערך, ו-[[Format visual]] קובע איך הוא נראה בגרף.',c:'באקסל אפשר לראות מספר שבעצם שמור כטקסט. ב-Power BI הסוג קובע אם אפשר לחשב.'},
- {he:'חיפוש בטבלה אחרת',en:'XLOOKUP / VLOOKUP',s:'xl',a:'xl',d:'מביאים ערך מטבלה אחרת לפי ערך משותף.',xl:'[[=XLOOKUP(A2, Species!A:A, Species!B:B)]]',pbi:'[[Merge Queries]] או קשר ב-[[Model view]]. נלמד בהמשך.'},
- {he:'גרף',en:'Chart',s:'xl',a:'xl',d:'הצגה חזותית של נתונים.',xl:'[[Insert]] ואז [[Charts]].',pbi:'ויזואל. ההבדל: כל הוויזואלים בעמוד מגיבים יחד לסינון.'}
 ];
 const S_LABEL={yaa:'ביא',pbi:'ב-Power BI, שיעורים 1 עד 6',both:'ביא וגם עכשיו',xl:'מוכר מאקסל',later:'עוד לא נלמד'};
 const A_LABEL={db:'מבנה נתונים',sql:'SQL',pq:'Power Query',rep:'דוח וחישוב',an:'ניתוח וסטטיסטיקה',xl:'Excel'};
