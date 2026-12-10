@@ -1,0 +1,944 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Power BI | מפת הפעולות: בדיקת התמצאות בתוכנה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&family=Secular+One&display=swap">
+<style>
+/* Palette: design system "מגמת מידע ונתונים". Yellow = attention, blue = links and done, green = alternative ways. */
+:root{
+  --paper:#f3f5f6;--card:#fff;--ink:#2b2829;--ink-3:#565354;--rule:#d5d8db;--chip:#eceff1;
+  --blue:#0b6a97;--blue-soft:rgba(37,170,226,.12);--yellow:#ffca08;--yellow-ink:#7a5200;--yellow-soft:rgba(255,202,8,.2);
+  --new:#8b9096;--new-soft:rgba(139,144,150,.16);--green:#1d7f55;--green-soft:rgba(29,127,85,.12);
+  --display:'Secular One','Assistant',system-ui,sans-serif;--body:'Assistant','Segoe UI',Arial,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+  --shadow:0 1px 2px rgba(31,29,30,.08),0 6px 18px rgba(31,29,30,.06);color-scheme:light}
+:root[data-theme=dark]{--paper:#0e0e0f;--card:#1b1b1d;--ink:#f4f2f2;--ink-3:#bdbabb;--rule:#3a3a3d;--chip:#2a2a2d;--blue:#25aae2;--blue-soft:rgba(37,170,226,.16);--yellow-ink:#ffca08;--yellow-soft:rgba(255,202,8,.14);--new:#9aa0a6;--new-soft:rgba(154,160,166,.18);--green:#3ccf8e;--green-soft:rgba(60,207,142,.14);--shadow:none;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 var(--body)}
+main{max-width:920px;margin:auto;padding:20px 18px 60px}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.25;margin:0}
+h1{font-size:clamp(26px,5vw,38px)}h2{font-size:1.45rem}h3{font-size:1.15rem}
+p{margin:6px 0}a{color:var(--blue)}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.eyebrow{font-size:.9rem;color:var(--ink-3)}
+header{border-top:6px solid var(--yellow);padding:16px 0 6px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:16px 18px;margin:14px 0;box-shadow:var(--shadow)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--rule);background:var(--card);border-radius:9px;padding:6px 13px}
+.btn.primary{background:var(--yellow);color:#1f1d1e;border-color:var(--yellow);font-weight:600}
+.btn[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.muted{color:var(--ink-3);font-size:.93rem}
+/* bilingual text */
+.chip{font-family:var(--mono);font-size:.84em;background:var(--chip);border:1px solid var(--rule);border-radius:6px;padding:0 6px;unicode-bidi:isolate;direction:ltr;display:inline;line-height:1.7;overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.path{font-family:var(--mono);font-size:.84em;background:var(--blue-soft);border-radius:6px;padding:0 7px;unicode-bidi:isolate;direction:ltr;display:inline;line-height:1.7;overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.code{font-family:var(--mono);font-size:.84em;unicode-bidi:isolate;direction:ltr}
+/* tabs */
+.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:16px 0 4px;position:sticky;top:0;z-index:5;background:var(--paper);padding:8px 0}
+.tab{border:1px solid var(--rule);background:var(--card);border-radius:10px;padding:8px 6px;text-align:center;line-height:1.25}
+.tab b{display:block;font-weight:600}.tab small{color:var(--ink-3);font-size:.78rem}
+.tab[aria-selected=true]{border-color:var(--blue);box-shadow:inset 0 -4px 0 var(--blue)}
+@media(max-width:700px){.tabs{grid-template-columns:repeat(3,1fr)}}
+/* progress */
+.meter{height:16px;border-radius:9px;background:var(--chip);overflow:hidden;display:flex;margin:8px 0 4px}
+.meter span{display:block;height:100%;transition:width .3s}
+.m-known{background:var(--blue)}.m-review{background:var(--yellow)}.m-new{background:var(--new)}
+.meter.alt{height:10px}.m-alt{background:var(--green)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;color:var(--ink-3)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
+/* accordions */
+details{border-radius:10px}
+summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-family:var(--mono);color:var(--blue);width:1em;flex:none}
+details[open]>summary::before{content:"−"}
+.why{background:var(--yellow-soft);border:1px solid transparent;padding:8px 12px;margin:10px 0}
+.why>summary{font-weight:600}
+.why .body{padding:6px 0 4px}
+.where{margin-top:6px}
+.where>summary{font-size:.93rem;color:var(--blue);font-weight:600}
+.where .body{border-inline-start:3px solid var(--blue);padding:6px 12px;margin:6px 0 2px;background:var(--blue-soft);border-radius:0 0 8px 8px}
+.where .alt-text{border-inline-start:3px solid var(--green);background:var(--green-soft);padding:6px 12px;margin-top:6px;border-radius:6px}
+.group{padding:0;overflow:hidden}
+.group>summary{padding:14px 18px;font-size:1.1rem}
+.group>summary .gcount{margin-inline-start:auto;font-family:var(--body);font-size:.85rem;color:var(--ink-3);white-space:nowrap}
+.group .inner{padding:0 18px 12px}
+.badge{font-size:.75rem;border-radius:999px;padding:1px 9px;font-weight:600;white-space:nowrap}
+.b-exam{background:var(--yellow);color:#1f1d1e}.b-key{background:var(--blue);color:#fff}.b-opt{background:var(--chip);color:var(--ink-3)}
+/* items */
+.item{border-top:1px solid var(--rule);padding:12px 0}
+.item.hide{display:none}
+.i-head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.i-en{font-family:var(--mono);font-weight:500;direction:ltr;unicode-bidi:isolate;font-size:.95rem}
+.i-he{font-weight:600}
+.i-use{color:var(--ink-3);font-size:.95rem}
+.status{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.st{border:1px solid var(--rule);background:var(--card);border-radius:999px;padding:2px 12px;font-size:.88rem}
+.st[data-v=known][aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.st[data-v=review][aria-pressed=true]{background:var(--yellow);border-color:var(--yellow);color:#1f1d1e}
+.st[data-v=new][aria-pressed=true]{background:var(--new);border-color:var(--new);color:#fff}
+.altbox{display:inline-flex;gap:6px;align-items:center;font-size:.88rem;border:1px dashed var(--green);border-radius:999px;padding:1px 11px;margin-inline-start:6px;cursor:pointer}
+.altbox input{accent-color:var(--green);width:16px;height:16px;margin:0}
+.altbox.on{background:var(--green-soft);border-style:solid}
+.filters{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%;font-size:.95rem;margin:8px 0}
+th,td{border-bottom:1px solid var(--rule);padding:7px 6px;text-align:start;vertical-align:top}
+th{font-weight:600;color:var(--ink-3)}
+ol.steps{padding-inline-start:1.3em}ol.steps li{margin:6px 0}
+ul{padding-inline-start:1.2em}li{margin:3px 0}
+.plan{white-space:pre-wrap;font-family:var(--body);background:var(--chip);border-radius:8px;padding:10px 12px}
+textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--card);color:var(--ink);resize:vertical;min-height:62px}
+.q{margin:12px 0}.q label{display:block;font-weight:600;margin-bottom:4px}
+.indep{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0 4px}
+.toast{position:fixed;bottom:18px;inset-inline:0;margin:auto;width:max-content;max-width:90vw;background:var(--ink);color:var(--paper);padding:8px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+
+/* glossary tab */
+.feature{border:2px solid var(--yellow)}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}@media(max-width:700px){.vs{grid-template-columns:1fr}}
+.vs>div{border-radius:10px;padding:10px 14px;background:var(--blue-soft)}.vs>div+div{background:var(--green-soft)}
+.en{font-family:var(--mono);font-size:.88em;direction:ltr;unicode-bidi:isolate}
+.demo{border-collapse:collapse;margin:10px 0;font-size:.92rem;direction:ltr;width:auto}
+.demo th,.demo td{border:1px solid var(--rule);padding:4px 10px;text-align:left}
+.demo th{background:var(--chip);font-family:var(--mono);font-weight:500;color:var(--ink)}
+.demo .hl-col{background:var(--yellow-soft)}.demo .type{font-family:var(--mono);font-size:.8rem;color:var(--blue)}
+.scroll{overflow-x:auto}
+.search{width:100%;padding:9px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
+.terms{display:grid;gap:12px}
+.term{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:12px 16px}.term.hide{display:none}
+.t-head{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
+.t-he{font-family:var(--display);font-size:1.15rem}.t-en{font-family:var(--mono);font-size:.92rem;color:var(--ink-3);direction:ltr;unicode-bidi:isolate}
+.tag{font-size:.75rem;border-radius:999px;padding:1px 9px;font-weight:600;white-space:nowrap}
+.s-yaa{background:var(--blue);color:#fff}.s-pbi{background:var(--green);color:#fff}.s-later{background:var(--chip);color:var(--ink-3);border:1px dashed var(--new)}.s-both{background:var(--yellow);color:#1f1d1e}.s-xl{background:#217346;color:#fff}
+.a-tag{background:var(--chip);color:var(--ink-3)}
+.term details{margin-top:6px}.term summary{color:var(--blue);font-weight:600;font-size:.93rem}
+.gwhere{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin-top:6px;font-size:.95rem}.gwhere b{color:var(--ink-3);font-weight:600}
+.confuse{margin-top:6px;background:rgba(179,38,30,.08);border-radius:8px;padding:6px 10px;font-size:.93rem}
+.glegend{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.xl-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:700px){.xl-grid{grid-template-columns:1fr}}
+.xl-card{border:1px solid var(--rule);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.xl-why{margin-top:auto;background:var(--yellow-soft);border-radius:8px;padding:6px 10px;font-size:.95rem}
+#p-glossary .card{scroll-margin-top:90px}
+@media print{.term.hide{display:block}}
+[hidden]{display:none!important}
+@media print{.tabs,.no-print,.status,.toast{display:none!important}section[hidden]{display:block!important}body{background:#fff}.card{box-shadow:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="eyebrow">לתלמידי יב, מגמת מידע ונתונים, Power BI Desktop | <a href="#glossary">המילון המשותף</a></div>
+  <h1>מפת הפעולות ב-Power BI</h1>
+  <p><b>בדיקת התמצאות שעושים לבד:</b> האם אני מכיר/ה את הפעולות הבסיסיות בתוכנה ואת הסדר שבו משתמשים בהן? לכל פעולה מסמנים מה המצב, ואת ההסבר המלא תמצאו ב"איך משתמשים בדף?". הסימונים נשמרים בדפדפן הזה בלבד.</p>
+  <p class="muted">הדף הזה איננו תרגול למבחן. הוא מראה מה כבר מוכר ומה חסר, כדי לדעת על מה לעבוד בתרגולים ובשיעור ההכנה. המבחן עצמו בודק דבר נוסף: לבחור לבד, מול שאלת חקר, אילו פעולות דרושות ולמה.</p>
+  <div class="row no-print" style="margin-top:8px">
+    <button class="btn" id="themeBtn" type="button">רקע כהה</button>
+    <button class="btn" id="printBtn" type="button">הדפסה</button>
+  </div>
+</header>
+
+<div class="card" id="overview">
+  <div class="row" style="justify-content:space-between"><h3>איפה אני עומד/ת</h3><span class="muted" id="ovText" aria-live="polite"></span></div>
+  <div class="meter" id="ovMeter" role="img"></div>
+  <div class="meter alt" id="ovAlt" role="img"></div>
+  <div class="legend"><span><i class="m-known"></i>בשליטה</span><span><i class="m-review"></i>לחזרה</span><span><i class="m-new"></i>חדש לי</span><span><i class="m-alt"></i>ניסיתי דרך חלופית</span></div>
+  <details class="why" style="margin-top:12px"><summary>איך משתמשים בדף?</summary><div class="body">
+    <p><b>מה הדף בודק ומה לא.</b> הוא בודק היכרות עם פעולות ועם רצף העבודה הבסיסי: טעינה, ניקוי, סינון, ויזואל ועיצוב. הוא לא בודק אם תדעו לפתור שאלת חקר חדשה. את זה מתרגלים בתרגולי הבחינה ובשאלת החקר מקצה לקצה.</p>
+    <p><b>למורה:</b> אותו דף משמש גם למעקב: אפשר לעבור עליו ולסמן מה כבר נלמד בכיתה ומה עוד לא, ובסיכום המפגש לראות היכן התלמידים מרגישים עצמאיים ואיפה הם עדיין זקוקים להוראות.</p>
+    <p><b>שם הכפתור באנגלית, ההסבר בעברית.</b> בשורה הראשונה של כל פעולה מופיע השם כמו שהוא כתוב בתוכנה, ומתחתיו מה הפעולה עושה ומתי משתמשים בה.</p>
+    <p><b>"איפה הלחצן?"</b> נפתח בלחיצה. בתוכו המסלול בתוכנה, משמאל לימין כמו בתפריטים, והחץ מראה לאן ממשיכים ללחוץ, ולפעמים גם דרך חלופית בירוק.</p>
+    <p><b>שלושה סימונים:</b> "בשליטה" כשמבצעים לבד ויודעים למה; "לחזרה" כשזה מוכר אבל עוד לא בטוח; "חדש לי" כשלא נתקלתם בזה או ששכחתם לגמרי.</p>
+    <p><b>דרך חלופית:</b> כמעט לכל תוצאה יש יותר מדרך אחת. הפס הירוק מראה כמה דרכים נוספות כבר ניסיתם. מי שמכיר שתי דרכים לא נתקע כשכפתור אחד לא נמצא במקומו.</p>
+    <p><b>שש הלשוניות:</b> מה כבר למדנו בשיעורים 1 עד 6; עיצוב והנגשה שכדאי לתרגל לבחינה; פעולות שעוד נלמד; מילון משותף לאקסל, ל-SQL ול-Power BI, שמסביר למה עובדים כמו שעובדים; איך מתכוננים לבחינה; וסיכום המפגש עם שאלות על כל התרגילים.</p>
+  </div></details>
+</div>
+
+<nav class="tabs" role="tablist" id="tabs"></nav>
+
+<div class="card no-print" id="filterBar">
+  <div class="filters"><span class="muted">להציג:</span>
+    <button class="btn" data-filter="all" type="button">הכול</button>
+    <button class="btn" data-filter="review" type="button">רק לחזרה</button>
+    <button class="btn" data-filter="new" type="button">רק חדש לי</button>
+    <button class="btn" data-filter="none" type="button">רק מה שלא סימנתי</button>
+    <button class="btn" data-filter="exam" type="button">רק לבחינה</button>
+    <span style="flex:1"></span>
+    <button class="btn" id="openAll" type="button">פתיחת כל ההסברים</button>
+    <button class="btn" id="closeAll" type="button">סגירה</button>
+  </div>
+</div>
+
+<section id="p-learned" hidden></section>
+<section id="p-design" hidden></section>
+<section id="p-future" hidden></section>
+<section id="p-glossary" hidden>
+<div class="card"><h2>מילון משותף: Excel, SQL ו-Power BI</h2>
+ <p>כשמבינים למה Power BI עובד כמו שהוא עובד, קל יותר לזכור מה עושים ולא נתקעים כשהשאלה נראית חדשה. בלשונית הזו: מה משותף לאקסל ומה מייחד את Power BI, ההבדל בין סוג הנתונים לעמודת ID, מילים שמשמעותן שונה ב-SQL וב-Power BI, ומילון של כל המונחים.</p>
+<details class="why"><summary>למה זה חשוב?</summary><div class="body"><p>בכיתה קרה שאותה מילה הובנה בשתי דרכים: "סוג" נשמע כמו עמודת ID, כשהכוונה הייתה לסוג הנתונים. כשהמילים לא משותפות, גם הסבר נכון לא עובר. וכשמבינים במה Power BI שונה מאקסל, מבינים למה עובדים בו כמו שעובדים, ולא צריך לשנן.</p></div></details>
+ <p class="muted">קפיצה מהירה: <a href="#gx-excel">Excel מול Power BI</a> | <a href="#id-vs-type">סוג או ID?</a> | <a href="#same-word">אותה מילה, משמעות אחרת</a> | <a href="#sql-map">טבלת המעבר</a> | <a href="#gfilters">מושגים</a></p></div>
+<div class="card" id="gx-excel">
+ <h2>Excel ו-Power BI: מה משותף, ומה שונה</h2>
+ <p>את רוב מה שעושים ב-Power BI אפשר לעשות גם באקסל: לסנן, למיין, לסכם בטבלת ציר ולבנות גרף. ההבדל איננו במה שאפשר לעשות, אלא באיך העבודה נשמרת ומה קורה כשהנתונים משתנים. ההבדל הזה מסביר כמעט כל "למה" בקורס.</p>
+ <h3 style="margin-top:12px">מה כבר מוכר לכם מאקסל</h3>
+ <div class="scroll"><table class="cmp" id="xlCommon"><thead><tr><th>באקסל</th><th>ב-Power BI</th><th>מה כדאי לדעת</th></tr></thead><tbody></tbody></table></div>
+ <h3 style="margin-top:14px">מה מייחד את Power BI, ולמה זה משנה מה עושים</h3>
+ <p class="muted">בכל כרטיס: איך זה באקסל, איך זה ב-Power BI, ומה זה אומר על העבודה שלכם ועל המבחן.</p>
+ <div class="xl-grid" id="xlDiff"></div>
+ <details class="why" style="margin-top:12px"><summary>אז מתי אקסל מספיק?</summary><div class="body"><p>לחישוב מהיר וחד-פעמי, להקלדת נתונים ביד, ולטבלה קטנה שאף אחד לא יעדכן. ברגע שהנתונים יתעדכנו, שמישהו אחר יקרא את התוצאה, או שיש כמה טבלאות לחבר, Power BI חוסך עבודה ומונע טעויות. ושימו לב: Power Query קיים גם באקסל, כך שמה שלמדתם על ניקוי עובד גם שם.</p></div></details>
+</div>
+<div class="card feature" id="id-vs-type">
+ <h2>"סוג" של עמודה זה לא עמודת ID</h2>
+ <p>כשמדברים על <b>סוג הנתונים</b> (Data type) של עמודה, מתכוונים לשאלה איזה <b>סוג ערכים</b> יש בה: מספר, טקסט או תאריך. זו תכונה של כל עמודה, ולכל עמודה בטבלה יש סוג. <b>עמודת ID</b> היא עמודה אחת מסוימת, שהתפקיד שלה לזהות כל שורה.</p>
+ <div class="vs">
+  <div><h3>סוג הנתונים <span class="en">Data type</span></h3>
+   <p><b>שואל:</b> מה יש בתאים? מספר שלם, מספר עשרוני, טקסט, תאריך, אמת או שקר.</p>
+   <p><b>ב-SQL:</b> <span class="chip">INT</span>, <span class="chip">VARCHAR</span>, <span class="chip">DATE</span>, כשמגדירים טבלה.</p>
+   <p><b>ב-Power Query:</b> הסמל משמאל לשם העמודה: <span class="chip">ABC</span> טקסט, <span class="chip">123</span> מספר שלם, <span class="chip">1.2</span> מספר עשרוני, לוח שנה לתאריך.</p>
+   <p><b>למה חשוב:</b> קובע מה אפשר לחשב. מספר שנשמר כטקסט לא יסוכם ולא ימוצע.</p></div>
+  <div><h3>עמודת מזהה <span class="en">ID column</span></h3>
+   <p><b>שואל:</b> איך מבדילים בין שורה לשורה? ערך שמופיע פעם אחת בלבד, כמו מספר רשומה.</p>
+   <p><b>ב-SQL:</b> בדרך כלל המפתח הראשי, <span class="chip">PRIMARY KEY</span>.</p>
+   <p><b>ב-Power BI:</b> עמודה כמו <span class="chip">record_id</span>. משמשת לספירה ולחיבור טבלאות.</p>
+   <p><b>למה חשוב:</b> המספרים בה הם שמות, לא כמויות. סכום של מספרי רשומה הוא חסר משמעות.</p></div>
+ </div>
+ <p style="margin-top:10px"><b>דוגמה:</b> בטבלה למטה יש ארבע עמודות, ולכל אחת יש סוג נתונים. רק אחת מהן, המסומנת בצהוב, היא עמודת ID.</p>
+ <div class="scroll"><table class="demo">
+  <thead><tr><th class="hl-col">record_id</th><th>year</th><th>species</th><th>weight</th></tr>
+  <tr><td class="hl-col type">Whole Number</td><td class="type">Whole Number</td><td class="type">Text</td><td class="type">Decimal Number</td></tr></thead>
+  <tbody><tr><td class="hl-col">1001</td><td>2018</td><td>DM</td><td>44.5</td></tr><tr><td class="hl-col">1002</td><td>2018</td><td>PP</td><td>17.0</td></tr><tr><td class="hl-col">1003</td><td>2019</td><td>DM</td><td>41.2</td></tr></tbody>
+ </table></div>
+ <p><b>המלכודת:</b> <span class="chip">record_id</span> ו-<span class="chip">year</span> הן מסוג מספר שלם, ולכן Power BI מסכם אותן אוטומטית (סמל Σ). אבל אף אחת מהן איננה כמות. בשתיהן בוחרים <span class="chip">Count</span> או <span class="chip">Don't summarize</span>, לפי השאלה. כלומר: הסוג אומר מה <b>אפשר</b> לחשב, והתפקיד של העמודה אומר מה <b>הגיוני</b> לחשב.</p>
+ <p class="muted">משפט לזכור: "מה הסוג?" שואלים על כל עמודה. "איפה ה-ID?" שואלים על הטבלה.</p>
+</div>
+
+<div class="card" id="same-word">
+ <h2>אותה מילה, משמעות אחרת</h2>
+ <p class="muted">המילים שגורמות הכי הרבה אי-הבנות בכיתה. כשאחת מהן נאמרת, שווה לשאול: "ב-SQL או ב-Power BI?"</p>
+ <div class="scroll"><table class="cmp" id="sameTable"><thead><tr><th>המילה</th><th>ב-SQL ובבסיסי נתונים (יא)</th><th>ב-Power BI</th></tr></thead><tbody></tbody></table></div>
+</div>
+
+<div class="card" id="sql-map">
+ <h2>מ-SQL ל-Power BI: אותו רעיון, שם אחר</h2>
+ <p class="muted">מה שכתבתם ב-SQL כפקודה, ב-Power BI עושים בשני מקומות: ב-Power Query, שבו מכינים את הנתונים והשינוי נשמר כצעד, ובדוח, שבו התוצאה משתנה לפי הבחירה ולא נשמרת בנתונים.</p>
+ <div class="scroll"><table class="cmp" id="mapTable"><thead><tr><th>SQL</th><th>מה זה עושה</th><th>ב-Power Query</th><th>בדוח</th></tr></thead><tbody></tbody></table></div>
+</div>
+
+<div class="card no-print" id="gfilters">
+ <h2>מושגים</h2>
+ <p class="muted">מושגים שלא הוסברו כבר למעלה. פקודות SQL ופעולות של אקסל נמצאות בטבלאות שלמעלה, ופעולות בתוכנה נמצאות בלשוניות של מפת הפעולות. כך כל דבר מוסבר במקום אחד.</p>
+ <input class="search" id="gq" type="search" placeholder="חיפוש בעברית או באנגלית, למשל: מפתח, ERD, NULL, ממוצע" aria-label="חיפוש מונח">
+ <div class="glegend" style="margin-top:10px"><span class="muted">מתי נלמד:</span>
+  <button class="btn" data-s="all" aria-pressed="true" type="button">הכול</button>
+  <button class="btn" data-s="yaa" type="button"><span class="tag s-yaa">ביא</span></button>
+  <button class="btn" data-s="pbi" type="button"><span class="tag s-pbi">ב-Power BI, שיעורים 1 עד 6</span></button>
+  <button class="btn" data-s="both" type="button"><span class="tag s-both">ביא וגם עכשיו</span></button>
+  <button class="btn" data-s="later" type="button"><span class="tag s-later">עוד לא נלמד</span></button></div>
+ <div class="glegend" style="margin-top:8px"><span class="muted">תחום:</span>
+  <button class="btn" data-a="all" aria-pressed="true" type="button">הכול</button>
+  <button class="btn" data-a="db" type="button">מבנה נתונים</button>
+  <button class="btn" data-a="pq" type="button">Power Query</button>
+  <button class="btn" data-a="rep" type="button">דוח וחישוב</button>
+  <button class="btn" data-a="an" type="button">ניתוח וסטטיסטיקה</button></div>
+ <p class="muted" id="countLine" aria-live="polite"></p>
+</div>
+<div class="terms" id="terms"></div>
+
+<p class="muted card">"ביא" מתבסס על תוכנית הלימודים של המגמה. אם נושא מסוים לא נלמד אצלכם בפועל, התייחסו אליו כחדש.</p>
+</section>
+<section id="p-practice" hidden></section>
+<section id="p-summary" hidden></section>
+
+<footer class="card muted">
+  <p><a href="../week1/student.html">דוח הלמידה, שבוע 1</a> | <a href="../practice/powerbi-lab/">מעבדת פעולות</a> | <a href="https://learn.microsoft.com/en-us/power-query/">Microsoft Learn: Power Query</a> | <a href="https://learn.microsoft.com/en-us/power-bi/">Microsoft Learn: Power BI</a></p>
+  <p>שמות הכפתורים ומיקומם נבדקו מול Power BI Desktop. הממשק משתנה מעט בין גרסאות: אם כפתור לא נמצא במקום, הקלידו את שמו בתיבת החיפוש שבראש החלונית Format visual או בתיבת החיפוש שבראש החלון. אל תכתבו בהערות פרטים מזהים.</p>
+  <p id="storageWarning" hidden>השמירה בדפדפן הזה לא זמינה, והסימונים יימחקו ברענון.</p>
+  <div class="row no-print"><button class="btn" id="resetBtn" type="button">איפוס כל הסימונים והתשובות</button></div>
+</footer>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+'use strict';
+/* ---------- Markup: [[Button]] chip, ((A>B>C)) path, {{value}} LTR text ---------- */
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function md(s){return esc(s)
+  .replace(/\(\((.+?)\)\)/g,(_,p)=>'<bdi class="path" dir="ltr">'+p.split('&gt;').map(x=>x.trim()).join(' → ')+'</bdi>')
+  .replace(/\[\[(.+?)\]\]/g,'<bdi class="chip" dir="ltr">$1</bdi>')
+  .replace(/\{\{(.+?)\}\}/g,'<bdi class="code" dir="ltr">$1</bdi>')
+  .replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}
+
+/* ---------- Content ----------
+   item: id (stable), en, he, use, where, alt (optional), tip (optional), exam (optional)
+   principle items have no en; their accordion is labelled "how" */
+const PARTS=[
+{id:'learned',tab:'מה כבר למדנו',sub:'שיעורים 1 עד 6',title:'מה כבר למדנו בשיעורים 1 עד 6',
+ lead:'הפעולות שעבדתם איתן בדוחות הלמידה ובתרגולים. כאן כדאי להגיע ל"בשליטה" כמעט בכל שורה: אלה אבני הבניין של כל שאלה במבחן.',
+ groups:[
+ {id:'load',title:'טעינה והתמצאות',lessons:'שיעור 1',
+  why:['לפני שמנתחים, צריך לדעת מה יש בקובץ ואיפה רואים אותו. הרבה טעויות מתחילות כבר בטעינה: עמודה שנטענה כטקסט במקום כמספר, או קובץ שנשמר בשם הלא נכון ואבד.','מי שמכיר את שלוש התצוגות (דוח, טבלה ומודל) יכול לעצור בכל רגע ולבדוק את הנתונים עצמם, ולא רק את הגרף.'],
+  items:[
+  {id:'getdata',en:'Get data',he:'טעינת קובץ נתונים',use:'פותחים קובץ Excel או CSV בתוך Power BI.',exam:1,
+   where:'בסרגל העליון, בלשונית [[Home]], לוחצים על [[Get data]]. ברשימה בוחרים [[Excel workbook]] או [[Text/CSV]], ובוחרים את הקובץ.',
+   alt:'בלשונית [[Home]] יש גם כפתור ישיר [[Excel workbook]]. בתוך Power Query אפשר להוסיף קובץ נוסף דרך ((Home > New Source)), כמו בשיעור 5.',
+   tip:'בחלון התצוגה המקדימה יש שתי אפשרויות: [[Load]] טוען את הנתונים כמו שהם, ו-[[Transform data]] פותח קודם את Power Query. כשלא בטוחים שהנתונים נקיים, בוחרים [[Transform data]].'},
+  {id:'views',en:'Report view / Table view / Model view',he:'מעבר בין הדוח, הטבלה והמודל',use:'בדוח בונים ויזואלים, בטבלה רואים את השורות עצמן, ובמודל רואים איך הטבלאות מחוברות.',
+   where:'בפס האנכי שבצד שמאל של החלון: הסמל הראשון הוא [[Report view]], השני [[Table view]] והשלישי [[Model view]].',
+   tip:'כשמספר בגרף נראה מוזר, עוברים ל-[[Table view]] ובודקים את השורות. זו הדרך המהירה לדעת אם הבעיה בגרף או בנתונים.'},
+  {id:'datapane',en:'Data pane',he:'רשימת הטבלאות והעמודות',use:'מכאן גוררים עמודות אל הוויזואלים.',
+   where:'בצד ימין של המסך, החלונית [[Data]]. לוחצים על החץ שליד שם הטבלה כדי לראות את העמודות. בגרסאות ישנות היא נקראת [[Fields]].',
+   tip:'סמל Σ ליד עמודה אומר ש-Power BI יסכם אותה אוטומטית. לפעמים זה לא מה שרוצים, למשל בשנה או בקוד.'},
+  {id:'saveas',en:'Save as',he:'שמירת עותק בשם אישי',use:'שומרים קובץ חדש לכל תרגיל, בשם שכולל את השם שלכם.',exam:1,
+   where:'בתפריט [[File]] בוחרים [[Save as]], מקלידים שם ובוחרים תיקייה.',
+   alt:'אחרי שהקובץ כבר נשמר בשם הנכון: [[Ctrl+S]] או סמל הדיסקט בפינה העליונה.',
+   tip:'שם הקובץ האישי חייב להופיע בצילום המסך. שומרים בשם הנכון כבר בדקה הראשונה, ואחר כך כל כמה דקות [[Ctrl+S]].'},
+  {id:'newpage',en:'New page',he:'עמוד חדש בדוח',use:'כל שאלת חקר מקבלת עמוד משלה.',exam:1,
+   where:'בשורת העמודים שבתחתית המסך לוחצים על [[+]]. לחיצה כפולה על שם העמוד מאפשרת לשנות אותו.',
+   alt:'לחיצה ימנית על עמוד קיים ובחירה ב-[[Duplicate page]] יוצרת עותק עם כל הוויזואלים. נוח כשהשאלה הבאה דומה, ומשנים רק סינון.',
+   tip:'שם עמוד כמו "שאלה 2: מגמה לאורך השנים" עוזר גם לכם וגם לבודק.'}
+ ]},
+ {id:'pq',title:'ניקוי והכנה ב-Power Query',lessons:'שיעורים 2, 4 ו-5',
+  why:['גרף על נתונים לא נקיים נותן תשובה שגויה, והוא נראה משכנע בדיוק כמו גרף נכון. ב-Power Query מתקנים את הנתונים לפני שהם מגיעים לדוח.','כל פעולה כאן נשמרת כצעד ברשימה [[Applied Steps]]. הרשימה הזו היא המתכון: אפשר לקרוא אותה, לתקן צעד אחד, ולהריץ את כולה שוב על קובץ מעודכן. לכן בבחינה מבקשים צילום של הרשימה: היא מראה איך חשבתם.'],
+  items:[
+  {id:'transform',en:'Transform data',he:'פתיחת Power Query',use:'נכנסים לחלון שבו מנקים ומסננים.',exam:1,
+   where:'בסרגל העליון, בלשונית [[Home]], לוחצים על [[Transform data]].',
+   alt:'בחלונית [[Data]] לחיצה ימנית על שם הטבלה ובחירה ב-[[Edit query]]. גם בחלון הטעינה יש כפתור [[Transform Data]].'},
+  {id:'profile',en:'Column quality / Column distribution / Column profile',he:'בדיקת איכות העמודות',use:'רואים כמה ערכים ריקים, שגויים ושונים יש בכל עמודה, לפני שמחליטים מה לנקות.',exam:1,
+   where:'ב-Power Query, בלשונית [[View]], בקבוצה [[Data Preview]], מסמנים [[Column quality]], [[Column distribution]] ו-[[Column profile]].',
+   alt:'לוחצים על כותרת עמודה אחת, ו-[[Column profile]] שבתחתית החלון מציג לה Count, Empty, Distinct ו-Unique. אותו מידע, בפירוט לעמודה אחת.',
+   tip:'כברירת מחדל הבדיקה מתבססת על 1000 השורות הראשונות. כדי לבדוק את כל הקובץ לוחצים בשורת המצב, בתחתית החלון, על {{Column profiling based on top 1000 rows}} ובוחרים [[entire data set]].'},
+  {id:'dtype',en:'Data type',he:'סוג הנתונים של עמודה',use:'קובעים אם העמודה היא מספר שלם, מספר עשרוני, טקסט או תאריך.',
+   where:'לוחצים על הסמל שמשמאל לשם העמודה ({{ABC}}, {{123}}, {{1.2}} או לוח שנה) ובוחרים סוג.',
+   alt:'לחיצה ימנית על כותרת העמודה ואז [[Change Type]]. או בלשונית [[Transform]], בכפתור [[Data Type]].',
+   tip:'מספר שנשמר כטקסט לא יסוכם ולא ימוצע בדוח. אם [[Average]] לא מופיע ברשימה, בודקים קודם את סוג הנתונים.'},
+  {id:'rename',en:'Rename',he:'שינוי שם של עמודה',use:'נותנים לעמודה שם שקורא יבין, והוא יופיע בכל ויזואל.',exam:1,
+   where:'לחיצה כפולה על כותרת העמודה ב-Power Query, מקלידים שם חדש ומקישים Enter.',
+   alt:'לחיצה ימנית על הכותרת ובחירה ב-[[Rename]], או ((Transform > Rename)). גם בחלונית [[Data]] בדוח אפשר ללחוץ לחיצה ימנית על עמודה ולבחור [[Rename]].',
+   tip:'שינוי שם ב-Power Query משנה אותו בכל הדוח. כדי לשנות רק בגרף אחד, ראו "Rename for this visual" בלשונית העיצוב.'},
+  {id:'replace',en:'Replace Values',he:'החלפת ערכים',use:'מתקנים ערך שגוי, מתרגמים קוד לשם מובן, או מאחדים שתי תוויות שמתכוונות לאותו דבר.',exam:1,
+   where:'בוחרים את העמודה, ואז בלשונית [[Home]] או [[Transform]] לוחצים על [[Replace Values]]. ממלאים [[Value To Find]] ו-[[Replace With]].',
+   alt:'לחיצה ימנית על כותרת העמודה ובחירה ב-[[Replace Values]].',
+   tip:'כדי להחליף רק תא שלם, ולא חלק מטקסט, פותחים [[Advanced options]] ומסמנים [[Match entire cell contents]]. בלי זה, החלפה של "Some college" תשנה גם תאים ארוכים יותר שמתחילים כך.'},
+  {id:'filter',en:'Text Filters / Number Filters',he:'סינון שורות',use:'משאירים רק את השורות שהשאלה עוסקת בהן, למשל שנה מסוימת או מדד אחד.',exam:1,
+   where:'לוחצים על החץ בכותרת העמודה. מסמנים ומבטלים ערכים ברשימה, או בוחרים [[Number Filters]] (למשל [[Greater Than]]) או [[Text Filters]] (למשל [[Equals]]), ולוחצים על [[OK]].',
+   alt:'לחיצה ימנית על תא עם הערך הרצוי ובחירה ב-((Text Filters > Equals)) או [[Does Not Equal]]. מהיר כשרוצים לשמור ערך אחד או להוציא ערך אחד.',
+   tip:'אחרי כל סינון מסתכלים על מספר השורות בשורת המצב, בתחתית החלון. אם לא ניחשתם בערך כמה יישארו, עצרו ושאלו למה.'},
+  {id:'empty',en:'Remove Empty',he:'הסרת שורות שבהן התא ריק',use:'מוציאים שורות שאין בהן ערך בעמודה שהשאלה צריכה.',
+   where:'בחץ שבכותרת העמודה, ב-Power Query, בוחרים [[Remove Empty]].',
+   alt:'((Home > Remove Rows > Remove Blank Rows)) נראה דומה אבל עושה משהו אחר: הוא מסיר רק שורות שכל התאים בהן ריקים. כדאי לנסות את שתי הדרכים ולהשוות את מספר השורות.',
+   tip:'ריק אינו אפס. ב-BRFSS תא ריק בעמודת ההשכלה סימן שהשורה שייכת לפילוח אחר, ולא שמישהו לא ענה. לפני שמסירים, שואלים מה המשמעות של תא ריק במאגר הזה.'},
+  {id:'cols',en:'Choose Columns / Remove Columns',he:'השארת העמודות הדרושות',use:'מקטינים את הטבלה לעמודות שהשאלה צריכה, כך שקל יותר לעבוד.',
+   where:'בלשונית [[Home]], בקבוצה [[Manage Columns]], לוחצים על [[Choose Columns]] ומסמנים את העמודות שנשארות.',
+   alt:'מסמנים עמודות עם Ctrl, לוחצים לחיצה ימנית ובוחרים [[Remove Columns]], או [[Remove Other Columns]] כדי להשאיר רק את המסומנות.'},
+  {id:'steps',en:'Applied Steps',he:'רשימת הצעדים: בדיקה ותיקון',use:'רואים את כל מה שעשיתם, חוזרים לשלב קודם ומתקנים צעד שגוי.',exam:1,
+   where:'ב-Power Query, בחלונית [[Query Settings]] שבצד ימין. לחיצה על צעד מציגה את הטבלה באותו שלב. גלגל השיניים שליד צעד פותח אותו לעריכה, וה-X מוחק אותו.',
+   alt:'לחיצה ימנית על צעד: [[Rename]] נותן לו שם שמסביר מה הוא עושה, ו-[[Delete Until End]] מוחק אותו ואת כל מה שאחריו.',
+   tip:'ב-Power Query הדרך הבטוחה לבטל פעולה היא למחוק את הצעד ברשימה. מחיקה של צעד באמצע עלולה לשבור את הצעדים שאחריו, כי הם מצפים לעמודה או לערך שכבר לא קיימים.'},
+  {id:'dup',en:'Duplicate',he:'עותק של שאילתה',use:'יוצרים שאילתה נוספת לשאלת חקר אחרת, עם סינון אחר, בלי לפגוע במקורית.',
+   where:'ברשימת [[Queries]] שבצד שמאל של Power Query, לחיצה ימנית על שם השאילתה ובחירה ב-[[Duplicate]].',
+   alt:'((Home > New Source)) טוען שוב את הקובץ המקורי ומתחיל שאילתה נקייה, כמו בשיעור 5. מתאים כשהשאלה החדשה צריכה ניקוי אחר לגמרי.',
+   tip:'אחרי השכפול נותנים לשאילתה שם ברור (לחיצה ימנית, [[Rename]]), כדי שבדוח תדעו מאיזו טבלה לגרור.'},
+  {id:'apply',en:'Close & Apply',he:'החזרת הנתונים הנקיים לדוח',use:'מחילים את כל הצעדים וחוזרים לבנות ויזואלים.',exam:1,
+   where:'בלשונית [[Home]] של Power Query, הכפתור הראשון משמאל.',
+   alt:'בחץ הקטן שמתחת ל-[[Close & Apply]] יש [[Apply]], שמחיל בלי לסגור את Power Query.',
+   tip:'אחרי ההחלה בודקים בדוח שהשינוי הגיע, למשל בכרטיס שסופר שורות.'}
+ ]},
+ {id:'rfilter',title:'סינון בדוח',lessons:'שיעורים 3, 5 ו-6, ותרגולי הבחינה',
+  why:['יש שני מקומות לסנן, וההבדל ביניהם חשוב. סינון ב-Power Query מוציא שורות מהנתונים לגמרי. סינון בדוח רק מסתיר אותן בתצוגה, ואפשר לשנות אותו בכל רגע.','בוחרים לפי השאלה: נתון שלא שייך לניתוח בכלל (רשומה פגומה, מדד אחר) מסננים ב-Power Query. השוואה שרוצים להחליף בלחיצה (קבוצה, מין, שנה) מסננים בדוח. כך עשיתם בתרגול Portal, כשבחרתם את קבוצת החלקות במסנן ולא מחקתם אותן.'],
+  items:[
+  {id:'fpane',en:'Filters pane',he:'חלונית המסננים',use:'מסננים ויזואל אחד, עמוד שלם או את כל הדוח.',exam:1,
+   where:'החלונית [[Filters]], ליד [[Visualizations]]. יש בה שלושה אזורים: [[Filters on this visual]], [[Filters on this page]] ו-[[Filters on all pages]]. גוררים שדה מהחלונית [[Data]] לאזור המתאים ומסמנים ערכים.',
+   alt:'בכרטיס של שדה בחלונית יש [[Filter type]]: [[Basic filtering]] לסימון ערכים, ו-[[Advanced filtering]] לתנאי כמו "גדול מ".',
+   tip:'מסנן בחלונית לא נראה על הדף עצמו. אם הבחירה חשובה להבנת הגרף, כותבים אותה בכותרת או משתמשים ב-Slicer.'},
+  {id:'slicer',en:'Slicer',he:'מסנן לחיץ על הדף',use:'הקורא בוחר קבוצה ורואה איך כל הוויזואלים בעמוד משתנים.',exam:1,
+   where:'בחלונית [[Visualizations]] לוחצים על [[Slicer]], וגוררים שדה לאזור [[Field]]. בחירה של כמה ערכים: Ctrl ולחיצה.',
+   alt:'אותה תוצאה אפשר לקבל בחלונית [[Filters]]. ההבדל: ב-Slicer הבחירה גלויה בצילום המסך, ולכן בבחינה מעדיפים אותו כשהתשובה תלויה בבחירה.',
+   tip:'צורת התצוגה (רשימה, אריחים או רשימה נפתחת) נמצאת בעיצוב: ((Format visual > Visual > Slicer settings > Options > Style)). שם גם [[Single select]].'},
+  {id:'cross',en:'Click on visual',he:'סינון בלחיצה על גרף',use:'לוחצים על עמודה או נקודה, ושאר הוויזואלים בעמוד מסתננים או מדגישים אותה.',
+   where:'בתצוגת הדוח לוחצים על עמודה או נקודה בגרף. לחיצה נוספת, או על מקום ריק בגרף, מבטלת את הבחירה.',
+   alt:'Slicer על אותו שדה נותן תוצאה דומה, והבחירה בו נשארת גלויה.',
+   tip:'לפני צילום מסך בודקים שלא נשארה בחירה כזו בטעות: עמודה אחת כהה ושאר העמודות חיוורות הן הסימן.'}
+ ]},
+ {id:'visuals',title:'ויזואלים וחישובים',lessons:'שיעורים 1, 3 ו-6',
+  why:['כל ויזואל עונה על סוג אחר של שאלה, וכל חישוב (סכום, ממוצע, ספירה) נותן מספר אחר מאותם נתונים. רוב הטעויות בתרגולים לא היו בלחיצות אלא בבחירה: ספירה במקום ממוצע, או סכום של עמודה שהיא בעצם קוד.','לכן לפני שגוררים שדה, עונים במשפט: מה בדיוק אני רוצה למדוד, ועל מי.'],
+  items:[
+  {id:'card',en:'Card',he:'כרטיס: מספר אחד',use:'מציגים מדד מרכזי, למשל מספר לכידות או מספר חלקות.',exam:1,
+   where:'בחלונית [[Visualizations]] לוחצים על [[Card]] וגוררים אליו שדה.',
+   alt:'ויזואל [[Table]] עם שדה אחד בלבד מציג את אותו מספר בשורת [[Total]].',
+   tip:'כרטיס שסופר שורות הוא גם כלי בדיקה: הוא מראה מיד אם סינון הצליח.'},
+  {id:'table',en:'Table',he:'טבלה',use:'מציגים ערכים מדויקים לפי קבוצות, כשהקורא צריך לקרוא מספרים.',exam:1,
+   where:'בחלונית [[Visualizations]] לוחצים על [[Table]] וגוררים אליה שדות לפי הסדר שבו רוצים את העמודות.',
+   alt:'לחיצה ימנית על גרף קיים ובחירה ב-[[Show as a table]] מציגה את המספרים שמאחוריו, בלי לבנות טבלה.'},
+  {id:'column',en:'Clustered column chart',he:'גרף עמודות',use:'משווים בין קבוצות: מי גבוה יותר ובכמה.',exam:1,
+   where:'בחלונית [[Visualizations]] לוחצים על [[Clustered column chart]]. את הקטגוריה גוררים ל-[[X-axis]], ואת המספר ל-[[Y-axis]].',
+   alt:'בוחרים ויזואל קיים ולוחצים על סוג אחר בחלונית [[Visualizations]]. הוויזואל מתחלף והשדות נשארים, כך שאין צורך לבנות מחדש.'},
+  {id:'line',en:'Line chart + Legend',he:'גרף קווים לפי קבוצות',use:'מראים שינוי לאורך זמן, וקו נפרד לכל קבוצה.',exam:1,
+   where:'בחלונית [[Visualizations]] לוחצים על [[Line chart]]. את השנה גוררים ל-[[X-axis]], את המספר ל-[[Y-axis]], ואת שדה הקבוצה ל-[[Legend]].',
+   alt:'אפשר להתחיל מגרף עמודות קיים ולהחליף אותו לגרף קווים בלחיצה על [[Line chart]].',
+   tip:'בשיעור 6 ראיתם שגרף קווים הוא גם כלי בקרה: קו שנקטע, קו שקופץ, או קו אחד יותר מהצפוי מסמנים בעיה בנתונים.'},
+  {id:'agg',en:'Sum / Average / Count / Count (Distinct)',he:'בחירת החישוב',use:'קובעים איך Power BI מסכם את השדה בוויזואל.',exam:1,
+   where:'באזור השדות של הוויזואל, בחלונית [[Visualizations]], לוחצים על החץ הקטן שליד שם השדה ובוחרים.',
+   alt:'ב-[[Table view]] לוחצים על העמודה, ובלשונית [[Column tools]] משנים את [[Summarization]]. כך נקבעת ברירת המחדל לכל ויזואל חדש.',
+   tip:'[[Count]] סופר שורות. [[Count (Distinct)]] סופר ערכים שונים, למשל כמה חלקות שונות הופיעו. ממוצע מאפשר השוואה הוגנת כשמספר המדידות או החלקות שונה בין הקבוצות, כמו בשיעור 3 ובתרגול Portal.'},
+  {id:'nosum',en:"Don't summarize",he:'שדה מספרי שלא מסכמים',use:'משתמשים במספר כקטגוריה, למשל שנה או מספר חלקה.',exam:1,
+   where:'בחץ שליד השדה באזור השדות של הוויזואל בוחרים [[Don\'t summarize]].',
+   alt:'ב-[[Table view]] בוחרים את העמודה, ובלשונית [[Column tools]] קובעים [[Summarization]] ל-[[Don\'t summarize]].',
+   tip:'שנה שמופיעה כמספר ענק, כמו 40,320, היא סימן שהיא סוכמה בטעות.'},
+  {id:'sort',en:'Sort axis',he:'מיון הגרף',use:'מסדרים עמודות לפי גודל, או שנים לפי סדר כרונולוגי.',exam:1,
+   where:'בשלוש הנקודות ([[More options]]) שבפינת הגרף בוחרים [[Sort axis]], את השדה שלפיו ממיינים, ואז [[Sort ascending]] או [[Sort descending]].',
+   alt:'בוויזואל [[Table]] לוחצים על כותרת העמודה, ולחיצה נוספת הופכת את הכיוון.'},
+  {id:'axistype',en:'X-axis Type: Continuous / Categorical',he:'סוג הציר',use:'קובעים אם כל ערך בציר עומד בפני עצמו או שהציר הוא רצף.',
+   where:'בוחרים את הגרף, פותחים [[Format visual]] (סמל המברשת), ואז ((Visual > X-axis > Type)).',
+   tip:'בציר רציף שנה חסרה נראית כקפיצה ארוכה בקו. בציר של קטגוריות היא פשוט לא מופיעה. בשיעור 6 ובבונוס של תרגול BRFSS זה עזר לגלות שנה חסרה.'},
+  {id:'units',en:'Display units',he:'יחידות תצוגה',use:'מקצרים מספרים גדולים (אלפים, מיליונים) או מציגים את המספר המלא.',
+   where:'בעיצוב הכרטיס או הגרף: [[Format visual]], ושם תחת התוויות או הערכים, [[Display units]].',
+   alt:'הכי מהר: מקלידים {{Display units}} בתיבת החיפוש שבראש החלונית [[Format visual]].'}
+ ]}
+]},
+{id:'design',tab:'עיצוב לבחינה',sub:'לתרגל עכשיו',title:'לקראת הבחינה: פעולות עיצוב והנגשה',
+ lead:'בבחינה בודקים גם אם מי שמסתכל על הדוח מבין אותו בלי הסבר. אלה פעולות קצרות, ומי שתרגל אותן כמה פעמים מבצע אותן בתוך דקות.',
+ groups:[
+ {id:'titles',title:'כותרות ושמות',lessons:'לתרגל לקראת הבחינה',
+  why:['Power BI נותן לוויזואלים שמות אוטומטיים כמו {{Count of record_id by year}}. הם נכונים, אבל אף קורא לא מבין אותם בלי לדעת איך בניתם את הגרף.','כותרת טובה אומרת מה מוצג, על מי ובאילו שנים. שם ציר טוב אומר מה נמדד ובאילו יחידות. בתרגולים זו הייתה דרישה בכל שאלת חקר.'],
+  items:[
+  {id:'vtitle',en:'Title',he:'כותרת לוויזואל',use:'כותבים כותרת שאומרת מה הגרף מציג.',exam:1,
+   where:'בוחרים את הוויזואל, פותחים [[Format visual]] (סמל המברשת), עוברים ללשונית [[General]], פותחים [[Title]] ומקלידים בשדה [[Text]].',
+   alt:'מקלידים {{Title}} בתיבת החיפוש שבראש החלונית [[Format visual]].',
+   tip:'כותרת חלשה: "Average of value by year". כותרת טובה: "אחוז המבוגרים שמתאמנים, לפי רמת הכנסה, 2011 עד 2023".'},
+  {id:'vrename',en:'Rename for this visual',he:'שם אחר לשדה, רק בגרף הזה',use:'מחליפים שם כמו {{Count of plot}} בשם שקורא מבין, כמו "מספר לכידות".',exam:1,
+   where:'באזור השדות של הוויזואל לוחצים לחיצה כפולה על שם השדה, או על החץ שלידו ובוחרים [[Rename for this visual]].',
+   alt:'[[Rename]] ב-Power Query או בחלונית [[Data]] משנה את השם בכל הדוח. מתאים כשהשם הגולמי לא ברור בשום מקום.'},
+  {id:'axistitle',en:'X-axis / Y-axis Title',he:'שמות הצירים',use:'כותבים מה נמדד בכל ציר, ובאילו יחידות.',exam:1,
+   where:'((Format visual > Visual > X-axis > Title)), ואותו דבר ב-[[Y-axis]]. מפעילים את [[Title]] וכותבים בשדה [[Title text]].',
+   alt:'שינוי השם עם [[Rename for this visual]] משנה גם את שם הציר, כי הציר מציג את שם השדה.'},
+  {id:'textbox',en:'Text box',he:'כותרת לעמוד או הסבר קצר',use:'מוסיפים לראש העמוד את שאלת החקר, או משפט מסקנה ליד הגרף.',
+   where:'בלשונית [[Insert]] לוחצים על [[Text box]], מקלידים, וגוררים למקום.',
+   alt:'שם העמוד בלשונית שבתחתית המסך מתאר אותו גם הוא, אבל רק [[Text box]] נראה בצילום על הדף עצמו.'}
+ ]},
+ {id:'colors',title:'צבעים, קווים ותוויות',lessons:'לתרגל לקראת הבחינה',
+  why:['צבע הוא הדבר הראשון שהעין רואה. צבע אחיד לכל הגרף וצבע בולט אחד למה שרוצים להדגיש מכוונים את הקורא. עשרה צבעים שונים בלי סיבה מבלבלים אותו.','תוויות מספר, קווי רשת וגודל טקסט קובעים אם אפשר לקרוא את הגרף מהר. המטרה: פחות לחפש, יותר להבין.'],
+  items:[
+  {id:'color',en:'Colors',he:'צבע העמודות או הקווים',use:'מחליפים צבע לכל הגרף, או צובעים קבוצה אחת אחרת כדי להדגיש אותה.',exam:1,
+   where:'[[Format visual]], לשונית [[Visual]]. בגרף עמודות פותחים [[Columns]], ובגרף קווים [[Lines]], ושם [[Color]]. כדי לצבוע כל סדרה בנפרד, בוחרים בראש הכרטיס על איזו סדרה ההגדרה חלה (בחלק מהגרסאות: [[Show all]]).',
+   alt:'((View > Themes)) מחליף את ערכת הצבעים של כל הדוח בבת אחת.',
+   tip:'צבע אחד בסיסי, וצבע בולט רק למה שרוצים להדגיש. אותה קבוצה מקבלת אותו צבע בכל העמודים. לא מבדילים רק בין אדום לירוק: חלק מהאנשים לא מבחינים ביניהם.'},
+  {id:'labels',en:'Data labels',he:'מספרים על הגרף',use:'מציגים את הערך על כל עמודה או נקודה.',exam:1,
+   where:'((Format visual > Visual > Data labels)): מפעילים את המתג. בתוך הכרטיס אפשר לקבוע גודל, צבע ומספר ספרות.',
+   alt:'בגרף עם הרבה נקודות עדיף להשאיר את התוויות כבויות: הקורא רואה את המספר כשהוא עומד עם העכבר על הנקודה (Tooltip).',
+   tip:'כשיש מעט עמודות, התוויות חוסכות לחפש בציר. בהרבה נקודות הן רק מעמיסות.'},
+  {id:'grid',en:'Gridlines',he:'קווי רשת',use:'מחלישים או מסירים קווי רקע שלא עוזרים לקרוא.',
+   where:'[[Format visual]], לשונית [[Visual]], [[Gridlines]]. בחלק מהגרסאות הם נמצאים בתוך [[X-axis]] או [[Y-axis]].',
+   alt:'מקלידים {{Gridlines}} בתיבת החיפוש שבראש החלונית.',
+   tip:'כל קו, מסגרת או ספרה שלא עוזרים לקרוא מסיחים את העין. בלי צללים ומסגרות מיותרים.'},
+  {id:'legend',en:'Legend',he:'מקרא הגרף',use:'קובעים איפה המקרא מופיע ומה הכותרת שלו.',exam:1,
+   where:'((Format visual > Visual > Legend)). המיקום ב-[[Position]], והכותרת ב-[[Title]] שבתוך אותו כרטיס.',
+   alt:'[[Rename for this visual]] על השדה שבאזור [[Legend]] משנה את כותרת המקרא.'},
+  {id:'font',en:'Text size / Font',he:'גודל טקסט',use:'מגדילים טקסט כדי שיהיה קריא גם בצילום מסך.',
+   where:'בכל כרטיס בעיצוב יש הגדרת גודל: ב-[[X-axis]] וב-[[Y-axis]] תחת [[Values]], בכותרת תחת ((General > Title)), ובתוויות תחת [[Data labels]].',
+   alt:'((View > Themes > Customize current theme)) משנה את גודל הטקסט בכל הדוח בבת אחת.'},
+  {id:'decimals',en:'Value decimal places',he:'מספר ספרות אחרי הנקודה',use:'מעגלים, כדי שהקורא יראה 32.6 ולא 32.5873.',
+   where:'בעיצוב הוויזואל, בכרטיס של הערכים ([[Data labels]] בגרף, [[Callout value]] בכרטיס) ושם [[Value decimal places]].',
+   alt:'ב-[[Table view]] בוחרים את העמודה, ובלשונית [[Column tools]] משנים את מספר הספרות. השינוי חל על כל הדוח.'},
+  {id:'painter',en:'Format painter',he:'העתקת עיצוב',use:'מעצבים ויזואל אחד ומעתיקים את העיצוב לאחרים.',
+   where:'בוחרים את הוויזואל המעוצב, לוחצים על [[Format painter]] בלשונית [[Home]], ואז על הוויזואל השני.',
+   alt:'[[Ctrl+C]] ו-[[Ctrl+V]] על ויזואל מעוצב, ואז מחליפים את השדות בעותק.'},
+  {id:'themes',en:'Themes',he:'ערכת עיצוב לכל הדוח',use:'קובעים צבעים וגופנים לכל הדוח בפעולה אחת.',
+   where:'בלשונית [[View]], בקבוצה [[Themes]], בוחרים ערכה. ערכות ששמן מתחיל ב-{{Accessible}} נבנו כך שגם מי שמתקשה להבחין בצבעים יבדיל ביניהם.',
+   alt:'((View > Themes > Customize current theme)) מאפשר לשנות ערכה קיימת.'}
+ ]},
+ {id:'principles',title:'עקרונות לוויזואל טוב',lessons:'הבנה, לא כפתור',
+  why:['העקרונות האלה ממשיכים את יחידת הדשבורד בסילבוס: בחירת תרשים לפי השאלה, הפחתת רעש, היררכיה וצבע. הם עוזרים להחליט, והכפתורים מהקבוצה הקודמת עוזרים לבצע.','מבחן פשוט לכל ויזואל: האם מי שלא ישב לידכם מבין בתוך חמש שניות מה רואים ומה המסקנה?'],
+  items:[
+  {id:'pr-one',he:'שאלה אחת לכל ויזואל',use:'גרף שמנסה לענות על שלוש שאלות לא עונה טוב על אף אחת.',
+   how:'כותבים את השאלה בכותרת. אם קשה לנסח אותה במשפט אחד, מפצלים לשני ויזואלים או לשני עמודים.'},
+  {id:'pr-choose',he:'בוחרים ויזואל לפי השאלה',use:'השוואה, מגמה, מספר יחיד ופירוט הם ארבעה סוגי שאלות שונים.',exam:1,
+   how:'השוואה בין קבוצות: [[Clustered column chart]] או [[Clustered bar chart]]. שינוי לאורך זמן: [[Line chart]]. מספר אחד: [[Card]]. ערכים מדויקים: [[Table]]. חלק מתוך שלם: גרף עוגה רק כשיש עד ארבעה חלקים, אחרת עמודות.'},
+  {id:'pr-zero',he:'ציר של עמודות מתחיל באפס',use:'עמודה שמתחילה מ-50 גורמת להבדל קטן להיראות ענק.',
+   how:'((Format visual > Visual > Y-axis > Range > Minimum)): משאירים {{Auto}} או כותבים 0. בגרף קווים מותר להתחיל מערך אחר, כי הקורא משווה שיפוע ולא גובה.'},
+  {id:'pr-visible',he:'מה שחשוב להבנה גלוי בצילום',use:'מי שבודק רואה רק את הצילום, ולא את מה שבחרתם.',exam:1,
+   how:'ה-Slicer והבחירה בו גלויים, שם הקובץ האישי גלוי בראש החלון, הצילום מלא ולא חתוך. אם הסינון נעשה בחלונית [[Filters]], כותבים אותו בכותרת.'},
+  {id:'pr-layout',he:'סידור העמוד',use:'מה שחשוב ביותר במקום שבו העין מתחילה לקרוא, והוויזואלים מיושרים.',
+   how:'בוחרים כמה ויזואלים עם Ctrl, ובלשונית [[Format]] לוחצים על [[Align]]. ויזואלים באותו גודל נראים כמו דוח אחד.'}
+ ]}
+]},
+{id:'future',tab:'בהמשך הקורס',sub:'עוד לא נלמד',title:'בהמשך הקורס: פעולות שעוד נלמד',
+ lead:'הפעולות כאן עוד לא נלמדו. מספיק לסמן "חדש לי" ולקרוא למה כל אחת חשובה. כשתיתקלו בבעיה כזו בפרויקט הגמר, תדעו מה לחפש. חיבור טבלאות מסומן "חשוב במיוחד": הוא הבסיס לכל דוח שמשתמש ביותר מקובץ אחד.',
+ groups:[
+ {id:'join',title:'חיבור טבלאות',lessons:'חשוב במיוחד',key:1,
+  why:['עד עכשיו עבדנו עם טבלה אחת. במאגרים אמיתיים, ובפרויקט הגמר, המידע מפוזר בכמה טבלאות: טבלה אחת של מדידות, וטבלה אחרת שמסבירה מה אומר כל קוד (שם מלא של מין, שם מדינה, קבוצת גיל). כדי לענות על שאלה שצריכה את שתיהן, מחברים אותן דרך עמודה משותפת.','זה ממשיך את מה שלמדתם ביא: מפתח ראשי, מפתח זר וקשר אחד לרבים ביחידת בסיסי הנתונים, ו-JOIN ב-SQL. ב-Power BI יש שלוש דרכים לחבר, ולכל אחת תפקיד: קשר במודל (Relationship), מיזוג (Merge) והדבקה זו מתחת לזו (Append).'],
+  items:[
+  {id:'factdim',he:'טבלת עובדות וטבלת מימד',use:'בטבלת העובדות (Fact) כל שורה היא מדידה או אירוע, והיא ארוכה. בטבלת המימד (Dimension) כל שורה היא פריט אחד, עם התיאור שלו.',
+   how:'מזהים לפי השאלה "מה מייצגת שורה?". לכידה אחת היא עובדה. מין אחד, עם שמו המדעי, הוא מימד. מודל שבו טבלת עובדות במרכז וטבלאות מימד סביבה נקרא {{Star schema}}.'},
+  {id:'key',he:'מפתח: העמודה המשותפת',use:'עמודה שהערכים שלה מופיעים בשתי הטבלאות, כמו קוד המין.',
+   how:'בטבלת המימד כל ערך במפתח מופיע פעם אחת בלבד. בודקים ב-[[Column profile]]: כש-Distinct שווה ל-Count, אין כפילויות. גם סוג הנתונים חייב להיות זהה בשתי הטבלאות.'},
+  {id:'rel',en:'Relationship (Model view)',he:'יצירת קשר בין טבלאות',use:'מחברים את הטבלאות במודל, וכך ויזואל אחד יכול להשתמש בעמודות משתיהן.',
+   where:'עוברים ל-[[Model view]] (הסמל השלישי בפס השמאלי). גוררים את עמודת המפתח מטבלה אחת אל העמודה המתאימה בטבלה השנייה. נוצר קו בין הטבלאות.',
+   alt:'((Home > Manage relationships > New)), ובוחרים בחלון את שתי הטבלאות ואת העמודות.',
+   tip:'בדיקה מהירה: טבלה עם שדה מטבלת המימד ומספר מטבלת העובדות. אם כל השורות מציגות אותו מספר, הקשר חסר או שגוי.'},
+  {id:'card1n',en:'Cardinality: One to many (1:*)',he:'סוג הקשר',use:'קובעים כמה שורות בכל צד מתאימות זו לזו.',
+   where:'לחיצה כפולה על הקו בין הטבלאות פותחת את הגדרות הקשר. שם, ב-[[Cardinality]].',
+   alt:'((Home > Manage relationships)), בוחרים את הקשר ולוחצים על [[Edit]].',
+   tip:'רוב הקשרים הנכונים הם אחד לרבים: מין אחד, הרבה לכידות. [[Many to many]] הוא בדרך כלל סימן שיש כפילויות בטבלת המימד.'},
+  {id:'crossdir',en:'Cross filter direction',he:'כיוון הסינון בקשר',use:'קובעים אם בחירה בטבלה אחת מסננת את השנייה, ולאיזה כיוון.',
+   where:'באותו חלון הגדרות של הקשר, ב-[[Cross filter direction]].',
+   tip:'ברירת המחדל, [[Single]], מסננת מטבלת המימד אל טבלת העובדות. זה מה שרוצים כמעט תמיד.'},
+  {id:'merge',en:'Merge Queries',he:'מיזוג: הוספת עמודות מטבלה אחרת',use:'כמו JOIN ב-SQL: לכל שורה מוסיפים מידע מהטבלה השנייה לפי המפתח.',
+   where:'ב-Power Query, בלשונית [[Home]], בקבוצה [[Combine]]: [[Merge Queries]]. בוחרים את הטבלה השנייה, מסמנים בכל טבלה את עמודת המפתח, ובוחרים [[Join Kind]]. אחרי [[OK]] מופיעה עמודה חדשה: לוחצים על סמל שני החיצים בכותרת שלה ובוחרים אילו עמודות להוסיף.',
+   alt:'[[Merge Queries as New]] יוצר שאילתה חדשה ומשאיר את המקוריות כמו שהן.',
+   tip:'[[Left Outer]] שומר את כל השורות של הטבלה הראשונה, ו-[[Inner]] רק שורות שיש להן התאמה בשתיהן. בתחתית חלון המיזוג כתוב כמה שורות נמצאה להן התאמה. מספר נמוך מהצפוי? בודקים סוג נתונים ורווחים מיותרים.'},
+  {id:'append',en:'Append Queries',he:'הדבקה: טבלה מתחת לטבלה',use:'מצרפים קבצים עם אותן עמודות, למשל קובץ לכל שנה.',
+   where:'ב-Power Query: ((Home > Combine > Append Queries)), ובוחרים את הטבלה שתתווסף.',
+   alt:'[[Append Queries as New]] יוצר שאילתה חדשה מהצירוף.',
+   tip:'שמות העמודות חייבים להיות זהים. עמודה בשם אחר תהפוך לעמודה נפרדת, עם תאים ריקים בחצי מהשורות.'},
+  {id:'relvsmerge',he:'קשר או מיזוג?',use:'שתי הדרכים מחברות, אבל באופן שונה.',
+   how:'מיזוג יוצר טבלה אחת רחבה. קשר משאיר את הטבלאות נפרדות ומחבר אותן במודל. כשטבלת המימד משמשת כמה טבלאות עובדות, או כשהנתונים גדולים, מעדיפים קשר.'}
+ ]},
+ {id:'clean2',title:'ניקוי מתקדם',lessons:'בהמשך, ובפרויקט הגמר',
+  why:['בשיעורים עבדנו עם קבצים שהוכנו מראש. קבצים אמיתיים, בעיקר כאלה שתמצאו בעצמכם לפרויקט, מגיעים עם כותרות בשורה הלא נכונה, רווחים מיותרים, כפילויות וטבלאות רחבות מדי.','כל הפעולות כאן נשמרות כצעדים ב-[[Applied Steps]], בדיוק כמו מה שכבר למדתם. העיקרון לא משתנה: מזהים בעיה, מתקנים בצעד, ובודקים את מספר השורות.'],
+  items:[
+  {id:'headers',en:'Use First Row as Headers',he:'השורה הראשונה כשמות עמודות',use:'כשהכותרות נטענו כשורת נתונים, והעמודות נקראות Column1, Column2.',
+   where:'בלשונית [[Home]] (או [[Transform]]) לוחצים על [[Use First Row as Headers]].'},
+  {id:'rmrows',en:'Remove Rows',he:'הסרת שורות לפי סוג',use:'מסירים שורות עליונות של הערות, שורות ריקות לגמרי או שורות עם שגיאה.',
+   where:'((Home > Remove Rows)), ובוחרים [[Remove Top Rows]], [[Remove Blank Rows]] או [[Remove Errors]].'},
+  {id:'dups',en:'Remove Duplicates',he:'הסרת כפילויות',use:'משאירים מופע אחד לכל ערך. חשוב במיוחד בטבלת מימד, לפני חיבור טבלאות.',
+   where:'בוחרים את העמודה, לחיצה ימנית על הכותרת ובחירה ב-[[Remove Duplicates]].',
+   alt:'((Home > Remove Rows > Remove Duplicates)).',
+   tip:'כשבוחרים כמה עמודות, שורה נחשבת כפולה רק אם כל הערכים בהן זהים.'},
+  {id:'trim',en:'Trim / Clean',he:'הסרת רווחים ותווים נסתרים',use:'"Israel " עם רווח בסוף הוא ערך אחר מ-"Israel", ולא יתחבר בקשר.',
+   where:'בוחרים עמודת טקסט, ואז ((Transform > Format > Trim)) או [[Clean]].',
+   alt:'((Add Column > Format > Trim)) יוצר עמודה חדשה ומשאיר את המקורית.'},
+  {id:'case',en:'lowercase / UPPERCASE / Capitalize Each Word',he:'אחידות באותיות',use:'"dm" ו-"DM" נספרים כשני ערכים שונים.',
+   where:'((Transform > Format)), ובוחרים את הצורה הרצויה.'},
+  {id:'split',en:'Split Column',he:'פיצול עמודה',use:'מפרקים ערך כמו "Tucson, AZ" לעיר ולמדינה.',
+   where:'בלשונית [[Home]] או [[Transform]]: ((Split Column > By Delimiter)), ובוחרים את התו המפריד.',
+   alt:'((Add Column > Column From Examples)): מקלידים בשורה אחת או שתיים את התוצאה הרצויה, ו-Power Query משלים את השאר.'},
+  {id:'fill',en:'Fill Down',he:'מילוי כלפי מטה',use:'כשערך כתוב רק בשורה הראשונה של כל קבוצה, והשאר ריקות.',
+   where:'בוחרים את העמודה, ואז ((Transform > Fill > Down)).'},
+  {id:'unpivot',en:'Unpivot Columns',he:'מטבלה רחבה לטבלה ארוכה',use:'טבלה עם עמודה לכל שנה הופכת לשתי עמודות: שנה וערך. רק כך אפשר לשים את השנה בציר.',
+   where:'מסמנים את עמודות השנים, ואז ((Transform > Unpivot Columns)).',
+   alt:'מסמנים דווקא את העמודות שלא משתנות, ובוחרים [[Unpivot Other Columns]]. עמיד יותר כשנוספת שנה חדשה.'},
+  {id:'groupby',en:'Group By',he:'סיכום הטבלה לפי קבוצות',use:'יוצרים טבלה קטנה של ספירות או ממוצעים לכל קבוצה.',
+   where:'בלשונית [[Home]] או [[Transform]] לוחצים על [[Group By]]. בוחרים את עמודת הקבוצה, את החישוב ([[Count Rows]], [[Average]]) ואת שם העמודה החדשה.',
+   alt:'בדוח, ויזואל עם [[Average]] או [[Count]] נותן אותו סיכום בלי לשנות את הנתונים. [[Group By]] מתאים כשרוצים לשמור את הסיכום כטבלה.'},
+  {id:'cond',en:'Conditional Column',he:'עמודה לפי תנאי',use:'יוצרים קבוצות, למשל "קבוצת ביקורת" ו"קבוצת ניסוי" לפי מספר החלקה.',
+   where:'((Add Column > Conditional Column)), וכותבים תנאים בצורה של "אם ... אז ...".',
+   alt:'[[Replace Values]] על עותק של העמודה מתאים כשיש מעט ערכים להחליף.'},
+  {id:'year',en:'Date > Year / Month',he:'פירוק תאריך',use:'מוציאים מתאריך מלא את השנה או החודש, כדי להשוות ביניהם.',
+   where:'בוחרים עמודת תאריך, ואז ((Add Column > Date > Year > Year)) או [[Month]].',
+   alt:'בדוח, Power BI מפרק תאריך לשנה, רבעון וחודש בעצמו (Date hierarchy), כשהעמודה מסוג Date.'},
+  {id:'locale',en:'Change Type > Using Locale',he:'סוג נתונים לפי אזור',use:'תאריכים בפורמט אמריקאי (חודש לפני יום), או מספרים עם פסיק עשרוני.',
+   where:'לחיצה ימנית על כותרת העמודה, ואז ((Change Type > Using Locale)), ובוחרים סוג ואזור.'}
+ ]},
+ {id:'adv',title:'ניתוח ותצוגה מתקדמים',lessons:'בהמשך הקורס',
+  why:['אלה כלים שעונים על שאלות מורכבות יותר בלי לשנות את הנתונים: אחוז מתוך הכלל, עשרת הגבוהים, או שליטה במה שמגיב למה בעמוד. הם מופיעים ביחידות הדשבורד וכלי ה-BI בסילבוס של יב.'],
+  items:[
+  {id:'pct',en:'Show value as > Percent of grand total',he:'אחוז מתוך הכלל',use:'במקום מספר לכידות, רואים איזה חלק מכלל הלכידות שייך לכל קבוצה.',
+   where:'בחץ שליד השדה באזור השדות: ((Show value as > Percent of grand total)).',
+   alt:'[[100% stacked column chart]] מציג חלוקה באחוזים בתוך כל עמודה.'},
+  {id:'topn',en:'Top N',he:'רק הגבוהים ביותר',use:'מציגים, למשל, רק את חמשת המינים הנפוצים.',
+   where:'בחלונית [[Filters]], בכרטיס השדה, [[Filter type]] ואז [[Top N]]. בוחרים [[Top]] ומספר, וגוררים ל-[[By value]] את השדה שלפיו מדרגים. לוחצים על [[Apply filter]].'},
+  {id:'interact',en:'Edit interactions',he:'מה מגיב למה בעמוד',use:'קובעים שלחיצה על גרף אחד לא תסנן ויזואל מסוים.',
+   where:'בוחרים ויזואל, ואז ((Format > Edit interactions)). מעל כל ויזואל אחר מופיעים סמלים: סינון, הדגשה או ללא השפעה.'},
+  {id:'matrix',en:'Matrix',he:'טבלת צירים',use:'כמו טבלת ציר באקסל: קבוצות בשורות, קבוצות בעמודות, ומספר בכל תא.',
+   where:'בחלונית [[Visualizations]] לוחצים על [[Matrix]], וממלאים [[Rows]], [[Columns]] ו-[[Values]].'},
+  {id:'scatter',en:'Scatter chart',he:'גרף פיזור',use:'בודקים קשר בין שני משתנים מספריים, למשל משקל ואורך.',
+   where:'בחלונית [[Visualizations]] לוחצים על [[Scatter chart]], וגוררים שדה מספרי ל-[[X Axis]] ושדה אחר ל-[[Y Axis]].',
+   tip:'קשר בגרף פיזור לא מוכיח שמשתנה אחד גורם לשני.'},
+  {id:'tooltip',en:'Tooltips',he:'מידע נוסף במעבר עכבר',use:'מוסיפים לנקודה מידע שלא מופיע בגרף עצמו, כמו מספר המדידות.',
+   where:'גוררים שדה לאזור [[Tooltips]] בחלונית [[Visualizations]].'},
+  {id:'source',en:'Data source settings > Change Source',he:'עדכון הדוח לקובץ חדש',use:'מחליפים את קובץ המקור בגרסה חדשה, וכל הצעדים רצים מחדש. זה שיעור 7.',
+   where:'בחץ הקטן שליד [[Transform data]] בוחרים [[Data source settings]], ואז [[Change Source]] ו-[[Browse]].'},
+  {id:'measure',en:'New measure (DAX)',he:'מדד מחושב',use:'חישוב משלכם, למשל ממוצע לחלקה, שאפשר לגרור לכל ויזואל. רשות, ונלמד רק אם נגיע.',opt:1,
+   where:'בלשונית [[Home]] לוחצים על [[New measure]], וכותבים בשורת הנוסחה, למשל {{Avg per plot = DIVIDE(COUNT(t[plot]), 10)}}.'}
+ ]}
+]}
+];
+
+/* ---------- Practice plan (static content) ---------- */
+const QTYPES=[
+ ['כמה?','[[Card]]','[[Count]] או [[Count (Distinct)]]','האם סופרים שורות או פריטים שונים?'],
+ ['מי גבוה יותר? השוואה בין קבוצות','[[Clustered column chart]], ממוין','[[Average]] או [[Sum]]','האם מספר המדידות שווה בין הקבוצות? אם לא, ממוצע.'],
+ ['איך השתנה לאורך זמן?','[[Line chart]], שנה בציר','[[Average]] או [[Sum]], שנה ב-[[Don\'t summarize]]','האם יש שנה חסרה או קפיצה חשודה?'],
+ ['מה המצב רק עבור קבוצה מסוימת?','[[Slicer]] או [[Filters]]','כמו בשאלה המקורית','האם הבחירה גלויה בצילום?'],
+ ['האם ההבדל קיים בכל הקבוצות?','[[Line chart]] עם [[Legend]], או עמודות עם [[Legend]]','לפי סוג השאלה','האם יש קו אחד יותר מהצפוי, כמו קבוצת "לא דווח"?'],
+ ['מה בדיוק הערכים?','[[Table]], ממוינת','[[Don\'t summarize]] לקטגוריות','האם השורות בטבלה הן מה שהשאלה מבקשת?']
+];
+const CONFUSE=[
+ ['[[Count]]','[[Count (Distinct)]]','סופר שורות','סופר ערכים שונים'],
+ ['[[Rename]] ב-Power Query','[[Rename for this visual]]','משנה את השם בכל הדוח','משנה רק בגרף אחד'],
+ ['[[Sum]]','[[Average]]','מושפע ממספר המדידות','השוואה הוגנת כשמספר המדידות שונה'],
+ ['[[Remove Empty]]','[[Remove Blank Rows]]','שורות שבהן העמודה הזו ריקה','שורות שכל התאים בהן ריקים'],
+ ['[[Duplicate]]','[[New Source]]','עותק עם כל הצעדים','מתחילים מהקובץ המקורי']
+];
+const PLAN_TEMPLATE='שאלת החקר במילים שלי:\nמה מודדים? (עמודה, וחישוב: ספירה, ממוצע, סכום)\nעל מי? אילו שורות נשארות? (סינון ב-Power Query)\nמה הקורא בוחר בעצמו? (Slicer)\nאיזה ויזואל, ומה בכל ציר:\nשרטוט יד של הגרף:\nניחוש: מה אני מצפה לראות?\nאיך אבדוק שהמספר הגיוני?\nמה צריך להיראות בצילום המסך?';
+
+/* ---------- Session summary: questions about every exercise so far ---------- */
+const EXERCISES=[
+ {id:'l1',title:'שיעור 1: מה מייצגת כל שורה בקובץ?',data:'Portal',qs:[
+  'מה מייצגת שורה אחת בקובץ Portal, ואיך בדקתם את זה?',
+  'למה הכרטיס הציג בהתחלה מספר שלא התאים לספירת לכידות, ומה שיניתם?',
+  'קיבלתם קובץ שלא ראיתם אף פעם. מה שלושת הדברים הראשונים שתבדקו בו?']},
+ {id:'l2',title:'שיעור 2: ניקוי נתונים והמתכון ב-Power Query',data:'Portal',qs:[
+  'אילו שני כללים קבעו אילו שורות נשארות, ולמה כל אחד מהם נחוץ לשאלה?',
+  'איך ידעתם שהסינון הצליח? איזה מספר בדקתם לפני ואחרי?',
+  'מה קורה למתכון אם מוחקים צעד באמצע הרשימה, ולמה?']},
+ {id:'l3',title:'שיעור 3: השוואה הוגנת ומאמץ דגימה',data:'Portal',qs:[
+  'למה השוואה של סך הלכידות בין שנים עלולה להטעות?',
+  'מה ההבדל בין Count ל-Count (Distinct), ומתי השתמשתם בכל אחד?',
+  'כתבו במשפט אחד מתי ממוצע הוגן יותר מסכום.']},
+ {id:'l4',title:'שיעור 4: מאגר חדש, סקר BRFSS',data:'BRFSS',qs:[
+  'מה מייצגת שורה ב-BRFSS, ובמה היא שונה משורה ב-Portal?',
+  'למה תא ריק בעמודת ההשכלה לא אומר שמישהו לא ענה?',
+  'איזו החלפת ערכים ביצעתם, ולמה סימנתם Match entire cell contents?']},
+ {id:'l5',title:'שיעור 5: מסקר לדוח, שתי בדיקות',data:'BRFSS',qs:[
+  'למה פתחתם שאילתה חדשה מהקובץ המקורי במקום להמשיך בשאילתה של שיעור 4?',
+  'אילו סינונים היו משותפים לשתי הבדיקות, ואילו היו שונים?',
+  'איך החלטתם מה להציג בכל אחד משני העמודים?']},
+ {id:'l6',title:'שיעור 6: בדיקת איכות הנתונים בגרף קווים',data:'BRFSS',qs:[
+  'איזו בעיה בנתונים גיליתם דרך גרף הקווים?',
+  'איך הבחנתם אם הבעיה בגרף (הגדרה, ציר) או בנתונים עצמם?',
+  'מה השתנה כשעברתם בין Categorical ל-Continuous בציר?']},
+ {id:'pp',title:'תרגול לבחינה: Portal, ביקורת וניסוי',data:'Portal',qs:[
+  'למה חילקתם את מספר הלכידות ב-10 בקבוצת הביקורת וב-8 בקבוצת הניסוי? מה היה קורה בלי החלוקה?',
+  'למה בחרתם את קבוצות החלקות במסנן בדוח, ולא מחקתם חלקות ב-Power Query?',
+  'כרטיס החלקות הציג לפעמים 7 ולא 8. מה זה אומר על הנתונים?',
+  'איזה שלב ביצעתם רק כי היה כתוב בהוראות, ולא הייתם יודעים לבצע לבד?']},
+ {id:'pb',title:'תרגול לבחינה: BRFSS, הכנסה ופעילות גופנית',data:'BRFSS',qs:[
+  'למה הקבוצה Data not reported לא צריכה להופיע בגרף שמשווה בין רמות הכנסה?',
+  'למה כל שאלת חקר קיבלה שאילתה ועמוד משלה?',
+  'כשכל הקווים בגרף קופצים יחד באותה שנה, מה זה מרמז, ואיך הייתם בודקים?',
+  'כתבו את רצף העבודה בתרגול הזה במילים שלכם, בלי שמות של כפתורים.']},
+ {id:'next',title:'לקראת השבוע הבא: שאלת חקר מקצה לקצה',data:'בלי הוראות',qs:[
+  'בשבוע הבא תקבלו רק שאלת חקר. כתבו את השלבים שתעברו, מהטעינה ועד צילום המסך.',
+  'מה הכי קשה לכם לעשות בלי הוראות: לבחור ניקוי, לבחור ויזואל, או לנסח מסקנה? למה?',
+  'אילו שתי פעולות סימנתם "לחזרה" ותתרגלו לפני השבוע הבא?',
+  'איזו דרך חלופית למדתם שתחסוך לכם זמן?']}
+];
+const INDEP=[['full','עם כל ההוראות'],['some','עם חלק מההוראות'],['self','יכול/ה לבד']];
+
+/* ---------- State ---------- */
+const KEY='pbi-review-map-v1',THEMEKEY='pbi-review-theme';
+const TABS=[...PARTS.map(p=>({id:p.id,label:p.tab,sub:p.sub})),{id:'glossary',label:'מילון משותף',sub:'Excel, SQL, Power BI'},{id:'practice',label:'איך מתכוננים',sub:'תכנית תרגול'},{id:'summary',label:'סיכום מפגש',sub:'שאלות על התרגילים'}];
+let S={st:{},alt:{},ans:{},indep:{},done:{},tab:'learned',filter:'all'};
+const $=id=>document.getElementById(id);
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s)}catch(e){$('storageWarning').hidden=false}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){$('storageWarning').hidden=false}}
+function toast(t){const n=$('toast');n.textContent=t;n.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>n.classList.remove('show'),2200)}
+const ALL=[];PARTS.forEach(p=>p.groups.forEach(g=>g.items.forEach(it=>ALL.push(Object.assign({part:p.id,group:g},it)))));
+
+/* ---------- Counting ---------- */
+function count(list){const c={known:0,review:0,new:0,none:0,alt:0,altMax:0,n:list.length};
+ list.forEach(it=>{c[S.st[it.id]||'none']++;if(it.alt){c.altMax++;if(S.alt[it.id])c.alt++}});return c}
+function meter(el,c){const pc=x=>c.n?(100*x/c.n):0;
+ el.innerHTML='<span class="m-known" style="width:'+pc(c.known)+'%"></span><span class="m-review" style="width:'+pc(c.review)+'%"></span><span class="m-new" style="width:'+pc(c.new)+'%"></span>';
+ el.setAttribute('aria-label','בשליטה '+c.known+', לחזרה '+c.review+', חדש לי '+c.new+', מתוך '+c.n)}
+function altMeter(el,c){el.innerHTML='<span class="m-alt" style="width:'+(c.altMax?100*c.alt/c.altMax:0)+'%"></span>';el.setAttribute('aria-label','דרכים חלופיות '+c.alt+' מתוך '+c.altMax)}
+function refreshCounts(){
+ const all=count(ALL);meter($('ovMeter'),all);altMeter($('ovAlt'),all);
+ $('ovText').textContent='בשליטה '+all.known+' | לחזרה '+all.review+' | חדש לי '+all.new+' | לא סומן '+all.none+' | דרכים חלופיות '+all.alt+' מתוך '+all.altMax;
+ PARTS.forEach(p=>{const c=count(ALL.filter(i=>i.part===p.id));const t=$('tabsub-'+p.id);if(t)t.textContent='בשליטה '+c.known+' מתוך '+c.n;
+  const m=$('pm-'+p.id);if(m){meter(m,c);altMeter($('pa-'+p.id),c);$('pt-'+p.id).textContent='בשליטה '+c.known+', לחזרה '+c.review+', חדש לי '+c.new+'. דרכים חלופיות: '+c.alt+' מתוך '+c.altMax+'.'}
+  p.groups.forEach(g=>{const gc=count(g.items);const n=$('gc-'+g.id);if(n)n.textContent='בשליטה '+gc.known+'/'+gc.n+(gc.altMax?' | חלופיות '+gc.alt+'/'+gc.altMax:'')})});
+ const d=Object.values(S.done).filter(Boolean).length;const st=$('tabsub-summary');if(st)st.textContent='חזרתי על '+d+' מתוך '+EXERCISES.length;
+}
+
+/* ---------- Render: action parts ---------- */
+function itemHTML(it){
+ const head=it.en?'<span class="i-en" dir="ltr">'+esc(it.en)+'</span><span class="i-he">'+esc(it.he)+'</span>':'<span class="i-he">'+esc(it.he)+'</span>';
+ const badges=(it.exam?'<span class="badge b-exam">לבחינה</span>':'')+(it.opt?'<span class="badge b-opt">רשות</span>':'');
+ let body='';
+ if(it.where)body+='<p>'+md(it.where)+'</p>';
+ if(it.how)body+='<p>'+md(it.how)+'</p>';
+ if(it.alt)body+='<div class="alt-text"><b>דרך חלופית:</b> '+md(it.alt)+'</div>';
+ if(it.tip)body+='<p class="muted" style="margin-top:8px"><b>שימו לב:</b> '+md(it.tip)+'</p>';
+ const label=it.en?'איפה הלחצן?':'איך עושים את זה ב-Power BI?';
+ const st=S.st[it.id];
+ const opts=[['known','בשליטה'],['review','לחזרה'],['new','חדש לי']].map(([v,l])=>'<button type="button" class="st" data-v="'+v+'" data-id="'+it.id+'" aria-pressed="'+(st===v)+'">'+l+'</button>').join('');
+ const alt=it.alt?'<label class="altbox'+(S.alt[it.id]?' on':'')+'"><input type="checkbox" data-alt="'+it.id+'"'+(S.alt[it.id]?' checked':'')+'>ניסיתי דרך חלופית</label>':'';
+ return '<div class="item" data-item="'+it.id+'"><div class="i-head">'+head+badges+'</div><div class="i-use">'+md(it.use)+'</div>'+
+  '<details class="where"><summary>'+label+'</summary><div class="body">'+body+'</div></details>'+
+  '<div class="status" role="group" aria-label="סימון: '+esc(it.he)+'">'+opts+alt+'</div></div>';
+}
+function renderPart(p){
+ let h='<div class="card"><h2>'+esc(p.title)+'</h2><p>'+md(p.lead)+'</p><div class="meter" id="pm-'+p.id+'"></div><div class="meter alt" id="pa-'+p.id+'"></div><p class="muted" id="pt-'+p.id+'"></p></div>';
+ if(p.id==='design'){
+  h+='<div class="card"><p class="muted">חלק מהפעולות שחוזרות בכל שאלה במבחן כבר נמצאות בלשונית "מה כבר למדנו": שינוי שמות של עמודות וערכים, סינונים פשוטים ובחירת חישוב. כדי לראות אותן, עברו ללשונית הזו ולחצו על "רק לבחינה".</p></div>';
+ }
+ p.groups.forEach((g,gi)=>{
+  h+='<details class="card group" id="g-'+g.id+'"'+(gi===0?' open':'')+'><summary><span>'+esc(g.title)+'</span>'+(g.key?'<span class="badge b-key">חשוב במיוחד</span>':'')+'<span class="badge b-opt">'+esc(g.lessons)+'</span><span class="gcount" id="gc-'+g.id+'"></span></summary><div class="inner">'+
+   '<details class="why"'+(g.key?' open':'')+'><summary>למה זה חשוב?</summary><div class="body">'+g.why.map(x=>'<p>'+md(x)+'</p>').join('')+'</div></details>'+
+   g.items.map(itemHTML).join('')+'</div></details>';
+ });
+ $('p-'+p.id).innerHTML=h;
+}
+function refreshExamList(){document.querySelectorAll('[data-examst]').forEach(n=>{const v=S.st[n.dataset.examst];n.textContent=v==='known'?'(בשליטה)':v==='review'?'(לחזרה)':v==='new'?'(חדש לי)':'(לא סומן)'})}
+
+/* ---------- Render: practice plan ---------- */
+function renderPractice(){
+ const steps=[
+  ['קוראים את השאלה','מה מודדים, על מי, ובאילו שנים? מסמנים את המילים האלה בשאלה.'],
+  ['בודקים את הנתונים','מה מייצגת שורה? אילו עמודות דרושות? יש ערכים ריקים או מוזרים? ([[Column profile]], [[Table view]])'],
+  ['מכינים ומסננים','ב-Power Query: שמות, החלפת ערכים, סינון השורות שלא שייכות לשאלה. בודקים את מספר השורות אחרי כל צעד.'],
+  ['בונים ויזואל ובוחרים חישוב','איזה סוג שאלה זו? (ראו הטבלה למטה). איזה חישוב הוגן? מה הקורא צריך לבחור ב-Slicer?'],
+  ['בודקים ומעצבים','האם המספר הגיוני ומתאים לניחוש? כותרת, שמות צירים, צבע. צילום מסך מלא עם שם הקובץ.']];
+ $('p-practice').innerHTML=
+ '<div class="card"><h2>איך מתכוננים לבחינה</h2><p class="muted">הלשוניות הקודמות בודקות התמצאות בפעולות. כאן: איך להפוך את ההיכרות לביצוע עצמאי, בתרגולים ובשיעור ההכנה.</p><p>בבחינה אין זמן לחפש. מי שעבר את אותו רצף כמה פעמים, על שאלות שונות, מבצע אותו מהר ומשאיר זמן לחשוב על התשובה. במבחן יהיה מקרא עם שמות הכפתורים, ולכן המטרה של התרגול איננה לשנן איפה כל כפתור. המטרה היא לדעת מה לעשות ולמה.</p>'+
+ '<details class="why"><summary>למה תרגול חוזר עובד?</summary><div class="body"><p>בפעם הראשונה כל הקשב הולך לשאלה "איפה הכפתור". בפעם השלישית הידיים כבר יודעות, והראש פנוי לשאלה "מה התוצאה אומרת". לכן עדיף לבצע את אותה פרוצדורה כמה פעמים על שאלות שונות, מאשר פעם אחת על הרבה פרוצדורות.</p><p>הפסקה של יום או יומיים בין מפגשי תרגול גורמת לשכוח מעט, ודווקא ההיזכרות מחזקת את הזיכרון. ערב אחד ארוך לפני הבחינה מרגיש יעיל, אבל נשכח מהר.</p></div></details></div>'+
+
+ '<div class="card"><h3>הרצף שחוזר בכל שאלה</h3><ol class="steps">'+steps.map(s=>'<li><b>'+s[0]+'.</b> '+md(s[1])+'</li>').join('')+'</ol>'+
+ '<p class="muted">מעט לפני הבחינה נסו לכתוב את חמשת השלבים מהזיכרון. מי שזוכר את הרצף לא נתקע גם כששאלה נראית חדשה.</p></div>'+
+
+ '<div class="card"><h3>כמה לתרגל</h3><ul>'+
+ '<li><b>כל פרוצדורה שלוש פעמים, על שלוש שאלות שונות.</b> למשל: סינון, ממוצע וגרף עמודות פעם להשוואה בין מינים, פעם בין קבוצות ופעם בין שנים. כך לומדים לזהות שהשאלה החדשה צריכה את אותם צעדים.</li>'+
+ '<li><b>שלושה סבבים, מהקל לקשה.</b> סבב ראשון עם הדף הזה פתוח, לאט, וכותבים ליד כל צעד למה. סבב שני רק עם המקרא. סבב שלישי עם שעון, כמו בבחינה.</li>'+
+ '<li><b>ארבעה מפגשים של 30 עד 40 דקות,</b> עם יום הפסקה לפחות ביניהם. כל מפגש מתחיל בחמש דקות של שחזור משהו מהמפגש הקודם, בלי להציץ.</li>'+
+ '<li><b>מערבבים סוגי שאלות באותו מפגש:</b> השוואה, מגמה וספירה, ולא חמש השוואות ברצף. כך מתרגלים גם את ההחלטה מה לבנות, ולא רק את הביצוע.</li>'+
+ '<li><b>יעד לסבב השלישי:</b> שאלה אחת מלאה, מהטעינה ועד צילום מסך של ויזואל מעוצב, בתוך כ-15 דקות. זו הערכה; אם לוקח יותר, בודקים ביומן הטעויות איפה נתקעים.</li>'+
+ '<li><b>בכל מפגש מתרגלים גם עיצוב:</b> כותרת, שמות שדות וצירים וצבע אחד, עד שזה לוקח פחות משלוש דקות.</li></ul>'+
+ '<div class="row no-print" style="margin-top:6px"><span class="muted">המפגשים שלי:</span>'+[1,2,3,4].map(n=>'<label class="altbox'+(S.done['sess'+n]?' on':'')+'"><input type="checkbox" data-sess="'+n+'"'+(S.done['sess'+n]?' checked':'')+'>מפגש '+n+'</label>').join('')+'</div></div>'+
+
+ '<div class="card"><h3>סוג השאלה קובע מה בונים</h3><p class="muted">אותן פעולות חוזרות בשאלות שנראות שונות. כשמזהים את סוג השאלה, יודעים מאיפה להתחיל.</p><div style="overflow-x:auto"><table><thead><tr><th>סוג השאלה</th><th>מה בונים</th><th>איזה חישוב</th><th>מה בודקים</th></tr></thead><tbody>'+
+ QTYPES.map(r=>'<tr>'+r.map(c=>'<td>'+md(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></div>'+
+
+ '<div class="card"><h3>דף ומחברת: לתכנן לפני שלוחצים</h3>'+
+ '<p><b>לפני המחשב, שלוש דקות על נייר.</b> כותבים את התבנית למטה וממלאים אותה. כשהתכנית על הנייר, המחשב רק מבצע, ואם משהו יוצא מוזר יודעים לאיזה שלב לחזור.</p>'+
+ '<div class="plan" id="planText">'+esc(PLAN_TEMPLATE)+'</div><div class="row no-print" style="margin-top:8px"><button class="btn" type="button" id="copyPlan">העתקת התבנית</button></div>'+
+ '<p style="margin-top:12px"><b>תוך כדי עבודה.</b> מסמנים ✓ ליד כל שלב שבוצע, ורושמים מספרים לבדיקה: כמה שורות לפני הסינון ואחריו, מה הכרטיס הראה.</p>'+
+ '<p><b>יומן טעויות.</b> עמוד במחברת עם שלוש עמודות: מה קרה, למה זה קרה, ואיך אזהה את זה בפעם הבאה. למשל: "השנה הופיעה כ-40,320 | היא סוכמה | בודקים את החץ שליד השדה". קוראים את היומן בתחילת כל מפגש, ולפני הבחינה.</p></div>'+
+
+ '<div class="card"><h3>איך זוכרים, ואיך מבינים למה</h3><ul>'+
+ '<li><b>משפט אחד לפני כל צעד:</b> "אני מסנן את העמודה הזו כי השאלה עוסקת רק ב...". אם אי אפשר להשלים את המשפט, כנראה שהצעד לא דרוש.</li>'+
+ '<li><b>ניחוש לפני בדיקה:</b> לפני שמסתכלים על הכרטיס, מנחשים בערך מה יופיע. טעות בניחוש היא הזדמנות להבין משהו על הנתונים.</li>'+
+ '<li><b>הסבר בקול:</b> הסבירו לחבר/ה, או לעצמכם, למה בחרתם בגרף הזה ובחישוב הזה. מה שאפשר להסביר נשאר.</li>'+
+ '<li><b>ארבע מטרות, לא עשרות כפתורים:</b> כל פעולה שייכת לאחת מארבע: להכין, לסנן, לסכם או להציג. כששואלים "מה אני צריך עכשיו?" ולא "איפה הכפתור?", המקרא מספיק.</li>'+
+ '<li><b>דרך שנייה:</b> אחרי ששלטתם בפעולה, נסו את הדרך החלופית שמופיעה בירוק. מי שמכיר שתי דרכים מבין מה הפעולה עושה, ולא רק איפה לוחצים.</li></ul>'+
+ '<h3 style="margin-top:12px">זוגות פעולות שמתבלבלים ביניהם</h3><p class="muted">מילים שמשמעותן שונה ב-SQL וב-Power BI, כמו סינון וספירה, מוסברות בלשונית "מילון משותף".</p><div style="overflow-x:auto"><table><thead><tr><th>זה</th><th>מול זה</th><th>הראשון</th><th>השני</th></tr></thead><tbody>'+
+ CONFUSE.map(r=>'<tr>'+r.map(c=>'<td>'+md(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></div>'+
+
+ '<div class="card"><h3>בשיעור ההכנה למבחן</h3><p>בשיעור תקבלו משימות תרגול ותעבדו עליהן בזמן שלכם. לפני השיעור עברו על שלוש הלשוניות הראשונות וסמנו מה לחזרה. כך תדעו במה להתחיל, ותוכלו לבקש עזרה בדבר מסוים.</p></div>'+
+
+ '<div class="card"><h3>ביום הבחינה</h3><ol class="steps">'+
+ '<li>קוראים את כל השאלות לפני שפותחים את Power BI.</li>'+
+ '<li>שומרים מיד בשם האישי ([[Save as]]), ואחר כך [[Ctrl+S]] כל כמה דקות.</li>'+
+ '<li>מתכננים על נייר לפי התבנית, שאלה אחרי שאלה.</li>'+
+ '<li>נתקעים? חוזרים ל-[[Applied Steps]] ובודקים את הטבלה אחרי כל צעד. משהו לא עובד בדוח? בודקים ב-[[Table view]].</li>'+
+ '<li>צילום מסך מלא: [[Win+PrtScn]] שומר את כל המסך בתיקייה {{Pictures\\Screenshots}}. לא חותכים. בודקים שרואים את שם הקובץ, את ה-Slicer ואת הבחירה בו.</li>'+
+ '<li>לפני ההגשה: לכל ויזואל כותרת ושמות ברורים?</li></ol></div>';
+}
+
+/* ---------- Render: session summary ---------- */
+function renderSummary(){
+ let h='<div class="card"><h2>סיכום מפגש: שאלות על כל התרגילים עד עכשיו</h2>'+
+ '<p>שאלות על כל אחד משיעורים 1 עד 6 ועל שני תרגולי הבחינה. בתרגולים עבדתם עם הרבה הוראות. כאן בודקים מה נשאר כשההוראות נעלמות, כי בשבוע הבא תקבלו שאלת חקר ותציגו אותה מקצה לקצה, לבד.</p>'+
+ '<details class="why"><summary>למה זה חשוב?</summary><div class="body"><p>בתרגולים ההוראות עשו חלק מהחשיבה בשבילכם. כשכותבים במילים שלכם למה עשיתם כל צעד, מגלים מה באמת הבנתם ומה ביצעתם רק כי היה כתוב. מה שלא ברור כאן הוא בדיוק מה שיעצור אתכם מול שאלת חקר בלי הוראות.</p></div></details><p class="muted">לכל תרגיל סמנו כמה עצמאיים הרגשתם, וענו במשפט או שניים. אין צורך לענות על הכול בבת אחת. התשובות נשמרות בדפדפן הזה.</p>'+
+ '<div class="row no-print"><button class="btn primary" type="button" id="copySum">העתקת הסיכום</button><button class="btn" type="button" id="dlSum">הורדת הסיכום כקובץ</button></div></div>';
+ EXERCISES.forEach((ex,ei)=>{
+  const done=!!S.done[ex.id];
+  h+='<details class="card group" id="ex-'+ex.id+'"'+(ei===0?' open':'')+'><summary><span>'+esc(ex.title)+'</span><span class="badge b-opt">'+esc(ex.data)+'</span><span class="gcount" id="exs-'+ex.id+'">'+(done?'✓ חזרתי':'')+'</span></summary><div class="inner">'+
+  '<div class="indep" role="group" aria-label="עצמאות"><span class="muted">ביצעתי:</span>'+INDEP.map(([v,l])=>'<button type="button" class="st" data-v="'+(v==='self'?'known':v==='some'?'review':'new')+'" data-indep="'+ex.id+'" data-val="'+v+'" aria-pressed="'+(S.indep[ex.id]===v)+'">'+l+'</button>').join('')+'</div>'+
+  ex.qs.map((q,qi)=>{const k=ex.id+'-'+qi;return '<div class="q"><label for="a-'+k+'">'+(qi+1)+'. '+md(q)+'</label><textarea id="a-'+k+'" data-ans="'+k+'" rows="2">'+esc(S.ans[k]||'')+'</textarea></div>'}).join('')+
+  '<label class="altbox'+(done?' on':'')+'"><input type="checkbox" data-done="'+ex.id+'"'+(done?' checked':'')+'>חזרתי על התרגיל ואני יכול/ה להסביר את המטרה שלו</label></div></details>';
+ });
+ $('p-summary').innerHTML=h;
+}
+function summaryParts(){
+ const c=count(ALL),lines=[],html=[];
+ const P=(t,b)=>{lines.push(t);html.push('<p>'+(b?'<b>'+esc(t)+'</b>':esc(t).replace(/\n/g,'<br>'))+'</p>')};
+ P('סיכום מפגש: Power BI, חזרה על שיעורים 1 עד 6',true);
+ P('מפת הפעולות: בשליטה '+c.known+', לחזרה '+c.review+', חדש לי '+c.new+', לא סומן '+c.none+'. דרכים חלופיות שניסיתי: '+c.alt+' מתוך '+c.altMax+'.');
+ const rev=ALL.filter(i=>S.st[i.id]==='review').map(i=>i.en||i.he);
+ const nw=ALL.filter(i=>S.st[i.id]==='new'&&i.part!=='future').map(i=>i.en||i.he);
+ if(rev.length)P('לחזרה: '+rev.join(', '));
+ if(nw.length)P('חדש לי (מתוך מה שכבר נלמד או לבחינה): '+nw.join(', '));
+ EXERCISES.forEach(ex=>{
+  const ind=INDEP.find(x=>x[0]===S.indep[ex.id]);
+  if(!ind&&!S.done[ex.id]&&!ex.qs.some((_,qi)=>(S.ans[ex.id+'-'+qi]||'').trim()))return;
+  P(ex.title,true);
+  P((ind?'ביצעתי '+ind[1]:'עצמאות לא סומנה')+(S.done[ex.id]?'. חזרתי על התרגיל.':'.'));
+  ex.qs.forEach((q,qi)=>{const a=(S.ans[ex.id+'-'+qi]||'').trim();if(a){P(q.replace(/\[\[|\]\]|\{\{|\}\}/g,''),true);P(a)}});
+ });
+ return {text:lines.join('\n\n'),html:'<div dir="rtl">'+html.join('')+'</div>'};
+}
+function copyRich(parts,msg){
+ let ok=false;const h=e=>{e.clipboardData.setData('text/html',parts.html);e.clipboardData.setData('text/plain',parts.text);e.preventDefault();ok=true};
+ document.addEventListener('copy',h);try{document.execCommand('copy')}catch(e){}document.removeEventListener('copy',h);
+ if(ok){toast(msg);return}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(parts.text).then(()=>toast(msg),()=>toast('ההעתקה נחסמה. נסו את כפתור ההורדה.'));
+ else toast('ההעתקה נחסמה. נסו את כפתור ההורדה.');
+}
+
+/* ---------- Tabs, filters, events ---------- */
+function renderTabs(){
+ $('tabs').innerHTML=TABS.map(t=>'<button class="tab" role="tab" type="button" data-tab="'+t.id+'" aria-selected="'+(S.tab===t.id)+'"><b>'+esc(t.label)+'</b><small id="tabsub-'+t.id+'">'+esc(t.sub)+'</small></button>').join('');
+}
+function showTab(id,push){
+ if(!TABS.some(t=>t.id===id))id='learned';S.tab=id;save();
+ document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===id)));
+ TABS.forEach(t=>$('p-'+t.id).hidden=t.id!==id);
+ $('filterBar').hidden=!PARTS.some(p=>p.id===id);
+ if(push&&location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+ refreshCounts();
+}
+function applyFilter(){
+ document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===S.filter)));
+ ALL.forEach(it=>{const n=document.querySelector('[data-item="'+it.id+'"]');if(!n)return;const v=S.st[it.id]||'none';
+  const show=S.filter==='all'||(S.filter==='exam'?!!it.exam:v===S.filter);n.classList.toggle('hide',!show)});
+ if(S.filter!=='all')document.querySelectorAll('details.group').forEach(d=>{if(d.querySelector('.item:not(.hide)'))d.open=true});
+}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.tab){showTab(t.dataset.tab,true);window.scrollTo({top:$('tabs').offsetTop-4,behavior:'smooth'});return}
+ if(t.dataset.filter){S.filter=t.dataset.filter;save();applyFilter();return}
+ if(t.dataset.id){const id=t.dataset.id,v=t.dataset.v;S.st[id]=S.st[id]===v?undefined:v;if(!S.st[id])delete S.st[id];save();
+  t.parentNode.querySelectorAll('.st').forEach(b=>b.setAttribute('aria-pressed',String(S.st[id]===b.dataset.v)));refreshCounts();refreshExamList();return}
+ if(t.dataset.indep){const id=t.dataset.indep,v=t.dataset.val;S.indep[id]=S.indep[id]===v?undefined:v;if(!S.indep[id])delete S.indep[id];save();
+  t.parentNode.querySelectorAll('[data-indep]').forEach(b=>b.setAttribute('aria-pressed',String(S.indep[id]===b.dataset.val)));return}
+});
+document.addEventListener('change',e=>{
+ const c=e.target;
+ if(c.dataset.alt){S.alt[c.dataset.alt]=c.checked;if(!c.checked)delete S.alt[c.dataset.alt];c.parentNode.classList.toggle('on',c.checked);
+  if(c.checked&&!S.st[c.dataset.alt])toast('כדאי לסמן גם את המצב של הפעולה עצמה');save();refreshCounts();return}
+ if(c.dataset.done){S.done[c.dataset.done]=c.checked;c.parentNode.classList.toggle('on',c.checked);$('exs-'+c.dataset.done).textContent=c.checked?'✓ חזרתי':'';save();refreshCounts();return}
+ if(c.dataset.sess){S.done['sess'+c.dataset.sess]=c.checked;c.parentNode.classList.toggle('on',c.checked);save();return}
+});
+document.addEventListener('input',e=>{if(e.target.dataset.ans){S.ans[e.target.dataset.ans]=e.target.value;save()}});
+document.addEventListener('click',e=>{
+ if(e.target.id==='copySum')copyRich(summaryParts(),'הסיכום הועתק. אפשר להדביק במודל או בוורד.');
+ if(e.target.id==='dlSum'){const url=URL.createObjectURL(new Blob([summaryParts().text],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='pbi-session-summary.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+ if(e.target.id==='copyPlan')copyRich({text:PLAN_TEMPLATE,html:'<div dir="rtl">'+PLAN_TEMPLATE.split('\n').map(l=>'<p>'+esc(l)+'</p>').join('')+'</div>'},'התבנית הועתקה.');
+ if(e.target.id==='openAll')document.querySelectorAll('section:not([hidden]) details').forEach(d=>d.open=true);
+ if(e.target.id==='closeAll')document.querySelectorAll('section:not([hidden]) details').forEach(d=>d.open=false);
+ if(e.target.id==='printBtn')window.print();
+ if(e.target.id==='resetBtn'&&confirm('למחוק את כל הסימונים והתשובות בדף הזה?')){S={st:{},alt:{},ans:{},indep:{},done:{},tab:S.tab,filter:'all'};save();build()}
+ if(e.target.id==='themeBtn'){const dark=document.documentElement.dataset.theme!=='dark';setTheme(dark?'dark':'light');try{localStorage.setItem(THEMEKEY,dark?'dark':'light')}catch(_){}}
+});
+window.addEventListener('beforeprint',()=>document.querySelectorAll('details').forEach(d=>d.open=true));
+window.addEventListener('hashchange',()=>showTab(location.hash.slice(1),false));
+function setTheme(t){document.documentElement.dataset.theme=t;$('themeBtn').textContent=t==='dark'?'רקע בהיר':'רקע כהה'}
+function build(){
+ renderTabs();PARTS.forEach(renderPart);renderPractice();renderSummary();
+ const h=location.hash.slice(1);showTab(TABS.some(t=>t.id===h)?h:S.tab,false);applyFilter();refreshExamList();
+}
+let th=null;try{th=localStorage.getItem(THEMEKEY)}catch(_){}
+setTheme(th||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+build();
+
+/* ---------- Glossary tab (own scope) ---------- */
+(function(){
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function md(s){return esc(s).replace(/\[\[(.+?)\]\]/g,'<bdi class="chip" dir="ltr">$1</bdi>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}
+const XL_COMMON=[
+ ['גיליון או טבלה ([[Ctrl+T]])','טבלה בנתונים (חלונית [[Data]])','בשניהם שורה היא פריט ועמודה היא תכונה.'],
+ ['סינון אוטומטי ([[Filter]])','[[Filters]] או [[Slicer]] בדוח','בשניהם השורות רק מוסתרות, והנתונים נשארים.'],
+ ['מיון ([[Sort]])','[[Sort axis]]','באקסל ממיינים את הטבלה עצמה. ב-Power BI ממיינים את הגרף, והטבלה לא זזה.'],
+ ['חיפוש והחלפה ([[Ctrl+H]])','[[Replace Values]]','ב-Power BI ההחלפה נשמרת כצעד, ואפשר לראות אותה ולבטל אותה גם מחר.'],
+ ['[[Remove Duplicates]]','[[Remove Duplicates]] ב-Power Query','אותו שם, אותה פעולה. ב-Power BI היא צעד במתכון.'],
+ ['טבלת ציר ([[PivotTable]])','ויזואל, ובעיקר [[Matrix]]','גוררים שדות לשורות ולערכים, ומקבלים סיכום לפי קבוצות. אותו רעיון בדיוק.'],
+ ['[[Value Field Settings]]: סכום, ספירה, ממוצע','החץ שליד השדה: [[Sum]], [[Count]], [[Average]]','בשניהם ברירת המחדל למספר היא סכום, וצריך לבדוק שזה מה שרוצים.'],
+ ['[[Slicer]] של טבלת ציר','[[Slicer]]','אותו כלי. ב-Power BI הוא מסנן את כל הוויזואלים בעמוד.'],
+ ['תרשים','ויזואל','אותם סוגי גרפים. ב-Power BI הם מחוברים זה לזה.'],
+ ['[[Format Cells]]','[[Data type]] של העמודה, ו-[[Format visual]] לתצוגה','באקסל הפורמט שייך לתא. ב-Power BI הסוג שייך לכל העמודה.'],
+ ['[[XLOOKUP]] או [[VLOOKUP]]','[[Merge Queries]] או קשר במודל','מביאים מידע מטבלה אחרת לפי עמודה משותפת. נלמד בהמשך.'],
+ ['נוסחה בתא, כמו [[=AVERAGE(B2:B100)]]','הוויזואל מסכם לבד; נוסחאות DAX בהמשך','באקסל הנוסחה מחשבת טווח קבוע. ב-Power BI החישוב משתנה לפי הסינון.'],
+ ['Power Query: [[Data]] ואז [[Get Data]]','[[Get data]] ו-[[Transform data]]','זה אותו כלי. Power Query קיים גם באקסל, ומה שלמדתם עובד שם.']
+];
+const XL_DIFF=[
+ {t:'לא עורכים תאים, משנים במתכון',xl:'באקסל מתקנים ערך ישירות בתא. אחרי כמה תיקונים אף אחד לא זוכר מה שונה.',pbi:'ב-[[Table view]] אי אפשר להקליד בתא. כל שינוי נעשה ב-Power Query ונרשם כצעד ב-[[Applied Steps]].',why:'לכן מנקים ב-Power Query ולא "ידנית", ולכן במבחן מבקשים צילום של [[Applied Steps]]: הרשימה מראה בדיוק מה עשיתם ובאיזה סדר.'},
+ {t:'הקובץ המקורי לא משתנה',xl:'באקסל עובדים על הנתונים עצמם. כשמגיע קובץ חדש, מתחילים מההתחלה.',pbi:'קורא את קובץ המקור ומפעיל עליו את הצעדים. המקור נשאר כמו שהיה.',why:'לכן אפשר להחליף לקובץ מעודכן ([[Change Source]], שיעור 7) ולקבל דוח מעודכן בלי לחזור על העבודה. לכן גם אין סיבה לפחד לנסות: המקור לא נפגע.'},
+ {t:'סוג אחד לכל העמודה',xl:'באקסל לכל תא פורמט משלו, ובאותה עמודה יכולים להיות מספרים וטקסט.',pbi:'ב-Power BI לכל עמודה סוג נתונים אחד. ערך שלא מתאים לסוג הופך לשגיאה ([[Error]]).',why:'לכן בודקים את סוג הנתונים כבר בהתחלה, ולכן [[Column quality]] מראה כמה שגיאות יש. מספר שנשמר כטקסט לא יופיע עם [[Average]].'},
+ {t:'הוויזואל מסכם בעצמו',xl:'באקסל כותבים נוסחה, והיא מחשבת בדיוק את הטווח שבחרתם.',pbi:'ב-Power BI גוררים שדה, והוויזואל מחליט לבד: סכום לכל קבוצה שבציר, לפי הסינון של אותו רגע.',why:'לכן תמיד בודקים איזה סיכום נבחר בחץ שליד השדה. כך קורה שעמודת ID או שנה מסוכמות בטעות ונותנות מספר ענק.'},
+ {t:'כל העמוד מגיב יחד',xl:'באקסל כל גרף עומד לבד. סינון בטבלה אחת לא משנה גרף אחר.',pbi:'ב-Power BI בחירה ב-[[Slicer]] או לחיצה על עמודה מסננת את כל הוויזואלים בעמוד.',why:'לכן בצילום המסך הבחירה ב-Slicer חייבת להיות גלויה, ולכן בודקים שלא נשארה לחיצה על גרף בטעות. לכן גם כל שאלת חקר מקבלת עמוד משלה.'},
+ {t:'קשרים במקום העתקת עמודות',xl:'באקסל מביאים עמודה מטבלה אחרת עם [[XLOOKUP]], ומעתיקים אותה לכל שורה.',pbi:'ב-Power BI מחברים טבלאות פעם אחת במודל, וכל ויזואל יכול להשתמש בשתיהן.',why:'זה הנושא הבא בקורס. מה שחשוב כבר עכשיו: עמודה משותפת עם ערכים זהים בשתי הטבלאות היא מה שמאפשר את החיבור.'},
+ {t:'הרבה שורות, אותה מהירות',xl:'בגיליון יש עד 1,048,576 שורות, וכבר הרבה לפני כן הוא נעשה איטי.',pbi:'הנתונים נדחסים, והעבודה נשארת מהירה גם עם מיליוני שורות.',why:'הקבצים בקורס קטנים, אבל מאגרים אמיתיים לפרויקט הגמר יכולים להיות גדולים בהרבה. אותן פעולות יעבדו שם.'},
+ {t:'דוח לקורא, לא גיליון לעבודה',xl:'הגיליון הוא בדרך כלל מקום העבודה של מי שבנה אותו.',pbi:'הדוח נבנה כדי שמי שלא ישב לידכם יבין את התשובה.',why:'לכן כותרות, שמות שדות וצבעים הם חלק מהעבודה ולא קישוט, ולכן הם נבדקים במבחן.'}
+];
+
+const SAME=[
+ ['שאילתה [[Query]]','פקודה שכותבים ומריצים, למשל [[SELECT ... FROM ... WHERE]]. היא מחזירה תוצאה פעם אחת, והתוצאה לא נשמרת אם לא שומרים אותה.','**מתכון שמור** ב-Power Query: טבלה שנבנית מקובץ מקור ורשימת צעדים ([[Applied Steps]]). כל השאילתות מופיעות ברשימת [[Queries]], וכל אחת רצה מחדש בכל רענון. לא כותבים פקודה, לוחצים על כפתורים.'],
+ ['סוג [[Type]]','סוג הנתונים של עמודה: [[INT]], [[VARCHAR]], [[DATE]].','שלושה דברים שונים: **סוג הנתונים** של עמודה ([[Data type]]); **סוג הוויזואל** (עמודות, קווים, כרטיס); **סוג החיבור** במיזוג ([[Join Kind]]). כשהמורה אומר "סוג העמודה", מדובר בסוג הנתונים.'],
+ ['תצוגה [[View]]','טבלה וירטואלית: שאילתה שנשמרה בשם ([[CREATE VIEW]]).','**מסך עבודה**: [[Report view]], [[Table view]], [[Model view]] בפס השמאלי. גם לשונית [[View]] בסרגל, שבה Column quality ו-Themes.'],
+ ['טבלה [[Table]]','טבלה שמורה בבסיס הנתונים.','שלושה דברים: טבלה בנתונים (בחלונית [[Data]]); **ויזואל** מסוג [[Table]] בדוח; ו-[[Table view]], המסך שמציג את השורות.'],
+ ['סינון [[Filter]]','[[WHERE]] בתוך שאילתה. השורות לא מגיעות לתוצאה.','שני מקומות: **ב-Power Query** השורה יוצאת מהנתונים; **בדוח** ([[Filters]], [[Slicer]]) היא רק מוסתרת, ואפשר להחזיר אותה בלחיצה.'],
+ ['מפתח [[Key]]','מפתח ראשי ([[PRIMARY KEY]]) מזהה שורה; מפתח זר ([[FOREIGN KEY]]) מצביע על שורה בטבלה אחרת.','אותו רעיון, בלי ההגדרה: Power BI לא מסמן עמודה כמפתח. הוא מבין מי המפתח לפי **הקשר** שיוצרים ב-[[Model view]], והצד "אחד" בקשר חייב להיות ייחודי.'],
+ ['ספירה [[Count]]','[[COUNT(*)]] סופר שורות. [[COUNT(col)]] סופר רק ערכים שאינם NULL.','[[Count]] בוויזואל סופר ערכים שאינם ריקים בעמודה, כמו [[COUNT(col)]]. [[Count (Distinct)]] הוא [[COUNT(DISTINCT col)]]. [[Count Rows]] ב-Group By הוא [[COUNT(*)]].'],
+ ['אינדקס [[Index]]','מבנה שמאיץ חיפוש בטבלה.','[[Index Column]] ב-Power Query: עמודה חדשה עם מספר רץ לכל שורה (0, 1, 2...). לא קשור למהירות.'],
+ ['טעינה [[Load]]','ה-L ב-ETL: העברת הנתונים המוכנים ליעד.','גם הכפתור [[Load]] בחלון הפתיחה, שטוען בלי לנקות, וגם [[Close & Apply]], שטוען את התוצאה של Power Query לדוח.'],
+ ['מודל [[Model]]','מבנה בסיס הנתונים, כמו שמופיע ב-ERD.','**מודל הנתונים**: הטבלאות והקשרים ביניהן, ב-[[Model view]]. לא מודל של למידת מכונה.'],
+ ['סכמה [[Schema]]','המבנה של בסיס הנתונים: טבלאות, עמודות וסוגים.','[[Star schema]]: טבלת עובדות במרכז וטבלאות מימד סביבה. צורה מומלצת למודל ב-Power BI.'],
+ ['דוח [[Report]]','לא מונח של SQL. ביחידה "מהו דוח אנליטי": מסמך שמציג שאלה, ממצאים ומסקנה.','קובץ ה-[[.pbix]] על כל העמודים שלו. דשבורד ([[Dashboard]]) הוא מונח נפרד ב-Power BI Service, ובשיחה רגילה גם עמוד מסכם.'],
+ ['ריק [[NULL / Blank]]','[[NULL]]: אין ערך. שונה מ-0 ומטקסט ריק.','ב-Power Query מופיע כ-[[null]]. בדוח מופיע כ-[[(Blank)]]. [[Remove Empty]] מסיר גם null וגם טקסט ריק.']
+];
+const MAP=[
+ ['SELECT col1, col2','בוחרים עמודות','[[Choose Columns]] / [[Remove Columns]]','גוררים רק את השדות הדרושים'],
+ ['WHERE','מסננים שורות','החץ בכותרת: [[Text Filters]], [[Number Filters]], [[Remove Empty]]','[[Filters]], [[Slicer]], לחיצה על גרף'],
+ ['AS','שם חדש לעמודה','[[Rename]]','[[Rename for this visual]]'],
+ ['ORDER BY','מיון','[[Sort Ascending]] בחץ שבכותרת','[[Sort axis]]'],
+ ['DISTINCT','ערכים שונים בלבד','[[Remove Duplicates]]','[[Count (Distinct)]]'],
+ ['COUNT / SUM / AVG','חישוב מסכם','[[Group By]]','החץ שליד השדה: [[Count]], [[Sum]], [[Average]]'],
+ ['GROUP BY','סיכום לפי קבוצות','[[Group By]]','שדה הקבוצה בציר או ב-[[Legend]]'],
+ ['HAVING','סינון אחרי הסיכום','סינון על העמודה המסוכמת','[[Filters on this visual]] על השדה המסוכם'],
+ ['CASE WHEN','ערך לפי תנאי','[[Conditional Column]]','בהמשך: DAX'],
+ ['col * 2 AS x','עמודה חדשה מחישוב','[[Custom Column]]','בהמשך: [[New column]], [[New measure]]'],
+ ['INNER / LEFT JOIN','חיבור לפי מפתח','[[Merge Queries]] עם [[Join Kind]]','קשר ([[Relationship]]) ב-[[Model view]]'],
+ ['UNION','טבלה מתחת לטבלה','[[Append Queries]]',''],
+ ['col INT, col VARCHAR','סוג הנתונים','סמל הסוג בכותרת, [[Data Type]]','[[Column tools]] ב-[[Table view]]'],
+ ['תת-שאילתה / טבלה זמנית','תוצאת ביניים','[[Reference]] או [[Duplicate]]',''],
+ ['UPDATE ... SET','שינוי ערכים','[[Replace Values]]','']
+];
+const TERMS=[
+ {he:'טבלה',en:'Table',xl:'גיליון, או טבלה שיוצרים עם [[Ctrl+T]].',s:'both',a:'db',d:'אוסף שורות ועמודות על נושא אחד. כל שורה היא פריט אחד מאותו סוג.',sql:'[[CREATE TABLE]]',pbi:'בחלונית [[Data]]. כל שאילתה ב-Power Query הופכת לטבלה.'},
+ {he:'רשומה, שורה',en:'Record, Row',s:'both',a:'db',d:'פריט אחד בטבלה. השאלה "מה מייצגת שורה?" היא הראשונה בכל ניתוח.',pbi:'ב-[[Table view]] רואים את השורות. בשורת המצב של Power Query רואים כמה יש.',c:'ב-BRFSS שורה היא אומדן לקבוצה, לא אדם אחד.'},
+ {he:'שדה, עמודה',en:'Field, Column',s:'both',a:'db',d:'תכונה אחת של כל השורות, כמו שנה או משקל. "שדה" ו"עמודה" הם אותו דבר.',pbi:'בחלונית [[Data]] העמודות נקראות שדות. גוררים אותן לוויזואל.'},
+ {he:'מפתח ראשי',en:'Primary key',s:'yaa',a:'db',d:'עמודה (או כמה) שמזהה כל שורה באופן חד-ערכי. אין בה כפילויות ואין בה ריקים.',sql:'[[PRIMARY KEY]]',pbi:'אין הגדרה כזו. בודקים ב-[[Column profile]] ש-Distinct שווה ל-Count.'},
+ {he:'מפתח זר',en:'Foreign key',s:'yaa',a:'db',d:'עמודה שמכילה ערכים של מפתח ראשי בטבלה אחרת, וכך מקשרת בין הטבלאות.',sql:'[[FOREIGN KEY ... REFERENCES]]',pbi:'הצד "רבים" בקשר ב-[[Model view]].'},
+ {he:'תרשים ישויות קשרים',en:'ERD',s:'yaa',a:'db',d:'שרטוט של הטבלאות, העמודות והקשרים ביניהן.',pbi:'[[Model view]] הוא מעין ERD חי: רואים בו את הטבלאות ואת הקווים ביניהן.'},
+ {he:'קשר אחד לרבים',en:'One to many (1:*)',s:'both',a:'db',d:'כל שורה בטבלה אחת מתאימה להרבה שורות בטבלה השנייה. מין אחד, הרבה לכידות.',pbi:'[[Cardinality]] בהגדרות הקשר. הסוג הנפוץ והנכון ברוב המקרים.'},
+ {he:'קשר רבים לרבים',en:'Many to many',s:'yaa',a:'db',d:'כמה שורות בכל צד מתאימות לכמה שורות בצד השני.',pbi:'[[Many to many]] ב-[[Cardinality]]. בדרך כלל סימן לכפילויות שכדאי לנקות.'},
+ {he:'אגם נתונים',en:'Data lake',s:'yaa',a:'db',d:'מאגר גדול של נתונים גולמיים בפורמטים שונים, לפני עיבוד.',pbi:'Power BI מתחבר למקורות כאלה דרך [[Get data]], אבל לא נעבוד איתם בקורס.'},
+
+
+ {he:'ETL',en:'Extract, Transform, Load',s:'both',a:'pq',d:'שלושה שלבים: שולפים נתונים מהמקור, משנים ומנקים, וטוענים ליעד.',pbi:'[[Get data]] שולף, Power Query משנה, [[Close & Apply]] טוען.'},
+ {he:'Power Query',en:'Power Query',xl:'גם באקסל: [[Data]] ואז [[Get Data]]. אותו כלי בדיוק.',s:'both',a:'pq',d:'הכלי שבו מנקים ומכינים נתונים לפני הדוח. נלמד ביא כחלק מ-ETL.',pbi:'[[Transform data]] בלשונית Home.'},
+
+ {he:'ויזואל',en:'Visual',s:'pbi',a:'rep',d:'רכיב אחד בדוח: גרף, טבלה, כרטיס או מסנן.',pbi:'חלונית [[Visualizations]].'},
+ {he:'סיכום אוטומטי',en:'Summarization',xl:'[[Value Field Settings]] בטבלת ציר.',s:'pbi',a:'rep',d:'איך Power BI מסכם שדה מספרי כשגוררים אותו: סכום, ממוצע, ספירה, או בלי סיכום.',pbi:'החץ שליד השדה, או [[Column tools]].',c:'שנה או ID שמסוכמים בטעות נותנים מספר ענק.'},
+ {he:'מקרא',en:'Legend',s:'pbi',a:'rep',d:'שדה שמפצל את הגרף לקווים או לעמודות בצבעים שונים, וגם התיבה שמסבירה את הצבעים.',pbi:'אזור [[Legend]] בשדות הוויזואל.',c:'במבחן "מקרא" הוא גם דף העזר עם שמות הכפתורים.'},
+ {he:'DAX',en:'DAX',s:'later',a:'rep',d:'שפת הנוסחאות של Power BI, לחישובים בדוח. דומה לנוסחאות של Excel.',pbi:'שורת הנוסחה אחרי [[New measure]].'},
+ {he:'דשבורד',en:'Dashboard',s:'later',a:'rep',d:'עמוד אחד שמרכז את המדדים החשובים, כך שאפשר להבין את התמונה במבט.',pbi:'בקורס: עמוד מסכם בדוח. ב-Power BI Service יש גם מונח טכני בשם הזה.'},
+
+ {he:'משתנה',en:'Variable',s:'yaa',a:'an',d:'תכונה שנמדדת, כמו משקל או שנה. ב-Power BI: עמודה.',pbi:'עמודה בטבלה.'},
+ {he:'משתנה קטגוריאלי ומספרי',en:'Categorical / Numeric',s:'both',a:'an',d:'קטגוריאלי: קבוצות (מין, הכנסה). מספרי: כמויות (משקל, אחוז).',pbi:'קטגוריה בציר X או ב-Legend; מספר בציר Y.',c:'לא אותו דבר כמו סוג הנתונים: שנה היא מספר, אבל לרוב משמשת כקטגוריה.'},
+ {he:'ממוצע וחציון',en:'Mean / Median',s:'both',a:'an',d:'שני מדדים למרכז. חציון פחות מושפע מערכים קיצוניים.',pbi:'[[Average]], [[Median]] בחץ שליד השדה.'},
+ {he:'ערך חסר',en:'Missing value',s:'both',a:'an',d:'אין ערך בתא. לא אפס, ולא תמיד "לא ענו". איך הוא נראה ב-SQL וב-Power BI: בטבלה "אותה מילה, משמעות אחרת".',c:'ב-BRFSS תא ריק סימן פילוח אחר, לא תשובה חסרה.'},
+ {he:'ערך חריג',en:'Outlier',s:'later',a:'an',d:'ערך רחוק מאוד מהשאר. יכול להיות טעות או ממצא.',pbi:'רואים אותו בגרף ובודקים את השורה ב-[[Table view]].'},
+ {he:'נרמול, השוואה הוגנת',en:'Normalization',s:'pbi',a:'an',d:'מחלקים במספר המדידות או בגודל הקבוצה כדי שאפשר יהיה להשוות.',pbi:'ממוצע במקום סכום, כמו בשיעור 3 ובחלוקה ב-10 וב-8 בתרגול Portal.',c:'בבסיסי נתונים "נרמול" הוא גם פיצול טבלאות כדי למנוע כפילויות. משמעות אחרת לגמרי.'}
+];
+const S_LABEL={yaa:'ביא',pbi:'ב-Power BI, שיעורים 1 עד 6',both:'ביא וגם עכשיו',xl:'מוכר מאקסל',later:'עוד לא נלמד'};
+const A_LABEL={db:'מבנה נתונים',sql:'SQL',pq:'Power Query',rep:'דוח וחישוב',an:'ניתוח וסטטיסטיקה',xl:'Excel'};
+const $=id=>document.getElementById(id);
+$('xlCommon').querySelector('tbody').innerHTML=XL_COMMON.map(r=>'<tr>'+r.map(c=>'<td>'+md(c)+'</td>').join('')+'</tr>').join('');
+$('xlDiff').innerHTML=XL_DIFF.map(d=>'<article class="xl-card"><h3>'+esc(d.t)+'</h3><p><span class="tag s-xl" dir="ltr">Excel</span> '+md(d.xl.replace(/^באקסל\s*/,''))+'</p><p><span class="tag s-pbi" dir="ltr">Power BI</span> '+md(d.pbi.replace(/^ב-Power BI\s*/,''))+'</p><div class="xl-why"><b>ולכן:</b> '+md(d.why)+'</div></article>').join('');
+document.querySelector('#sameTable tbody').innerHTML=SAME.map(r=>'<tr><td><b>'+md(r[0])+'</b></td><td>'+md(r[1])+'</td><td>'+md(r[2])+'</td></tr>').join('');
+document.querySelector('#mapTable tbody').innerHTML=MAP.map(r=>'<tr><td><bdi class="chip" dir="ltr">'+esc(r[0])+'</bdi></td>'+r.slice(1).map(c=>'<td>'+(c?md(c):'<span class="muted">אין</span>')+'</td>').join('')+'</tr>').join('');
+$('terms').innerHTML=TERMS.map((t,i)=>{
+ let w='';if(t.xl)w+='<b>באקסל</b><span>'+md(t.xl)+'</span>';if(t.sql)w+='<b>ב-SQL</b><span>'+md(t.sql)+'</span>';if(t.pbi)w+='<b>ב-Power BI</b><span>'+md(t.pbi)+'</span>';
+ return '<article class="term" data-i="'+i+'"><div class="t-head"><span class="t-he">'+esc(t.he)+'</span><span class="t-en" dir="ltr">'+esc(t.en)+'</span><span class="tag s-'+t.s+'">'+S_LABEL[t.s]+'</span><span class="tag a-tag">'+A_LABEL[t.a]+'</span></div>'+
+ '<p>'+md(t.d)+'</p>'+(w?'<details><summary>איפה זה באקסל, ב-SQL וב-Power BI?</summary><div class="gwhere">'+w+'</div></details>':'')+
+ (t.c?'<div class="confuse"><b>לא להתבלבל:</b> '+md(t.c)+'</div>':'')+'</article>'}).join('');
+let fs='all',fa='all';
+function apply(){const q=$('gq').value.trim().toLowerCase();let n=0;
+ document.querySelectorAll('.term').forEach(el=>{const t=TERMS[+el.dataset.i];
+  const ok=(fs==='all'||t.s===fs||(fs==='yaa'&&t.s==='both'))&&(fa==='all'||t.a===fa)&&(!q||(t.he+' '+t.en+' '+t.d+' '+(t.xl||'')+' '+(t.sql||'')+' '+(t.pbi||'')+' '+(t.c||'')).toLowerCase().includes(q));
+  el.classList.toggle('hide',!ok);if(ok)n++});
+ $('countLine').textContent='מוצגים '+n+' מתוך '+TERMS.length+' מונחים.'}
+$('gq').addEventListener('input',apply);
+document.querySelectorAll('#gfilters button[data-s]').forEach(b=>b.addEventListener('click',()=>{fs=b.dataset.s;document.querySelectorAll('#gfilters button[data-s]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));apply()}));
+document.querySelectorAll('#gfilters button[data-a]').forEach(b=>b.addEventListener('click',()=>{fa=b.dataset.a;document.querySelectorAll('#gfilters button[data-a]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));apply()}));
+document.querySelectorAll('#p-glossary a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=$(a.getAttribute('href').slice(1));if(t)t.scrollIntoView({behavior:'smooth',block:'start'})}));
+apply();
+})();
+</script>
+</body>
+</html>
