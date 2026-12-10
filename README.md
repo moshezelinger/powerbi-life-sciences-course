@@ -25,7 +25,7 @@
 
 ## מאיפה מתחילים?
 
-- **מפגש זום – צ׳קליסט אינטראקטיבי למורה (שיעורים 1–6):** [מסע ההוראה בזום](https://moshezelinger.github.io/powerbi-life-sciences-course/zoom/teacher-checklist.html) — הכנה, הדגמת דרכי פעולה חלופיות, מענה לשאלות לפי שיעור ושמירת התקדמות בדפדפן. [מדריך חזרה וסיור עצמאי לתלמידים](https://moshezelinger.github.io/powerbi-life-sciences-course/zoom/teacher-checklist.html?mode=student) — כולל מיקום הלחצנים ומטרת כל פעולה.
+- **מפת הפעולות ב-Power BI, חזרה והכנה לבחינה (לתלמידים, שיעורים 1 עד 6):** [מפת הפעולות](https://moshezelinger.github.io/powerbi-life-sciences-course/zoom/teacher-checklist.html). סימון עצמי לכל פעולה (ביד, לחזרה, חדש לי) ודרך חלופית, עיצוב והנגשה לבחינה, פעולות שעוד נלמד (כולל חיבור טבלאות), תכנית תרגול, וסיכום מפגש עם שאלות על כל התרגילים. הקישור הישן עם ?mode=student מוביל לאותו דף.
 
 - **לבניית קורס או לשיפור חומר קיים:** [השבלונה הכללית והסבר השימוש](course-building-template/README.md).
 - **להתנסות בדפדפן:** [דוח הלמידה לתלמיד](https://moshezelinger.github.io/powerbi-life-sciences-course/week1/student.html) ו[מסע ההכנה למורה](https://moshezelinger.github.io/powerbi-life-sciences-course/week1/teacher.html).
