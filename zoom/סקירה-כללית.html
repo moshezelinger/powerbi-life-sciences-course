@@ -144,13 +144,13 @@ textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--rule);b
   <div class="row" style="justify-content:space-between"><h3>איפה אני עומד/ת</h3><span class="muted" id="ovText" aria-live="polite"></span></div>
   <div class="meter" id="ovMeter" role="img"></div>
   <div class="meter alt" id="ovAlt" role="img"></div>
-  <div class="legend"><span><i class="m-known"></i>בשליטה</span><span><i class="m-review"></i>לחזרה</span><span><i class="m-new"></i>חדש לי</span><span><i class="m-alt"></i>ניסיתי דרך חלופית</span></div>
+  <div class="legend"><span><i class="m-known"></i>שולט היטב</span><span><i class="m-review"></i>לחזרה</span><span><i class="m-new"></i>חדש לי</span><span><i class="m-alt"></i>ניסיתי דרך חלופית</span></div>
   <details class="why" style="margin-top:12px"><summary>איך משתמשים בדף?</summary><div class="body">
     <p><b>מה הדף בודק ומה לא.</b> הוא בודק היכרות עם פעולות ועם רצף העבודה הבסיסי: טעינה, ניקוי, סינון, ויזואל ועיצוב. הוא לא בודק אם תדעו לפתור שאלת חקר חדשה. את זה מתרגלים בתרגולי הבחינה ובשאלת החקר מקצה לקצה.</p>
     <p><b>למורה:</b> אותו דף משמש גם למעקב: אפשר לעבור עליו ולסמן מה כבר נלמד בכיתה ומה עוד לא, ובסיכום המפגש לראות היכן התלמידים מרגישים עצמאיים ואיפה הם עדיין זקוקים להוראות.</p>
     <p><b>שם הכפתור באנגלית, ההסבר בעברית.</b> בשורה הראשונה של כל פעולה מופיע השם כמו שהוא כתוב בתוכנה, ומתחתיו מה הפעולה עושה ומתי משתמשים בה.</p>
     <p><b>"איפה הלחצן?"</b> נפתח בלחיצה. בתוכו המסלול בתוכנה, משמאל לימין כמו בתפריטים, והחץ מראה לאן ממשיכים ללחוץ, ולפעמים גם דרך חלופית בירוק.</p>
-    <p><b>שלושה סימונים:</b> "בשליטה" כשמבצעים לבד ויודעים למה; "לחזרה" כשזה מוכר אבל עוד לא בטוח; "חדש לי" כשלא נתקלתם בזה או ששכחתם לגמרי.</p>
+    <p><b>שלושה סימונים:</b> "שולט היטב" כשמבצעים לבד ויודעים למה; "לחזרה" כשזה מוכר אבל עוד לא בטוח; "חדש לי" כשלא נתקלתם בזה או ששכחתם לגמרי.</p>
     <p><b>דרך חלופית:</b> כמעט לכל תוצאה יש יותר מדרך אחת. הפס הירוק מראה כמה דרכים נוספות כבר ניסיתם. מי שמכיר שתי דרכים לא נתקע כשכפתור אחד לא נמצא במקומו.</p>
     <p><b>שש הלשוניות:</b> מה כבר למדנו בשיעורים 1 עד 6; עיצוב והנגשה שכדאי לתרגל לבחינה; פעולות שעוד נלמד; מילון משותף לאקסל, ל-SQL ול-Power BI, שמסביר למה עובדים כמו שעובדים; איך מתכוננים לבחינה; וסיכום המפגש עם שאלות על כל התרגילים.</p>
   </div></details>
@@ -275,7 +275,7 @@ function md(s){return esc(s)
    principle items have no en; their accordion is labelled "how" */
 const PARTS=[
 {id:'learned',tab:'מה כבר למדנו',sub:'שיעורים 1 עד 6',title:'מה כבר למדנו בשיעורים 1 עד 6',
- lead:'הפעולות שעבדתם איתן בדוחות הלמידה ובתרגולים. כאן כדאי להגיע ל"בשליטה" כמעט בכל שורה: אלה אבני הבניין של כל שאלה במבחן.',
+ lead:'הפעולות שעבדתם איתן בדוחות הלמידה ובתרגולים. כאן כדאי להגיע ל"שולט היטב" כמעט בכל שורה: אלה אבני הבניין של כל שאלה במבחן.',
  groups:[
  {id:'load',title:'טעינה והתמצאות',lessons:'שיעור 1',
   why:['לפני שמנתחים, צריך לדעת מה יש בקובץ ואיפה רואים אותו. הרבה טעויות מתחילות כבר בטעינה: עמודה שנטענה כטקסט במקום כמספר, או קובץ שנשמר בשם הלא נכון ואבד.','מי שמכיר את שלוש התצוגות (דוח, טבלה ומודל) יכול לעצור בכל רגע ולבדוק את הנתונים עצמם, ולא רק את הגרף.'],
@@ -633,14 +633,14 @@ function count(list){const c={known:0,review:0,new:0,none:0,alt:0,altMax:0,n:lis
  list.forEach(it=>{c[S.st[it.id]||'none']++;if(it.alt){c.altMax++;if(S.alt[it.id])c.alt++}});return c}
 function meter(el,c){const pc=x=>c.n?(100*x/c.n):0;
  el.innerHTML='<span class="m-known" style="width:'+pc(c.known)+'%"></span><span class="m-review" style="width:'+pc(c.review)+'%"></span><span class="m-new" style="width:'+pc(c.new)+'%"></span>';
- el.setAttribute('aria-label','בשליטה '+c.known+', לחזרה '+c.review+', חדש לי '+c.new+', מתוך '+c.n)}
+ el.setAttribute('aria-label','שולט היטב '+c.known+', לחזרה '+c.review+', חדש לי '+c.new+', מתוך '+c.n)}
 function altMeter(el,c){el.innerHTML='<span class="m-alt" style="width:'+(c.altMax?100*c.alt/c.altMax:0)+'%"></span>';el.setAttribute('aria-label','דרכים חלופיות '+c.alt+' מתוך '+c.altMax)}
 function refreshCounts(){
  const all=count(ALL);meter($('ovMeter'),all);altMeter($('ovAlt'),all);
- $('ovText').textContent='בשליטה '+all.known+' | לחזרה '+all.review+' | חדש לי '+all.new+' | לא סומן '+all.none+' | דרכים חלופיות '+all.alt+' מתוך '+all.altMax;
- PARTS.forEach(p=>{const c=count(ALL.filter(i=>i.part===p.id));const t=$('tabsub-'+p.id);if(t)t.textContent='בשליטה '+c.known+' מתוך '+c.n;
-  const m=$('pm-'+p.id);if(m){meter(m,c);altMeter($('pa-'+p.id),c);$('pt-'+p.id).textContent='בשליטה '+c.known+', לחזרה '+c.review+', חדש לי '+c.new+'. דרכים חלופיות: '+c.alt+' מתוך '+c.altMax+'.'}
-  p.groups.forEach(g=>{const gc=count(g.items);const n=$('gc-'+g.id);if(n)n.textContent='בשליטה '+gc.known+'/'+gc.n+(gc.altMax?' | חלופיות '+gc.alt+'/'+gc.altMax:'')})});
+ $('ovText').textContent='שולט היטב '+all.known+' | לחזרה '+all.review+' | חדש לי '+all.new+' | לא סומן '+all.none+' | דרכים חלופיות '+all.alt+' מתוך '+all.altMax;
+ PARTS.forEach(p=>{const c=count(ALL.filter(i=>i.part===p.id));const t=$('tabsub-'+p.id);if(t)t.textContent='שולט היטב '+c.known+' מתוך '+c.n;
+  const m=$('pm-'+p.id);if(m){meter(m,c);altMeter($('pa-'+p.id),c);$('pt-'+p.id).textContent='שולט היטב '+c.known+', לחזרה '+c.review+', חדש לי '+c.new+'. דרכים חלופיות: '+c.alt+' מתוך '+c.altMax+'.'}
+  p.groups.forEach(g=>{const gc=count(g.items);const n=$('gc-'+g.id);if(n)n.textContent='שולט היטב '+gc.known+'/'+gc.n+(gc.altMax?' | חלופיות '+gc.alt+'/'+gc.altMax:'')})});
  const d=Object.values(S.done).filter(Boolean).length;const st=$('tabsub-summary');if(st)st.textContent='חזרתי על '+d+' מתוך '+EXERCISES.length;
 }
 
@@ -655,7 +655,7 @@ function itemHTML(it){
  if(it.tip)body+='<p class="muted" style="margin-top:8px"><b>שימו לב:</b> '+md(it.tip)+'</p>';
  const label=it.en?'איפה הלחצן?':'איך עושים את זה ב-Power BI?';
  const st=S.st[it.id];
- const opts=[['known','בשליטה'],['review','לחזרה'],['new','חדש לי']].map(([v,l])=>'<button type="button" class="st" data-v="'+v+'" data-id="'+it.id+'" aria-pressed="'+(st===v)+'">'+l+'</button>').join('');
+ const opts=[['known','שולט היטב'],['review','לחזרה'],['new','חדש לי']].map(([v,l])=>'<button type="button" class="st" data-v="'+v+'" data-id="'+it.id+'" aria-pressed="'+(st===v)+'">'+l+'</button>').join('');
  const alt=it.alt?'<label class="altbox'+(S.alt[it.id]?' on':'')+'"><input type="checkbox" data-alt="'+it.id+'"'+(S.alt[it.id]?' checked':'')+'>ניסיתי דרך חלופית</label>':'';
  return '<div class="item" data-item="'+it.id+'"><div class="i-head">'+head+badges+'</div><div class="i-use">'+md(it.use)+'</div>'+
   '<details class="where"><summary>'+label+'</summary><div class="body">'+body+'</div></details>'+
@@ -673,7 +673,7 @@ function renderPart(p){
  });
  $('p-'+p.id).innerHTML=h;
 }
-function refreshExamList(){document.querySelectorAll('[data-examst]').forEach(n=>{const v=S.st[n.dataset.examst];n.textContent=v==='known'?'(בשליטה)':v==='review'?'(לחזרה)':v==='new'?'(חדש לי)':'(לא סומן)'})}
+function refreshExamList(){document.querySelectorAll('[data-examst]').forEach(n=>{const v=S.st[n.dataset.examst];n.textContent=v==='known'?'(שולט היטב)':v==='review'?'(לחזרה)':v==='new'?'(חדש לי)':'(לא סומן)'})}
 
 /* ---------- Render: practice plan ---------- */
 function renderPractice(){
@@ -747,7 +747,7 @@ function summaryParts(){
  const c=count(ALL),lines=[],html=[];
  const P=(t,b)=>{lines.push(t);html.push('<p>'+(b?'<b>'+esc(t)+'</b>':esc(t).replace(/\n/g,'<br>'))+'</p>')};
  P('סיכום מפגש: Power BI, חזרה על שיעורים 1 עד 6',true);
- P('מפת הפעולות: בשליטה '+c.known+', לחזרה '+c.review+', חדש לי '+c.new+', לא סומן '+c.none+'. דרכים חלופיות שניסיתי: '+c.alt+' מתוך '+c.altMax+'.');
+ P('מפת הפעולות: שולט היטב '+c.known+', לחזרה '+c.review+', חדש לי '+c.new+', לא סומן '+c.none+'. דרכים חלופיות שניסיתי: '+c.alt+' מתוך '+c.altMax+'.');
  const rev=ALL.filter(i=>S.st[i.id]==='review').map(i=>i.en||i.he);
  const nw=ALL.filter(i=>S.st[i.id]==='new'&&i.part!=='future').map(i=>i.en||i.he);
  if(rev.length)P('לחזרה: '+rev.join(', '));
