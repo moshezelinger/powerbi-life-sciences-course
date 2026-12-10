@@ -8,17 +8,17 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Rubik:wght@500;600&display=swap">
 <style>
-/* Palette: calm and low-glare, no yellow or mustard. Deep blue for links and selection; the three mastery levels are blue, orange and violet (checked for color vision deficiency), always paired with words. Green marks alternative ways. */
+/* Palette: calm and low-glare, no yellow or mustard. Deep blue for links and selection; the three mastery levels are a traffic light (green, orange, red) with an icon and words on every mark, since red and green alone fail for color vision deficiency. Violet marks alternative ways. */
 :root{
   --paper:#f5f4f1;--card:#fffefd;--ink:#24272a;--ink-3:#565b60;--rule:#dcd9d3;--chip:#eeece8;
   --blue:#17607f;--accent:#17607f;--on-accent:#fff;--blue-soft:#e8f0f4;--blue-line:#c3d8e3;
-  --known:#2b6e9e;--known-soft:#e6eef4;--review:#c9733f;--review-soft:#f8ebe2;--new:#8a6cb5;--new-soft:#efeaf6;--none:#c4c8cc;
+  --known:#2f8f5b;--known-soft:#e4f1e9;--review:#e0913a;--review-soft:#fbefe1;--new:#c4413b;--new-soft:#f8e4e2;--none:#c4c8cc;
   --soft:#f0efeb;
-  --green:#2f7a5c;--green-soft:#e6f0ea;--green-line:#bfd9cb;--green-ink:#1f5a41;
+  --alt:#6a55a8;--alt-soft:#eeeaf6;--alt-line:#cfc4e6;--alt-ink:#4c3a85;
   --warn-soft:#f7ebe8;
   --display:'Rubik','Heebo',system-ui,sans-serif;--body:'Heebo','Segoe UI',Arial,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
   --shadow:0 1px 2px rgba(36,39,42,.06);color-scheme:light}
-:root[data-theme=dark]{--paper:#15181b;--card:#1d2125;--ink:#e7e5e1;--ink-3:#b1b5b9;--rule:#363b40;--chip:#272c31;--blue:#85c0dd;--accent:#2f6f8f;--on-accent:#fff;--blue-soft:rgba(133,192,221,.12);--blue-line:rgba(133,192,221,.35);--known:#5b9fd0;--known-soft:rgba(91,159,208,.16);--review:#d98457;--review-soft:rgba(217,132,87,.16);--new:#a58ad4;--new-soft:rgba(165,138,212,.17);--none:#4a5056;--soft:#23272b;--green:#6cc09a;--green-soft:rgba(108,192,154,.12);--green-line:rgba(108,192,154,.38);--green-ink:#8fd6b3;--warn-soft:rgba(235,130,120,.12);--shadow:none;color-scheme:dark}
+:root[data-theme=dark]{--paper:#15181b;--card:#1d2125;--ink:#e7e5e1;--ink-3:#b1b5b9;--rule:#363b40;--chip:#272c31;--blue:#85c0dd;--accent:#2f6f8f;--on-accent:#fff;--blue-soft:rgba(133,192,221,.12);--blue-line:rgba(133,192,221,.35);--known:#3a9c68;--known-soft:rgba(58,156,104,.18);--review:#d4a03f;--review-soft:rgba(212,160,63,.16);--new:#dc5a5a;--new-soft:rgba(220,90,90,.16);--none:#4a5056;--soft:#23272b;--alt:#a58ad4;--alt-soft:rgba(165,138,212,.14);--alt-line:rgba(165,138,212,.4);--alt-ink:#c9b8ec;--warn-soft:rgba(235,130,120,.12);--shadow:none;color-scheme:dark}
 *{box-sizing:border-box}
 html{font-size:calc(112.5% * var(--scale,1))}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 1rem/1.7 var(--body);-webkit-text-size-adjust:100%}
@@ -66,7 +66,7 @@ header{border-top:3px solid var(--accent);padding:1rem 0 .4rem}
 .meter span{display:block;height:100%;transition:width .3s}
 .meter span+span{border-inline-start:2px solid var(--card)}
 .m-known{background:var(--known)}.m-review{background:var(--review)}.m-new{background:var(--new)}.m-none{background:transparent;border:2px solid var(--none)}
-.meter.alt{height:.5rem}.m-alt{background:var(--green)}
+.meter.alt{height:.5rem}.m-alt{background:var(--alt)}
 .legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.9rem;color:var(--ink-3)}
 .legend i{display:inline-block;width:.75rem;height:.75rem;border-radius:3px;margin-inline-end:.35rem;vertical-align:-1px}
 /* accordions */
@@ -82,7 +82,7 @@ details[open]>summary::before{content:"−"}
 .where{margin-top:.4rem}
 .where>summary{font-size:.95rem;color:var(--blue);font-weight:500}
 .where .body{border-inline-start:3px solid var(--blue-line);padding:.4rem .8rem;margin:.4rem 0 .15rem;background:var(--blue-soft);border-radius:0 0 8px 8px}
-.where .alt-text{border-inline-start:3px solid var(--green-line);background:var(--green-soft);padding:.4rem .8rem;margin-top:.4rem;border-radius:6px}
+.where .alt-text{border-inline-start:3px solid var(--alt-line);background:var(--alt-soft);padding:.4rem .8rem;margin-top:.4rem;border-radius:6px}
 .group{padding:0;overflow:hidden}
 .group>summary{padding:.9rem 1.15rem;font-size:1.1rem;font-weight:500}
 .group>summary .gcount{margin-inline-start:auto;font-family:var(--body);font-weight:400;font-size:.88rem;color:var(--ink-3);white-space:nowrap}
@@ -101,38 +101,48 @@ details[open]>summary::before{content:"−"}
 /* mastery: one button per action; every click moves to the next level, color and words change together */
 .lvl{display:inline-flex;align-items:center;gap:.5rem;margin-top:.55rem;border:1px solid var(--rule);background:var(--card);border-radius:999px;padding:.2rem .95rem .2rem .75rem;min-height:2.4rem;font-size:.93rem;transition:background .15s,border-color .15s}
 .lvl:hover{border-color:var(--ink-3)}
-.lvl .dot{width:.8rem;height:.8rem;border-radius:50%;border:2px solid var(--none);flex:none}
+.lvl .dot{width:1.15rem;height:1.15rem;border-radius:50%;border:2px solid var(--none);flex:none;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:.72rem;font-weight:700;line-height:1}
+.lvl[data-v=known] .dot::after{content:"✓"}.lvl[data-v=review] .dot::after{content:"↻"}.lvl[data-v=new] .dot::after{content:"!"}
 .lvl .lk{color:var(--ink-3)}.lvl b{font-weight:600}
 .lvl[data-v=known]{background:var(--known-soft);border-color:var(--known)}.lvl[data-v=known] .dot{background:var(--known);border-color:var(--known)}
 .lvl[data-v=review]{background:var(--review-soft);border-color:var(--review)}.lvl[data-v=review] .dot{background:var(--review);border-color:var(--review)}
 .lvl[data-v=new]{background:var(--new-soft);border-color:var(--new)}.lvl[data-v=new] .dot{background:var(--new);border-color:var(--new)}
-.alt-done{font-size:.82rem;color:var(--green-ink);margin-inline-start:.5rem}
-/* filters and chart, like a search results sidebar */
-.fchips{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin:.7rem 0 .2rem}
-.fchip{display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--rule);background:var(--card);border-radius:999px;padding:.15rem .8rem;min-height:2.2rem;font-size:.9rem}
-.fchip:hover{background:var(--soft)}
-.fchip i{width:.65rem;height:.65rem;border-radius:50%;display:inline-block}
-.fchip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.fchip[aria-pressed=true] i{box-shadow:0 0 0 2px var(--on-accent)}
-.fsep{width:1px;align-self:stretch;background:var(--rule);margin:0 .2rem}
+.alt-done{font-size:.82rem;color:var(--alt-ink);margin-inline-start:.5rem}
+/* chart */
 .chart{margin-top:.8rem}
-.cparts{display:flex;gap:1rem;overflow-x:auto;padding:.4rem 0 .2rem}
+.cparts{display:flex;gap:.7rem;overflow-x:auto;padding:.4rem 0 .2rem}
 .cpart{flex:1 1 0;display:flex;flex-direction:column}
 .ccols{display:flex;gap:.3rem;align-items:flex-end;border-bottom:1px solid var(--rule);height:7.5rem}
-.col{position:relative;flex:1 0 3.3rem;height:100%;border:0;background:none;padding:0;display:flex;align-items:flex-end;justify-content:center;border-radius:6px}
+.col{position:relative;flex:1 0 2.9rem;height:100%;border:0;background:none;padding:0;display:flex;align-items:flex-end;justify-content:center;border-radius:6px}
 .col:hover{background:var(--soft)}
 .stack{width:22px;display:flex;flex-direction:column-reverse;gap:2px;border-radius:4px 4px 0 0;overflow:hidden}
 .stack span{display:block;transition:opacity .2s}
 .stack .m-none{border:0;background:var(--none);opacity:.55}
-.chart.dim-known .stack span:not(.m-known),.chart.dim-review .stack span:not(.m-review),.chart.dim-new .stack span:not(.m-new),.chart.dim-none .stack span:not(.m-none){opacity:.18}
+.chart.dim .stack span:not(.sel){opacity:.18}
 .clabels{display:flex;gap:.3rem}
-.clabels span{flex:1 0 3.3rem;font-size:.74rem;line-height:1.25;color:var(--ink-3);text-align:center;padding-top:.3rem;text-wrap:balance}
+.clabels span{flex:1 0 2.9rem;font-size:.7rem;line-height:1.25;color:var(--ink-3);text-align:center;padding-top:.3rem;text-wrap:balance}
 .cplabel{font-size:.8rem;font-weight:500;color:var(--ink);text-align:center;border-top:2px solid var(--rule);margin-top:.35rem;padding-top:.2rem}
 .cinfo{min-height:1.6em;font-size:.88rem;color:var(--ink-3);margin-top:.5rem}
 .cinfo b{color:var(--ink);font-weight:600}
 .col.on{background:var(--soft)}
 .tbl>summary{font-size:.88rem;color:var(--blue);margin-top:.4rem}
 .tbl table{font-size:.88rem}
+/* slicer panel, modeled on a Power BI vertical-list slicer */
+.ovgrid{display:grid;grid-template-columns:13rem minmax(0,1fr);gap:1.2rem;align-items:start;margin-top:.8rem}
+@media(max-width:760px){.ovgrid{grid-template-columns:1fr}}
+.slicers{display:grid;gap:.8rem}
+.slicer{border:1px solid var(--rule);border-radius:8px;background:var(--card);padding:.5rem .3rem .4rem}
+.sl-head{display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:.92rem;padding:0 .5rem .35rem;border-bottom:1px solid var(--rule);margin-bottom:.25rem}
+.sl-clear{border:0;background:none;color:var(--blue);font-size:.82rem;padding:.1rem .3rem;border-radius:4px}
+.sl-clear:hover{background:var(--soft)}
+.sl-item{display:flex;align-items:center;gap:.5rem;padding:.3rem .5rem;border-radius:4px;cursor:pointer;font-size:.92rem}
+.sl-item:hover{background:var(--soft)}
+.sl-item input{width:1rem;height:1rem;margin:0;accent-color:var(--accent);flex:none}
+.sl-item i{width:.7rem;height:.7rem;border-radius:2px;flex:none}
+.sl-item .m-none{border-width:1.5px}
+.sl-n{margin-inline-start:auto;color:var(--ink-3);font-size:.82rem;font-variant-numeric:tabular-nums}
+.chartbox{min-width:0}
+.chartbox .chart{margin-top:0}
 /* top bar that appears while scrolling: closed by default, opens to switch tabs */
 .minibar{position:fixed;top:0;inset-inline:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--rule);box-shadow:var(--shadow)}
 .minibar .in{max-width:min(52rem,100%);margin:auto;padding:.35rem 1rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
@@ -148,9 +158,9 @@ details[open]>summary::before{content:"−"}
 .st[data-v=known][aria-pressed=true]{background:var(--known-soft);border-color:var(--known);box-shadow:inset 0 0 0 1px var(--known)}
 .st[data-v=review][aria-pressed=true]{background:var(--review-soft);border-color:var(--review);box-shadow:inset 0 0 0 1px var(--review)}
 .st[data-v=new][aria-pressed=true]{background:var(--new-soft);border-color:var(--new);box-shadow:inset 0 0 0 1px var(--new)}
-.altbox{display:inline-flex;gap:.4rem;align-items:center;font-size:.92rem;border:1px dashed var(--green-line);border-radius:8px;padding:.2rem .7rem;cursor:pointer;width:fit-content}
-.altbox input{accent-color:var(--green);width:1.05rem;height:1.05rem;margin:0}
-.altbox.on{background:var(--green-soft);border-style:solid}
+.altbox{display:inline-flex;gap:.4rem;align-items:center;font-size:.92rem;border:1px dashed var(--alt-line);border-radius:8px;padding:.2rem .7rem;cursor:pointer;width:fit-content}
+.altbox input{accent-color:var(--alt);width:1.05rem;height:1.05rem;margin:0}
+.altbox.on{background:var(--alt-soft);border-style:solid}
 .filters{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
 table{border-collapse:collapse;width:100%;font-size:.95rem;margin:.5rem 0}
 th,td{border-bottom:1px solid var(--rule);padding:.45rem .4rem;text-align:start;vertical-align:top}
@@ -167,7 +177,7 @@ textarea{width:100%;font:inherit;padding:.5rem .65rem;border:1px solid var(--rul
 /* glossary tab */
 .feature{border-inline-start:4px solid var(--accent)}
 .vs{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:.7rem}@media(max-width:700px){.vs{grid-template-columns:1fr}}
-.vs>div{border-radius:10px;padding:.7rem .95rem;background:var(--blue-soft)}.vs>div+div{background:var(--green-soft)}
+.vs>div{border-radius:10px;padding:.7rem .95rem;background:var(--blue-soft)}.vs>div+div{background:var(--alt-soft)}
 .en{font-family:var(--mono);font-size:.88em;direction:ltr;unicode-bidi:isolate}
 .demo{border-collapse:collapse;margin:.7rem 0;font-size:.92rem;direction:ltr;width:auto}
 .demo th,.demo td{border:1px solid var(--rule);padding:.25rem .65rem;text-align:left}
@@ -181,7 +191,7 @@ textarea{width:100%;font:inherit;padding:.5rem .65rem;border:1px solid var(--rul
 .t-he{font-family:var(--display);font-weight:500;font-size:1.15rem}.t-en{font-family:var(--mono);font-size:.92rem;color:var(--ink-3);direction:ltr;unicode-bidi:isolate}
 .tag{font-size:.8rem;border-radius:999px;padding:.05rem .6rem;font-weight:500;white-space:nowrap;border:1px solid transparent}
 .s-yaa{background:var(--blue-soft);color:var(--blue);border-color:var(--blue-line)}
-.s-pbi{background:var(--green-soft);color:var(--green-ink);border-color:var(--green-line)}
+.s-pbi{background:var(--alt-soft);color:var(--alt-ink);border-color:var(--alt-line)}
 .s-later{background:var(--chip);color:var(--ink-3);border:1px dashed var(--new)}
 .s-both{background:var(--new-soft);color:var(--ink);border-color:var(--new)}
 .s-xl{background:var(--chip);color:var(--ink);border-color:var(--rule)}
@@ -220,25 +230,32 @@ textarea{width:100%;font:inherit;padding:.5rem .65rem;border:1px solid var(--rul
 
 <div class="card" id="overview">
   <div class="row" style="justify-content:space-between"><h3>איפה אני עומד/ת</h3><span class="muted" id="ovText" aria-live="polite"></span></div>
-  <div class="fchips no-print" role="group" aria-label="סינון הפעולות">
-    <span class="muted">להציג:</span>
-    <button class="fchip" data-filter="all" type="button">הכול</button>
-    <button class="fchip" data-filter="known" type="button"><i class="m-known"></i>ביד</button>
-    <button class="fchip" data-filter="review" type="button"><i class="m-review"></i>לחזרה</button>
-    <button class="fchip" data-filter="new" type="button"><i class="m-new"></i>חדש לי</button>
-    <button class="fchip" data-filter="none" type="button"><i class="m-none"></i>לא סומן</button>
-    <span class="fsep" aria-hidden="true"></span>
-    <button class="fchip" id="examBtn" type="button" aria-pressed="false">רק לבחינה</button>
-  </div>
+  <div class="ovgrid">
+  <aside class="slicers no-print" aria-label="מסננים">
+    <div class="slicer" role="group" aria-labelledby="slLv">
+      <div class="sl-head"><span id="slLv">מידת שליטה</span><button class="sl-clear" id="clearLv" type="button">ניקוי</button></div>
+      <label class="sl-item"><input type="checkbox" data-lv="known"><i class="m-known"></i><span>שולט/ת היטב</span><span class="sl-n" id="n-known"></span></label>
+      <label class="sl-item"><input type="checkbox" data-lv="review"><i class="m-review"></i><span>לחזרה</span><span class="sl-n" id="n-review"></span></label>
+      <label class="sl-item"><input type="checkbox" data-lv="new"><i class="m-new"></i><span>חדש לי</span><span class="sl-n" id="n-new"></span></label>
+      <label class="sl-item"><input type="checkbox" data-lv="none"><i class="m-none"></i><span>לא סומן</span><span class="sl-n" id="n-none"></span></label>
+    </div>
+    <div class="slicer" role="group" aria-labelledby="slEx">
+      <div class="sl-head"><span id="slEx">סוג פעולה</span></div>
+      <label class="sl-item"><input type="checkbox" id="examChk"><span>רק לבחינה</span><span class="sl-n" id="n-exam"></span></label>
+    </div>
+  </aside>
+  <div class="chartbox">
   <div class="chart" id="chart"></div>
   <details class="tbl no-print"><summary>הנתונים כטבלה</summary><div class="scroll"><table id="chartTable"></table></div></details>
+  </div>
+  </div>
   <details class="why" style="margin-top:12px"><summary>איך משתמשים בדף?</summary><div class="body">
     <p><b>מה הדף בודק ומה לא.</b> הוא בודק היכרות עם פעולות ועם רצף העבודה הבסיסי: טעינה, ניקוי, סינון, ויזואל ועיצוב. הוא לא בודק אם תדעו לפתור שאלת חקר חדשה. את זה מתרגלים בתרגולי הבחינה ובשאלת החקר מקצה לקצה.</p>
     <p><b>למורה:</b> אותו דף משמש גם למעקב: אפשר לעבור עליו ולסמן מה כבר נלמד בכיתה ומה עוד לא, ובסיכום המפגש לראות היכן התלמידים מרגישים עצמאיים ואיפה הם עדיין זקוקים להוראות.</p>
     <p><b>שם הכפתור באנגלית, ההסבר בעברית.</b> בשורה הראשונה של כל פעולה מופיע השם כמו שהוא כתוב בתוכנה, ומתחתיו מה הפעולה עושה ומתי משתמשים בה.</p>
     <p><b>"איפה הלחצן?"</b> נפתח בלחיצה. בתוכו המסלול בתוכנה, משמאל לימין כמו בתפריטים. לפעמים יש שם גם דרך נוספת להגיע לאותה תוצאה, ומי שניסה אותה מסמן "ניסיתי דרך חלופית". מי שמכיר שתי דרכים לא נתקע כשכפתור אחד לא נמצא במקומו.</p>
-    <p><b>מידת השליטה:</b> מתחת לכל פעולה יש כפתור אחד, וכל לחיצה מעבירה אותו לרמה הבאה. <b>ביד</b> (כחול): מבצעים לבד ויודעים למה. <b>לחזרה</b> (כתום): מוכר, אבל עוד לא בטוח. <b>חדש לי</b> (סגול): לא נתקלתם בזה, או ששכחתם. לחיצה נוספת מוחקת את הסימון.</p>
-    <p><b>הסינון והגרף:</b> הכפתורים שמעל הגרף מסננים את הפעולות בשלוש הלשוניות הראשונות. כל עמודה בגרף היא נושא, והצבעים מראים כמה מהפעולות בו כבר סימנתם בכל רמה. לחיצה על עמודה פותחת את הנושא.</p>
+    <p><b>מידת השליטה:</b> מתחת לכל פעולה יש כפתור אחד, וכל לחיצה מעבירה אותו לרמה הבאה. <b>שולט/ת היטב</b> (ירוק, ✓): מבצעים לבד ויודעים למה. <b>לחזרה</b> (כתום, ↻): מוכר, אבל עוד לא בטוח. <b>חדש לי</b> (אדום, !): לא נתקלתם בזה, או ששכחתם. לחיצה נוספת מוחקת את הסימון.</p>
+    <p><b>הסינון והגרף:</b> בפאנל הסינון, כמו ב-Slicer של Power BI, מסמנים רמה אחת או כמה, ורק הפעולות האלה יוצגו בשלוש הלשוניות הראשונות. "ניקוי" מחזיר את הכול. כל עמודה בגרף היא נושא, והצבעים מראים כמה מהפעולות בו כבר סימנתם בכל רמה. לחיצה על עמודה פותחת את הנושא.</p>
     <p><b>שש הלשוניות:</b> מה כבר למדנו בשיעורים 1 עד 6; עיצוב והנגשה שכדאי לתרגל לבחינה; פעולות שעוד נלמד; מילון משותף לאקסל, ל-SQL ול-Power BI, שמסביר למה עובדים כמו שעובדים; איך מתכוננים לבחינה; וסיכום המפגש עם שאלות על כל התרגילים.</p>
   </div></details>
 </div>
@@ -356,7 +373,7 @@ function md(s){return esc(s)
    principle items have no en; their accordion is labelled "how" */
 const PARTS=[
 {id:'learned',tab:'מה כבר למדנו',sub:'שיעורים 1 עד 6',title:'מה כבר למדנו בשיעורים 1 עד 6',
- lead:'הפעולות שעבדתם איתן בדוחות הלמידה ובתרגולים. כאן כדאי להגיע ל"ביד" כמעט בכל שורה: אלה אבני הבניין של כל שאלה במבחן.',
+ lead:'הפעולות שעבדתם איתן בדוחות הלמידה ובתרגולים. כאן כדאי להגיע ל"שולט/ת היטב" כמעט בכל שורה: אלה אבני הבניין של כל שאלה במבחן.',
  groups:[
  {id:'load',title:'טעינה והתמצאות',lessons:'שיעור 1',
   why:['לפני שמנתחים, צריך לדעת מה יש בקובץ ואיפה רואים אותו. הרבה טעויות מתחילות כבר בטעינה: עמודה שנטענה כטקסט במקום כמספר, או קובץ שנשמר בשם הלא נכון ואבד.','מי שמכיר את שלוש התצוגות (דוח, טבלה ומודל) יכול לעצור בכל רגע ולבדוק את הנתונים עצמם, ולא רק את הגרף.'],
@@ -705,10 +722,11 @@ function indepBtn(id){const v=S.indep[id];const l=v?INDEP.find(x=>x[0]===v)[1]:'
 /* ---------- State ---------- */
 const KEY='pbi-review-map-v1',THEMEKEY='pbi-review-theme';
 const TABS=[...PARTS.map(p=>({id:p.id,label:p.tab,sub:p.sub})),{id:'glossary',label:'מילון משותף',sub:'Excel, SQL, Power BI'},{id:'practice',label:'איך מתכוננים',sub:'תכנית תרגול'},{id:'summary',label:'סיכום מפגש',sub:'שאלות על התרגילים'}];
-let S={st:{},alt:{},ans:{},indep:{},done:{},tab:'learned',filter:'all',exam:false};
+let S={st:{},alt:{},ans:{},indep:{},done:{},tab:'learned',levels:[],exam:false};
 const $=id=>document.getElementById(id);
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s)}catch(e){$('storageWarning').hidden=false}
-if(S.filter==='exam'){S.filter='all';S.exam=true}
+if(S.filter){if(S.filter==='exam')S.exam=true;else if(S.filter!=='all')S.levels=[S.filter];delete S.filter}
+if(!Array.isArray(S.levels))S.levels=[];
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){$('storageWarning').hidden=false}}
 function toast(t){const n=$('toast');n.textContent=t;n.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>n.classList.remove('show'),2200)}
 const ALL=[];PARTS.forEach(p=>p.groups.forEach(g=>g.items.forEach(it=>ALL.push(Object.assign({part:p.id,group:g},it)))));
@@ -718,39 +736,40 @@ function count(list){const c={known:0,review:0,new:0,none:0,alt:0,altMax:0,n:lis
  list.forEach(it=>{c[S.st[it.id]||'none']++;if(it.alt){c.altMax++;if(S.alt[it.id])c.alt++}});return c}
 function meter(el,c){const pc=x=>c.n?(100*x/c.n):0;
  el.innerHTML=[['known',c.known],['review',c.review],['new',c.new]].filter(x=>x[1]>0).map(x=>'<span class="m-'+x[0]+'" style="width:'+pc(x[1])+'%"></span>').join('');
- el.setAttribute('aria-label','ביד '+c.known+', לחזרה '+c.review+', חדש לי '+c.new+', מתוך '+c.n)}
+ el.setAttribute('aria-label','שולט/ת היטב '+c.known+', לחזרה '+c.review+', חדש לי '+c.new+', מתוך '+c.n)}
 function altMeter(el,c){el.innerHTML='<span class="m-alt" style="width:'+(c.altMax?100*c.alt/c.altMax:0)+'%"></span>';el.setAttribute('aria-label','דרכים חלופיות '+c.alt+' מתוך '+c.altMax)}
 function refreshCounts(){
  const all=count(ALL);
- $('ovText').textContent='ביד '+all.known+' | לחזרה '+all.review+' | חדש לי '+all.new+' | לא סומן '+all.none+' | דרכים חלופיות '+all.alt+' מתוך '+all.altMax;
- PARTS.forEach(p=>{const c=count(ALL.filter(i=>i.part===p.id));const t=$('tabsub-'+p.id);if(t)t.textContent='ביד '+c.known+' מתוך '+c.n;
-  const pt=$('pt-'+p.id);if(pt)pt.textContent='ביד '+c.known+', לחזרה '+c.review+', חדש לי '+c.new+', לא סומן '+c.none+'. דרכים חלופיות: '+c.alt+' מתוך '+c.altMax+'.';
-  p.groups.forEach(g=>{const gc=count(g.items);const n=$('gc-'+g.id);if(n)n.textContent='ביד '+gc.known+'/'+gc.n+(gc.altMax?' | חלופיות '+gc.alt+'/'+gc.altMax:'')})});
+ $('ovText').textContent='שולט/ת היטב '+all.known+' | לחזרה '+all.review+' | חדש לי '+all.new+' | לא סומן '+all.none+' | דרכים חלופיות '+all.alt+' מתוך '+all.altMax;
+ PARTS.forEach(p=>{const c=count(ALL.filter(i=>i.part===p.id));const t=$('tabsub-'+p.id);if(t)t.textContent='שולט/ת ב-'+c.known+' מתוך '+c.n;
+  const pt=$('pt-'+p.id);if(pt)pt.textContent='שולט/ת היטב '+c.known+', לחזרה '+c.review+', חדש לי '+c.new+', לא סומן '+c.none+'. דרכים חלופיות: '+c.alt+' מתוך '+c.altMax+'.';
+  p.groups.forEach(g=>{const gc=count(g.items);const n=$('gc-'+g.id);if(n)n.textContent='שולט/ת '+gc.known+'/'+gc.n+(gc.altMax?' | חלופיות '+gc.alt+'/'+gc.altMax:'')})});
  const d=Object.values(S.done).filter(Boolean).length;const st=$('tabsub-summary');if(st)st.textContent='חזרתי על '+d+' מתוך '+EXERCISES.length;
  renderChart();
 }
 /* ---------- Chart: one column per topic, stacked by mastery ---------- */
 const CINFO0='כל עמודה היא נושא. מעבר עם העכבר מראה את הפירוט, ולחיצה פותחת את הנושא.';
-const LV=[['known','ביד'],['review','לחזרה'],['new','חדש לי'],['none','לא סומן']];
+const LV=[['known','שולט/ת היטב'],['review','לחזרה'],['new','חדש לי'],['none','לא סומן']];
 function renderChart(){
  const scope=it=>!S.exam||it.exam;
  const rows=[];PARTS.forEach(p=>p.groups.forEach(g=>{const c=count(g.items.filter(scope));rows.push({p,g,c})}));
  const max=Math.max(1,...rows.map(r=>r.c.n));
- const ch=$('chart');ch.className='chart'+(S.filter!=='all'?' dim-'+S.filter:'');
+ const ch=$('chart');ch.className='chart'+(S.levels.length?' dim':'');
  let h='<p class="cinfo" id="cinfo" aria-hidden="true">'+CINFO0+'</p><div class="cparts">';
  PARTS.forEach(p=>{const rs=rows.filter(r=>r.p===p);
   h+='<div class="cpart"><div class="ccols">'+rs.map(r=>{const c=r.c;
-   const segs=LV.filter(([v])=>c[v]>0).map(([v])=>'<span class="m-'+v+'" style="height:'+(c[v]/max*6.6).toFixed(2)+'rem"></span>').join('');
+   const segs=LV.filter(([v])=>c[v]>0).map(([v])=>'<span class="m-'+v+(S.levels.includes(v)?' sel':'')+'" style="height:'+(c[v]/max*6.6).toFixed(2)+'rem"></span>').join('');
    const txt=esc(r.g.title)+': '+LV.map(([v,l])=>l+' '+c[v]).join(', ')+', מתוך '+c.n;
    return '<button type="button" class="col" data-goto="'+r.g.id+'" data-part="'+p.id+'" aria-label="'+txt+'"><span class="stack">'+segs+'</span></button>'}).join('')+
    '</div><div class="clabels" aria-hidden="true">'+rs.map(r=>'<span>'+esc(r.g.title)+'</span>').join('')+'</div><div class="cplabel">'+esc(p.tab)+'</div></div>'});
  h+='</div><div class="legend" style="margin-top:.6rem">'+LV.map(([v,l])=>'<span><i class="m-'+v+'"></i>'+l+'</span>').join('')+(S.exam?'<span>· רק פעולות לבחינה</span>':'')+'</div>';
  ch.innerHTML=h;ch._rows=rows;
+ const sc=count(ALL.filter(scope));LV.forEach(([v])=>{$('n-'+v).textContent=sc[v]});$('n-exam').textContent=ALL.filter(i=>i.exam).length;
  $('chartTable').innerHTML='<thead><tr><th>נושא</th>'+LV.map(([,l])=>'<th>'+l+'</th>').join('')+'<th>סך הכול</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.g.title)+'</td>'+LV.map(([v])=>'<td>'+r.c[v]+'</td>').join('')+'<td>'+r.c.n+'</td></tr>').join('')+'</tbody>';
 }
 
 /* ---------- Render: action parts ---------- */
-const MLAB={known:'ביד',review:'לחזרה',new:'חדש לי',none:'עוד לא סימנתי'};
+const MLAB={known:'שולט/ת היטב',review:'לחזרה',new:'חדש לי',none:'עוד לא סימנתי'};
 const ORDER=['known','review','new'];
 function lvlLabel(it,v){return 'מידת שליטה ב'+esc(it.he)+': '+MLAB[v||'none']+'. לחיצה מעבירה לרמה הבאה.'}
 function paintMastery(id){const n=document.querySelector('[data-item="'+id+'"]');if(!n)return;const v=S.st[id]||'none';
@@ -785,7 +804,7 @@ function renderPart(p){
  h+='<div class="card muted" id="empty-'+p.id+'" hidden>אין בלשונית הזו פעולות שמתאימות לסינון. אפשר לבחור "הכול" למעלה.</div>';
  $('p-'+p.id).innerHTML=h;
 }
-function refreshExamList(){document.querySelectorAll('[data-examst]').forEach(n=>{const v=S.st[n.dataset.examst];n.textContent=v==='known'?'(ביד)':v==='review'?'(לחזרה)':v==='new'?'(חדש לי)':'(לא סומן)'})}
+function refreshExamList(){document.querySelectorAll('[data-examst]').forEach(n=>{const v=S.st[n.dataset.examst];n.textContent=v==='known'?'(שולט/ת היטב)':v==='review'?'(לחזרה)':v==='new'?'(חדש לי)':'(לא סומן)'})}
 
 /* ---------- Render: practice plan ---------- */
 function renderPractice(){
@@ -825,7 +844,7 @@ function renderPractice(){
  '<li><b>ניחוש לפני בדיקה:</b> לפני שמסתכלים על הכרטיס, מנחשים בערך מה יופיע. טעות בניחוש היא הזדמנות להבין משהו על הנתונים.</li>'+
  '<li><b>הסבר בקול:</b> הסבירו לחבר/ה, או לעצמכם, למה בחרתם בגרף הזה ובחישוב הזה. מה שאפשר להסביר נשאר.</li>'+
  '<li><b>ארבע מטרות, לא עשרות כפתורים:</b> כל פעולה שייכת לאחת מארבע: להכין, לסנן, לסכם או להציג. כששואלים "מה אני צריך עכשיו?" ולא "איפה הכפתור?", המקרא מספיק.</li>'+
- '<li><b>דרך שנייה:</b> אחרי שפעולה ביד, נסו את הדרך החלופית שמופיעה בירוק. מי שמכיר שתי דרכים מבין מה הפעולה עושה, ולא רק איפה לוחצים.</li></ul>'+
+ '<li><b>דרך שנייה:</b> אחרי ששולטים בפעולה, נסו את הדרך החלופית שמופיעה בירוק. מי שמכיר שתי דרכים מבין מה הפעולה עושה, ולא רק איפה לוחצים.</li></ul>'+
  '<h3 style="margin-top:12px">זוגות פעולות שמתבלבלים ביניהם</h3><p class="muted">מילים שמשמעותן שונה ב-SQL וב-Power BI, כמו סינון וספירה, מוסברות בלשונית "מילון משותף".</p><div style="overflow-x:auto"><table><thead><tr><th>זה</th><th>מול זה</th><th>הראשון</th><th>השני</th></tr></thead><tbody>'+
  CONFUSE.map(r=>'<tr>'+r.map(c=>'<td>'+md(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></div>'+
 
@@ -859,7 +878,7 @@ function summaryParts(){
  const c=count(ALL),lines=[],html=[];
  const P=(t,b)=>{lines.push(t);html.push('<p>'+(b?'<b>'+esc(t)+'</b>':esc(t).replace(/\n/g,'<br>'))+'</p>')};
  P('סיכום מפגש: Power BI, חזרה על שיעורים 1 עד 6',true);
- P('מפת הפעולות: ביד '+c.known+', לחזרה '+c.review+', חדש לי '+c.new+', לא סומן '+c.none+'. דרכים חלופיות שניסיתי: '+c.alt+' מתוך '+c.altMax+'.');
+ P('מפת הפעולות: שולט/ת היטב '+c.known+', לחזרה '+c.review+', חדש לי '+c.new+', לא סומן '+c.none+'. דרכים חלופיות שניסיתי: '+c.alt+' מתוך '+c.altMax+'.');
  const rev=ALL.filter(i=>S.st[i.id]==='review').map(i=>i.en||i.he);
  const nw=ALL.filter(i=>S.st[i.id]==='new'&&i.part!=='future').map(i=>i.en||i.he);
  if(rev.length)P('לחזרה: '+rev.join(', '));
@@ -894,23 +913,25 @@ function showTab(id,push){
  refreshCounts();
 }
 function applyFilter(){
- document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===S.filter)));
- $('examBtn').setAttribute('aria-pressed',String(!!S.exam));
- const on=S.filter!=='all'||S.exam;
+ const L=S.levels;
+ document.querySelectorAll('[data-lv]').forEach(c=>c.checked=L.includes(c.dataset.lv));
+ $('examChk').checked=!!S.exam;
+ const on=L.length>0||S.exam;
  ALL.forEach(it=>{const n=document.querySelector('[data-item="'+it.id+'"]');if(!n)return;const v=S.st[it.id]||'none';
-  n.classList.toggle('hide',!((S.filter==='all'||v===S.filter)&&(!S.exam||it.exam)))});
+  n.classList.toggle('hide',!((!L.length||L.includes(v))&&(!S.exam||it.exam)))});
  PARTS.forEach(p=>{let any=false;
   document.querySelectorAll('#p-'+p.id+' details.group').forEach(d=>{const k=!!d.querySelector('.item:not(.hide)');d.hidden=!k;if(k){any=true;if(on)d.open=true}});
   const e=$('empty-'+p.id);if(e)e.hidden=any});
- const fl=(S.filter!=='all'?'מוצג: '+LV.find(x=>x[0]===S.filter)[1]:'')+(S.exam?(S.filter!=='all'?', ':'מוצג: ')+'רק לבחינה':'');
- $('mbFilter').textContent=fl;renderChart();
+ const parts=LV.filter(([v])=>L.includes(v)).map(x=>x[1]);if(S.exam)parts.push('רק לבחינה');
+ $('mbFilter').textContent=parts.length?'מסונן: '+parts.join(', '):'';renderChart();
 }
+function filterChanged(){save();applyFilter();if(!PARTS.some(p=>p.id===S.tab))showTab('learned',true)}
 document.addEventListener('click',e=>{
  const t=e.target.closest('button');if(!t)return;
  if(t.dataset.tab){showTab(t.dataset.tab,true);setMini(false);window.scrollTo({top:$('tabs').offsetTop-4,behavior:'smooth'});return}
- if(t.dataset.filter||t.id==='examBtn'){if(t.dataset.filter)S.filter=t.dataset.filter;else S.exam=!S.exam;save();applyFilter();if(!PARTS.some(p=>p.id===S.tab))showTab('learned',true);return}
+ if(t.id==='clearLv'){S.levels=[];S.exam=false;filterChanged();return}
  if(t.dataset.cycle){const id=t.dataset.cycle;const nx=ORDER[ORDER.indexOf(S.st[id])+1];if(nx)S.st[id]=nx;else delete S.st[id];save();paintMastery(id);refreshCounts();refreshExamList();return}
- if(t.dataset.goto){showTab(t.dataset.part,true);const g=$('g-'+t.dataset.goto);if(g){if(g.hidden){S.filter='all';S.exam=false;save();applyFilter()}g.open=true;g.scrollIntoView({behavior:'smooth',block:'start'})}return}
+ if(t.dataset.goto){showTab(t.dataset.part,true);const g=$('g-'+t.dataset.goto);if(g){if(g.hidden){S.levels=[];S.exam=false;save();applyFilter()}g.open=true;g.scrollIntoView({behavior:'smooth',block:'start'})}return}
  if(t.dataset.toggleall){const ds=[...document.querySelectorAll('#p-'+t.dataset.toggleall+' details')];const open=!ds.every(d=>d.open||d.hidden);ds.forEach(d=>d.open=open);t.textContent=open?'סגירת כל ההסברים':'פתיחת כל ההסברים';return}
  if(t.dataset.id){const id=t.dataset.id,v=t.dataset.v;S.st[id]=S.st[id]===v?undefined:v;if(!S.st[id])delete S.st[id];save();
   paintMastery(id);const d=t.closest('details.mastery');if(d){d.open=false;d.querySelector('summary').focus()}refreshCounts();refreshExamList();return}
@@ -920,6 +941,8 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{
  const c=e.target;
+ if(c.dataset.lv){S.levels=[...document.querySelectorAll('[data-lv]:checked')].map(x=>x.dataset.lv);filterChanged();return}
+ if(c.id==='examChk'){S.exam=c.checked;filterChanged();return}
  if(c.dataset.alt){S.alt[c.dataset.alt]=c.checked;if(!c.checked)delete S.alt[c.dataset.alt];c.parentNode.classList.toggle('on',c.checked);
   if(c.checked&&!S.st[c.dataset.alt])toast('כדאי לסמן גם את המצב של הפעולה עצמה');save();paintMastery(c.dataset.alt);refreshCounts();return}
  if(c.dataset.done){S.done[c.dataset.done]=c.checked;c.parentNode.classList.toggle('on',c.checked);$('exs-'+c.dataset.done).textContent=c.checked?'✓ חזרתי':'';save();refreshCounts();return}
@@ -931,7 +954,7 @@ document.addEventListener('click',e=>{
  if(e.target.id==='dlSum'){const url=URL.createObjectURL(new Blob([summaryParts().text],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='pbi-session-summary.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
  if(e.target.id==='copyPlan')copyRich({text:PLAN_TEMPLATE,html:'<div dir="rtl">'+PLAN_TEMPLATE.split('\n').map(l=>'<p>'+esc(l)+'</p>').join('')+'</div>'},'התבנית הועתקה.');
  if(e.target.id==='printBtn')window.print();
- if(e.target.id==='resetBtn'&&confirm('למחוק את כל הסימונים והתשובות בדף הזה?')){S={st:{},alt:{},ans:{},indep:{},done:{},tab:S.tab,filter:'all'};save();build()}
+ if(e.target.id==='resetBtn'&&confirm('למחוק את כל הסימונים והתשובות בדף הזה?')){S={st:{},alt:{},ans:{},indep:{},done:{},tab:S.tab,levels:[],exam:false};save();build()}
  if(e.target.closest('#themeBtn')){const dark=document.documentElement.dataset.theme!=='dark';setTheme(dark?'dark':'light');try{localStorage.setItem(THEMEKEY,dark?'dark':'light')}catch(_){}}
  if(e.target.closest('#fsDown'))setScale(SCALE_I-1);
  if(e.target.closest('#fsUp'))setScale(SCALE_I+1);
