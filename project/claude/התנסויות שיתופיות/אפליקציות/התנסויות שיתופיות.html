@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- גרסה 1, 10.12.2026: שתי התנסויות קבוצתיות של כחצי שעה. התנסות 1: מגלים כפתורים שלא למדנו. התנסות 2: מסלול לשאלת חקר, לקראת המבחן. התוצר של כל קבוצה הוא שקף במצגת Google Slides משותפת. -->
+<title>התנסויות שיתופיות ב-Power BI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Secular+One&display=swap">
+<style>
+:root {
+  color-scheme: light;
+  --paper: #f3f5f6; --card: #ffffff; --ink: #2b2829; --ink-2: #4a4748; --rule: #d5d8db; --chip: #eceff1;
+  --bar: #0b6a97; --bar-soft: rgba(11, 106, 151, 0.09); --tape: #ffca08; --on-tape: #1f1d1e; --focus: #0b6a97;
+  --shadow: 0 1px 2px rgba(31, 29, 30, 0.10), 0 6px 18px rgba(31, 29, 30, 0.08);
+  --fw: 500; --fs: 1;
+  --display: 'Secular One', 'Assistant', system-ui, sans-serif;
+  --body: 'Assistant', 'Segoe UI', Arial, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark; --paper: #0e0e0f; --card: #19191b; --ink: #f4f2f2; --ink-2: #c9c6c7; --rule: #3a3a3e; --chip: #232326;
+    --bar: #25aae2; --bar-soft: rgba(37, 170, 226, 0.12); --focus: #ffca08; --shadow: none; --fw: 400;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark; --paper: #0e0e0f; --card: #19191b; --ink: #f4f2f2; --ink-2: #c9c6c7; --rule: #3a3a3e; --chip: #232326;
+  --bar: #25aae2; --bar-soft: rgba(37, 170, 226, 0.12); --focus: #ffca08; --shadow: none; --fw: 400;
+}
+html[data-size="l"] { --fs: 1.15; }
+html[data-size="xl"] { --fs: 1.3; }
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }
+html { font-size: calc(17px * var(--fs)); }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); font-weight: var(--fw); line-height: 1.6;
+  background-image: linear-gradient(rgba(43,40,41,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(43,40,41,.045) 1px, transparent 1px);
+  background-size: 28px 28px; transition: background-color .25s, color .25s; }
+.app { max-width: 60rem; margin: 0 auto; padding: 20px 16px 120px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.3; margin: 0 0 .4em; }
+h1 { font-size: 1.9rem; display: inline; background-image: linear-gradient(var(--tape), var(--tape)); background-size: 100% .22em; background-repeat: no-repeat; background-position: 0 92%; }
+h2 { font-size: 1.35rem; margin-top: 0; }
+h3 { font-size: 1.1rem; }
+p { margin: .35em 0 .7em; }
+a { color: var(--bar); }
+.ctx { color: var(--ink-2); font-size: .9rem; margin-bottom: 4px; }
+.lead { font-size: 1.08rem; max-width: 46rem; }
+.card { background: var(--card); border: 1px solid var(--rule); border-radius: 14px; padding: 18px 18px 14px; margin: 16px 0; box-shadow: var(--shadow); }
+.btn { font: inherit; font-weight: 600; border: 1px solid var(--bar); color: var(--bar); background: transparent; border-radius: 10px; padding: 7px 14px; cursor: pointer; min-height: 40px; transition: transform .12s; }
+.btn:active { transform: scale(.94); }
+.btn.go { background: var(--tape); border-color: var(--tape); color: var(--on-tape); }
+.btn.solid { background: var(--bar); color: var(--card); }
+.btn:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 18px 0 4px; }
+.tab { font: inherit; text-align: start; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--rule); background: var(--card); color: var(--ink); cursor: pointer; }
+.tab b { font-family: var(--display); font-weight: 400; font-size: 1.1rem; display: block; }
+.tab span { color: var(--ink-2); font-size: .92rem; }
+.tab[aria-selected="true"] { border-color: var(--bar); box-shadow: inset 0 -4px 0 var(--tape); }
+.goal { border-inline-start: 6px solid var(--tape); padding: 10px 14px; background: var(--card); border-radius: 10px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); border-inline-end: 1px solid var(--rule); }
+.roles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.role { border: 1px solid var(--rule); border-radius: 12px; padding: 12px; background: var(--paper); }
+.role b { font-family: var(--display); font-weight: 400; font-size: 1.05rem; }
+.role .icon { font-size: 1.4rem; }
+.role ul { margin: 6px 0 0; padding-inline-start: 1.1em; }
+.timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.phase { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr); gap: 10px; border: 1px solid var(--rule); border-radius: 12px; padding: 10px 12px; background: var(--card); }
+.phase .min { font-family: var(--mono); font-size: .95rem; color: var(--ink-2); white-space: nowrap; }
+.phase.now { border-color: var(--bar); background: var(--bar-soft); }
+.phase.now .min::after { content: "עכשיו"; display: block; font-family: var(--body); font-weight: 700; color: var(--bar); }
+.phase.done { opacity: .62; }
+.phase.done b::after { content: " (הסתיים)"; font-weight: 400; }
+.timer { position: fixed; inset-inline: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--rule); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); z-index: 5; }
+.timer .inner { max-width: 60rem; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.clock { font-family: var(--mono); font-size: 1.6rem; min-width: 5.5ch; text-align: center; }
+.tname { flex: 1 1 12rem; font-weight: 700; }
+.zones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.zone { text-align: start; font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--rule); border-radius: 12px; padding: 12px; cursor: pointer; }
+.zone[aria-pressed="true"] { border-color: var(--bar); box-shadow: inset 0 -4px 0 var(--tape); background: var(--bar-soft); }
+.zone b { font-family: var(--display); font-weight: 400; font-size: 1.05rem; }
+.zone .n { font-family: var(--mono); color: var(--ink-2); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.chip { font-family: var(--mono); font-size: .88rem; background: var(--chip); border: 1px solid var(--rule); border-radius: 7px; padding: 1px 8px; direction: ltr; unicode-bidi: isolate; cursor: pointer; color: var(--ink); }
+.chip.learned { cursor: default; }
+bdi, .ltr { direction: ltr; unicode-bidi: isolate; font-family: var(--mono); font-size: .92em; }
+details { border: 1px solid var(--rule); border-radius: 12px; padding: 8px 12px; background: var(--card); margin: 10px 0; }
+summary { cursor: pointer; font-weight: 700; }
+.starter { border: 1px dashed var(--rule); border-radius: 10px; padding: 8px 10px; margin: 8px 0; display: flex; gap: 8px; align-items: flex-start; justify-content: space-between; }
+.starter p { margin: 0; }
+label.f { display: block; font-weight: 700; margin: 12px 0 4px; }
+input[type="text"], input[type="number"], input[type="url"], textarea, select { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 8px 10px; width: 100%; }
+textarea { min-height: 4.2em; resize: vertical; }
+input.short { width: 6rem; }
+.steps { width: 100%; border-collapse: collapse; }
+.steps th, .steps td { border-bottom: 1px solid var(--rule); padding: 6px 4px; text-align: start; vertical-align: top; }
+.steps th { font-size: .9rem; color: var(--ink-2); }
+.steps td:first-child { font-family: var(--mono); width: 2rem; }
+.steps input { min-width: 0; }
+.check { list-style: none; padding: 0; margin: 0; }
+.check li { padding: 4px 0; }
+.check input { width: 1.2rem; height: 1.2rem; vertical-align: middle; margin-inline-end: 6px; }
+.report-prev { background: #fff; color: #222; border: 1px solid #cfd4d8; border-radius: 10px; padding: 12px 14px; margin: 10px 0; }
+.report-prev p { margin: 0 0 6px; }
+.toast { position: fixed; bottom: 84px; inset-inline-start: 50%; transform: translateX(50%); background: var(--ink); color: var(--paper); padding: 8px 16px; border-radius: 10px; z-index: 9; }
+.muted { color: var(--ink-2); font-size: .93rem; }
+.deck { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.view { margin-top: 10px; }
+.view .opts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.view .btn[aria-pressed="true"] { background: var(--bar); color: var(--card); }
+@media (max-width: 640px) {
+  .roles, .zones, .tabs { grid-template-columns: minmax(0, 1fr); }
+  h1 { font-size: 1.55rem; }
+  .steps thead { display: none; }
+  .steps tr { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 4px; border-bottom: 1px solid var(--rule); padding: 6px 0; }
+  .steps td { border: 0; padding: 2px; }
+  .steps td:nth-child(n+3) { grid-column: 2; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media print { .timer, .view, .tabs { display: none; } body { background: #fff; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="ctx">לתלמידים, קורס Power BI, עבודה בקבוצות של שלושה</div>
+    <h1>התנסויות שיתופיות ב-Power BI</h1>
+    <p class="lead">חצי שעה של עבודה בקבוצה, ואחריה כל קבוצה מציגה שקף אחד לכיתה. כל השקפים נאספים למצגת משותפת אחת, וכך אפשר לראות גם מה גילו הקבוצות האחרות.</p>
+    <div class="deck" id="deckRow"></div>
+    <details class="view" id="viewBox">
+      <summary>תצוגה: גודל טקסט ורקע כהה</summary>
+      <div class="opts" role="group" aria-label="גודל טקסט">
+        <button class="btn" data-size="m">טקסט רגיל</button>
+        <button class="btn" data-size="l">גדול</button>
+        <button class="btn" data-size="xl">גדול מאוד</button>
+      </div>
+      <div class="opts" role="group" aria-label="רקע">
+        <button class="btn" data-theme-btn="auto">רקע לפי המכשיר</button>
+        <button class="btn" data-theme-btn="light">בהיר</button>
+        <button class="btn" data-theme-btn="dark">כהה</button>
+      </div>
+    </details>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="בחירת התנסות">
+    <button class="tab" role="tab" id="tab-a1" data-act="a1"><b>התנסות 1: מגלים כפתורים</b><span>לוחצים על כפתורים שלא למדנו, ומספרים מה הם מאפשרים</span></button>
+    <button class="tab" role="tab" id="tab-a2" data-act="a2"><b>התנסות 2: מסלול לשאלת חקר</b><span>לפני המבחן: שאלה מהנתונים, ותיעוד של רצף הפעולות</span></button>
+  </div>
+
+  <main id="main"></main>
+</div>
+
+<div class="timer" id="timer" aria-live="polite">
+  <div class="inner">
+    <span class="clock" id="clock">30:00</span>
+    <span class="tname" id="tname">שעון הקבוצה: לחצו על "התחלה" כשהמורה נותן אות</span>
+    <button class="btn go" id="tStart">התחלה</button>
+    <button class="btn" id="tNext">לשלב הבא</button>
+    <button class="btn" id="tReset">איפוס</button>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "pbi-peer-explore-v1";
+  var VIEW_KEY = "pbi-view-v1";
+
+  /* ---------- תוכן ---------- */
+  var LEARNED = ["Get data", "Text/CSV", "Excel workbook", "Transform data", "Choose Columns", "Remove Empty", "Replace Values",
+    "Number Filters", "Column quality", "Column distribution", "Column profile", "Close & Apply", "Data source settings", "Change Source",
+    "Table", "Clustered column chart", "Line chart", "Card", "Slicer", "Legend", "Count", "Count (Distinct)", "Average",
+    "Don't summarize", "Sort axis", "Display units", "Table view", "Report view", "Save as"];
+
+  var ZONES = [
+    { n: 1, name: "קווי עזר על התרשים", where: "בחלונית Visualizations, הסמל של זכוכית המגדלת (Analytics). קודם מסמנים תרשים עמודות או תרשים קו.",
+      b: ["Analytics", "Constant line", "Average line", "Min line", "Max line", "Trend line"],
+      q: "איזה קו עוזר לראות מהר מי מעל הממוצע, ומי מתחתיו?" },
+    { n: 2, name: "סוגי תרשים חדשים", where: "בחלונית Visualizations, בזמן שתרשים קיים מסומן. בוחרים סוג אחר ורואים מה קורה לאותם נתונים.",
+      b: ["Matrix", "Treemap", "Scatter chart", "Donut chart", "Stacked column chart", "Gauge"],
+      q: "לאיזו שאלה כל תרשים מתאים יותר מתרשים עמודות רגיל?" },
+    { n: 3, name: "התפריט הנסתר של התרשים", where: "שלוש הנקודות בפינה של התרשים (More options), והסמלים הקטנים שמעליו.",
+      b: ["More options", "Show as a table", "Export data", "Spotlight", "Focus mode", "Sort descending"],
+      q: "איך בודקים אילו מספרים עומדים מאחורי כל עמודה?" },
+    { n: 4, name: "עיצוב שמספר משהו", where: "בחלונית Visualizations, הסמל של המברשת (Format visual), בזמן שתרשים מסומן.",
+      b: ["Format visual", "Data labels", "Conditional formatting", "fx", "Title", "Gridlines", "Colors"],
+      q: "איזה שינוי עיצוב עוזר לקורא להבין את התרשים מהר יותר?" },
+    { n: 5, name: "סינון מתקדם", where: "בחלונית Filters בצד הדוח, ובלשונית Format בסרגל העליון.",
+      b: ["Filters on this visual", "Top N", "Advanced filtering", "Filters on all pages", "Edit interactions"],
+      q: "מה ההבדל בין סינון בחלונית Filters לבין Slicer שכבר הכרנו?" },
+    { n: 6, name: "Power Query: לסכם ולפצל", where: "אחרי Transform data, בלשוניות Transform ו-Add Column. כל פעולה נוספת לרשימה Applied Steps, ומחיקה של הצעד מבטלת אותה.",
+      b: ["Group By", "Split Column", "Conditional Column", "Column From Examples", "Statistics", "Remove Duplicates"],
+      q: "איזו פעולה מכינה את הטבלה לשאלה שעוד לא יכולנו לשאול?" },
+    { n: 7, name: "תרשימים שמסבירים", where: "בחלונית Visualizations. חלק מהתרשימים האלה נטענים לאט. אם משהו לא נפתח, עוברים לכפתור הבא.",
+      b: ["Key influencers", "Decomposition tree", "Ribbon chart", "Waterfall chart"],
+      q: "מה התרשים מנסה להסביר, ובאיזה מקום כדאי לחשוד בהסבר שלו?" },
+    { n: 8, name: "הדף כולו", where: "בלשוניות Insert ו-View בסרגל העליון, ובשורת הדפים בתחתית המסך.",
+      b: ["New page", "Text box", "Shapes", "Buttons", "Themes", "Bookmarks", "Selection"],
+      q: "מה יעזור למי שפותח את הדוח שלכם בפעם הראשונה?" }
+  ];
+
+  var DATASETS = {
+    portal: { name: "Portal (המכרסמים)", qs: [
+      "איזה מין נלכד הכי הרבה בכל שנה, והאם זה משתנה לאורך השנים?",
+      "האם יש הבדל במשקל (wgt) בין זכרים לנקבות של אותו מין?",
+      "האם יש חלקות (plot) שבהן מין מסוים כמעט לא נלכד?",
+      "באילו רשומות חסר משקל, והאם זה משנה את המסקנה על המשקל הממוצע?"] },
+    brfss: { name: "BRFSS (פעילות גופנית)", qs: [
+      "האם שיעור העוסקים באימוני כוח שונה בין רמות הכנסה?",
+      "איך השתנה שיעור העוסקים בפעילות אירובית לאורך השנים?",
+      "האם מדינה אחת שונה מהממוצע הארצי? בחרו מדינה ובדקו.",
+      "אילו קטגוריות יש בעמודה StratificationCategory1, ואיזו מהן מעניינת אתכם להשוואה?"] },
+    project: { name: "מאגר הפרויקט", qs: [
+      "השוואה: האם הערך שונה בין שתי קבוצות במאגר?",
+      "זמן: איך הערך משתנה לאורך השנים או החודשים?",
+      "דירוג: מי הכי גבוה ומי הכי נמוך, והאם ההשוואה הוגנת?",
+      "חסרים: איפה חסרים נתונים, ומה זה משנה למסקנה?"] }
+  };
+
+  var ACTS = {
+    a1: {
+      title: "התנסות 1: מגלים כפתורים שלא למדנו",
+      goal: "היום אף אחד לא יודע את התשובה מראש, גם לא החזקים בכיתה. כל אחד לוחץ על כפתורים חדשים במחשב שלו, ואחר כך הקבוצה מחליטה איזו תגלית הכי שימושית ומלמדת אותה את כל הכיתה.",
+      file: "Explore_G",
+      rules: [
+        "אין לחיצה אסורה. עובדים על עותק של הקובץ, ולכן שום דבר לא נהרס.",
+        "משהו השתבש? Ctrl+Z בדוח, או מחיקה של הצעד האחרון ב-Applied Steps ב-Power Query.",
+        "שואלים קודם את הקבוצה, ורק אחר כך את המורה.",
+        "כל אחד בקבוצה מראה לפחות תגלית אחת שלו."
+      ],
+      roles: [
+        { icon: "📸", name: "צילום מסך", tasks: ["מצלמים את המסך המלא אחרי הלחיצה, כשהתוצאה גלויה", "מדביקים את הצילום בשקף של הקבוצה"] },
+        { icon: "✍️", name: "תיעוד הפעולות", tasks: ["כותבים בשקף את שם הכפתור באנגלית, בדיוק כמו בתוכנה", "כותבים איפה הוא נמצא ומה קרה אחרי הלחיצה"] },
+        { icon: "🎤", name: "הצגה לכיתה", tasks: ["מציגים את השקף בדקה אחת", "משתמשים במשפטי הפתיחה שבהמשך העמוד"] }
+      ],
+      note: "קבוצה של ארבעה: התפקיד הרביעי הוא שמירת זמן ובדיקת השקף מול הרשימה \"שקף מוכן\".",
+      phases: [
+        { m: 3, t: "היערכות", d: "פותחים את הקובץ ושומרים עותק בשם {{FILE}}. מחלקים תפקידים ומוצאים במצגת המשותפת את השקף של הקבוצה." },
+        { m: 10, t: "חקירה אישית", d: "כל אחד במחשב שלו לוחץ על הכפתורים של האזור שקיבלתם, ורושם לעצמו שתי תגליות: מה לחצתי, ומה קרה." },
+        { m: 8, t: "סבב שיתוף בקבוצה", d: "כל אחד מראה במסך שלו תגלית אחת, בשתי דקות. אחר כך בוחרים יחד תגלית אחת לשקף." },
+        { m: 9, t: "בונים את השקף", d: "צילום, תיעוד וחזרה קצרה של ההצגה. תגלית נוספת כותבים בשורה של הקבוצה בשקף \"קיר התגליות\"." }
+      ],
+      after: "אחרי חצי השעה: כל קבוצה מציגה בדקה אחת. בזמן ההצגות כל אחד רושם כפתור אחד שלמד מקבוצה אחרת.",
+      ready: [
+        "שם הכפתור כתוב באנגלית בדיוק כמו בתוכנה",
+        "מופיע איפה הכפתור נמצא",
+        "יש צילום של המסך המלא, ורואים בו את התוצאה",
+        "יש משפט: מה זה מאפשר לעשות בנתונים",
+        "יש שאלה אחת שנשארה פתוחה"
+      ],
+      say: [
+        "גילינו את הכפתור ___. הוא נמצא ב___.",
+        "כשלחצנו עליו, ___.",
+        "אפשר להשתמש בו כדי ___ בנתונים של ___.",
+        "מה שעוד לא הבנו: ___."
+      ],
+      exit: [
+        { id: "e1", q: "כפתור אחד שגיליתם בעצמכם: איך קוראים לו, ומה הוא עושה?" },
+        { id: "e2", q: "כפתור אחד שלמדתם מקבוצה אחרת: מתי תשתמשו בו?" },
+        { id: "e3", q: "מה עדיין לא ברור לכם לגבי אחד הכפתורים?" }
+      ],
+      conf: "כמה בטוחים אתם עכשיו לנסות לבד כפתור שלא למדתם?"
+    },
+    a2: {
+      title: "התנסות 2: מסלול לשאלת חקר",
+      goal: "במבחן תקבלו שאלת חקר ותצטרכו לתכנן לבד את הדרך. היום הקבוצה בוחרת שאלה מהנתונים, עונה עליה ב-Power BI ומתעדת כל צעד. השקפים של כל הקבוצות יחד הם אוסף של מסלולים, שאפשר לחזור אליו לפני המבחן.",
+      file: "Paths_G",
+      rules: [
+        "עובדים על עותק של הקובץ, ולכן מותר לנסות ולטעות.",
+        "העכבר עובר לחבר אחר בקבוצה כל 5 דקות. מי שלא מחזיק את העכבר אומר מה לנסות.",
+        "כל צעד נכתב מיד ביומן הצעדים, גם צעד שלא עבד.",
+        "שואלים קודם את הקבוצה, ורק אחר כך את המורה."
+      ],
+      roles: [
+        { icon: "📸", name: "צילום מסך", tasks: ["מצלמים את התוצאה הסופית במסך מלא", "מצלמים גם צעד אחד חשוב בדרך, למשל ב-Power Query"] },
+        { icon: "✍️", name: "תיעוד הפעולות", tasks: ["ממלאים את יומן הצעדים בעמוד הזה תוך כדי עבודה", "מעתיקים את הרצף לשקף \"המסלול\""] },
+        { icon: "🎤", name: "הצגה לכיתה", tasks: ["מציגים את השאלה, המסלול והמסקנה בדקה וחצי", "מספרים גם איפה נתקעתם ואיך יצאתם מזה"] }
+      ],
+      note: "קבוצה של ארבעה: התפקיד הרביעי הוא לבדוק שהמסקנה נשענת על מה שרואים במסך, ולא על ניחוש.",
+      phases: [
+        { m: 5, t: "בוחרים שאלה", d: "שומרים עותק בשם {{FILE}}. בוחרים שאלת חקר מהרשימה או מנסחים אחת משלכם, וכותבים מה אתם מצפים למצוא." },
+        { m: 15, t: "עונים ומתעדים", d: "עובדים ב-Power BI. כל צעד נכתב ביומן: מה עשינו, באיזה כפתור, ולמה." },
+        { m: 3, t: "בודקים את המסקנה", d: "טענה, ראיה מהמסך, ונימוק. ומה הנתונים לא מאפשרים להסיק." },
+        { m: 7, t: "בונים שני שקפים", d: "שקף \"המסלול\" עם הרצף, ושקף \"התוצאה\" עם הצילום והמסקנה." }
+      ],
+      after: "אחרי חצי השעה: כל קבוצה מציגה בדקה וחצי. בזמן ההצגות כל אחד רושם מסלול אחד שירצה לנסות בבחינה.",
+      ready: [
+        "שאלת החקר כתובה כשאלה שאפשר לענות עליה מהנתונים",
+        "כל צעד ברצף כולל את שם הכפתור באנגלית",
+        "ליד כל צעד חשוב כתוב למה עשינו אותו",
+        "יש צילום של המסך המלא עם התוצאה",
+        "המסקנה כתובה כטענה, ראיה ונימוק",
+        "מופיע מה הנתונים לא מאפשרים להסיק"
+      ],
+      say: [
+        "השאלה שלנו: ___. חשבנו שנמצא ___.",
+        "עשינו ___ צעדים. הצעד החשוב היה ___, כי ___.",
+        "מצאנו ש___. רואים את זה ב___.",
+        "נתקענו ב___, ויצאנו מזה כך: ___."
+      ],
+      exit: [
+        { id: "e1", q: "מה הייתה שאלת החקר של הקבוצה, ומה מצאתם?" },
+        { id: "e2", q: "מסלול או פעולה של קבוצה אחרת שתרצו לנסות בבחינה: מה הם, ולמה?" },
+        { id: "e3", q: "צעד שבו נתקעתם: מה עשיתם כדי להמשיך?" }
+      ],
+      conf: "כמה בטוחים אתם עכשיו לתכנן לבד רצף פעולות לשאלת חקר חדשה?"
+    }
+  };
+
+  /* ---------- שמירה ---------- */
+  var S = { act: "a1", group: "", zone: 0, ds: "portal", rq: "", pred: "", steps: [], exit: {}, conf: {}, ready: {}, deck: "", timer: {} };
+  try { var raw = JSON.parse(localStorage.getItem(KEY) || "null"); if (raw && typeof raw === "object") for (var k in raw) S[k] = raw[k]; } catch (e) {}
+  if (!Array.isArray(S.steps)) S.steps = [];
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+  function okDeck(u) { return /^https:\/\/docs\.google\.com\/presentation\//.test(u || ""); }
+  try {
+    var dp = new URLSearchParams(location.search).get("deck");
+    if (okDeck(dp)) { S.deck = dp; save(); }
+  } catch (e) {}
+  if (/^#a[12]$/.test(location.hash)) S.act = location.hash.slice(1);
+
+  /* ---------- כלים ---------- */
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    if (attrs) for (var a in attrs) {
+      if (a === "text") n.textContent = attrs[a];
+      else if (a === "cls") n.className = attrs[a];
+      else if (a.indexOf("on") === 0) n.addEventListener(a.slice(2), attrs[a]);
+      else n.setAttribute(a, attrs[a]);
+    }
+    (kids || []).forEach(function (c) { if (c != null) n.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return n;
+  }
+  /* טקסט עם שמות באנגלית: כל רצף לטיני מוצג משמאל לימין */
+  function rich(text) {
+    var f = document.createDocumentFragment();
+    String(text).split(/([A-Za-z][A-Za-z0-9 &()/'.+_\-]*[A-Za-z0-9)])/).forEach(function (part, i) {
+      if (!part) return;
+      f.appendChild(i % 2 ? el("bdi", { text: part }) : document.createTextNode(part));
+    });
+    return f;
+  }
+  function p(text, cls) { var n = el("p", cls ? { cls: cls } : null); n.appendChild(rich(text)); return n; }
+  var toastT;
+  function toast(msg) { var t = document.getElementById("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, 2200); }
+  function copyText(plain, html) {
+    var done = false;
+    function onCopy(e) { e.clipboardData.setData("text/plain", plain); if (html) e.clipboardData.setData("text/html", html); e.preventDefault(); done = true; }
+    document.addEventListener("copy", onCopy);
+    try { document.execCommand("copy"); } catch (e) {}
+    document.removeEventListener("copy", onCopy);
+    if (done) { toast("הועתק. אפשר להדביק"); return; }
+    if (navigator.clipboard) navigator.clipboard.writeText(plain).then(function () { toast("הועתק. אפשר להדביק"); }, function () { toast("ההעתקה נחסמה. סמנו את הטקסט והקישו Ctrl+C"); });
+    else toast("ההעתקה נחסמה. סמנו את הטקסט והקישו Ctrl+C");
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function fileName(act) { return ACTS[act].file + (S.group || "N") + ".pbix"; }
+
+  /* ---------- מצגת משותפת ---------- */
+  function renderDeck() {
+    var row = document.getElementById("deckRow"); row.textContent = "";
+    if (okDeck(S.deck)) {
+      row.appendChild(el("a", { cls: "btn solid", href: S.deck, target: "_blank", rel: "noopener", text: "פתיחת המצגת המשותפת" }));
+      row.appendChild(el("span", { cls: "muted", text: "השקפים של כל הקבוצות נמצאים שם." }));
+    } else {
+      row.appendChild(el("span", { cls: "muted", text: "את הקישור למצגת המשותפת המורה ישלח בכיתה." }));
+    }
+  }
+
+  /* ---------- עמוד ההתנסות ---------- */
+  function render() {
+    var A = ACTS[S.act], main = document.getElementById("main");
+    document.querySelectorAll(".tab").forEach(function (t) { t.setAttribute("aria-selected", t.dataset.act === S.act ? "true" : "false"); });
+    main.textContent = "";
+
+    main.appendChild(el("section", { cls: "card" }, [
+      el("h2", { text: A.title }),
+      (function () { var g = el("div", { cls: "goal" }); g.appendChild(rich(A.goal)); return g; })(),
+      el("label", { cls: "f", for: "grp", text: "מספר הקבוצה שלכם" }),
+      el("input", { type: "number", id: "grp", cls: "short", min: "1", max: "20", value: S.group, oninput: function (e) { S.group = e.target.value.replace(/\D/g, ""); save(); renderFile(); } }),
+      el("p", { cls: "muted", id: "fileLine" })
+    ]));
+    renderFile();
+
+    main.appendChild(el("section", { cls: "card" }, [
+      el("h2", { text: "שלושה תפקידים, קבוצה אחת" }),
+      el("div", { cls: "roles" }, A.roles.map(function (r) {
+        return el("div", { cls: "role" }, [el("span", { cls: "icon", "aria-hidden": "true", text: r.icon }), " ", el("b", { text: r.name }),
+          el("ul", null, r.tasks.map(function (t) { var li = el("li"); li.appendChild(rich(t)); return li; }))]);
+      })),
+      p(A.note, "muted"),
+      el("h3", { text: "כללי הקבוצה" }),
+      el("ul", null, A.rules.map(function (r) { var li = el("li"); li.appendChild(rich(r)); return li; }))
+    ]));
+
+    var tl = el("ol", { cls: "timeline", id: "timeline" });
+    var acc = 0;
+    A.phases.forEach(function (ph, i) {
+      var from = acc; acc += ph.m;
+      var d = el("div"); d.appendChild(el("b", { text: ph.t })); d.appendChild(p(ph.d.replace("{{FILE}}", fileName(S.act))));
+      tl.appendChild(el("li", { cls: "phase", "data-i": String(i) }, [el("span", { cls: "min", text: from + " עד " + acc }), d]));
+    });
+    main.appendChild(el("section", { cls: "card" }, [el("h2", { text: "חצי שעה, ארבעה שלבים" }), tl, p(A.after, "muted")]));
+
+    if (S.act === "a1") renderZones(main); else renderQuestion(main);
+
+    main.appendChild(el("section", { cls: "card" }, [
+      el("h2", { text: "שקף מוכן?" }),
+      el("p", { cls: "muted", text: "מי שאחראי על התיעוד עובר על הרשימה לפני ההצגה." }),
+      el("ul", { cls: "check" }, A.ready.map(function (r, i) {
+        var id = S.act + "-r" + i;
+        var cb = el("input", { type: "checkbox", id: id, onchange: function (e) { S.ready[id] = e.target.checked; save(); } });
+        cb.checked = !!S.ready[id];
+        var lb = el("label", { for: id }); lb.appendChild(rich(r));
+        return el("li", null, [cb, lb]);
+      })),
+      el("h3", { text: "משפטי פתיחה להצגה" }),
+      el("div", null, A.say.map(function (s) { return el("div", { cls: "starter" }, [p(s)]); }))
+    ]));
+
+    renderExit(main);
+    renderTimer();
+  }
+
+  function renderFile() {
+    var f = document.getElementById("fileLine"); if (!f) return;
+    f.textContent = "";
+    f.appendChild(document.createTextNode("שם העותק ששומרים: "));
+    f.appendChild(el("bdi", { text: fileName(S.act) }));
+    f.appendChild(document.createTextNode(". השקף שלכם במצגת: \"קבוצה " + (S.group || "N") + "\"."));
+    document.querySelectorAll("#timeline .phase p").forEach(function (n, i) {
+      var ph = ACTS[S.act].phases[i]; if (ph && ph.d.indexOf("{{FILE}}") >= 0) { n.textContent = ""; n.appendChild(rich(ph.d.replace("{{FILE}}", fileName(S.act)))); }
+    });
+  }
+
+  function renderZones(main) {
+    var box = el("section", { cls: "card" }, [
+      el("h2", { text: "האזור שקיבלתם לחקירה" }),
+      el("p", { cls: "muted", text: "המורה מחלק לכל קבוצה אזור אחר, כדי שהמצגת המשותפת תכסה את כולם. בחרו את האזור שקיבלתם. לחיצה על שם כפתור מעתיקה אותו, כדי לחפש אותו בתוכנה." })
+    ]);
+    var grid = el("div", { cls: "zones" });
+    ZONES.forEach(function (z) {
+      var chips = el("div", { cls: "chips" }, z.b.map(function (b) {
+        return el("span", { cls: "chip", role: "button", tabindex: "0", text: b, onclick: function (e) { e.stopPropagation(); copyText(b); } });
+      }));
+      var btn = el("button", { cls: "zone", "aria-pressed": S.zone === z.n ? "true" : "false", onclick: function () { S.zone = z.n; save(); render(); } },
+        [el("span", { cls: "n", text: "אזור " + z.n + " " }), el("b", { text: z.name })]);
+      var wrap = el("div", null, [btn]);
+      if (S.zone === z.n) {
+        wrap.appendChild(p("איפה: " + z.where));
+        wrap.appendChild(chips);
+        wrap.appendChild(p("שאלה לקבוצה: " + z.q));
+      }
+      grid.appendChild(wrap);
+    });
+    box.appendChild(grid);
+    box.appendChild(el("details", null, [
+      el("summary", { text: "מה כבר למדנו? הכפתורים משיעורים 1 עד 6" }),
+      el("p", { cls: "muted", text: "את הכפתורים האלה כבר מכירים. היום מחפשים כפתורים אחרים, גם מחוץ לאזור שלכם אם נשאר זמן." }),
+      el("div", { cls: "chips" }, LEARNED.map(function (b) { return el("span", { cls: "chip learned", text: b }); }))
+    ]));
+    main.appendChild(box);
+  }
+
+  function renderQuestion(main) {
+    var D = DATASETS[S.ds] || DATASETS.portal;
+    var sel = el("select", { id: "ds", onchange: function (e) { S.ds = e.target.value; save(); render(); } },
+      Object.keys(DATASETS).map(function (k) { var o = el("option", { value: k, text: DATASETS[k].name }); if (k === S.ds) o.selected = true; return o; }));
+    var box = el("section", { cls: "card" }, [
+      el("h2", { text: "שאלת החקר של הקבוצה" }),
+      el("label", { cls: "f", for: "ds", text: "על איזה מאגר עובדים?" }), sel,
+      el("p", { cls: "muted", text: "רעיונות לשאלה. אפשר לבחור, לשנות או לנסח שאלה אחרת לגמרי. לחיצה על \"לבחור\" מעתיקה את השאלה לשדה." }),
+      el("div", null, D.qs.map(function (q) {
+        return el("div", { cls: "starter" }, [p(q), el("button", { cls: "btn", text: "לבחור", onclick: function () { S.rq = q; save(); render(); } })]);
+      })),
+      el("label", { cls: "f", for: "rq", text: "השאלה שלנו" }),
+      el("textarea", { id: "rq", oninput: function (e) { S.rq = e.target.value; save(); } }),
+      el("label", { cls: "f", for: "pred", text: "מה אנחנו מצפים למצוא, לפני שמתחילים?" }),
+      el("textarea", { id: "pred", oninput: function (e) { S.pred = e.target.value; save(); } })
+    ]);
+    main.appendChild(box);
+    document.getElementById("rq").value = S.rq || "";
+    document.getElementById("pred").value = S.pred || "";
+
+    if (!S.steps.length) S.steps = [{ w: "", b: "", y: "" }, { w: "", b: "", y: "" }, { w: "", b: "", y: "" }];
+    var dl = el("datalist", { id: "btnlist" }, LEARNED.concat(["Group By", "Matrix", "Filters on this visual", "Top N", "Data labels", "Show as a table", "Analytics", "Average line"]).map(function (b) { return el("option", { value: b }); }));
+    var tb = el("tbody");
+    S.steps.forEach(function (s, i) {
+      function inp(field, ph, ltr) {
+        var n = el("input", { type: "text", placeholder: ph, "aria-label": ph + ", צעד " + (i + 1), oninput: function (e) { S.steps[i][field] = e.target.value; save(); } });
+        if (ltr) { n.setAttribute("dir", "ltr"); n.setAttribute("list", "btnlist"); }
+        n.value = s[field] || ""; return n;
+      }
+      tb.appendChild(el("tr", null, [el("td", { text: String(i + 1) }), el("td", null, [inp("w", "מה עשינו")]), el("td", null, [inp("b", "כפתור", true)]), el("td", null, [inp("y", "למה")])]));
+    });
+    main.appendChild(el("section", { cls: "card" }, [
+      el("h2", { text: "יומן הצעדים" }),
+      p("מי שאחראי על התיעוד ממלא תוך כדי עבודה. גם צעד שלא עבד נכנס ליומן, ובעמודה \"למה\" כותבים מה למדתם ממנו. שמות הכפתורים באנגלית, כמו בתוכנה."),
+      dl,
+      el("table", { cls: "steps" }, [el("thead", null, [el("tr", null, [el("th", { text: "#" }), el("th", { text: "מה עשינו" }), el("th", { text: "כפתור או פקודה" }), el("th", { text: "למה" })])]), tb]),
+      el("div", { cls: "row" }, [
+        el("button", { cls: "btn", text: "עוד צעד", onclick: function () { S.steps.push({ w: "", b: "", y: "" }); save(); render(); } }),
+        el("button", { cls: "btn", text: "מחיקת הצעד האחרון", onclick: function () { if (S.steps.length > 1) { S.steps.pop(); save(); render(); } } }),
+        el("button", { cls: "btn go", text: "העתקת הרצף לשקף", onclick: copySteps })
+      ])
+    ]));
+  }
+
+  function stepLines() {
+    return S.steps.filter(function (s) { return (s.w || s.b || s.y).trim(); }).map(function (s, i) {
+      return (i + 1) + ". " + (s.w || "").trim() + (s.b ? " (" + s.b.trim() + ")" : "") + (s.y ? ": " + s.y.trim() : "");
+    });
+  }
+  function copySteps() {
+    var lines = stepLines();
+    if (!lines.length) { toast("היומן עדיין ריק"); return; }
+    copyText(lines.join("\n"), '<div dir="rtl">' + lines.map(function (l) { return "<p>" + esc(l) + "</p>"; }).join("") + "</div>");
+  }
+
+  /* ---------- כרטיס יציאה אישי ---------- */
+  function renderExit(main) {
+    var A = ACTS[S.act];
+    S.exit[S.act] = S.exit[S.act] || {};
+    var box = el("section", { cls: "card" }, [
+      el("h2", { text: "כרטיס יציאה אישי" }),
+      el("p", { cls: "muted", text: "כל אחד ממלא לבד, אחרי ההצגות. מעתיקים ומדביקים במודל." })
+    ]);
+    A.exit.forEach(function (x) {
+      var id = S.act + "-" + x.id;
+      var ta = el("textarea", { id: id, oninput: function (e) { S.exit[S.act][x.id] = e.target.value; save(); updPrev(); } });
+      ta.value = S.exit[S.act][x.id] || "";
+      box.appendChild(el("label", { cls: "f", for: id, text: x.q }));
+      box.appendChild(ta);
+    });
+    var cid = S.act + "-conf";
+    var sel = el("select", { id: cid, onchange: function (e) { S.conf[S.act] = e.target.value; save(); updPrev(); } },
+      [["", "בחרו"], ["1", "1: בכלל לא"], ["2", "2: קצת"], ["3", "3: די בטוחים"], ["4", "4: מאוד"]].map(function (o) { var n = el("option", { value: o[0], text: o[1] }); if ((S.conf[S.act] || "") === o[0]) n.selected = true; return n; }));
+    box.appendChild(el("label", { cls: "f", for: cid, text: A.conf }));
+    box.appendChild(sel);
+    box.appendChild(el("div", { cls: "report-prev", id: "prev" }));
+    box.appendChild(el("button", { cls: "btn go", text: "העתקת הסיכום למודל", onclick: function () { var r = report(); copyText(r.plain, r.html); } }));
+    main.appendChild(box);
+    updPrev();
+  }
+  function report() {
+    var A = ACTS[S.act], ex = S.exit[S.act] || {};
+    var items = [{ b: 1, t: A.title + ", קבוצה " + (S.group || "?") }];
+    if (S.act === "a1" && S.zone) items.push({ t: "האזור שלנו: " + ZONES[S.zone - 1].name });
+    if (S.act === "a2" && S.rq) items.push({ t: "שאלת החקר: " + S.rq });
+    A.exit.forEach(function (x) { if ((ex[x.id] || "").trim()) { items.push({ b: 1, t: x.q }); items.push({ t: ex[x.id].trim() }); } });
+    if (S.conf[S.act]) { items.push({ b: 1, t: A.conf }); items.push({ t: S.conf[S.act] + " מתוך 4" }); }
+    var plain = items.map(function (i) { return i.t; }).join("\n");
+    var html = '<div dir="rtl">' + items.map(function (i) { return "<p>" + (i.b ? "<b>" + esc(i.t) + "</b>" : esc(i.t)) + "</p>"; }).join("") + "</div>";
+    return { items: items, plain: plain, html: html };
+  }
+  function updPrev() {
+    var box = document.getElementById("prev"); if (!box) return;
+    box.textContent = "";
+    report().items.forEach(function (i) { var n = el("p"); if (i.b) n.appendChild(el("b", { text: i.t })); else n.textContent = i.t; box.appendChild(n); });
+  }
+
+  /* ---------- שעון הקבוצה ---------- */
+  var tick = null;
+  function T() { S.timer[S.act] = S.timer[S.act] || { i: 0, end: 0, left: 0, run: false }; return S.timer[S.act]; }
+  function phaseSec(i) { return ACTS[S.act].phases[i].m * 60; }
+  function remaining() { var t = T(); return t.run ? Math.max(0, Math.round((t.end - Date.now()) / 1000)) : (t.left || phaseSec(t.i)); }
+  function renderTimer() {
+    var t = T(), A = ACTS[S.act], sec = remaining();
+    if (t.run && sec === 0) {
+      if (t.i < A.phases.length - 1) { t.i++; t.end = Date.now() + phaseSec(t.i) * 1000; save(); toast("עוברים לשלב: " + A.phases[t.i].t); sec = remaining(); }
+      else { t.run = false; t.left = 0; t.done = true; save(); toast("חצי השעה הסתיימה. מתכוננים להצגה"); }
+    }
+    var mm = Math.floor(sec / 60), ss = sec % 60;
+    document.getElementById("clock").textContent = (mm < 10 ? "0" : "") + mm + ":" + (ss < 10 ? "0" : "") + ss;
+    document.getElementById("tname").textContent = t.done ? "הסתיים: מתכוננים להצגה" : "שלב " + (t.i + 1) + " מתוך " + A.phases.length + ": " + A.phases[t.i].t;
+    document.getElementById("tStart").textContent = t.run ? "השהיה" : (t.left && t.left < phaseSec(t.i) ? "המשך" : "התחלה");
+    document.querySelectorAll("#timeline .phase").forEach(function (n, i) {
+      n.classList.toggle("now", !t.done && i === t.i && (t.run || t.left > 0 || i > 0));
+      n.classList.toggle("done", t.done || i < t.i);
+    });
+  }
+  function loop() { clearInterval(tick); tick = setInterval(renderTimer, 500); }
+  document.getElementById("tStart").addEventListener("click", function () {
+    var t = T();
+    if (t.done) return;
+    if (t.run) { t.left = remaining(); t.run = false; }
+    else { t.end = Date.now() + remaining() * 1000; t.run = true; }
+    save(); renderTimer();
+  });
+  document.getElementById("tNext").addEventListener("click", function () {
+    var t = T(), A = ACTS[S.act];
+    if (t.i < A.phases.length - 1) { t.i++; t.left = phaseSec(t.i); if (t.run) t.end = Date.now() + t.left * 1000; t.done = false; }
+    else { t.run = false; t.done = true; t.left = 0; }
+    save(); renderTimer();
+  });
+  document.getElementById("tReset").addEventListener("click", function () {
+    S.timer[S.act] = { i: 0, end: 0, left: 0, run: false }; save(); renderTimer();
+  });
+
+  /* ---------- לשוניות ותצוגה ---------- */
+  document.querySelectorAll(".tab").forEach(function (t) {
+    t.addEventListener("click", function () { S.act = t.dataset.act; save(); history.replaceState(null, "", location.pathname + location.search + "#" + S.act); render(); window.scrollTo({ top: 0 }); });
+  });
+  var view = { size: "m", layout: "auto", theme: "auto" };
+  try { var v = JSON.parse(localStorage.getItem(VIEW_KEY) || "null"); if (v && typeof v === "object") { view.size = v.size || "m"; view.layout = v.layout || "auto"; view.theme = v.theme || "auto"; } } catch (e) {}
+  function applyView() {
+    var r = document.documentElement;
+    r.setAttribute("data-size", view.size);
+    if (view.theme === "auto") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", view.theme);
+    document.querySelectorAll("[data-size]").forEach(function (b) { if (b.tagName === "BUTTON") b.setAttribute("aria-pressed", b.dataset.size === view.size ? "true" : "false"); });
+    document.querySelectorAll("[data-theme-btn]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.themeBtn === view.theme ? "true" : "false"); });
+    try { localStorage.setItem(VIEW_KEY, JSON.stringify(view)); } catch (e) {}
+  }
+  document.querySelectorAll("button[data-size]").forEach(function (b) { b.addEventListener("click", function () { view.size = b.dataset.size; applyView(); }); });
+  document.querySelectorAll("[data-theme-btn]").forEach(function (b) { b.addEventListener("click", function () { view.theme = b.dataset.themeBtn; applyView(); }); });
+  document.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("chip") && !e.target.classList.contains("learned")) { e.preventDefault(); e.target.click(); } });
+
+  applyView();
+  renderDeck();
+  render();
+  loop();
+})();
+</script>
+</body>
+</html>

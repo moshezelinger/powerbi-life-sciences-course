@@ -31,6 +31,7 @@
 - **להתנסות בדפדפן:** [דוח הלמידה לתלמיד](https://moshezelinger.github.io/powerbi-life-sciences-course/week1/student.html) ו[מסע ההכנה למורה](https://moshezelinger.github.io/powerbi-life-sciences-course/week1/teacher.html).
 - **לעיון בתוצרים:** [חומרי השבוע הראשון](project/claude/שבוע%201/).
 - **תרגול לקראת המבחן המעשי:** [תרגול Portal](https://moshezelinger.github.io/powerbi-life-sciences-course/practice/portal.html) ו[תרגול BRFSS](https://moshezelinger.github.io/powerbi-life-sciences-course/practice/brfss.html). [הסבר על התרגולים](project/claude/הכנה%20למבחן%20המעשי/).
+- **התנסויות שיתופיות בקבוצות, כחצי שעה:** [מגלים כפתורים שלא למדנו](https://moshezelinger.github.io/powerbi-life-sciences-course/practice/explore.html) ו[מסלול לשאלת חקר לפני המבחן](https://moshezelinger.github.io/powerbi-life-sciences-course/practice/paths.html). כל קבוצה ממלאת שקף במצגת Google Slides משותפת. [הסבר למורה ושבלונות השקפים](project/claude/התנסויות%20שיתופיות/).
 - **לפני הקליק, תרגול פעולות Power BI:** [מעבדה לשדות, אגרגציות ו־Slicers](https://moshezelinger.github.io/powerbi-life-sciences-course/practice/powerbi-lab/). כולל הסבר על Count לעומת Count (Distinct), נתונים חסרים וקבצי תרגול ליישום ב־Desktop.
 - **להתאמת האפליקציות:** [השבלונות למורה ולתלמיד](project/claude/מערכת/שבלונות/) ו[מדריך השימוש](docs/app-usage.md).
 
