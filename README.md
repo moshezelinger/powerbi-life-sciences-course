@@ -25,7 +25,7 @@
 
 ## מאיפה מתחילים?
 
-- **סקירה כללית PBI (לתלמידים ולמורה, שיעורים 1 עד 6):** [סקירה כללית PBI](https://moshezelinger.github.io/powerbi-life-sciences-course/סקירה-כללית-PBI.html). בדיקת התמצאות עצמית בפעולות בתוכנה, ולא תרגול למבחן: סימון לכל פעולה (שולט היטב, לחזרה, חדש לי) ודרך חלופית, עיצוב והנגשה, פעולות שעוד נלמד (כולל חיבור טבלאות), [מילון משותף](https://moshezelinger.github.io/powerbi-life-sciences-course/סקירה-כללית-PBI.html#glossary) לאקסל, ל-SQL ול-Power BI, המלצות להכנה, וסיכום מפגש עם שאלות על כל התרגילים. למורה הדף משמש גם למעקב אחרי מה שנלמד.
+- **סקירה כללית PBI (לתלמידים ולמורה, שיעורים 1 עד 6):** [סקירה כללית PBI](https://moshezelinger.github.io/powerbi-life-sciences-course/סקירה-כללית-PBI.html). בדיקת התמצאות עצמית בפעולות בתוכנה עם סימון לכל פעולה (שולט היטב, לחזרה, חדש לי) ודרך חלופית, עיצוב והנגשה, פעולות שעוד נלמד (כולל חיבור טבלאות), [מילון משותף](https://moshezelinger.github.io/powerbi-life-sciences-course/סקירה-כללית-PBI.html#glossary) לאקסל, ל-SQL ול-Power BI, המלצות להכנה, ו[סיכום השיעורים](https://moshezelinger.github.io/powerbi-life-sciences-course/סקירה-כללית-PBI.html#summary) עם שאלות רב־ברירה ומשוב על הפעולות שתורגלו. למורה הדף משמש גם למעקב אחרי מה שנלמד.
 
 - **לבניית קורס או לשיפור חומר קיים:** [השבלונה הכללית והסבר השימוש](course-building-template/README.md).
 - **להתנסות בדפדפן:** [דוח הלמידה לתלמיד](https://moshezelinger.github.io/powerbi-life-sciences-course/week1/student.html) ו[מסע ההכנה למורה](https://moshezelinger.github.io/powerbi-life-sciences-course/week1/teacher.html).

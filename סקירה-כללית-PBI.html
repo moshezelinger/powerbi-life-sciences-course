@@ -96,9 +96,16 @@ th{font-weight:600;color:var(--ink-3)}
 ol.steps{padding-inline-start:1.3em}ol.steps li{margin:6px 0}
 ul{padding-inline-start:1.2em}li{margin:3px 0}
 .plan{white-space:pre-wrap;font-family:var(--body);background:var(--chip);border-radius:8px;padding:10px 12px}
-textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--card);color:var(--ink);resize:vertical;min-height:62px}
-.q{margin:12px 0}.q label{display:block;font-weight:600;margin-bottom:4px}
-.indep{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0 4px}
+/* Lesson review */
+.review-question{min-inline-size:0;border:1px solid var(--rule);border-radius:10px;margin:16px 0;padding:8px 12px 12px}
+.review-question legend{max-width:100%;padding:0 6px;font-weight:700;overflow-wrap:anywhere}
+.review-option{display:flex;align-items:baseline;gap:9px;padding:7px 8px;margin:4px 0;border:1px solid var(--rule);border-radius:8px;cursor:pointer}
+.review-option input{margin:0;accent-color:var(--blue);flex:none}
+.review-option:has(:checked){background:var(--blue-soft);border-color:var(--blue)}
+.review-question button{margin-top:8px}
+.review-question button:disabled{opacity:.58;cursor:default}
+.review-feedback:not(:empty){padding:6px 9px;border-inline-start:3px solid var(--blue);margin:8px 0 0;background:var(--blue-soft)}
+.review-feedback:empty{margin:0}
 .toast{position:fixed;bottom:18px;inset-inline:0;margin:auto;width:max-content;max-width:90vw;background:var(--ink);color:var(--paper);padding:8px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
 
@@ -139,7 +146,7 @@ textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--rule);b
   <div class="eyebrow">לתלמידי יב, מגמת מידע ונתונים, Power BI Desktop | <a href="#glossary">המילון המשותף</a></div>
   <h1>סקירה כללית PBI</h1>
   <p><b>בדיקת התמצאות עצמית.</b> פתחו דוח שכבר עבדתם עליו ובחרו פעולה משיעורים 1 עד 6. נסו לבצע אותה, בדקו מה השתנה וסמנו אם תוכלו לחזור עליה לבד. הסימונים נשמרים בדפדפן הזה בלבד.</p>
-  <p class="muted">אפשר להשתמש בדף גם להשלמת מפגש הזום. התחילו בלשונית ״מה כבר למדנו״ והיעזרו ב״איפה הלחצן?״ לפי הצורך. כשתעברו לתרגול לקראת הבחינה, תבחרו בעצמכם אילו פעולות מתאימות לשאלת החקר.</p>
+  <p class="muted">משלימים את הזום? בלשונית ״מה כבר למדנו״ אפשר לנסות פעולה בתוכנה ולהיעזר ב״איפה הלחצן?״. אחר כך עברו ל<a href="#summary">סיכום השיעורים</a> וענו על שאלות קצרות עם משוב.</p>
   <div class="row no-print" style="margin-top:8px">
     <button class="btn" id="themeBtn" type="button">רקע כהה</button>
     <button class="btn" id="printBtn" type="button">הדפסה</button>
@@ -153,12 +160,12 @@ textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--rule);b
   <div class="legend"><span><i class="m-known"></i>שולט היטב</span><span><i class="m-review"></i>לחזרה</span><span><i class="m-new"></i>חדש לי</span><span><i class="m-alt"></i>ניסיתי דרך חלופית</span></div>
   <details class="why" style="margin-top:12px"><summary>איך משתמשים בדף?</summary><div class="body">
     <p><b>מתנסים בפעולה אחת בכל פעם.</b> אפשר להתחיל בכל פעולה שתרצו להכיר. למשל, הוסיפו מסנן שנה לדוח קיים, בחרו שנה ובטלו את הבחירה. שימו לב איזה מספר השתנה ומה קורה כשהבחירה מתבטלת.</p>
-    <p><b>למורה:</b> אותו דף משמש גם למעקב: אפשר לעבור עליו ולסמן מה כבר נלמד בכיתה ומה עוד לא, ובסיכום המפגש לראות היכן התלמידים מרגישים עצמאיים ואיפה הם עדיין זקוקים להוראות.</p>
+    <p><b>בדיקת הבנה.</b> ב״סיכום השיעורים״ אפשר לבדוק מה הייתם עושים במצב שכבר פגשתם. אם צריך לחזור על צעד, פתחו את דוח הלמידה מתוך אותו שיעור.</p>
     <p><b>שם הכפתור באנגלית, ההסבר בעברית.</b> בשורה הראשונה של כל פעולה מופיע השם כמו שהוא כתוב בתוכנה, ומתחתיו מה הפעולה עושה ומתי משתמשים בה.</p>
     <p>פתחו את <b>״איפה הלחצן?״</b> כדי לראות באיזו לשונית או חלונית מתחילים. כשמופיע מסלול עם חצים, קוראים אותו משמאל לימין. בחלק מהפעולות תופיע גם דרך חלופית בירוק.</p>
     <p>סמנו <b>״שולט היטב״</b> כשאתם מבצעים את הפעולה לבד ויכולים להסביר מה היא עושה. סמנו <b>״לחזרה״</b> כשאתם מזהים את הפעולה וזקוקים להכוונה, או <b>״חדש לי״</b> כשהפעולה עדיין אינה מוכרת.</p>
     <p><b>דרך חלופית.</b> אם מופיעה דרך נוספת, נסו אותה ובדקו אם קיבלתם אותה תוצאה. הפס הירוק מראה כמה דרכים נוספות סימנתם שניסיתם.</p>
-    <p><b>שש הלשוניות:</b> מה כבר למדנו בשיעורים 1 עד 6; עיצוב והנגשה שכדאי לתרגל לבחינה; פעולות שעוד נלמד; מילון משותף לאקסל, ל-SQL ול-Power BI, שמסביר למה עובדים כמו שעובדים; איך מתכוננים לבחינה; וסיכום המפגש עם שאלות על כל התרגילים.</p>
+    <p><b>תרגול חופשי.</b> אפשר לנסות סינון, חישוב או תצוגה בכל דוח מוכר. לפני הלחיצה שערו מה ישתנה, ואחריה השוו למה שראיתם. כך תלמדו מתי הפעולה מתאימה גם בשאלה אחרת.</p>
   </div></details>
 </div>
 
@@ -207,16 +214,16 @@ textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--rule);b
   <div><h3>עמודת מזהה <span class="en">ID column</span></h3>
    <p><b>שואל:</b> איך מבדילים בין שורה לשורה? ערך שמופיע פעם אחת בלבד, כמו מספר רשומה.</p>
    <p><b>ב-SQL:</b> בדרך כלל המפתח הראשי, <span class="chip">PRIMARY KEY</span>.</p>
-   <p><b>ב-Power BI:</b> עמודה כמו <span class="chip">record_id</span>. משמשת לספירה ולחיבור טבלאות.</p>
+   <p><b>ב-Power BI:</b> עמודה כמו <span class="chip">recordID</span>. אפשר לספור בעזרתה רשומות אם היא מלאה בכל שורה. אפשר להשתמש בה לחיבור כשיש בטבלה אחרת שדה שמזהה את אותן רשומות.</p>
    <p><b>למה חשוב:</b> המספרים בה הם שמות, לא כמויות. סכום של מספרי רשומה הוא חסר משמעות.</p></div>
  </div>
  <p style="margin-top:10px"><b>דוגמה:</b> בטבלה למטה יש ארבע עמודות, ולכל אחת יש סוג נתונים. רק אחת מהן, המסומנת בצהוב, היא עמודת ID.</p>
  <div class="scroll"><table class="demo">
-  <thead><tr><th class="hl-col">record_id</th><th>year</th><th>species</th><th>weight</th></tr>
+  <thead><tr><th class="hl-col">recordID</th><th>year</th><th>species</th><th>weight</th></tr>
   <tr><td class="hl-col type">Whole Number</td><td class="type">Whole Number</td><td class="type">Text</td><td class="type">Decimal Number</td></tr></thead>
   <tbody><tr><td class="hl-col">1001</td><td>2018</td><td>DM</td><td>44.5</td></tr><tr><td class="hl-col">1002</td><td>2018</td><td>PP</td><td>17.0</td></tr><tr><td class="hl-col">1003</td><td>2019</td><td>DM</td><td>41.2</td></tr></tbody>
  </table></div>
- <p>בטבלה שבדוגמה גם <span class="chip">record_id</span> וגם <span class="chip">year</span> הן עמודות של מספרים שלמים. כדי לספור את שלוש הרשומות, בחרו <span class="chip">Count</span> על <span class="chip">record_id</span>. כדי להציג את השנים בציר, גררו אליו את <span class="chip">year</span> ובדקו שהיא מופיעה כשנה. סוג הנתונים קובע מה <b>אפשר</b> לחשב, ותפקיד העמודה קובע מה <b>הגיוני</b> לחשב.</p>
+ <p>בטבלה שבדוגמה גם <span class="chip">recordID</span> וגם <span class="chip">year</span> הן עמודות של מספרים שלמים. כדי לספור את שלוש הרשומות, בחרו <span class="chip">Count</span> על <span class="chip">recordID</span>. כדי להציג את השנים בציר, גררו אליו את <span class="chip">year</span> ובדקו שהיא מופיעה כשנה. סוג הנתונים קובע מה <b>אפשר</b> לחשב, ותפקיד העמודה קובע מה <b>הגיוני</b> לחשב.</p>
  <p class="muted">משפט לזכור: "מה הסוג?" שואלים על כל עמודה. "איפה ה-ID?" שואלים על הטבלה.</p>
 </div>
 
@@ -289,7 +296,7 @@ const PARTS=[
   {id:'getdata',en:'Get data',he:'טעינת קובץ נתונים',use:'פותחים קובץ Excel או CSV בתוך Power BI.',exam:1,
    where:'בסרגל העליון, בלשונית [[Home]], לוחצים על [[Get data]]. ברשימה בוחרים [[Excel workbook]] או [[Text/CSV]], ובוחרים את הקובץ.',
    alt:'בלשונית [[Home]] יש גם כפתור ישיר [[Excel workbook]]. בתוך Power Query אפשר להוסיף קובץ נוסף דרך ((Home > New Source)), כמו בשיעור 5.',
-   tip:'בחלון התצוגה המקדימה יש שתי אפשרויות: [[Load]] טוען את הנתונים כמו שהם, ו-[[Transform data]] פותח קודם את Power Query. כשלא בטוחים שהנתונים נקיים, בוחרים [[Transform data]].'},
+   tip:'בחלון הטעינה, [[Load]] טוען את הבחירה למודל לפי הגדרות הייבוא. [[Transform data]] פותח את Power Query כדי לבדוק ולערוך את צעדי ההכנה לפני הטעינה.'},
   {id:'views',en:'Report view / Table view / Model view',he:'מעבר בין הדוח, הטבלה והמודל',use:'בדוח בונים ויזואלים, בטבלה רואים את השורות עצמן, ובמודל רואים איך הטבלאות מחוברות.',
    where:'בפס האנכי שבצד שמאל של החלון: הסמל הראשון הוא [[Report view]], השני [[Table view]] והשלישי [[Model view]].',
    tip:'כשמספר בגרף נראה מוזר, עוברים ל-[[Table view]] ובודקים את השורות. זו הדרך המהירה לדעת אם הבעיה בגרף או בנתונים.'},
@@ -298,15 +305,14 @@ const PARTS=[
    tip:'סמל Σ ליד עמודה מציין שאפשר לסכם אותה. כשגוררים שנה או קוד לוויזואל, בדקו אם Power BI בחר סיכום שמתאים לשאלה.'},
   {id:'saveas',en:'Save as',he:'שמירת עותק בשם אישי',use:'שומרים קובץ חדש לכל תרגיל, בשם שכולל את השם שלכם.',exam:1,
    where:'בתפריט [[File]] בוחרים [[Save as]], מקלידים שם ובוחרים תיקייה.',
-   alt:'אחרי שהקובץ כבר נשמר בשם הנכון: [[Ctrl+S]] או סמל הדיסקט בפינה העליונה.',
-   tip:'שם הקובץ האישי חייב להופיע בצילום המסך. שומרים בשם הנכון כבר בדקה הראשונה, ואחר כך כל כמה דקות [[Ctrl+S]].'},
+   tip:'השתמשו ב-[[Save as]] ליצירת עותק בשם האישי. להמשך העבודה באותו עותק לחצו [[Ctrl+S]]. לפני צילום מסך ודאו ששם הקובץ גלוי.'},
   {id:'newpage',en:'New page',he:'עמוד חדש בדוח',use:'כל שאלת חקר מקבלת עמוד משלה.',exam:1,
    where:'בשורת העמודים שבתחתית המסך לוחצים על [[+]]. לחיצה כפולה על שם העמוד מאפשרת לשנות אותו.',
    alt:'לחיצה ימנית על עמוד קיים ובחירה ב-[[Duplicate page]] יוצרת עותק עם כל הוויזואלים. נוח כשהשאלה הבאה דומה, ומשנים רק סינון.',
    tip:'שם עמוד כמו "שאלה 2: מגמה לאורך השנים" עוזר גם לכם וגם לבודק.'}
  ]},
  {id:'pq',title:'ניקוי והכנה ב-Power Query',lessons:'שיעורים 2, 4 ו-5',
-  why:['גרף על נתונים לא נקיים נותן תשובה שגויה, והוא נראה משכנע בדיוק כמו גרף נכון. ב-Power Query מתקנים את הנתונים לפני שהם מגיעים לדוח.','כל פעולה כאן נשמרת כצעד ברשימה [[Applied Steps]]. הרשימה הזו היא המתכון: אפשר לקרוא אותה, לתקן צעד אחד, ולהריץ את כולה שוב על קובץ מעודכן. לכן בבחינה מבקשים צילום של הרשימה: היא מראה איך חשבתם.'],
+  why:['גרף על נתונים לא נקיים נותן תשובה שגויה, והוא נראה משכנע בדיוק כמו גרף נכון. ב-Power Query מתקנים את הנתונים לפני שהם מגיעים לדוח.','כל פעולה כאן נשמרת כצעד ברשימה [[Applied Steps]]. הרשימה הזו היא המתכון: אפשר לקרוא אותה, לתקן צעד אחד, ולהריץ את כולה שוב על קובץ מעודכן. אם התרגיל מבקש צילום של הרשימה, היא מראה אילו צעדים ביצעתם ובאיזה סדר.'],
   items:[
   {id:'transform',en:'Transform data',he:'פתיחת Power Query',use:'נכנסים לחלון שבו מנקים ומסננים.',exam:1,
    where:'בסרגל העליון, בלשונית [[Home]], לוחצים על [[Transform data]].',
@@ -318,7 +324,7 @@ const PARTS=[
   {id:'dtype',en:'Data type',he:'סוג הנתונים של עמודה',use:'קובעים אם העמודה היא מספר שלם, מספר עשרוני, טקסט או תאריך.',
    where:'לוחצים על הסמל שמשמאל לשם העמודה ({{ABC}}, {{123}}, {{1.2}} או לוח שנה) ובוחרים סוג.',
    alt:'לחיצה ימנית על כותרת העמודה ואז [[Change Type]]. או בלשונית [[Transform]], בכפתור [[Data Type]].',
-   tip:'מספר שנשמר כטקסט לא יסוכם ולא ימוצע בדוח. אם [[Average]] לא מופיע ברשימה, בודקים קודם את סוג הנתונים.'},
+   tip:'לחישוב סכום או ממוצע דרוש שדה מסוג מספר. אם [[Average]] חסר ברשימה, בדקו את סוג העמודה ואת אזור השדה בוויזואל.'},
   {id:'rename',en:'Rename',he:'שינוי שם של עמודה',use:'נותנים לעמודה שם שקורא יבין, והוא יופיע בכל ויזואל.',exam:1,
    where:'לחיצה כפולה על כותרת העמודה ב-Power Query, מקלידים שם חדש ומקישים Enter.',
    alt:'לחיצה ימנית על הכותרת ובחירה ב-[[Rename]], או ((Transform > Rename)). גם בחלונית [[Data]] בדוח אפשר ללחוץ לחיצה ימנית על עמודה ולבחור [[Rename]].',
@@ -330,7 +336,7 @@ const PARTS=[
   {id:'filter',en:'Text Filters / Number Filters',he:'סינון שורות',use:'משאירים רק את השורות שהשאלה עוסקת בהן, למשל שנה מסוימת או מדד אחד.',exam:1,
    where:'לוחצים על החץ בכותרת העמודה. מסמנים ומבטלים ערכים ברשימה, או בוחרים [[Number Filters]] (למשל [[Greater Than]]) או [[Text Filters]] (למשל [[Equals]]), ולוחצים על [[OK]].',
    alt:'לחיצה ימנית על תא עם הערך הרצוי ובחירה ב-((Text Filters > Equals)) או [[Does Not Equal]]. מהיר כשרוצים לשמור ערך אחד או להוציא ערך אחד.',
-   tip:'אחרי כל סינון מסתכלים על מספר השורות בשורת המצב, בתחתית החלון. אם לא ניחשתם בערך כמה יישארו, עצרו ושאלו למה.'},
+   tip:'אחרי סינון, בחרו את הצעד האחרון ובדקו [[Count]] בפרופיל של עמודה שמלאה בכל שורה. כדי לבדוק את כל השאילתה, ודאו שהפרופיל מוגדר ל-[[entire data set]].'},
   {id:'empty',en:'Remove Empty',he:'הסרת שורות שבהן התא ריק',use:'מוציאים שורות שאין בהן ערך בעמודה שהשאלה צריכה.',
    where:'בחץ שבכותרת העמודה, ב-Power Query, בוחרים [[Remove Empty]].',
    alt:'פתחו את רשימת הערכים בחץ שבכותרת העמודה. אם יש בה ערכים ריקים, אפשר לבטל את הסימון שלהם וללחוץ על [[OK]].',
@@ -339,17 +345,16 @@ const PARTS=[
    where:'בלשונית [[Home]], בקבוצה [[Manage Columns]], לוחצים על [[Choose Columns]] ומסמנים את העמודות שנשארות.',
    alt:'מסמנים עמודות עם Ctrl, לוחצים לחיצה ימנית ובוחרים [[Remove Columns]], או [[Remove Other Columns]] כדי להשאיר רק את המסומנות.'},
   {id:'steps',en:'Applied Steps',he:'רשימת הצעדים: בדיקה ותיקון',use:'רואים את כל מה שעשיתם, חוזרים לשלב קודם ומתקנים צעד שגוי.',exam:1,
-   where:'ב-Power Query, בחלונית [[Query Settings]] שבצד ימין. לחיצה על צעד מציגה את הטבלה באותו שלב. גלגל השיניים שליד צעד פותח אותו לעריכה, וה-X מוחק אותו.',
+   where:'ב-Power Query, בחלונית [[Query Settings]] שבצד ימין. לחיצה על צעד מציגה את הטבלה באותו שלב. אם מופיע גלגל שיניים ליד הצעד, אפשר לפתוח דרכו את ההגדרות. לחיצה על X מסירה את הצעד.',
    alt:'לחיצה ימנית על צעד: [[Rename]] נותן לו שם שמסביר מה הוא עושה, ו-[[Delete Until End]] מוחק אותו ואת כל מה שאחריו.',
-   tip:'ב-Power Query הדרך הבטוחה לבטל פעולה היא למחוק את הצעד ברשימה. מחיקה של צעד באמצע עלולה לשבור את הצעדים שאחריו, כי הם מצפים לעמודה או לערך שכבר לא קיימים.'},
-  {id:'dup',en:'Duplicate',he:'עותק של שאילתה',use:'יוצרים שאילתה נוספת לשאלת חקר אחרת, עם סינון אחר, בלי לפגוע במקורית.',
+   tip:'לפני שמוחקים צעד באמצע הרשימה, בדקו אילו צעדים בהמשך תלויים בו. למשל, סינון שמתייחס לשם עמודה חדש ייכשל אם מסירים את הצעד ששינה את שם העמודה.'},
+  {id:'dup',en:'Duplicate',he:'עותק של שאילתה',use:'יוצרים עותק עצמאי של השאילתה, עם הצעדים שכבר נקבעו בה. אפשר לערוך את צעדי העותק בלי לשנות את השאילתה המקורית.',
    where:'ברשימת [[Queries]] שבצד שמאל של Power Query, לחיצה ימנית על שם השאילתה ובחירה ב-[[Duplicate]].',
-   alt:'((Home > New Source)) טוען שוב את הקובץ המקורי ומתחיל שאילתה נקייה, כמו בשיעור 5. מתאים כשהשאלה החדשה צריכה ניקוי אחר לגמרי.',
-   tip:'אחרי השכפול נותנים לשאילתה שם ברור (לחיצה ימנית, [[Rename]]), כדי שבדוח תדעו מאיזו טבלה לגרור.'},
+   tip:'תנו לעותק שם ברור באמצעות [[Rename]]. כדי להתחיל ישירות מהקובץ המקורי, השתמשו ב-((Home > New Source)), כמו בשיעור 5.'},
   {id:'apply',en:'Close & Apply',he:'החזרת הנתונים הנקיים לדוח',use:'מחילים את כל הצעדים וחוזרים לבנות ויזואלים.',exam:1,
    where:'בלשונית [[Home]] של Power Query, הכפתור הראשון משמאל.',
    alt:'בחץ הקטן שמתחת ל-[[Close & Apply]] יש [[Apply]], שמחיל בלי לסגור את Power Query.',
-   tip:'אחרי ההחלה בודקים בדוח שהשינוי הגיע, למשל בכרטיס שסופר שורות.'}
+   tip:'אחרי ההחלה בודקים בדוח שהשינוי הגיע, למשל בכרטיס שסופר מזהה שמלא בכל רשומה.'}
  ]},
  {id:'rfilter',title:'סינון בדוח',lessons:'שיעורים 3, 5 ו-6, ותרגולי הבחינה',
   why:['סינון ב-Power Query קובע אילו שורות ייטענו מהשאילתה למודל. קובץ המקור נשאר כפי שהיה. סינון בדוח קובע אילו נתונים ייכללו בתצוגה ובחישוב של הוויזואלים שמושפעים ממנו.','בתרגול Portal, כדי לעבור בין חלקות הביקורת לחלקות הניסוי, שומרים את שתי הקבוצות בנתונים ובוחרים ביניהן ב-[[Slicer]]. אם בשאילתה כבר סיננתם החוצה את חלקות הניסוי, ביטול הבחירה ב-Slicer לא יחזיר אותן.'],
@@ -359,9 +364,9 @@ const PARTS=[
    alt:'בכרטיס של שדה בחלונית יש [[Filter type]]: [[Basic filtering]] לסימון ערכים, ו-[[Advanced filtering]] לתנאי כמו "גדול מ".',
    tip:'מסנן בחלונית לא נראה על הדף עצמו. אם הבחירה חשובה להבנת הגרף, כותבים אותה בכותרת או משתמשים ב-Slicer.'},
   {id:'slicer',en:'Slicer',he:'מסנן לחיץ על הדף',use:'הקורא בוחר קבוצה. כברירת מחדל, הבחירה מסננת את שאר הוויזואלים בעמוד.',exam:1,
-   where:'בחלונית [[Visualizations]] לוחצים על [[Slicer]], וגוררים שדה לאזור [[Field]]. בחירה של כמה ערכים: Ctrl ולחיצה.',
+   where:'בחלונית [[Visualizations]] לוחצים על [[Slicer]], וגוררים שדה לאזור [[Field]]. ברשימה שמאפשרת בחירה מרובה, השתמשו ב-[[Ctrl]] ולחיצה אם כך מוגדר המסנן.',
    alt:'אותה תוצאה אפשר לקבל בחלונית [[Filters]]. ההבדל: ב-Slicer הבחירה גלויה בצילום המסך, ולכן בבחינה מעדיפים אותו כשהתשובה תלויה בבחירה.',
-   tip:'צורת התצוגה (רשימה, אריחים או רשימה נפתחת) נמצאת בעיצוב: ((Format visual > Visual > Slicer settings > Options > Style)). שם גם [[Single select]].'},
+   tip:'צורת התצוגה (רשימה, אריחים או רשימה נפתחת) נמצאת בעיצוב: ((Format visual > Visual > Slicer settings > Options > Style)). בחלק מהסגנונות מופיעות גם הגדרות בחירה, למשל [[Single select]] או דרישה להחזיק [[Ctrl]] בבחירה מרובה.'},
   {id:'cross',en:'Click on visual',he:'סינון בלחיצה על גרף',use:'לוחצים על עמודה או נקודה, ושאר הוויזואלים בעמוד מסתננים או מדגישים אותה.',
    where:'בתצוגת הדוח לוחצים על עמודה או נקודה בגרף. לחיצה נוספת, או על מקום ריק בגרף, מבטלת את הבחירה.',
    alt:'Slicer על אותו שדה נותן תוצאה דומה, והבחירה בו נשארת גלויה.',
@@ -373,7 +378,7 @@ const PARTS=[
   {id:'card',en:'Card',he:'כרטיס: מספר אחד',use:'מציגים מדד מרכזי, למשל מספר לכידות או מספר חלקות.',exam:1,
    where:'בחלונית [[Visualizations]] לוחצים על [[Card]] וגוררים אליו שדה.',
    alt:'ויזואל [[Table]] עם שדה אחד בלבד מציג את אותו מספר בשורת [[Total]].',
-   tip:'השוו את הספירה בכרטיס לפני הסינון ואחריו. המספר עוזר לבדוק כמה רשומות נשארו. כדי לוודא שאלה הרשומות שהתכוונתם להשאיר, בדקו גם את הערכים בטבלה.'},
+   tip:'השוו את הספירה בכרטיס לפני הסינון ואחריו. ספירת שדה שמלא בכל שורה מראה כמה רשומות נשארו. כדי לוודא שאלה הרשומות שהתכוונתם להשאיר, בדקו גם את הערכים בטבלה.'},
   {id:'table',en:'Table',he:'טבלה',use:'מציגים ערכים מדויקים לפי קבוצות, כשהקורא צריך לקרוא מספרים.',exam:1,
    where:'בחלונית [[Visualizations]] לוחצים על [[Table]] וגוררים אליה שדות לפי הסדר שבו רוצים את העמודות.',
    alt:'לחיצה ימנית על גרף קיים ובחירה ב-[[Show as a table]] מציגה את המספרים שמאחוריו, בלי לבנות טבלה.'},
@@ -407,13 +412,13 @@ const PARTS=[
  lead:'בבחינה בודקים גם אם מי שמסתכל על הדוח מבין אותו בלי הסבר. אלה פעולות קצרות, ומי שתרגל אותן כמה פעמים מבצע אותן בתוך דקות.',
  groups:[
  {id:'titles',title:'כותרות ושמות',lessons:'לתרגל לקראת הבחינה',
-  why:['Power BI נותן לוויזואלים שמות אוטומטיים כמו {{Count of record_id by year}}. הם נכונים, אבל אף קורא לא מבין אותם בלי לדעת איך בניתם את הגרף.','כותרת טובה אומרת מה מוצג, על מי ובאילו שנים. שם ציר טוב אומר מה נמדד ובאילו יחידות. בתרגולים זו הייתה דרישה בכל שאלת חקר.'],
+  why:['Power BI נותן לוויזואלים שמות אוטומטיים כמו {{Count of recordID by year}}. הם נכונים, אבל אף קורא לא מבין אותם בלי לדעת איך בניתם את הגרף.','כותרת טובה אומרת מה מוצג, על מי ובאילו שנים. שם ציר טוב אומר מה נמדד ובאילו יחידות. בתרגולים זו הייתה דרישה בכל שאלת חקר.'],
   items:[
   {id:'vtitle',en:'Title',he:'כותרת לוויזואל',use:'כותבים כותרת שאומרת מה הגרף מציג.',exam:1,
    where:'בוחרים את הוויזואל, פותחים [[Format visual]] (סמל המברשת), עוברים ללשונית [[General]], פותחים [[Title]] ומקלידים בשדה [[Text]].',
    alt:'מקלידים {{Title}} בתיבת החיפוש שבראש החלונית [[Format visual]].',
    tip:'כותרת חלשה: "Average of value by year". כותרת טובה: "אחוז המבוגרים שמתאמנים, לפי רמת הכנסה, 2011 עד 2023".'},
-  {id:'vrename',en:'Rename for this visual',he:'שם אחר לשדה, רק בגרף הזה',use:'אם הוויזואל סופר לכידות, החליפו שם אוטומטי כמו {{Count of record_id}} בשם ״מספר לכידות״.',exam:1,
+  {id:'vrename',en:'Rename for this visual',he:'שם אחר לשדה, רק בגרף הזה',use:'אם הוויזואל סופר לכידות, החליפו שם אוטומטי כמו {{Count of recordID}} בשם ״מספר לכידות״.',exam:1,
    where:'באזור השדות של הוויזואל לוחצים לחיצה כפולה על שם השדה, או על החץ שלידו ובוחרים [[Rename for this visual]].',
    alt:'[[Rename]] ב-Power Query או בחלונית [[Data]] משנה את השם בכל הדוח. מתאים כשהשם הגולמי לא ברור בשום מקום.'},
   {id:'axistitle',en:'X-axis / Y-axis Title',he:'שמות הצירים',use:'כותבים מה נמדד בכל ציר, ובאילו יחידות.',exam:1,
@@ -486,7 +491,7 @@ const PARTS=[
   {id:'card1n',en:'Cardinality: One to many (1:*)',he:'סוג הקשר',use:'קובעים כמה שורות בכל צד מתאימות זו לזו.',
    where:'לחיצה כפולה על הקו בין הטבלאות פותחת את הגדרות הקשר. שם, ב-[[Cardinality]].',
    alt:'((Home > Manage relationships)), בוחרים את הקשר ולוחצים על [[Edit]].',
-   tip:'רוב הקשרים הנכונים הם אחד לרבים: מין אחד, הרבה לכידות. [[Many to many]] הוא בדרך כלל סימן שיש כפילויות בטבלת המימד.'},
+   tip:'בדוגמת Portal, קוד מין מופיע פעם אחת בטבלת המינים ויכול לחזור בטבלת הלכידות. אם ציפיתם לקשר אחד לרבים והתוכנה מציעה [[Many to many]], בדקו אם המפתח חוזר גם בצד שאמור להיות ייחודי.'},
   {id:'crossdir',en:'Cross filter direction',he:'כיוון הסינון בקשר',use:'קובעים אם בחירה בטבלה אחת מסננת את השנייה, ולאיזה כיוון.',
    where:'באותו חלון הגדרות של הקשר, ב-[[Cross filter direction]].',
    tip:'ברירת המחדל, [[Single]], מסננת מטבלת המימד אל טבלת העובדות. זה מה שרוצים כמעט תמיד.'},
@@ -522,12 +527,12 @@ const PARTS=[
    alt:'((Add Column > Column From Examples)): מקלידים בשורה אחת או שתיים את התוצאה הרצויה, ו-Power Query משלים את השאר.'},
   {id:'fill',en:'Fill Down',he:'מילוי כלפי מטה',use:'כשערך כתוב רק בשורה הראשונה של כל קבוצה, והשאר ריקות.',
    where:'בוחרים את העמודה, ואז ((Transform > Fill > Down)).'},
-  {id:'unpivot',en:'Unpivot Columns',he:'מטבלה רחבה לטבלה ארוכה',use:'טבלה עם עמודה לכל שנה הופכת לשתי עמודות: שנה וערך. רק כך אפשר לשים את השנה בציר.',
+  {id:'unpivot',en:'Unpivot Columns',he:'מטבלה רחבה לטבלה ארוכה',use:'את עמודות השנים הופכים לשתי עמודות, שנה וערך. שדות הזיהוי נשארים לצד שתיהן, ואת שדה השנה אפשר לגרור לציר.',
    where:'מסמנים את עמודות השנים, ואז ((Transform > Unpivot Columns)).',
    alt:'מסמנים דווקא את העמודות שלא משתנות, ובוחרים [[Unpivot Other Columns]]. עמיד יותר כשנוספת שנה חדשה.'},
   {id:'groupby',en:'Group By',he:'סיכום הטבלה לפי קבוצות',use:'יוצרים טבלה קטנה של ספירות או ממוצעים לכל קבוצה.',
    where:'בלשונית [[Home]] או [[Transform]] לוחצים על [[Group By]]. בוחרים את עמודת הקבוצה, את החישוב ([[Count Rows]], [[Average]]) ואת שם העמודה החדשה.',
-   alt:'בדוח, ויזואל עם [[Average]] או [[Count]] נותן אותו סיכום בלי לשנות את הנתונים. [[Group By]] מתאים כשרוצים לשמור את הסיכום כטבלה.'},
+   alt:'אפשר להציג סיכום דינמי בוויזואל באמצעות שדה קבוצה וחישוב מתאים. לספירת רשומות בוויזואל בחרו [[Count]] על שדה שמלא בכל שורה. [[Group By]] מתאים כשהסיכום עצמו דרוש כטבלה.'},
   {id:'cond',en:'Conditional Column',he:'עמודה לפי תנאי',use:'יוצרים קבוצות, למשל "קבוצת ביקורת" ו"קבוצת ניסוי" לפי מספר החלקה.',
    where:'((Add Column > Conditional Column)), וכותבים תנאים בצורה של "אם ... אז ...".',
    alt:'[[Replace Values]] על עותק של העמודה מתאים כשיש מעט ערכים להחליף.'},
@@ -580,8 +585,80 @@ const CONFUSE=[
 ];
 const PLAN_TEMPLATE='שאלת החקר במילים שלי:\nמה מודדים? (עמודה, וחישוב: ספירה, ממוצע, סכום)\nעל מי? אילו שורות נשארות? (סינון ב-Power Query)\nמה הקורא בוחר בעצמו? (Slicer)\nאיזה ויזואל, ומה בכל ציר:\nשרטוט יד של הגרף:\nניחוש: מה אני מצפה לראות?\nאיך אבדוק שהמספר הגיוני?\nמה צריך להיראות בצילום המסך?';
 
-/* ---------- Session summary: questions about every exercise so far ---------- */
-const EXERCISES=[
+/* ---------- Lesson review: procedures from the student learning report ---------- */
+const LESSON_REVIEW = [
+ {id:'l1', dataset:'Portal', title:'טעינת נתונים, כרטיס וספירה', questions:[
+  {id:'check-rows', prompt:'טענתם את קובץ Portal. באיזו תצוגה תראו את הרשומות ואת מספר השורות שנטענו?',
+   options:['[[Model view]]','[[Table view]]','[[Report view]]','[[Format visual]]'], correct:1,
+   explanation:'ב-[[Table view]] רואים את הרשומות בטבלה. בחרו את הטבלה ובדקו את מספר השורות בשורת המצב.'},
+  {id:'count-records', prompt:'גררתם את [[recordID]] לכרטיס וקיבלתם מספר גדול מאוד. איזו פעולה תציג את מספר הרשומות?',
+   options:['להגדיר [[Display units]] ל-[[None]]','לבחור [[Average]] ליד [[recordID]]','לשנות את [[recordID]] לסוג טקסט','לבחור [[Count]] ליד [[recordID]]'], correct:3,
+   explanation:'לכל רשומה בקובץ יש [[recordID]] מלא. [[Count]] סופר את הערכים בעמודה. [[Display units]] משנה רק את צורת ההצגה.'},
+  {id:'show-full-number', prompt:'הכרטיס כבר סופר נכון, אבל מציג מספר מקוצר עם האות K. מה תשנו כדי להציג את המספר המלא?',
+   options:['לחפש [[Display units]] בעיצוב הכרטיס ולבחור [[None]]','להחליף [[Count]] ב-[[Sum]]','לבחור [[Count (Distinct)]]','למיין את [[recordID]] מהקטן לגדול'], correct:0,
+   explanation:'ב-[[Format visual]] חפשו [[Display units]] ובחרו [[None]]. הספירה נשארת כפי שהיא.'}
+ ]},
+ {id:'l2', dataset:'Portal', title:'בדיקה וניקוי ב-Power Query', questions:[
+  {id:'entire-dataset', prompt:'בפרופיל של [[period]] בדקתם את 1,000 השורות הראשונות. איך תרחיבו את בדיקת הפרופיל לכל שורות השאילתה?',
+   options:['לבחור [[Select All]] בחץ הסינון של [[period]]','ללחוץ על [[Close & Apply]]','בשורת המצב של Power Query לבחור [[entire data set]]','למיין את [[period]] מהקטן לגדול'], correct:2,
+   explanation:'לחצו בשורת המצב על ההודעה על 1,000 השורות הראשונות ובחרו [[entire data set]]. הפעולה משנה אילו שורות נכנסות לפרופיל, ומשאירה את הטבלה עצמה כפי שהיא.'},
+  {id:'positive-period', prompt:'אתם רוצים להשאיר ב-Portal רק שורות עם [[period]] גדול מאפס. איזה מסלול תבחרו?',
+   options:['בחץ של [[period]] לבחור ((Number Filters > Less Than)) ולהקליד 0','בחץ של [[period]] לבחור ((Number Filters > Greater Than)) ולהקליד 0','בחץ של [[period]] לבחור [[Remove Empty]]','למיין את [[period]] בסדר יורד'], correct:1,
+   explanation:'התנאי [[Greater Than]] עם 0 משאיר ערכים חיוביים בלבד. אחרי הסינון אפשר לבחור את הצעד האחרון ב-[[Applied Steps]] ולבדוק שוב את הפרופיל.'},
+  {id:'empty-species', prompt:'כבר סיננתם את [[period]]. כעת תרצו להסיר שורות שבהן [[species]] ריקה ולהשאיר את הקוד התקין [[NA]]. מה תעשו?',
+   options:['לבחור [[Remove Empty]] בחץ של [[species]]','לבחור [[Remove Blank Rows]] בתפריט [[Home]]','לבטל את הסימון של [[NA]] בחץ של [[species]]','לבחור [[Remove Columns]] על [[species]]'], correct:0,
+   explanation:'[[Remove Empty]] בעמודת [[species]] מסיר שורות שבהן העמודה ריקה. [[NA]] נשאר כי הוא קוד מין בקובץ Portal.'}
+ ]},
+ {id:'l3', dataset:'Portal', title:'סינון מין וספירת סבבי לכידה', questions:[
+  {id:'species-slicer', prompt:'בעמוד ״לכידות״ רוצים לעבור בין מיני מכרסמים בלי לשנות את טבלת הסבבים שבעמוד השני. מה תוסיפו?',
+   options:['מסנן [[species]] באזור [[Filters on all pages]]','צעד סינון קבוע של [[species]] ב-Power Query','[[species]] בציר Y','[[Slicer]] עם [[species]] בעמוד ״לכידות״'], correct:3,
+   explanation:'[[Slicer]] רגיל בעמוד ״לכידות״ מאפשר להחליף מין באותו עמוד. מסננים שאינם מסונכרנים אינם מעבירים את הבחירה לעמוד ״סבבים״.'},
+  {id:'sort-years', prompt:'גרף הלכידות סודר לפי גובה העמודות. איך תחזירו אותו לסדר מהשנה המוקדמת למאוחרת?',
+   options:['לבחור [[Continuous]] בסוג הציר','לבחור [[year]] ב-[[Sort axis]] ואז [[Sort ascending]]','לבחור [[Count (Distinct)]] על [[year]]','לבחור [[recordID]] ב-[[Sort axis]] ואז [[Sort ascending]]'], correct:1,
+   explanation:'בשלוש הנקודות של הגרף בוחרים [[Sort axis]], אחר כך [[year]] ומיון עולה. כך גובה העמודה קובע את הכמות והציר מסודר לפי שנה.'},
+  {id:'count-sessions', prompt:'בטבלת ״סבבים״ [[year]] מופיעה פעם אחת לכל שנה. איזה חישוב על [[period]] ייתן את מספר סבבי הלכידה השונים בכל שנה?',
+   options:['[[Count (Distinct)]]','[[Count]]','[[Sum]]','[[Average]]'], correct:0,
+   explanation:'אותו [[period]] חוזר בכמה רשומות. [[Count (Distinct)]] סופר כל קוד סבב פעם אחת בכל שנה. את מספר הלכידות לסבב מחשבים מחוץ לוויזואל לפי השלבים בדוח הלמידה.'}
+ ]},
+ {id:'l4', dataset:'BRFSS', title:'סינון אומדנים ואיחוד שמות קבוצות', questions:[
+  {id:'education-filter', prompt:'אתם מחפשים אומדנים המחולקים לפי השכלה. באיזו עמודה תבחרו את הערך [[Education]]?',
+   options:['[[education]]','[[questionid]]','[[stratificationcategory1]]','[[locationabbr]]'], correct:2,
+   explanation:'[[stratificationcategory1]] מציינת לפי מה חולקו האומדנים. [[education]] מכילה את שם קבוצת ההשכלה בשורות המתאימות.'},
+  {id:'national-estimate', prompt:'סיננתם ל-[[Education]] ולמדד [[Q047]]. כעת רוצים רק את האומדנים הארציים שכבר נמצאים במאגר. מה תעשו?',
+   options:['תסננו [[locationabbr]] ל-[[US]]','תסכמו את ערכי [[data_value]] מכל המדינות','תבחרו [[Average]] על כל האומדנים המדינתיים','תסננו [[questionid]] ל-[[US]]'], correct:0,
+   explanation:'בשאילתה פתחו את החץ של [[locationabbr]] ובחרו [[US]]. אלה האומדנים הארציים שבמקור.'},
+  {id:'replace-exact', prompt:'בעמודה [[education]] מופיעות התוויות [[Some college or technical sch]] ו-[[Some college or technical school]]. איך תאחדו אותן בלי לשנות את התווית שכבר כתובה במלואה?',
+   options:['לבצע [[Rename]] לכותרת [[education]]','להשתמש ב-[[Remove Duplicates]] על [[education]]','להחליף את התווית הקצרה בארוכה בלי התאמה לתא שלם','להחליף את התווית הקצרה בארוכה עם [[Match entire cell contents]]'], correct:3,
+   explanation:'ב-[[Replace Values]] פתחו [[Advanced options]] וסמנו [[Match entire cell contents]]. ההחלפה תחול רק על התווית המקוצרת כשהיא ממלאת את התא כולו.'}
+ ]},
+ {id:'l5', dataset:'BRFSS', title:'שאילתה חדשה ובדיקת ערכים חסרים', questions:[
+  {id:'fresh-source', prompt:'השאילתה משיעור 4 כבר סוננה להשכלה ול-[[Q047]]. אתם רוצים להתחיל בדיקה של אימוני כוח לפי גיל מהקובץ המקורי. מה תעשו כמו בשיעור 5?',
+   options:['תבחרו [[Reference]] על השאילתה המסוננת','תפתחו ((Home > New Source > Excel Workbook)) ותבחרו שוב ב-[[BRFSS_PA.xlsx]]','תשכפלו רק את עמוד הדוח','תגררו [[age_years]] ל-Slicer בעמוד הקיים'], correct:1,
+   explanation:'[[New Source]] יוצר שאילתה מהקובץ המקורי, לפני הסינונים של שיעור 4. כך תוכלו לקבוע לה צעדים משלה.'},
+  {id:'strength-filters', prompt:'איזה שילוב סינונים משאיר אומדנים ארציים של אימוני כוח לפי קבוצות גיל?',
+   options:['[[Education]] בחלוקה, [[Q046]] במדד, [[US]] במקום','[[Age (years)]] בחלוקה, [[Q047]] במדד, [[US]] במקום','[[Age (years)]] בחלוקה, [[Q046]] במדד, [[US]] במקום','[[Age (years)]] בחלוקה, [[Q046]] במדד, [[CA]] במקום'], correct:2,
+   explanation:'סננו [[stratificationcategory1]] ל-[[Age (years)]], את [[questionid]] ל-[[Q046]] ואת [[locationabbr]] ל-[[US]]. השילוב קובע את הפילוח, את המדד ואת המקום.'},
+  {id:'missing-values', prompt:'בבדיקת האתגר, אחרי סינון למדינה, לשנה, למדד ולפילוח, מופיע [[(null)]] ברשימת הערכים של [[data_value]]. איך תציגו רק שורות בלי אחוז מדווח?',
+   options:['תסמנו רק [[0]] ב-[[data_value]]','תבחרו [[Remove Empty]] ב-[[data_value]]','תעצבו את [[data_value]] כאחוז','תסמנו רק [[(null)]] בחץ הסינון של [[data_value]]'], correct:3,
+   explanation:'סינון ל-[[null]] משאיר את השורות בלי ערך מדווח. את הקבוצה מזהים ב-[[stratification1]] ואת ההערה ב-[[data_value_footnote]].'}
+ ]},
+ {id:'l6', dataset:'BRFSS', title:'גרף קווים ובדיקת התוצאה', questions:[
+  {id:'line-fields', prompt:'איך תבנו גרף כמו בשיעור 6, עם קו לכל קבוצת השכלה?',
+   options:['[[yearstart]] בציר X, ממוצע [[data_value]] בציר Y, ו-[[education]] ב-[[Legend]]','[[education]] בציר X, ממוצע [[data_value]] בציר Y, ו-[[yearstart]] ב-[[Legend]]','[[yearstart]] בציר X, ספירת [[data_value]] בציר Y, ו-[[education]] ב-[[Legend]]','[[yearstart]] בציר X, ממוצע [[data_value]] בציר Y, ו-[[locationabbr]] ב-[[Legend]]'], correct:0,
+   explanation:'השנה מציגה את האומדנים לאורך זמן. ב-[[Legend]] השדה [[education]] מפצל את התצוגה לפי קבוצת השכלה. בתרגיל השתמשתם ב-[[Average]] על [[data_value]].'},
+  {id:'extra-line', prompt:'בחרתם את השדות הנכונים מטבלת ההשכלה, אבל רואים חמישה קווים במקום ארבעה. אילו שני צעדים יעזרו לבדוק אם אחת הקבוצות התפצלה?',
+   options:['להחליף את חישוב האחוז מ-[[Average]] ל-[[Sum]] ולהגדיל את הגרף','לבדוק את שמות הסדרות במקרא ולבדוק ב-Power Query את צעד [[Replace Values]] של [[education]]','למיין את ציר השנים בסדר יורד ולבטל את המקרא','להחליף את הציר לרציף ולשנות את פורמט האחוז'], correct:1,
+   explanation:'המקרא מציג את התוויות שנכנסו לגרף. אם התווית המקוצרת והמלאה מופיעות כשתי סדרות, בדקו את צעד ההחלפה שבוצע בשיעור 4.'},
+  {id:'compare-years', prompt:'זיהיתם בגרף דפוס חוזר בין שנים זוגיות לאי־זוגיות. איזו השוואה ביצעתם בהמשך השיעור?',
+   options:['השוויתם את ממוצע כל קבוצות ההשכלה ב-2011 לממוצע שלהן ב-2012','השוויתם בין שתי קבוצות השכלה שונות בשתי שנים שונות','השוויתם את אותה קבוצת השכלה בשתי שנים אי־זוגיות, למשל 2011 ו-2023','חיברתם את ערכי האחוז בכל השנים כדי לייצר ערך מצטבר'], correct:2,
+   explanation:'בתרגיל צמצמתם את ההשוואה לאותה קבוצה בשתי שנים אי־זוגיות. הדפוס בגרף נותן כיוון לבדיקה נוספת של שיטת המדידה.'}
+ ]}
+];
+const REVIEW_QUESTIONS = LESSON_REVIEW.flatMap(lesson => lesson.questions);
+const REVIEW_BY_ID = new Map(REVIEW_QUESTIONS.map(question => [question.id, question]));
+
+/* Prompts retained for exports of saved answers from the previous summary. */
+const PREVIOUS_SUMMARY=[
  {id:'l1',title:'שיעור 1: מה מייצגת כל שורה בקובץ?',data:'Portal',qs:[
   'מה מייצגת שורה אחת בקובץ Portal, ואיך בדקתם את זה?',
   'למה הכרטיס הציג בהתחלה מספר שלא התאים לספירת לכידות, ומה שיניתם?',
@@ -622,12 +699,12 @@ const EXERCISES=[
   'אילו שתי פעולות סימנתם "לחזרה" ותתרגלו לפני השבוע הבא?',
   'איזו דרך חלופית למדתם שתחסוך לכם זמן?']}
 ];
-const INDEP=[['full','עם כל ההוראות'],['some','עם חלק מההוראות'],['self','יכול/ה לבד']];
+const PREVIOUS_INDEPENDENCE = { full:'עם כל ההוראות', some:'עם חלק מההוראות', self:'לבד' };
 
 /* ---------- State ---------- */
 const KEY='pbi-review-map-v1',THEMEKEY='pbi-review-theme';
-const TABS=[...PARTS.map(p=>({id:p.id,label:p.tab,sub:p.sub})),{id:'glossary',label:'מילון משותף',sub:'Excel, SQL, Power BI'},{id:'practice',label:'איך מתכוננים',sub:'תכנית תרגול'},{id:'summary',label:'סיכום מפגש',sub:'שאלות על התרגילים'}];
-let S={st:{},alt:{},ans:{},indep:{},done:{},tab:'learned',filter:'all'};
+const TABS=[...PARTS.map(p=>({id:p.id,label:p.tab,sub:p.sub})),{id:'glossary',label:'מילון משותף',sub:'Excel, SQL, Power BI'},{id:'practice',label:'איך מתכוננים',sub:'תכנית תרגול'},{id:'summary',label:'סיכום השיעורים',sub:'שאלות על פעולות'}];
+let S={st:{},alt:{},ans:{},indep:{},done:{},review:{},tab:'learned',filter:'all'};
 const $=id=>document.getElementById(id);
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s)}catch(e){$('storageWarning').hidden=false}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){$('storageWarning').hidden=false}}
@@ -647,7 +724,7 @@ function refreshCounts(){
  PARTS.forEach(p=>{const c=count(ALL.filter(i=>i.part===p.id));const t=$('tabsub-'+p.id);if(t)t.textContent='שולט היטב '+c.known+' מתוך '+c.n;
   const m=$('pm-'+p.id);if(m){meter(m,c);altMeter($('pa-'+p.id),c);$('pt-'+p.id).textContent='שולט היטב '+c.known+', לחזרה '+c.review+', חדש לי '+c.new+'. דרכים חלופיות: '+c.alt+' מתוך '+c.altMax+'.'}
   p.groups.forEach(g=>{const gc=count(g.items);const n=$('gc-'+g.id);if(n)n.textContent='שולט היטב '+gc.known+'/'+gc.n+(gc.altMax?' | חלופיות '+gc.alt+'/'+gc.altMax:'')})});
- const d=Object.values(S.done).filter(Boolean).length;const st=$('tabsub-summary');if(st)st.textContent='חזרתי על '+d+' מתוך '+EXERCISES.length;
+ refreshReviewProgress();
 }
 
 /* ---------- Render: action parts ---------- */
@@ -690,7 +767,7 @@ function renderPractice(){
   ['בונים ויזואל ובוחרים חישוב','איזה סוג שאלה זו? (ראו הטבלה למטה). איזה חישוב הוגן? מה הקורא צריך לבחור ב-Slicer?'],
   ['בודקים ומעצבים','האם המספר הגיוני ומתאים לניחוש? כותרת, שמות צירים, צבע. צילום מסך מלא עם שם הקובץ.']];
  $('p-practice').innerHTML=
- '<div class="card"><h2>איך מתכוננים לבחינה</h2><p class="muted">הלשוניות הקודמות בודקות התמצאות בפעולות. כאן: איך להפוך את ההיכרות לביצוע עצמאי, בתרגולים ובשיעור ההכנה.</p><p>בבחינה אין זמן לחפש. מי שעבר את אותו רצף כמה פעמים, על שאלות שונות, מבצע אותו מהר ומשאיר זמן לחשוב על התשובה. במבחן יהיה מקרא עם שמות הכפתורים, ולכן המטרה של התרגול איננה לשנן איפה כל כפתור. המטרה היא לדעת מה לעשות ולמה.</p>'+
+ '<div class="card"><h2>איך מתכוננים לבחינה</h2><p class="muted">הלשוניות הקודמות בודקות התמצאות בפעולות. כאן: איך להפוך את ההיכרות לביצוע עצמאי, בתרגולים ובשיעור ההכנה.</p><p>חזרו על רצף העבודה מול שאלות שונות, ובכל פעם בדקו אילו צעדים דרושים ולמה. תוכלו להיעזר במקרא הכפתורים כדי להתמקד בבחירה ובבדיקה של הפעולות.</p>'+
  '<details class="why"><summary>למה תרגול חוזר עובד?</summary><div class="body"><p>בפעם הראשונה כל הקשב הולך לשאלה "איפה הכפתור". בפעם השלישית הידיים כבר יודעות, והראש פנוי לשאלה "מה התוצאה אומרת". לכן עדיף לבצע את אותה פרוצדורה כמה פעמים על שאלות שונות, מאשר פעם אחת על הרבה פרוצדורות.</p><p>הפסקה של יום או יומיים בין מפגשי תרגול גורמת לשכוח מעט, ודווקא ההיזכרות מחזקת את הזיכרון. ערב אחד ארוך לפני הבחינה מרגיש יעיל, אבל נשכח מהר.</p></div></details></div>'+
 
  '<div class="card"><h3>הרצף שחוזר בכל שאלה</h3><ol class="steps">'+steps.map(s=>'<li><b>'+s[0]+'.</b> '+md(s[1])+'</li>').join('')+'</ol>'+
@@ -728,45 +805,103 @@ function renderPractice(){
 
  '<div class="card"><h3>ביום הבחינה</h3><ol class="steps">'+
  '<li>קוראים את כל השאלות לפני שפותחים את Power BI.</li>'+
- '<li>שומרים מיד בשם האישי ([[Save as]]), ואחר כך [[Ctrl+S]] כל כמה דקות.</li>'+
+ '<li>'+md('שומרים מיד בשם האישי ([[Save as]]), ואחר כך [[Ctrl+S]] כל כמה דקות.')+'</li>'+
  '<li>מתכננים על נייר לפי התבנית, שאלה אחרי שאלה.</li>'+
- '<li>נתקעים? חוזרים ל-[[Applied Steps]] ובודקים את הטבלה אחרי כל צעד. משהו לא עובד בדוח? בודקים ב-[[Table view]].</li>'+
- '<li>צילום מסך מלא: [[Win+PrtScn]] שומר את כל המסך בתיקייה {{Pictures\\Screenshots}}. לא חותכים. בודקים שרואים את שם הקובץ, את ה-Slicer ואת הבחירה בו.</li>'+
+ '<li>'+md('נתקעים? בחרו צעד ב-[[Applied Steps]] ובדקו את הטבלה באותו שלב. אם המספר בדוח מפתיע, בדקו את השורות ב-[[Table view]].')+'</li>'+
+ '<li>'+md('לצילום מסך מלא השתמשו ב-[[Win+PrtScn]]. ודאו שרואים את שם הקובץ ואת הבחירה ב-[[Slicer]], אם השתמשתם בו.')+'</li>'+
  '<li>לפני ההגשה: לכל ויזואל כותרת ושמות ברורים?</li></ol></div>';
 }
 
-/* ---------- Render: session summary ---------- */
-function renderSummary(){
- let h='<div class="card"><h2>סיכום מפגש: שאלות על כל התרגילים עד עכשיו</h2>'+
- '<p>שאלות על כל אחד משיעורים 1 עד 6 ועל שני תרגולי הבחינה. בתרגולים עבדתם עם הרבה הוראות. כאן בודקים מה נשאר כשההוראות נעלמות, כי בשבוע הבא תקבלו שאלת חקר ותציגו אותה מקצה לקצה, לבד.</p>'+
- '<details class="why"><summary>למה זה חשוב?</summary><div class="body"><p>בתרגולים ההוראות עשו חלק מהחשיבה בשבילכם. כשכותבים במילים שלכם למה עשיתם כל צעד, מגלים מה באמת הבנתם ומה ביצעתם רק כי היה כתוב. מה שלא ברור כאן הוא בדיוק מה שיעצור אתכם מול שאלת חקר בלי הוראות.</p></div></details><p class="muted">לכל תרגיל סמנו כמה עצמאיים הרגשתם, וענו במשפט או שניים. אין צורך לענות על הכול בבת אחת. התשובות נשמרות בדפדפן הזה.</p>'+
- '<div class="row no-print"><button class="btn primary" type="button" id="copySum">העתקת הסיכום</button><button class="btn" type="button" id="dlSum">הורדת הסיכום כקובץ</button></div></div>';
- EXERCISES.forEach((ex,ei)=>{
-  const done=!!S.done[ex.id];
-  h+='<details class="card group" id="ex-'+ex.id+'"'+(ei===0?' open':'')+'><summary><span>'+esc(ex.title)+'</span><span class="badge b-opt">'+esc(ex.data)+'</span><span class="gcount" id="exs-'+ex.id+'">'+(done?'✓ חזרתי':'')+'</span></summary><div class="inner">'+
-  '<div class="indep" role="group" aria-label="עצמאות"><span class="muted">ביצעתי:</span>'+INDEP.map(([v,l])=>'<button type="button" class="st" data-v="'+(v==='self'?'known':v==='some'?'review':'new')+'" data-indep="'+ex.id+'" data-val="'+v+'" aria-pressed="'+(S.indep[ex.id]===v)+'">'+l+'</button>').join('')+'</div>'+
-  ex.qs.map((q,qi)=>{const k=ex.id+'-'+qi;return '<div class="q"><label for="a-'+k+'">'+(qi+1)+'. '+md(q)+'</label><textarea id="a-'+k+'" data-ans="'+k+'" rows="2">'+esc(S.ans[k]||'')+'</textarea></div>'}).join('')+
-  '<label class="altbox'+(done?' on':'')+'"><input type="checkbox" data-done="'+ex.id+'"'+(done?' checked':'')+'>חזרתי על התרגיל ואני יכול/ה להסביר את המטרה שלו</label></div></details>';
- });
- $('p-summary').innerHTML=h;
+/* ---------- Render: lesson review ---------- */
+function renderSummary() {
+  const lessons = LESSON_REVIEW.map((lesson, index) => {
+    const questions = lesson.questions.map((question, number) => {
+      const response = S.review[question.id];
+      const options = question.options.map((option, choice) => {
+        const checked = response?.choice === choice ? ' checked' : '';
+        return '<label class="review-option"><input type="radio" name="review-' + question.id +
+          '" data-review-choice="' + question.id + '" value="' + choice + '"' + checked + '><span>' + md(option) + '</span></label>';
+      }).join('');
+      return '<fieldset class="review-question"><legend>' + (number + 1) + '. ' + md(question.prompt) + '</legend>' +
+        options + '<button type="button" class="btn no-print" data-check-review="' + question.id + '"' +
+        (response ? '' : ' disabled') + '>בדיקת תשובה</button>' +
+        '<p class="review-feedback" id="review-feedback-' + question.id + '" role="status">' + reviewFeedback(question) + '</p></fieldset>';
+    }).join('');
+    return '<details class="card group" id="review-' + lesson.id + '"' + (index === 0 ? ' open' : '') +
+      '><summary><span>שיעור ' + (index + 1) + ' · ' + esc(lesson.title) + '</span><span class="badge b-opt" dir="ltr">' +
+      esc(lesson.dataset) + '</span><span class="gcount" id="review-progress-' + lesson.id + '"></span></summary>' +
+      '<div class="inner"><p><a href="week1/student.html#' + lesson.id + '">שלבי העבודה ומיקומי הלחצנים בדוח הלמידה</a></p>' +
+      questions + '</div></details>';
+  }).join('');
+
+  $('p-summary').innerHTML = '<div class="card"><h2>סיכום השיעורים</h2>' +
+    '<p>בחרו שיעור וענו על שלוש שאלות על פעולות שביצעתם ב-Power BI Desktop. אחרי כל בחירה לחצו על ״בדיקת תשובה״ כדי לקרוא את ההסבר. אפשר לחזור לדוח הלמידה, לנסות את הפעולה שוב בתוכנה ולשנות את התשובה.</p>' +
+    '<p class="muted">התשובות נשמרות בדפדפן הזה. אפשר להעתיק או להוריד את הסיכום.</p>' +
+    '<div class="row no-print"><button class="btn primary" type="button" id="copySum">העתקת הסיכום</button>' +
+    '<button class="btn" type="button" id="dlSum">הורדת הסיכום כקובץ</button></div></div>' + lessons;
 }
-function summaryParts(){
- const c=count(ALL),lines=[],html=[];
- const P=(t,b)=>{lines.push(t);html.push('<p>'+(b?'<b>'+esc(t)+'</b>':esc(t).replace(/\n/g,'<br>'))+'</p>')};
- P('סיכום מפגש: Power BI, חזרה על שיעורים 1 עד 6',true);
- P('מפת הפעולות: שולט היטב '+c.known+', לחזרה '+c.review+', חדש לי '+c.new+', לא סומן '+c.none+'. דרכים חלופיות שניסיתי: '+c.alt+' מתוך '+c.altMax+'.');
- const rev=ALL.filter(i=>S.st[i.id]==='review').map(i=>i.en||i.he);
- const nw=ALL.filter(i=>S.st[i.id]==='new'&&i.part!=='future').map(i=>i.en||i.he);
- if(rev.length)P('לחזרה: '+rev.join(', '));
- if(nw.length)P('חדש לי (מתוך מה שכבר נלמד או לבחינה): '+nw.join(', '));
- EXERCISES.forEach(ex=>{
-  const ind=INDEP.find(x=>x[0]===S.indep[ex.id]);
-  if(!ind&&!S.done[ex.id]&&!ex.qs.some((_,qi)=>(S.ans[ex.id+'-'+qi]||'').trim()))return;
-  P(ex.title,true);
-  P((ind?'ביצעתי '+ind[1]:'עצמאות לא סומנה')+(S.done[ex.id]?'. חזרתי על התרגיל.':'.'));
-  ex.qs.forEach((q,qi)=>{const a=(S.ans[ex.id+'-'+qi]||'').trim();if(a){P(q.replace(/\[\[|\]\]|\{\{|\}\}/g,''),true);P(a)}});
- });
- return {text:lines.join('\n\n'),html:'<div dir="rtl">'+html.join('')+'</div>'};
+
+function reviewFeedback(question) {
+  const response = S.review[question.id];
+  if (!response?.checked) return '';
+  const label = response.choice === question.correct ? 'תשובה נכונה.' : 'כדאי לנסות שוב.';
+  return '<b>' + label + '</b> ' + md(question.explanation);
+}
+
+function refreshReviewProgress() {
+  const checkedCount = questions => questions.filter(question => S.review[question.id]?.checked).length;
+  $('tabsub-summary').textContent = 'נבדקו ' + checkedCount(REVIEW_QUESTIONS) + ' מתוך ' + REVIEW_QUESTIONS.length;
+  LESSON_REVIEW.forEach(lesson => {
+    $('review-progress-' + lesson.id).textContent = 'נבדקו ' + checkedCount(lesson.questions) + ' מתוך ' + lesson.questions.length;
+  });
+}
+
+function summaryParts() {
+  const c = count(ALL), lines = [], html = [];
+  const P = (t, bold) => {
+    lines.push(t);
+    html.push('<p>' + (bold ? '<b>' + esc(t) + '</b>' : esc(t).replace(/\n/g, '<br>')) + '</p>');
+  };
+  const plain = value => value.replace(/\(\((.+?)\)\)/g, (_, path) => path.split('>').map(step => step.trim()).join(' → '))
+    .replace(/\[\[|\]\]|\{\{|\}\}/g, '');
+  P('סיכום השיעורים ב-Power BI, שיעורים 1 עד 6', true);
+  P('מפת הפעולות · שולט היטב ' + c.known + ', לחזרה ' + c.review + ', חדש לי ' + c.new +
+    ', לא סומן ' + c.none + '. דרכים חלופיות שניסיתי ' + c.alt + ' מתוך ' + c.altMax + '.');
+  const review = ALL.filter(item => S.st[item.id] === 'review').map(item => item.en || item.he);
+  const newItems = ALL.filter(item => S.st[item.id] === 'new' && item.part !== 'future').map(item => item.en || item.he);
+  if (review.length) P('לחזרה · ' + review.join(', '));
+  if (newItems.length) P('חדש לי · ' + newItems.join(', '));
+  LESSON_REVIEW.forEach((lesson, index) => {
+    const answered = lesson.questions.filter(question => S.review[question.id]);
+    if (!answered.length) return;
+    P('שיעור ' + (index + 1) + ' · ' + lesson.title, true);
+    answered.forEach(question => {
+      const { choice, checked } = S.review[question.id];
+      const status = checked ? (choice === question.correct ? 'תשובה נכונה' : 'לחזרה') : 'טרם נבדקה';
+      P(plain(question.prompt), true);
+      P(plain(question.options[choice]) + ' · ' + status);
+    });
+  });
+
+  const previous = PREVIOUS_SUMMARY.filter(exercise => S.indep[exercise.id] || S.done[exercise.id] ||
+    exercise.qs.some((_, index) => (S.ans[exercise.id + '-' + index] || '').trim()));
+  if (previous.length) {
+    P('תשובות פתוחות וסימוני חזרה שנשמרו לפני העדכון', true);
+    previous.forEach(exercise => {
+      P(exercise.title, true);
+      const independence = PREVIOUS_INDEPENDENCE[S.indep[exercise.id]];
+      if (independence) P('ביצעתי ' + independence + '.');
+      if (S.done[exercise.id]) P('חזרתי על התרגיל.');
+      exercise.qs.forEach((question, index) => {
+        const answer = (S.ans[exercise.id + '-' + index] || '').trim();
+        if (answer) {
+          P(plain(question), true);
+          P(answer);
+        }
+      });
+    });
+  }
+  return { text: lines.join('\n\n'), html: '<div dir="rtl">' + html.join('') + '</div>' };
 }
 function copyRich(parts,msg){
  let ok=false;const h=e=>{e.clipboardData.setData('text/html',parts.html);e.clipboardData.setData('text/plain',parts.text);e.preventDefault();ok=true};
@@ -800,25 +935,37 @@ document.addEventListener('click',e=>{
  if(t.dataset.filter){S.filter=t.dataset.filter;save();applyFilter();return}
  if(t.dataset.id){const id=t.dataset.id,v=t.dataset.v;S.st[id]=S.st[id]===v?undefined:v;if(!S.st[id])delete S.st[id];save();
   t.parentNode.querySelectorAll('.st').forEach(b=>b.setAttribute('aria-pressed',String(S.st[id]===b.dataset.v)));refreshCounts();refreshExamList();return}
- if(t.dataset.indep){const id=t.dataset.indep,v=t.dataset.val;S.indep[id]=S.indep[id]===v?undefined:v;if(!S.indep[id])delete S.indep[id];save();
-  t.parentNode.querySelectorAll('[data-indep]').forEach(b=>b.setAttribute('aria-pressed',String(S.indep[id]===b.dataset.val)));return}
+ const question = REVIEW_BY_ID.get(t.dataset.checkReview);
+ if (question && S.review[question.id]) {
+  S.review[question.id].checked = true;
+  save();
+  $('review-feedback-' + question.id).innerHTML = reviewFeedback(question);
+  refreshReviewProgress();
+ }
 });
 document.addEventListener('change',e=>{
  const c=e.target;
  if(c.dataset.alt){S.alt[c.dataset.alt]=c.checked;if(!c.checked)delete S.alt[c.dataset.alt];c.parentNode.classList.toggle('on',c.checked);
   if(c.checked&&!S.st[c.dataset.alt])toast('כדאי לסמן גם את המצב של הפעולה עצמה');save();refreshCounts();return}
- if(c.dataset.done){S.done[c.dataset.done]=c.checked;c.parentNode.classList.toggle('on',c.checked);$('exs-'+c.dataset.done).textContent=c.checked?'✓ חזרתי':'';save();refreshCounts();return}
+ if (c.dataset.reviewChoice) {
+  const id = c.dataset.reviewChoice;
+  S.review[id] = { choice:Number(c.value), checked:false };
+  save();
+  c.closest('fieldset').querySelector('[data-check-review]').disabled = false;
+  $('review-feedback-' + id).textContent = '';
+  refreshReviewProgress();
+  return;
+ }
  if(c.dataset.sess){S.done['sess'+c.dataset.sess]=c.checked;c.parentNode.classList.toggle('on',c.checked);save();return}
 });
-document.addEventListener('input',e=>{if(e.target.dataset.ans){S.ans[e.target.dataset.ans]=e.target.value;save()}});
 document.addEventListener('click',e=>{
  if(e.target.id==='copySum')copyRich(summaryParts(),'הסיכום הועתק. אפשר להדביק במודל או בוורד.');
- if(e.target.id==='dlSum'){const url=URL.createObjectURL(new Blob([summaryParts().text],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='pbi-session-summary.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+ if(e.target.id==='dlSum'){const url=URL.createObjectURL(new Blob([summaryParts().text],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='pbi-lesson-summary.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
  if(e.target.id==='copyPlan')copyRich({text:PLAN_TEMPLATE,html:'<div dir="rtl">'+PLAN_TEMPLATE.split('\n').map(l=>'<p>'+esc(l)+'</p>').join('')+'</div>'},'התבנית הועתקה.');
  if(e.target.id==='openAll')document.querySelectorAll('section:not([hidden]) details').forEach(d=>d.open=true);
  if(e.target.id==='closeAll')document.querySelectorAll('section:not([hidden]) details').forEach(d=>d.open=false);
  if(e.target.id==='printBtn')window.print();
- if(e.target.id==='resetBtn'&&confirm('למחוק את כל הסימונים והתשובות בדף הזה?')){S={st:{},alt:{},ans:{},indep:{},done:{},tab:S.tab,filter:'all'};save();build()}
+ if(e.target.id==='resetBtn'&&confirm('למחוק את כל הסימונים והתשובות בדף הזה?')){S={st:{},alt:{},ans:{},indep:{},done:{},review:{},tab:S.tab,filter:'all'};save();build()}
  if(e.target.id==='themeBtn'){const dark=document.documentElement.dataset.theme!=='dark';setTheme(dark?'dark':'light');try{localStorage.setItem(THEMEKEY,dark?'dark':'light')}catch(_){}}
 });
 window.addEventListener('beforeprint',()=>document.querySelectorAll('details').forEach(d=>d.open=true));
@@ -852,7 +999,7 @@ const XL_COMMON=[
  ['Power Query: [[Data]] ואז [[Get Data]]','[[Get data]] ו-[[Transform data]]','זה אותו כלי. Power Query קיים גם באקסל, ומה שלמדתם עובד שם.']
 ];
 const XL_DIFF=[
- {t:'לא עורכים תאים, משנים במתכון',xl:'באקסל מתקנים ערך ישירות בתא. אחרי כמה תיקונים אף אחד לא זוכר מה שונה.',pbi:'ב-[[Table view]] אי אפשר להקליד בתא. כל שינוי נעשה ב-Power Query ונרשם כצעד ב-[[Applied Steps]].',why:'לכן מנקים ב-Power Query ולא "ידנית", ולכן במבחן מבקשים צילום של [[Applied Steps]]: הרשימה מראה בדיוק מה עשיתם ובאיזה סדר.'},
+ {t:'לא עורכים תאים, משנים במתכון',xl:'באקסל מתקנים ערך ישירות בתא. אחרי כמה תיקונים אף אחד לא זוכר מה שונה.',pbi:'ב-[[Table view]] אי אפשר להקליד בתא. כל שינוי נעשה ב-Power Query ונרשם כצעד ב-[[Applied Steps]].',why:'אפשר לחזור ל-[[Applied Steps]] כדי לראות ולבדוק את צעדי הניקוי ואת הסדר שלהם.'},
  {t:'הקובץ המקורי לא משתנה',xl:'כשעורכים תאים ישירות בגיליון, צריך לחזור על העריכות אם מתקבל קובץ חדש.',pbi:'Power Query קורא את קובץ המקור ומפעיל עליו את הצעדים שנשמרו.',why:'אם קובץ העדכון בנוי באותו מבנה, אפשר לבחור אותו באמצעות [[Change Source]] (שיעור 7) ולהחיל עליו את צעדי הניקוי שכבר הכנתם.'},
  {t:'סוג אחד לכל העמודה',xl:'באקסל לכל תא פורמט משלו, ובאותה עמודה יכולים להיות מספרים וטקסט.',pbi:'ב-Power BI לכל עמודה סוג נתונים אחד. ערך שלא מתאים לסוג הופך לשגיאה ([[Error]]).',why:'לכן בודקים את סוג הנתונים כבר בהתחלה, ולכן [[Column quality]] מראה כמה שגיאות יש. מספר שנשמר כטקסט לא יופיע עם [[Average]].'},
  {t:'הוויזואל מסכם בעצמו',xl:'באקסל כותבים נוסחה, והיא מחשבת בדיוק את הטווח שבחרתם.',pbi:'ב-Power BI גוררים שדה, והוויזואל מחליט לבד: סכום לכל קבוצה שבציר, לפי הסינון של אותו רגע.',why:'לכן תמיד בודקים איזה סיכום נבחר בחץ שליד השדה. כך קורה שעמודת ID או שנה מסוכמות בטעות ונותנות מספר ענק.'},
@@ -895,7 +1042,7 @@ const MAP=[
  ['UPDATE ... SET','שינוי ערכים','[[Replace Values]]','']
 ];
 const TERMS=[
- {he:'טבלה',en:'Table',xl:'גיליון, או טבלה שיוצרים עם [[Ctrl+T]].',s:'both',a:'db',d:'אוסף שורות ועמודות על נושא אחד. כל שורה היא פריט אחד מאותו סוג.',sql:'[[CREATE TABLE]]',pbi:'בחלונית [[Data]]. כל שאילתה ב-Power Query הופכת לטבלה.'},
+ {he:'טבלה',en:'Table',xl:'גיליון, או טבלה שיוצרים עם [[Ctrl+T]].',s:'both',a:'db',d:'אוסף שורות ועמודות על נושא אחד. כל שורה היא פריט אחד מאותו סוג.',sql:'[[CREATE TABLE]]',pbi:'בחלונית [[Data]]. שאילתות שהטעינה שלהן מופעלת יופיעו כטבלאות במודל אחרי החלת השינויים.'},
  {he:'רשומה, שורה',en:'Record, Row',s:'both',a:'db',d:'פריט אחד בטבלה. השאלה "מה מייצגת שורה?" היא הראשונה בכל ניתוח.',pbi:'ב-[[Table view]] רואים את השורות. בשורת המצב של Power Query רואים כמה יש.',c:'ב-BRFSS שורה היא אומדן לקבוצה, לא אדם אחד.'},
  {he:'שדה, עמודה',en:'Field, Column',s:'both',a:'db',d:'תכונה אחת של כל השורות, כמו שנה או משקל. "שדה" ו"עמודה" הם אותו דבר.',pbi:'בחלונית [[Data]] העמודות נקראות שדות. גוררים אותן לוויזואל.'},
  {he:'מפתח ראשי',en:'Primary key',s:'yaa',a:'db',d:'עמודה (או כמה) שמזהה כל שורה באופן חד-ערכי. אין בה כפילויות ואין בה ריקים.',sql:'[[PRIMARY KEY]]',pbi:'אין הגדרה כזו. בודקים ב-[[Column profile]] ש-Distinct שווה ל-Count.'},
