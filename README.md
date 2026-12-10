@@ -26,6 +26,7 @@
 ## מאיפה מתחילים?
 
 - **מפת הפעולות ב-Power BI, חזרה והכנה לבחינה (לתלמידים, שיעורים 1 עד 6):** [מפת הפעולות](https://moshezelinger.github.io/powerbi-life-sciences-course/zoom/teacher-checklist.html). סימון עצמי לכל פעולה (ביד, לחזרה, חדש לי) ודרך חלופית, עיצוב והנגשה לבחינה, פעולות שעוד נלמד (כולל חיבור טבלאות), תכנית תרגול, וסיכום מפגש עם שאלות על כל התרגילים. הקישור הישן עם ?mode=student מוביל לאותו דף.
+- **מילון משותף (לתלמידים):** [מונחים מיא, מ-SQL ומ-Power BI](https://moshezelinger.github.io/powerbi-life-sciences-course/zoom/glossary.html). מה נלמד ביא ומה עוד לא, מילים שמשמעותן שונה ב-SQL וב-Power BI (שאילתה, סוג, תצוגה, מפתח), ומפת SQL מול Power Query והדוח.
 
 - **לבניית קורס או לשיפור חומר קיים:** [השבלונה הכללית והסבר השימוש](course-building-template/README.md).
 - **להתנסות בדפדפן:** [דוח הלמידה לתלמיד](https://moshezelinger.github.io/powerbi-life-sciences-course/week1/student.html) ו[מסע ההכנה למורה](https://moshezelinger.github.io/powerbi-life-sciences-course/week1/teacher.html).
