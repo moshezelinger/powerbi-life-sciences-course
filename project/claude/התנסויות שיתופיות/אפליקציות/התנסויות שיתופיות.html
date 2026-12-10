@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<!-- גרסה 1, 10.12.2026: שתי התנסויות קבוצתיות של כחצי שעה. התנסות 1: מגלים כפתורים שלא למדנו. התנסות 2: מסלול לשאלת חקר, לקראת המבחן. התוצר של כל קבוצה הוא שקף במצגת Google Slides משותפת. -->
+<!-- גרסה 2, 10.12.2026: כרטיס היציאה עבר לדוח הלמידה של שבוע 1 (לשוניות התנסות 1 ו-2), ובמקומו קישור אליו. גרסה 1, 10.12.2026: שתי התנסויות קבוצתיות של כחצי שעה. התנסות 1: מגלים כפתורים שלא למדנו. התנסות 2: מסלול לשאלת חקר, לקראת המבחן. התוצר של כל קבוצה הוא שקף במצגת Google Slides משותפת. -->
 <title>התנסויות שיתופיות ב-Power BI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -254,13 +254,7 @@ input.short { width: 6rem; }
         "כשלחצנו עליו, ___.",
         "אפשר להשתמש בו כדי ___ בנתונים של ___.",
         "מה שעוד לא הבנו: ___."
-      ],
-      exit: [
-        { id: "e1", q: "כפתור אחד שגיליתם בעצמכם: איך קוראים לו, ומה הוא עושה?" },
-        { id: "e2", q: "כפתור אחד שלמדתם מקבוצה אחרת: מתי תשתמשו בו?" },
-        { id: "e3", q: "מה עדיין לא ברור לכם לגבי אחד הכפתורים?" }
-      ],
-      conf: "כמה בטוחים אתם עכשיו לנסות לבד כפתור שלא למדתם?"
+      ]
     },
     a2: {
       title: "התנסות 2: מסלול לשאלת חקר",
@@ -298,18 +292,12 @@ input.short { width: 6rem; }
         "עשינו ___ צעדים. הצעד החשוב היה ___, כי ___.",
         "מצאנו ש___. רואים את זה ב___.",
         "נתקענו ב___, ויצאנו מזה כך: ___."
-      ],
-      exit: [
-        { id: "e1", q: "מה הייתה שאלת החקר של הקבוצה, ומה מצאתם?" },
-        { id: "e2", q: "מסלול או פעולה של קבוצה אחרת שתרצו לנסות בבחינה: מה הם, ולמה?" },
-        { id: "e3", q: "צעד שבו נתקעתם: מה עשיתם כדי להמשיך?" }
-      ],
-      conf: "כמה בטוחים אתם עכשיו לתכנן לבד רצף פעולות לשאלת חקר חדשה?"
+      ]
     }
   };
 
   /* ---------- שמירה ---------- */
-  var S = { act: "a1", group: "", zone: 0, ds: "portal", rq: "", pred: "", steps: [], exit: {}, conf: {}, ready: {}, deck: "", timer: {} };
+  var S = { act: "a1", group: "", zone: 0, ds: "portal", rq: "", pred: "", steps: [], ready: {}, deck: "", timer: {} };
   try { var raw = JSON.parse(localStorage.getItem(KEY) || "null"); if (raw && typeof raw === "object") for (var k in raw) S[k] = raw[k]; } catch (e) {}
   if (!Array.isArray(S.steps)) S.steps = [];
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
@@ -519,46 +507,14 @@ input.short { width: 6rem; }
     copyText(lines.join("\n"), '<div dir="rtl">' + lines.map(function (l) { return "<p>" + esc(l) + "</p>"; }).join("") + "</div>");
   }
 
-  /* ---------- כרטיס יציאה אישי ---------- */
+  /* ---------- רפלקציה אישית: בדוח הלמידה ---------- */
   function renderExit(main) {
-    var A = ACTS[S.act];
-    S.exit[S.act] = S.exit[S.act] || {};
-    var box = el("section", { cls: "card" }, [
-      el("h2", { text: "כרטיס יציאה אישי" }),
-      el("p", { cls: "muted", text: "כל אחד ממלא לבד, אחרי ההצגות. מעתיקים ומדביקים במודל." })
-    ]);
-    A.exit.forEach(function (x) {
-      var id = S.act + "-" + x.id;
-      var ta = el("textarea", { id: id, oninput: function (e) { S.exit[S.act][x.id] = e.target.value; save(); updPrev(); } });
-      ta.value = S.exit[S.act][x.id] || "";
-      box.appendChild(el("label", { cls: "f", for: id, text: x.q }));
-      box.appendChild(ta);
-    });
-    var cid = S.act + "-conf";
-    var sel = el("select", { id: cid, onchange: function (e) { S.conf[S.act] = e.target.value; save(); updPrev(); } },
-      [["", "בחרו"], ["1", "1: בכלל לא"], ["2", "2: קצת"], ["3", "3: די בטוחים"], ["4", "4: מאוד"]].map(function (o) { var n = el("option", { value: o[0], text: o[1] }); if ((S.conf[S.act] || "") === o[0]) n.selected = true; return n; }));
-    box.appendChild(el("label", { cls: "f", for: cid, text: A.conf }));
-    box.appendChild(sel);
-    box.appendChild(el("div", { cls: "report-prev", id: "prev" }));
-    box.appendChild(el("button", { cls: "btn go", text: "העתקת הסיכום למודל", onclick: function () { var r = report(); copyText(r.plain, r.html); } }));
-    main.appendChild(box);
-    updPrev();
-  }
-  function report() {
-    var A = ACTS[S.act], ex = S.exit[S.act] || {};
-    var items = [{ b: 1, t: A.title + ", קבוצה " + (S.group || "?") }];
-    if (S.act === "a1" && S.zone) items.push({ t: "האזור שלנו: " + ZONES[S.zone - 1].name });
-    if (S.act === "a2" && S.rq) items.push({ t: "שאלת החקר: " + S.rq });
-    A.exit.forEach(function (x) { if ((ex[x.id] || "").trim()) { items.push({ b: 1, t: x.q }); items.push({ t: ex[x.id].trim() }); } });
-    if (S.conf[S.act]) { items.push({ b: 1, t: A.conf }); items.push({ t: S.conf[S.act] + " מתוך 4" }); }
-    var plain = items.map(function (i) { return i.t; }).join("\n");
-    var html = '<div dir="rtl">' + items.map(function (i) { return "<p>" + (i.b ? "<b>" + esc(i.t) + "</b>" : esc(i.t)) + "</p>"; }).join("") + "</div>";
-    return { items: items, plain: plain, html: html };
-  }
-  function updPrev() {
-    var box = document.getElementById("prev"); if (!box) return;
-    box.textContent = "";
-    report().items.forEach(function (i) { var n = el("p"); if (i.b) n.appendChild(el("b", { text: i.t })); else n.textContent = i.t; box.appendChild(n); });
+    var n = S.act === "a1" ? 8 : 9;
+    main.appendChild(el("section", { cls: "card" }, [
+      el("h2", { text: "רפלקציה אישית ומה מגישים" }),
+      p("אחרי ההצגות כל אחד עונה לבד על שאלות הרפלקציה בדוח הלמידה, בלשונית \"התנסות " + (n - 7) + "\": מה למדתם על פעולות ב-Power BI, איך זה יעזור במאגרים אחרים, ואיך הרגשתם בעבודה עם התוכנה. משם מעתיקים את הסיכום למודל."),
+      el("a", { cls: "btn go", href: "https://moshezelinger.github.io/powerbi-life-sciences-course/week1/student.html#l" + n, target: "_blank", rel: "noopener", text: "לשאלות הרפלקציה בדוח הלמידה" })
+    ]));
   }
 
   /* ---------- שעון הקבוצה ---------- */

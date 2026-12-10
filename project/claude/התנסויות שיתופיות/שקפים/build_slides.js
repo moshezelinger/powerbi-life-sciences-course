@@ -155,7 +155,7 @@ async function deck1() {
     s.addText(String(i + 1), { x: 8.85, y: y + 0.2, w: 0.6, h: 0.6, fontSize: 18, bold: true, color: COL.ink, align: "center", valign: "middle", fontFace: FONT, isTextBox: true });
     s.addText(q, { x: 0.6, y, w: 8.1, h: 1.0, fontSize: 18, color: COL.ink, valign: "middle", isTextBox: true, ...R });
   });
-  s.addNotes("סיכום של כ-5 דקות אחרי ההצגות. אחר כך כל תלמיד ממלא כרטיס יציאה אישי בעמוד ההתנסות ומעתיק אותו למודל.");
+  s.addNotes("סיכום של כ-5 דקות אחרי ההצגות. אחר כך כל תלמיד עונה על שאלות הרפלקציה בדוח הלמידה, לשונית התנסות 1, ומעתיק את הסיכום למודל.");
 
   await pres.writeFile({ fileName: path.join(OUT, "התנסות 1 - מגלים כפתורים.pptx") });
 }
@@ -235,7 +235,7 @@ async function deck2() {
   const rows = [];
   for (let i = 0; i < 6; i++) rows.push([{ text: "" }, { text: "" }, { text: "" }, { text: "", options: { align: "left" } }]);
   s.addTable([hdr, ...rows], { x: 0.4, y: 1.25, w: 9.2, colW: [2.8, 2.8, 1.6, 2.0], rowH: 0.52, fontSize: 12, color: COL.ink, border: { type: "solid", color: COL.rule, pt: 1 }, fill: { color: COL.white }, valign: "middle", ...R });
-  s.addNotes("השאלות על כל פעולה: מה היא עושה? למה ביצענו אותה כאן? מה היה קורה בלעדיה? אחר כך כל תלמיד ממלא כרטיס יציאה אישי ומעתיק למודל.");
+  s.addNotes("השאלות על כל פעולה: מה היא עושה? למה ביצענו אותה כאן? מה היה קורה בלעדיה? אחר כך כל תלמיד עונה על שאלות הרפלקציה בדוח הלמידה, לשונית התנסות 2, ומעתיק את הסיכום למודל.");
 
   await pres.writeFile({ fileName: path.join(OUT, "התנסות 2 - מסלולים לשאלת חקר.pptx") });
 }
