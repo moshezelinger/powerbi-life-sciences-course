@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>לילות מלכודת: מסע בעמק Portal</title>
+<meta name="claude:search" content="משחק הרפתקאות פיקסלים בעברית, בסגנון משחקי תפקידים דו-ממדיים ישנים עם עולם פתוח. השחקנית מסתובבת בעמק מדברי באריזונה, אוספת מטבעות ידע, מזהה מכרסמים במלכודות ופותרת חידות נתונים מתוך מחקר Portal. מסך פיקסלים בתוך מארז בצבעי מדבר, עם תיבת דיאלוג, יומן, מגדיר מינים וארכיון סיפורים.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--page:#6e2614;--case:#ecd09a;--caseD:#c9a66a;--ink:#2a1d14;--paper:#fbf1dc;--teal:#1f7f78;--tealD:#14605a;--red:#c4572c;--gold:#f2c14a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+main{max-width:780px;margin:0 auto;padding:14px 12px 28px}
+.top{display:flex;align-items:end;justify-content:space-between;gap:12px;color:#f6dfb5;margin:0 4px 10px}
+.top h1{font:700 clamp(34px,7vw,52px)/1.05 Karantina,Rubik,sans-serif;margin:0;letter-spacing:.5px}
+.top p{margin:0;font-size:14px;opacity:.85;max-width:30ch}
+.case{background:var(--case);border-radius:22px 22px 48px 22px;padding:14px 14px 18px;box-shadow:inset 0 -6px 0 var(--caseD),0 10px 0 rgba(0,0,0,.25)}
+.hud{display:flex;gap:10px;align-items:center;padding:0 4px 10px;font-size:14px}
+.hud .chap{font-weight:700;white-space:nowrap}
+.hud .obj{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.85}
+.hud .coins{display:flex;align-items:center;gap:6px;font-weight:700;background:var(--ink);color:var(--gold);border-radius:20px;padding:3px 12px 3px 10px;white-space:nowrap}
+.hud .coins i{width:12px;height:12px;border-radius:50%;background:var(--gold);box-shadow:inset -2px -2px 0 #b98a1f}
+.bezel{background:var(--ink);border-radius:14px;padding:10px}
+.scr{position:relative;width:100%;aspect-ratio:3/2;overflow:hidden;border-radius:4px;background:#1b130d}
+canvas#screen{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+.dlg{position:absolute;inset:auto 3% 3% 3%;background:var(--paper);border:3px solid var(--ink);border-radius:8px;padding:10px 14px 12px 14px;display:flex;gap:12px;align-items:flex-start;box-shadow:0 3px 0 rgba(0,0,0,.35);min-height:30%}
+.dlg.off{border-style:dashed;background:#efe6d4}
+.dlg.off #dlgText{font-style:italic}
+.dlg.nar{background:#2a1d14;color:#fbf1dc;border-color:#fbf1dc}
+.dlg canvas{width:48px;height:48px;image-rendering:pixelated;flex:none;background:#f0dcb4;border-radius:6px}
+.dlg.nar canvas{display:none}
+.dlg .tx{flex:1}
+#dlgName{font-weight:700;font-size:clamp(13px,2.2vw,15px);color:var(--tealD);display:block}
+.dlg.nar #dlgName{display:none}
+#dlgText{font-size:clamp(15px,2.9vw,20px);line-height:1.35;margin:2px 0 0;min-height:1.4em}
+#dlgNext{position:absolute;left:12px;bottom:6px;font-size:13px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+#choices{position:absolute;inset:auto 3% calc(3% + 32%) auto;display:flex;flex-direction:column;gap:6px;max-width:80%}
+#choices button{background:var(--paper);border:3px solid var(--ink);border-radius:8px;padding:8px 14px;text-align:start;min-height:44px;font-size:clamp(14px,2.5vw,17px)}
+#choices button:focus{background:var(--gold)}
+#skip{position:absolute;top:8px;left:8px;background:rgba(42,29,20,.75);color:#fbf1dc;border:0;border-radius:16px;padding:6px 12px;font-size:13px;min-height:32px}
+#toast{position:absolute;top:8px;right:8px;background:var(--ink);color:var(--gold);border-radius:16px;padding:6px 14px;font-size:14px;font-weight:700}
+#toast.show{animation:pop .3s}
+@keyframes pop{from{transform:translateY(-8px);opacity:0}}
+#encPanel{position:absolute;inset:auto 3% 3% 3%;background:var(--paper);border:3px solid var(--ink);border-radius:8px;padding:10px 14px;max-height:62%;overflow:auto}
+.enc-h{margin:0 0 4px;font-weight:700;font-size:clamp(15px,2.8vw,19px)}
+.enc-m{margin:0 0 8px;font-size:clamp(14px,2.5vw,17px)}
+.small{font-size:13px;opacity:.85}
+.enc-o{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
+.enc-o button,.opts button{background:#fff;border:2px solid var(--ink);border-radius:8px;padding:8px 10px;text-align:start;min-height:44px}
+.enc-o button span{display:block;font-weight:700}.enc-o button i{font-style:normal;opacity:.6;font-weight:500}
+.enc-o button small{display:block;font-size:12.5px;opacity:.8}
+#title{position:absolute;inset:0;display:grid;grid-template-rows:1fr auto;background:#1b130d}
+#titleArt{width:100%;height:100%;image-rendering:pixelated;grid-area:1/1/3/2}
+#title .tbox{grid-area:2/1/3/2;background:linear-gradient(transparent,rgba(27,19,13,.92) 35%);padding:30px 18px 16px;color:#fbf1dc;text-align:center}
+#title h2{font:700 clamp(30px,7vw,48px)/1 Karantina,Rubik,sans-serif;margin:0 0 4px}
+#title p{margin:0 0 12px;font-size:clamp(13px,2.4vw,16px)}
+#title .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.big-btn{background:var(--teal);color:#fff;border:0;border-radius:24px;padding:10px 22px;font-weight:700;min-height:44px;box-shadow:0 3px 0 var(--tealD)}
+.big-btn.alt{background:var(--paper);color:var(--ink);box-shadow:0 3px 0 var(--caseD)}
+.pad{display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:14px;direction:ltr}
+.dpad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px);touch-action:none}
+.dpad button{background:var(--ink);color:#f0dcb4;border:0;font-size:18px;touch-action:none;user-select:none}
+.dpad button.on,.ab button.on{filter:brightness(1.5)}
+.dpad .u{grid-area:1/2;border-radius:10px 10px 0 0}.dpad .l{grid-area:2/1;border-radius:10px 0 0 10px}.dpad .r{grid-area:2/3;border-radius:0 10px 10px 0}.dpad .d{grid-area:3/2;border-radius:0 0 10px 10px}.dpad .c{grid-area:2/2;background:var(--ink);pointer-events:none}
+.ab{display:flex;gap:14px;align-items:center;direction:rtl}
+.ab button{width:64px;height:64px;border-radius:50%;border:0;background:var(--red);color:#fff;font-weight:700;font-size:14px;box-shadow:0 4px 0 #8c3518;touch-action:none;user-select:none}
+.ab button.b{width:54px;height:54px;background:var(--teal);box-shadow:0 4px 0 var(--tealD)}
+.keys-hint{font-size:13px;text-align:center;opacity:.75;margin:12px 0 0;direction:rtl}
+@media (hover:hover) and (pointer:fine){.pad{display:none}}
+@media (max-width:600px){#encPanel{position:fixed;inset:auto 8px 8px 8px;max-height:58vh;z-index:4;box-shadow:0 6px 0 rgba(0,0,0,.3)}#choices{position:fixed;inset:auto 8px 8px 8px;max-width:none;z-index:4}.enc-o{grid-template-columns:1fr}}
+@media (hover:none),(pointer:coarse){.keys-hint{display:none}}
+/* panels */
+.panel{position:fixed;inset:0;background:rgba(27,19,13,.72);display:grid;place-items:center;padding:12px;z-index:5}
+.panel[hidden]{display:none}
+.sheet{background:var(--paper);border:3px solid var(--ink);border-radius:14px;width:min(720px,100%);max-height:calc(100vh - 24px);display:flex;flex-direction:column;box-shadow:0 8px 0 rgba(0,0,0,.3)}
+.sheet header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:2px solid #e3cfa6}
+.sheet header h2{font:700 30px/1 Karantina,Rubik,sans-serif;margin:0}
+.sheet header p{margin:2px 0 0;font-size:14px;opacity:.8}
+.sheet .body{padding:14px 16px;overflow:auto}
+.x{background:transparent;border:2px solid var(--ink);border-radius:50%;width:40px;height:40px;flex:none;font-size:18px}
+#pzBody.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(6px)}75%{transform:translateX(-6px)}}
+.opts{display:grid;gap:6px;margin:8px 0}
+.opts button.ok,.q button.ok,.viz button.ok,.layers button.ok{background:#d9efd2;border-color:#3d7a35}
+.opts button.no,.q button.no,.viz button.no{background:#f6d6cc;border-color:#a8401f}
+.go{background:var(--teal);color:#fff;border:0;border-radius:22px;padding:9px 22px;font-weight:700;min-height:44px;margin-top:10px}
+.bub{display:flex;gap:10px;align-items:flex-start;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:8px 10px;margin:8px 0}
+.bub.off{border-style:dashed;background:#f3ecdd;font-style:italic}
+.bub canvas{width:32px;height:32px;image-rendering:pixelated;flex:none}
+.bub p{margin:0}.bub b{display:block;font-size:13px;color:var(--tealD);font-style:normal}
+.hintbox{background:#fff6d6;border:2px solid #c9a23a;border-radius:10px;padding:8px 12px;margin:8px 0;font-weight:500}
+table.row1{border-collapse:collapse;font-size:14px;margin:6px 0}
+table.row1 th,table.row1 td{border:1px solid #cdb999;padding:5px 8px;text-align:center;direction:ltr;white-space:nowrap}
+table.row1 th{background:#efe0c0;font-weight:500;font-size:12.5px}
+td.hot{background:#f6d6cc;font-weight:700}.blank{opacity:.45;font-style:italic}
+.scroll{overflow-x:auto}
+.chart{margin:8px 0;background:#fff;border:2px solid #e3cfa6;border-radius:10px;padding:8px 10px}
+.chart .row{display:grid;grid-template-columns:5.5em minmax(0,1fr) 4.2em;gap:8px;align-items:center;font-size:14px;margin:3px 0}
+.chart .row div{background:#f3e8d2;height:14px;border-radius:3px;position:relative;display:flex;flex-direction:column;justify-content:center;gap:2px;height:auto;min-height:14px}
+.chart .row i{display:block;height:12px;background:var(--red);border-radius:2px}
+.chart .row i.b,.chart .row i.b2{background:#3e6fa8}
+.chart .row i.b2{height:8px}
+.chart .row i.hi{background:var(--teal)}
+.chart .row i.gap{background:repeating-linear-gradient(45deg,#c4572c 0 4px,#f3e8d2 4px 7px)}
+.chart .row i.low{background:#2a1d14}.chart .row i.low2{background:#7b6249}
+.chart .row b{font-weight:500;direction:ltr;text-align:start}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.seg button{border:2px solid var(--ink);background:#fff;border-radius:18px;padding:6px 12px;min-height:40px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.reads{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:5px;margin:8px 0}
+.read{display:flex;gap:6px;align-items:center;justify-content:space-between;border:2px solid #cdb999;background:#fff;border-radius:8px;padding:5px 8px;min-height:40px;direction:ltr;font-size:13px}
+.read code{font-size:13px;font-weight:700}.read.sel{background:var(--gold);border-color:var(--ink)}
+.layers{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.layers button{border:2px solid var(--ink);background:#fff;border-radius:8px;padding:8px 10px;min-height:44px}
+.placed{margin:6px 0;padding-inline-start:22px}.placed li{margin:2px 0}
+.viz{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin:8px 0}
+.viz button{border:2px solid var(--ink);background:#fff;border-radius:10px;padding:10px;text-align:start;min-height:44px;display:flex;flex-direction:column;gap:6px}
+.ico{display:block;height:36px;border-radius:4px;background:#f3e8d2;position:relative}
+.ico.cols{background:linear-gradient(to top,#c4572c 70%,transparent 70%) 10% 100%/12% 100% no-repeat,linear-gradient(to top,#c4572c 85%,transparent 85%) 30% 100%/12% 100% no-repeat,linear-gradient(to top,#c4572c 15%,transparent 15%) 50% 100%/12% 100% no-repeat,linear-gradient(to top,#c4572c 55%,transparent 55%) 70% 100%/12% 100% no-repeat,#f3e8d2}
+.ico.line,.ico.long{background:linear-gradient(160deg,transparent 45%,#1f7f78 46% 52%,transparent 53%),repeating-linear-gradient(90deg,transparent 0 40%,rgba(196,87,44,.25) 40% 55%,transparent 55% 100%),#f3e8d2}
+.ico.long{background:linear-gradient(170deg,transparent 30%,#1f7f78 31% 36%,transparent 37%),linear-gradient(10deg,transparent 55%,#1f7f78 56% 61%,transparent 62%),#f3e8d2}
+.ico.pie{background:conic-gradient(#c4572c 0 40%,#1f7f78 40% 70%,#f2c14a 70%);width:36px;border-radius:50%}
+.ico.kpi{background:linear-gradient(90deg,#fff 0 45%,transparent 45% 55%,#fff 55%),#f3e8d2;border:2px solid #cdb999}
+.ico.table{background:repeating-linear-gradient(0deg,#fff 0 6px,#cdb999 6px 7px)}
+.ico.map{background:repeating-conic-gradient(#e3c088 0 25%,#cdb999 0 50%) 0 0/12px 12px}
+.ico.group{background:linear-gradient(to top,#c4572c 80%,transparent 80%) 12% 100%/10% 100% no-repeat,linear-gradient(to top,#3e6fa8 20%,transparent 20%) 24% 100%/10% 100% no-repeat,linear-gradient(to top,#c4572c 10%,transparent 10%) 52% 100%/10% 100% no-repeat,linear-gradient(to top,#3e6fa8 85%,transparent 85%) 64% 100%/10% 100% no-repeat,#f3e8d2}
+.ico.two{background:linear-gradient(to top,#c4572c 70%,transparent 70%) 30% 100%/18% 100% no-repeat,linear-gradient(to top,#c4572c 25%,transparent 25%) 65% 100%/18% 100% no-repeat,#f3e8d2}
+.ico.one{background:linear-gradient(#f3e8d2 45%,#c4572c 45% 55%,#f3e8d2 55%)}
+.big{font-size:19px;font-weight:700;margin:6px 0}
+#menuTabs{display:flex;gap:6px;flex-wrap:wrap;padding:10px 16px 0}
+#menuTabs button{border:2px solid var(--ink);background:#fff;border-radius:18px;padding:6px 14px;min-height:40px}
+#menuTabs button[aria-selected=true]{background:var(--ink);color:var(--paper)}
+#menuBody h3{margin:4px 0 8px;font-size:19px}
+.keys{font-size:14px;opacity:.75}
+.guide{display:grid;gap:8px}
+.sp{display:flex;gap:10px;align-items:flex-start;background:#fff;border:2px solid #e3cfa6;border-radius:10px;padding:8px}
+.sp canvas{width:72px;height:60px;image-rendering:pixelated;flex:none;background:#f3e8d2;border-radius:6px}
+.sp div{display:flex;flex-direction:column;gap:2px;font-size:14px}.sp i{font-style:normal;opacity:.6}
+.sp.unk{opacity:.55;gap:16px;align-items:center}
+.bar{display:block;height:8px;background:#f3e8d2;border-radius:4px}.bar i{display:block;height:8px;background:var(--teal);border-radius:4px}
+.arch,.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.arch button,.board button{border:2px solid var(--ink);background:#fff;border-radius:10px;padding:10px;text-align:start;min-height:44px;display:flex;flex-direction:column;gap:2px}
+.board button.own{background:#e9f3e5}
+.board .kind{font-size:12.5px;color:var(--tealD);font-weight:700}
+.board button span:last-child{font-size:13px;opacity:.75}
+.q{background:#fff6e2;border:2px solid #e3cfa6;border-radius:10px;padding:10px;margin-top:10px}
+.q button{display:block;width:100%;text-align:start;border:2px solid var(--ink);background:#fff;border-radius:8px;padding:8px 10px;margin:6px 0;min-height:44px}
+.fb{margin:6px 0 0;font-weight:500}
+#mini{width:100%;max-width:420px;image-rendering:pixelated;border:2px solid var(--ink);border-radius:6px;display:block}
+#end .sheet{text-align:center}
+#end h2{font:700 44px/1 Karantina,Rubik,sans-serif;margin:8px 0}
+#endStats{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+#endStats li{background:#fff;border:2px solid #e3cfa6;border-radius:10px;padding:10px}#endStats b{display:block;font-size:28px;color:var(--red)}
+.credit{color:#f6dfb5;font-size:13px;opacity:.8;margin:14px 6px 0}
+.credit a{color:#fff}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <h1>לילות מלכודת</h1>
+    <p>הרפתקה בעמק Portal שבאריזונה, מתוך 49 שנה של נתונים אמיתיים.</p>
+  </div>
+  <div class="case" id="game">
+    <div class="hud"><span class="chap" id="chap"></span><span class="obj" id="obj"></span><button class="coins" id="btnMenu" title="יומן"><i></i><span id="coins">0</span></button></div>
+    <div class="bezel">
+      <div class="scr">
+        <canvas id="screen" width="240" height="160" aria-label="מסך המשחק"></canvas>
+        <div class="dlg" id="dlg" hidden><canvas id="face" width="48" height="48"></canvas><div class="tx"><span id="dlgName"></span><p id="dlgText" aria-live="polite"></p></div><span id="dlgNext" hidden>▼</span></div>
+        <div id="choices" hidden></div>
+        <div id="encPanel" hidden></div>
+        <button id="skip" hidden>דלג על הסצנה</button>
+        <div id="toast" hidden></div>
+        <div id="title">
+          <canvas id="titleArt" width="240" height="160"></canvas>
+          <div class="tbox">
+            <h2>לילות מלכודת</h2>
+            <p>הסופה פיזרה את הצוות. בעוד חמישה ימים מחליטים אם לסגור מחקר בן 49 שנה.</p>
+            <div class="row"><button class="big-btn" id="btnCont" hidden>המשך</button><button class="big-btn alt" id="btnNew">משחק חדש</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="pad">
+      <div class="dpad"><button class="u" data-k="u" aria-label="למעלה">▲</button><button class="l" data-k="l" aria-label="שמאלה">◀</button><span class="c"></span><button class="r" data-k="r" aria-label="ימינה">▶</button><button class="d" data-k="d" aria-label="למטה">▼</button></div>
+      <div class="ab"><button class="a" data-k="A">פעולה</button><button class="b" data-k="B">יומן</button></div>
+    </div>
+    <p class="keys-hint">חצים או WASD: הליכה · רווח או Enter: דיבור, קריאה והבא · X או Esc: היומן</p>
+  </div>
+  <p class="credit">הנתונים: PortalData, שחרור 6.109.0 (Ernest, Brown, Valone, White ועמיתים, weecology). כל המספרים במשחק חושבו מהקבצים. הדמויות והעלילה בדיוניות, והמפה מסוגננת.</p>
+</main>
+
+<div class="panel" id="pz" hidden><div class="sheet" role="dialog" aria-labelledby="pzTitle">
+  <header><div><h2 id="pzTitle"></h2><p id="pzWho"></p></div></header>
+  <div class="body"><div id="pzTalk" aria-live="polite"></div><div id="pzBody"></div><div id="pzHint" aria-live="polite"></div></div>
+</div></div>
+
+<div class="panel" id="menu" hidden><div class="sheet" role="dialog" aria-label="היומן">
+  <header><div><h2>היומן של נוי</h2></div><button class="x" id="menuClose" aria-label="סגירה">✕</button></header>
+  <nav id="menuTabs"><button data-t="obj">משימה</button><button data-t="guide">מגדיר</button><button data-t="arch">ארכיון</button><button data-t="map">מפה</button><button data-t="opt">הגדרות</button></nav>
+  <div class="body" id="menuBody"></div>
+</div></div>
+
+<div class="panel" id="end" hidden><div class="sheet" role="dialog" aria-labelledby="endH">
+  <div class="body"><h2 id="endH">המחקר ממשיך</h2><p>ספרת נכון, ולכן האמינו לך.</p><ul id="endStats"></ul><button class="go" id="endGo">להמשיך לטייל בעמק</button></div>
+</div></div>
+
+<script src="data.js"></script>
+<script src="art.js"></script>
+<script src="world.js"></script>
+<script src="game.js"></script>
+<script src="puzzles.js"></script>
+<script src="story.js"></script>
+</body>
+</html>
