@@ -230,13 +230,7 @@ function pickEnc(i){
 }
 var ENC_BG=null;
 function encBg(){
-  if (ENC_BG) return ENC_BG; var c=mk(W,H), x=c.getContext('2d');
-  var g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,'#1d2550'); g.addColorStop(.3,'#5a3d6e'); g.addColorStop(.42,'#d0703f'); g.addColorStop(.43,'#e3bd80'); g.addColorStop(1,'#b98a52'); x.fillStyle=g; x.fillRect(0,0,W,H);
-  var r=rng(9); for (var i=0;i<30;i++){ x.fillStyle='rgba(255,255,255,'+(.3+r()*.6)+')'; x.fillRect((r()*W)|0,(r()*40)|0,1,1); }
-  x.fillStyle='#f6d38a'; x.beginPath(); x.arc(186,56,9,0,7); x.fill(); x.fillStyle='rgba(246,211,138,.25)'; x.beginPath(); x.arc(186,56,15,0,7); x.fill();
-  x.fillStyle='#5e2a1a'; x.beginPath(); x.moveTo(0,70); x.lineTo(30,48); x.lineTo(62,58); x.lineTo(96,38); x.lineTo(140,60); x.lineTo(176,44); x.lineTo(214,58); x.lineTo(240,50); x.lineTo(240,70); x.fill();
-  x.fillStyle='#7a3b26'; x.beginPath(); x.moveTo(0,70); x.lineTo(46,58); x.lineTo(90,66); x.lineTo(150,56); x.lineTo(240,66); x.lineTo(240,70); x.fill();
-  for (i=0;i<260;i++){ x.fillStyle= r()<.5? 'rgba(122,80,40,.25)' : 'rgba(255,240,200,.25)'; x.fillRect((r()*W)|0, 70+((r()*90)|0), 1+(r()*2|0), 1); }
+  if (ENC_BG) return ENC_BG; var c=mk(W,H), x=c.getContext('2d'); x.drawImage(encBackdrop(),0,0);
   [[8,92,T.CHOLLA],[208,96,T.OCO],[24,128,T.BUSH],[214,132,T.YUCCA],[176,140,T.BUSH]].forEach(function(q){ x.drawImage(ATLAS,q[2]*16,0,16,16,q[0],q[1],24,24); });
   ENC_BG=c; return c;
 }
@@ -271,8 +265,10 @@ function render(dt){
   for (var y=y0;y<=y1;y++) for (var x=x0;x<=x1;x++){
     var t=MAP[y*MW+x], v=VAR[y*MW+x]; if (t===T.WATER||t===T.CREEK) v=(v+waterPhase)%4;
     if (t===T.GATE && G.f.gate20 && x===gateOf(20).x && y===gateOf(20).y) t=T.GATE_OPEN;
-    cx.drawImage(ATLAS, t*16, v*16, 16,16, x*16-ox, y*16-oy, 16,16);
+    cx.drawImage(ATLAS, surfaceTile(t,x,y)*16, v*16, 16,16, x*16-ox, y*16-oy, 16,16);
+    shadeEdges(cx, x, y, t, x*16-ox, y*16-oy);
   }
+  if (MTN_BAND) cx.drawImage(MTN_BAND, -ox, -oy);
   // signs
   MARKS.forEach(function(m){ if (m.x<x0-1||m.x>x1+1||m.y<y0-1||m.y>y1+1) return; var sx=m.x*16-ox, sy=m.y*16-oy;
     cx.fillStyle='#6b4a2e'; cx.fillRect(sx+7,sy+6,2,9); cx.fillStyle='#d8c49a'; cx.fillRect(sx+3,sy+2,10,6); cx.fillStyle='#6b4a2e'; cx.fillRect(sx+3,sy+7,10,1);
@@ -356,7 +352,7 @@ function menuTab(t){
 }
 function drawMini(){
   var c=$('mini'), x=c.getContext('2d'), col={};
-  col[T.SAND]='#e9c88f'; col[T.GRASS]='#c2b05c'; col[T.WATER]='#4f7ea6'; col[T.GRAVEL]='#cdb79a'; col[T.PATH]='#d9a66a'; col[T.CLIFF]='#c4572c'; col[T.CLIFFTOP]='#e07c46'; col[T.PINE]='#2e5d3b'; col[T.MEADOW]='#86a552'; col[T.FLOWER]='#86a552'; col[T.CREEK]='#5c9ec3'; col[T.SYC]='#62853a';
+  col[T.SAND]='#e9c88f'; col[T.GRASS]='#c2b05c'; col[T.WATER]='#4f7ea6'; col[T.GRAVEL]='#cdb79a'; col[T.PATH]='#d9a66a'; col[T.CLIFF]='#c4572c'; col[T.MTN]='#8c3518'; col[T.CLIFFTOP]='#e07c46'; col[T.PINE]='#2e5d3b'; col[T.MEADOW]='#86a552'; col[T.FLOWER]='#86a552'; col[T.CREEK]='#5c9ec3'; col[T.SYC]='#62853a';
   col[T.ROOF]='#9c4a2c'; col[T.ROOF2]='#5d6b74'; col[T.WALL]='#efe2c8'; col[T.WINDOW]='#efe2c8'; col[T.DOOR]='#6b4426'; col[T.PLOT]='#e3c088'; col[T.MOUND]='#cfa872'; col[T.BRIDGE]='#a0754a';
   for (var y=0;y<MH;y++) for (var i=0;i<MW;i++){ var t=MAP[y*MW+i]; x.fillStyle = col[t] || (t>=12&&t<=15?'#5c5f63': (t===T.BUSH||t===T.MESQ||t===T.CHOLLA||t===T.OCO||t===T.YUCCA)?'#9aa25a':(t===T.ROCK?'#a88b6c':'#e9c88f')); x.fillRect(i*3,y*3,3,3); }
   MARKS.forEach(function(m){ if (!G.marks[m.id]){ x.fillStyle='#f2d14a'; x.fillRect(m.x*3-1,m.y*3-1,5,5);} });
@@ -405,7 +401,7 @@ function start(cont){
   if (!G.f.started) STORY.prologue();
 }
 window.addEventListener('load', function(){
-  cv=$('screen'); cx=cv.getContext('2d'); cx.imageSmoothingEnabled=false; buildAtlas(); bindPad();
+  cv=$('screen'); cx=cv.getContext('2d'); cx.imageSmoothingEnabled=false; buildAtlas(); initScenery(); bindPad();
   var s=load(); if (s && s.f && s.f.started){ $('btnCont').hidden=false; }
   $('btnNew').onclick=function(){ try{ if (!$('btnCont').hidden && !confirmNew()) return; }catch(e){} G={ f:{}, coins:0, unlocked:{}, guide:{}, marks:{}, cards:{}, party:[], obj:'', ch:0, px:62*16, py:52*16, dir:'d', lab:null }; start(false); };
   $('btnCont').onclick=function(){ start(true); };
@@ -420,10 +416,7 @@ var newArmed=false;
 function confirmNew(){ if (newArmed) return true; newArmed=true; $('btnNew').textContent='המשחק השמור יימחק. לחצי שוב'; return false; }
 function drawTitleArt(){
   var c=$('titleArt'), x=c.getContext('2d'); x.imageSmoothingEnabled=false;
-  var g=x.createLinearGradient(0,0,0,c.height); g.addColorStop(0,'#24305a'); g.addColorStop(.5,'#d0703f'); g.addColorStop(.75,'#f0b36a'); g.addColorStop(.76,'#e3bd80'); g.addColorStop(1,'#c99d62'); x.fillStyle=g; x.fillRect(0,0,c.width,c.height);
-  x.fillStyle='#8c3518'; x.beginPath(); x.moveTo(0,70); x.lineTo(30,40); x.lineTo(55,52); x.lineTo(85,28); x.lineTo(120,50); x.lineTo(150,36); x.lineTo(185,55); x.lineTo(240,45); x.lineTo(240,92); x.lineTo(0,92); x.fill();
-  x.fillStyle='#c4572c'; x.beginPath(); x.moveTo(0,80); x.lineTo(50,62); x.lineTo(95,74); x.lineTo(140,60); x.lineTo(200,76); x.lineTo(240,68); x.lineTo(240,92); x.lineTo(0,92); x.fill();
-  for (var i=0;i<14;i++){ x.fillStyle='rgba(255,255,255,'+(.4+Math.random()*.5)+')'; x.fillRect((Math.random()*240)|0,(Math.random()*36)|0,1,1); }
+  x.drawImage(titleBackdrop(),0,0);
   [[20,100,T.BUSH],[200,104,T.YUCCA],[60,120,T.CHOLLA],[170,128,T.OCO],[110,134,T.BUSH],[220,138,T.BUSH]].forEach(function(q){ x.drawImage(ATLAS,q[2]*16,0,16,16,q[0],q[1],16,16); });
   x.drawImage(person('noy','d',0,false),0,0,16,16,96,96,32,32); x.drawImage(person('tamar','d',0,false),0,0,16,16,128,94,32,32); x.drawImage(critter('kaf','l',0),0,0,16,16,72,108,24,24);
   x.drawImage(propArt('trap'),0,0,16,16,150,116,20,20);

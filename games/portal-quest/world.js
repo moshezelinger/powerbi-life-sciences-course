@@ -36,7 +36,7 @@ function buildWorld(flooded){
     else { if (q<.05) setT(x,y,T.BUSH); else if (q<.056) setT(x,y,T.YUCCA); else if (q<.062) setT(x,y,T.MESQ); }
   }
   // rocky hills along the north of the valley
-  for (y=1;y<6;y++) for (x=40;x<MW;x++) if (r()<.32-(y*.04)) setT(x,y,T.ROCK);
+  for (y=3;y<7;y++) for (x=41;x<MW;x++) if (r()<.34-(y-3)*.08) setT(x,y,T.ROCK);
   // sky island
   for (y=1;y<17;y++) for (x=1;x<39;x++){ var q2=r(); setT(x,y, q2<.33?T.PINE:(q2<.38?T.FLOWER:T.MEADOW)); }
   rectT(0,17,40,2,T.CLIFF); rectT(39,0,2,19,T.CLIFF); rectT(0,16,40,1,T.CLIFFTOP);
@@ -76,12 +76,15 @@ function buildWorld(flooded){
   // Dor's tag hut and Neta's midden
   building(5,28,4,3,6,T.ROOF2); pathLine(6,31,7,31);
   // borders
-  for (x=0;x<MW;x++){ setT(x,0,T.ROCK); setT(x,MH-1,T.ROCK); } for (y=0;y<MH;y++){ setT(0,y,T.CLIFF); setT(MW-1,y,T.ROCK); }
+  for (x=0;x<MW;x++){ setT(x,0,T.MTN); setT(x,MH-1,T.ROCK); } for (y=0;y<MH;y++){ setT(0,y,T.CLIFF); setT(MW-1,y,T.ROCK); }
+  // the mountain range along the north: two rows over the sky island, three over the valley
+  rectT(1,1,38,1,T.MTN); rectT(41,1,MW-42,2,T.MTN);
   // keep a free square in front of each place people stand
   [[58,46],[58,32],[59,32],[27,29],[33,29],[6,31],[7,31],[64,46],[26,6],[27,6],[26,7],[7,22],[8,22],[9,22],[8,23],[9,23],[8,21]].forEach(function(q){ if (getT(q[0],q[1])!==T.PATH) setT(q[0],q[1],T.SAND); });
   setT(10,17,T.PATH); setT(10,18,T.PATH);
   MARKS.forEach(function(m){ if (SOLID[getT(m.x,m.y)]) setT(m.x,m.y,T.SAND); });
 
+  buildMountains(39);
   PROPS = [
     {kind:'fire', x:60*16, y:50*16, solid:[[60,50]]},
     {kind:'tent', x:66*16, y:48*16-8, solid:[[66,49],[67,49]]},

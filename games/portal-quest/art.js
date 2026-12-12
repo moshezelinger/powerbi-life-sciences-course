@@ -1,9 +1,9 @@
 // Pixel art drawn in code: tiles, people, rodents, props. Everything is cached on small canvases.
 var T = {SAND:0,GRASS:1,BUSH:2,MESQ:3,CHOLLA:4,OCO:5,YUCCA:6,ROCK:7,CLIFF:8,WATER:9,GRAVEL:10,PATH:11,
   FENCE_C:12,FENCE_X:13,FENCE_R:14,GATE:15,PLOT:16,WALL:17,ROOF:18,DOOR:19,PINE:20,MEADOW:21,CREEK:22,
-  SYC:23,BRIDGE:24,MOUND:25,FLOWER:26,WINDOW:27,CLIFFTOP:28,GATE_OPEN:29,ROOF2:30,BOARD:31};
-var SOLID = {}; [2,3,4,5,6,7,8,9,12,13,14,15,17,18,19,20,22,23,27,28,30,31].forEach(function(t){SOLID[t]=1;});
-var NTILES = 32, VARS = 4;
+  SYC:23,BRIDGE:24,MOUND:25,FLOWER:26,WINDOW:27,CLIFFTOP:28,GATE_OPEN:29,ROOF2:30,BOARD:31,CLIFF_RIM:32,CLIFF_BASE:33,MTN:34};
+var SOLID = {}; [2,3,4,5,6,7,8,9,12,13,14,15,17,18,19,20,22,23,27,28,30,31,32,33,34].forEach(function(t){SOLID[t]=1;});
+var NTILES = 35, VARS = 4;
 
 var PAL = {
   sand:'#e9c88f', sand2:'#dfb97c', sandD:'#c99d62', sandL:'#f4dcae',
@@ -34,7 +34,33 @@ function outline(cv, col){
   var t=mk(w,h); t.getContext('2d').putImageData(o,0,0); x.drawImage(t,0,0); return cv;
 }
 
-function groundSand(x,r){ R(x,0,0,16,16,PAL.sand); for (var i=0;i<14;i++){ P(x,(r()*16)|0,(r()*16)|0, r()<.5?PAL.sand2:PAL.sandL);} if (r()<.4){ P(x,(r()*14)|0,(r()*14)|0,PAL.sandD);} }
+function groundSand(x,r){ R(x,0,0,16,16,PAL.sand); for (var i=0;i<14;i++){ P(x,(r()*16)|0,(r()*16)|0, r()<.5?PAL.sand2:PAL.sandL);} if (r()<.4){ P(x,(r()*14)|0,(r()*14)|0,PAL.sandD);}
+  if (r()<.55){ var rx=(r()*9)|0, ry=2+(r()*11|0), rl=3+(r()*4|0); R(x,rx,ry,rl,1,PAL.sand2); R(x,rx+1,ry-1,Math.max(1,rl-2),1,PAL.sandL); }
+  if (r()<.3){ var px=1+(r()*13|0), py=1+(r()*13|0); P(x,px,py,PAL.sandD); P(x,px+1,py,PAL.sand2); P(x,px,py-1,PAL.sandL); } }
+// A boulder lit from the upper left: dark underside, lit crown, a cast shadow on the sand.
+function boulder(x,cx,cy,rx,ry,r){
+  oval(x,cx+2,cy+ry-1,rx,2,'rgba(150,100,50,.45)');
+  oval(x,cx,cy,rx,ry,PAL.rockD); oval(x,cx-1,cy-1,rx-1,ry-1,PAL.rock); oval(x,cx-2,cy-2,Math.max(1,rx-3),Math.max(1,ry-3),PAL.rockL);
+  for (var i=0;i<4;i++) P(x,cx-rx+2+(r()*(rx*2-4)|0),cy-ry+2+(r()*(ry*2-3)|0),r()<.5?PAL.rockD:PAL.rockL);
+  var kx=cx+(r()*3|0)-1; for (i=0;i<ry-1;i++) P(x,kx+(i>>1),cy-1+i,PAL.rockD);
+  P(x,cx-rx+2,cy-ry+2,'#e3cdb0'); P(x,cx-rx+3,cy-ry+1,'#e3cdb0');
+}
+
+// Rock wall: wide vertical flutes, each lit on its left edge and dark on its right, a few ledges
+// and one crack. Flutes always start and end on the tile edge, so neighbours line up.
+// mode 0 = middle of the wall, 1 = top lip with a shadow under it, 2 = foot with fallen stones.
+function cliffFace(x,r,v,mode){
+  var i, j, plans=[[8,8],[5,6,5],[6,4,6],[4,8,4]], plan=plans[v%4], a=0;
+  var tone=['#d9672f','#c4572c','#b84f27'];
+  R(x,0,0,16,16,PAL.cliff);
+  plan.forEach(function(w,n){ var base=tone[(n+v)%3];
+    R(x,a,0,w,16,base); R(x,a,0,1,16,'#ec9158'); R(x,a+1,0,1,16,'#dc7a43'); R(x,a+w-2,0,1,16,'#a8421f'); R(x,a+w-1,0,1,16,PAL.cliffD); a+=w; });
+  var ly=3+((v*5)%9); R(x,0,ly,16,1,'#a8421f'); R(x,0,ly+1,16,1,'#e8955c'); P(x,(v*4+3)%16,ly+1,PAL.cliffD);
+  var ky=2+(r()*5|0), kx=2+(r()*11|0); for (j=0;j<5;j++) P(x,kx+(j>>1),ky+j+(ly>ky?0:2),'#6e2a12');
+  if (mode===1){ R(x,0,0,16,2,'#f6bb84'); R(x,0,2,16,1,'#e8955c'); R(x,0,3,16,2,PAL.cliffD); R(x,0,5,16,1,'#a8421f'); for (i=0;i<4;i++) P(x,(r()*16)|0,(r()*2)|0,'#86a04c'); }
+  if (mode===2){ R(x,0,11,16,5,PAL.cliffD); for (i=0;i<16;i++) P(x,i,11+((i*7+v)%3),PAL.cliff); R(x,0,15,16,1,'#5e230f');
+    boulder(x,4+(v%2)*6,14,3,2,r); P(x,13-(v%3)*3,13,PAL.rock); P(x,14-(v%3)*3,13,PAL.rockD); P(x,10,15,PAL.rockD); }
+}
 function drawTile(x,t,v){
   var r=rng(t*977+v*131+7);
   switch(t){
@@ -45,9 +71,18 @@ function drawTile(x,t,v){
   case T.CHOLLA: groundSand(x,r); R(x,7,5,2,10,'#7f9a4a'); R(x,3,7,4,2,'#7f9a4a'); R(x,3,4,2,4,'#7f9a4a'); R(x,9,8,4,2,'#7f9a4a'); R(x,11,5,2,4,'#7f9a4a'); for(i=0;i<12;i++) P(x,3+(r()*10)|0,4+(r()*10)|0,'#f1ebc4'); P(x,4,3,'#e6c84a'); break;
   case T.OCO: groundSand(x,r); [[8,1],[5,3],[11,3],[3,5],[13,6]].forEach(function(q){ for(var k=q[1];k<15;k++){ P(x,Math.round(q[0]+(8-q[0])*(k-q[1])/(15-q[1])),k,'#5f5a36'); if(k%3==0) P(x,Math.round(q[0]+(8-q[0])*(k-q[1])/(15-q[1]))+1,k,'#86a04c'); } P(x,q[0],q[1]-1,'#e2553a'); }); break;
   case T.YUCCA: groundSand(x,r); R(x,7,9,2,6,'#7a6a4a'); for(i=0;i<9;i++){ var an=i/9*Math.PI*2; for(var k=1;k<6;k++) P(x,8+Math.round(Math.cos(an)*k),7+Math.round(Math.sin(an)*k*.7),k>3?'#8fae5c':'#5f7f3a'); } P(x,8,1,'#f6f0d0'); P(x,8,2,'#f6f0d0'); break;
-  case T.ROCK: groundSand(x,r); oval(x,8,10,7,5,PAL.rockD); oval(x,7,8,6,5,PAL.rock); P(x,5,6,PAL.rockL); P(x,6,5,PAL.rockL); R(x,4,7,3,1,PAL.rockL); break;
-  case T.CLIFF: R(x,0,0,16,16,PAL.cliff); for(i=0;i<4;i++){ R(x,0,i*4+3,16,1,PAL.cliffD); } for(i=0;i<10;i++) P(x,(r()*16)|0,(r()*16)|0,r()<.5?PAL.cliffL:PAL.cliffD); R(x,(r()*12)|0,0,1,16,PAL.cliffD); break;
-  case T.CLIFFTOP: R(x,0,0,16,16,PAL.cliffL); R(x,0,10,16,6,PAL.cliff); R(x,0,10,16,1,'#f0a06a'); for(i=0;i<8;i++) P(x,(r()*16)|0,(r()*9)|0,'#c9a46a'); P(x,3,4,'#86a04c'); P(x,11,6,'#86a04c'); break;
+  case T.ROCK: groundSand(x,r);
+    if (v===0){ boulder(x,8,9,7,5,r); }
+    else if (v===1){ boulder(x,5,10,4,3,r); boulder(x,11,7,4,4,r); }
+    else if (v===2){ oval(x,9,13,7,2,'rgba(150,100,50,.45)'); R(x,2,10,12,3,PAL.rockD); R(x,2,8,12,3,PAL.rock); R(x,3,7,10,1,PAL.rockL); R(x,2,10,12,1,PAL.rockD); R(x,4,6,6,2,PAL.rock); R(x,4,6,6,1,PAL.rockL); P(x,7,9,PAL.rockD); P(x,8,10,PAL.rockD); }
+    else { boulder(x,8,8,5,6,r); boulder(x,12,13,3,2,r); } break;
+  case T.CLIFF: cliffFace(x,r,v,0); break;
+  case T.CLIFF_RIM: cliffFace(x,r,v,1); break;
+  case T.CLIFF_BASE: cliffFace(x,r,v,2); break;
+  case T.CLIFFTOP: R(x,0,0,16,16,PAL.cliffL); for(i=0;i<22;i++) P(x,(r()*16)|0,(r()*12)|0,r()<.5?'#efa569':'#c9885a'); for(i=0;i<3;i++) R(x,(r()*10)|0,1+(r()*9|0),3+(r()*3|0),1,'#d2814e');
+    R(x,0,12,16,1,'#b4622f'); R(x,0,13,16,2,PAL.cliff); R(x,0,15,16,1,PAL.cliffD); P(x,3,5,'#86a04c'); P(x,4,5,'#6c8a3f'); P(x,11,7,'#86a04c'); P(x,12,7,'#6c8a3f'); break;
+  case T.MTN: R(x,0,0,16,16,'#7d3b2f'); for(i=0;i<9;i++){ var mx=(r()*16)|0, my=(r()*14)|0; R(x,mx,my,1,3,'#a1523a'); R(x,mx+1,my+1,1,3,'#4d2527'); } for(i=0;i<8;i++) P(x,(r()*16)|0,(r()*16)|0,'#c4723f'); break;
+
   case T.WATER: R(x,0,0,16,16,PAL.water); for(i=0;i<5;i++){ var y=(r()*14)|0+1; R(x,(r()*10)|0,y,4+(r()*4)|0,1,v%2?PAL.waterL:PAL.waterD);} break;
   case T.GRAVEL: R(x,0,0,16,16,PAL.gravel); for(i=0;i<16;i++) P(x,(r()*16)|0,(r()*16)|0, r()<.5?'#b29c80':'#e4d3bb'); if(r()<.5) oval(x,(r()*10|0)+3,(r()*10|0)+3,1,1,'#a08a70'); break;
   case T.PATH: R(x,0,0,16,16,PAL.path); for(i=0;i<10;i++) P(x,(r()*16)|0,(r()*16)|0,r()<.6?PAL.pathD:'#e6b986'); break;
