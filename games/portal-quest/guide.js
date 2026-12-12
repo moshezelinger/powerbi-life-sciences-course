@@ -5,12 +5,12 @@ var SPA = null;
 function spStop(){ if (SPA){ cancelAnimationFrame(SPA.raf); SPA=null; } }
 
 var SP_BEH = {
-  kr: 'מתקדמת בקפיצות על הרגליים האחוריות, והזנב הארוך שומר על שיווי המשקל. לחצי עליה.',
-  pm: 'מתרוצץ קרוב לקרקע ועוצר לרחרח זרעים. לחצי עליו.',
-  gm: 'טורף קטן. עכברי חגבים מייללים בלילה, ממש כמו זאבים קטנים. לחצי עליו.',
-  cm: 'רץ בין השיחים ועוצר להקשיב. לחצי עליו.',
-  hm: 'קטן וקל, זז בריצות קצרות. לחצי עליו.',
-  wr: 'גדולה ואיטית יותר, ובודקת כל דבר בדרך. לחצי עליה.'
+  kr: 'הופ! משפחה שלי. קופצים על הרגליים האחוריות, והזנב שומר על שיווי משקל. לחצי עליה!',
+  pm: 'הוא מתרוצץ ועוצר לרחרח זרעים. לחצי עליו!',
+  gm: 'טורף קטן, ובלילה הוא מיילל כמו זאב. לחצי עליו!',
+  cm: 'רץ בין השיחים ועוצר להקשיב. לחצי עליו!',
+  hm: 'קטן וקל, בריצות קצרות. לחצי עליו!',
+  wr: 'גדולה, איטית, ובודקת כל דבר. לחצי עליה!'
 };
 
 /* ---------- the stage ---------- */
@@ -77,13 +77,13 @@ function spStageBg(W,H,GY){
 /* ---------- the card ---------- */
 var SPQ = [
   { id:'year',  he:'באילו שנים?', st:{v:'rate', x:'year', vis:'col'},
-    note:'שיעור ולא ספירה: כך שנה עם פחות לילות לכידה לא נראית חלשה סתם. ומה קרה בשנה הגבוהה? הגרף לא יודע. בשביל זה צריך עוד נתון, כמו גשם.' },
+    note:'מה קרה בשנה הגבוהה? הגרף לא יודע. בשביל זה צריך עוד נתון, כמו גשם.' },
   { id:'month', he:'באיזו עונה?', st:{v:'rate', x:'month', vis:'col'},
-    note:'כל השנים יחד. האם זה אותו דפוס בכל שנה? כדי לבדוק, גררי שנה למקרא בשאלה משלך.' },
+    note:'כאן כל השנים יחד. האם זה אותו דפוס בכל שנה?' },
   { id:'tr',    he:'באיזו חלקה?', st:{v:'rate', x:'treatment', vis:'bar'},
-    note:'סוג החלקה נקבע בניסוי. לכן הבדל גדול בין סוגי החלקות רומז על סיבה, ולא רק על קשר.' },
+    note:'סוג החלקה נקבע בניסוי, ולכן הבדל כאן רומז על סיבה.' },
   { id:'long',  he:'מאז 1977',    st:{ds:'long', v:'rate', x:'year', vis:'line'},
-    note:'49 שנים. מה שנראה כמו מגמה בעשור אחד יכול להיות גל אחד מתוך כמה.' }
+    note:'מגמה של עשור יכולה להיות גל אחד מתוך כמה.' }
 ];
 function spHighlight(st, res){
   var v=res.series[0].vals, cats=res.cats, hi=-1, lo=-1, zeros=0, n=0;
@@ -101,15 +101,15 @@ function speciesCard(code){
   body.innerHTML =
     '<div class="spcard"><button class="back" id="spBack">→ חזרה למגדיר</button>'+
     '<canvas class="stage" id="spStage" width="200" height="64" aria-label="'+name+' בתנועה. לחיצה מפעילה אותו"></canvas>'+
-    '<p class="small beh">'+esc(SP_BEH[grp])+'</p>'+
-    '<h3>'+name+' <i>'+s.c+'</i></h3><p class="sci">'+esc(s.sci)+'</p>'+
+    '<div id="spBeh"></div>'+
+    '<h3>'+name+' <i>'+s.c+'</i></h3><p class="en">'+esc(s.en)+'</p>'+
     '<div class="stats"><div><b>'+s.w+'</b><span>גרם בממוצע</span><small dir="ltr">± '+s.ws+'</small></div><div><b>'+s.h+'</b><span>מ"מ כף רגל</span><small dir="ltr">± '+s.hs+'</small></div>'+
     '<div><b>'+s.n.toLocaleString('en-US')+'</b><span>לכידות</span><small>2016 עד 2026</small></div><div><b>'+g.ok+'/'+g.seen+'</b><span>זיהית נכון</span><small>במלכודות</small></div></div>'+
-    '<p>'+esc(s.fact)+'</p>'+
+    more('עוד על '+s.he, esc(s.fact))+
     '<h4>ארבע שאלות על '+name+'</h4><div class="seg" id="spQ"></div>'+
-    '<p class="bsent" id="spSent"></p><div class="cbox" id="spChart"></div><p class="sphi" id="spHi"></p><p class="small" id="spNote"></p>'+
-    '<div class="spown"><b>ומה את רוצה לדעת?</b><p>נסחי שאלה עם מדד ושדה: "כמה ... בכל ...?". למשל, האם המשקל של '+name+' משתנה בין העונות?</p>'+
-    (G.f.ch4done? '<button class="go" id="spOwn">לבנות שאלה משלך על '+name+'</button>' : '<p class="small">אחרי פרק 4 אפשר לבנות כאן גרף משלך, עם כל השדות.</p>')+'</div></div>';
+    '<p class="bsent" id="spSent"></p><div class="cbox" id="spChart"></div><p class="sphi" id="spHi"></p><div id="spNote"></div>'+
+    '<div class="spown"><b>ומה את רוצה לדעת?</b>'+more('איך מנסחים?','"כמה ... בכל ...?". למשל: האם המשקל משתנה בין העונות?')+
+    (G.f.ch4done? '<button class="go" id="spOwn">לבנות שאלה משלך</button>' : '<p class="small">נפתח אחרי פרק 4.</p>')+'</div></div>';
   $('spBack').onclick=function(){ sfx('page'); menuTab('guide'); };
   if ($('spOwn')) $('spOwn').onclick=function(){ closeMenu(); runFree({f:{species:[code]}}); };
   var seg=$('spQ');
@@ -121,8 +121,9 @@ function speciesCard(code){
     $('spSent').innerHTML='<span>השאלה שהגרף עונה עליה</span>'+esc(questionFor(st));
     drawChart(box, st, res);
     $('spHi').innerHTML = res.err? '' : spHighlight(st, res);
-    $('spNote').textContent=o.note;
+    var nb=$('spNote'); nb.innerHTML=''; nb.appendChild(talk('tamar', o.note));
   }
+  $('spBeh').appendChild(talk('kaf', SP_BEH[grp]));
   show();
   spStage($('spStage'), s);
   body.scrollTop=0;

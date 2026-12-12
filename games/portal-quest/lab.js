@@ -90,7 +90,7 @@ function labOpen(r){ return !!G.f[r.need]; }
 function runLab(id){
   var r=LAB.filter(function(q){ return q.id===id; })[0], L=labState(), first=!L.solved[id];
   var steps=[];
-  steps.push({ hints:[], render:function(api){ html(api,'<p class="bq big"><span>שאלת החקר · '+LVL[r.lvl]+'</span>'+esc(r.q)+'</p><p class="small">כמו בתכנון במחברת: מה מודדים, לפי מה מחלקים, ועל מי מסתכלים. ואחרי הגרף: מה הוא מראה, ומה לא.</p>'); api.ok(null,null,'מתחילים'); } });
+  steps.push({ hints:[], render:function(api){ html(api,'<p class="bq big"><span>שאלת החקר · '+LVL[r.lvl]+'</span>'+esc(r.q)+'</p>'+more('איך ניגשים?','מה מודדים, לפי מה מחלקים, ועל מי מסתכלים. ואחרי הגרף: מה הוא מראה, ומה לא.')); api.ok(null,null,'מתחילים'); } });
   if (r.predict) steps.push(stepPredict({ q:r.q, opts:r.predict }));
   steps.push(stepBuild({ who:r.who, q:r.q, fields:r.b.fields, wells:r.b.wells, vis:r.b.vis, ds:r.b.ds, st:r.b.st, need:r.b.need, msgs:r.b.msgs, hints:r.b.hints, okMsg:'זה הגרף. עכשיו לקרוא אותו.' }));
   steps.push(stepConclude({ predict:r.predict, ask:r.c.ask, opts:r.c.opts, ok:r.c.ok, fb:r.c.fb, okWho:r.who }));
@@ -120,9 +120,9 @@ function runReverse(){
     render:function(api){
       var st=newState(t), q=questionFor(st), wrong=[], guard=0;
       while (wrong.length<2 && guard++<40){ var m=newState(mutate(t)); if (query(m).err) continue; var mq=questionFor(m); if (mq!==q && wrong.indexOf(mq)<0) wrong.push(mq); }
-      html(api,'<p class="small">גרף '+(n+1)+' מתוך 3. גדעון מצא אותו בלי כותרת.</p>');
+      if (n===0) api.lead('gid','מצאתי גרפים בלי כותרת. על מה הם עונים?');
       var d=document.createElement('div'); d.className='cbox mini'; api.body.appendChild(d); drawChart(d, st, query(st));
-      html(api,'<p><b>על איזו שאלה הגרף עונה?</b></p>');
+      html(api,'<p class="ask">על איזו שאלה הגרף עונה?</p>');
       var all=[q].concat(wrong).sort(function(){ return Math.random()-.5; });
       opts(api, all, all.indexOf(q), function(){ api.fail('הגרף לא מראה את זה. מה המדד, מה בציר, ומי בתמונה?'); }, function(){ api.ok('נכון. ככה קוראים גרף: מדד, ציר, מקרא ומסנן.'); });
     }}; });
@@ -136,7 +136,7 @@ function runFree(st0){
   var L=labState(), first=!L.mine.length;
   return puzzle({ title:'שאלה משלך', sub:'כל השדות פתוחים. בני גרף, והמחברת תנסח את השאלה שהוא עונה עליה.', helper:'tamar', wide:1, coins: first? 3 : 0,
     steps:[{ hints:[], render:function(api){
-      html(api, st0? '<p>המסנן כבר מכוון למין שבחרת במגדיר. עכשיו גררי מדד לערכים ושדה לציר, ונסי לענות על מה שרצית לדעת.</p>' : '<p>בחרי משהו שמסקרן אותך: מין, עונה, סוג חלקה, שנה. נסי, החליפי ותראי מה משתנה.</p>');
+      api.lead('tamar', st0? 'המסנן כבר מכוון למין. גררי מדד ושדה, ותראי מה יוצא.' : 'בחרי מה שמסקרן אותך. נסי, החליפי ותראי מה משתנה.');
       var b=builder(api.body, {fields:ALL_FIELDS, wells:['v','x','lg','f'], vis:['col','bar','line','card','table'], ds:'both', st:st0});
       var go=document.createElement('button'); go.className='go chk'; go.textContent='זו השאלה שלי'; api.body.appendChild(go);
       go.onclick=function(){ var r=query(b.st); if (r.err){ api.fail(QERR[r.err]||'עוד אין גרף.'); return; }
@@ -149,7 +149,7 @@ function runFree(st0){
 function labHTML(){
   var L=labState(), done=LAB.filter(function(r){ return L.solved[r.id]; }).length;
   if (!G.f.ch2done) return '<h3>מחברת החקר</h3><p>המחברת נפתחת אחרי שהמים בוואדי יורדים, בפרק 2. שם בונים את הגרף הראשון.</p>';
-  var h='<h3>מחברת החקר: '+done+' מתוך '+LAB.length+' שאלות</h3><p class="small">אנשים בעמק שואלים שאלות. כל שאלה: ניחוש, גרף שבונים מהשדות, ומסקנה. השאלות נפתחות לאורך הסיפור ומתקשות בהדרגה.</p><div class="lab">';
+  var h='<h3>מחברת החקר: '+done+' מתוך '+LAB.length+' שאלות</h3><p class="small">ניחוש, גרף, מסקנה. שאלות חדשות נפתחות לאורך הסיפור.</p><div class="lab">';
   LAB.forEach(function(r){ var open=labOpen(r), s=L.solved[r.id];
     h+='<button data-lab="'+r.id+'" class="'+(s?'own':'')+'" '+(open?'':'disabled')+'><span class="kind">'+'★'.repeat(r.lvl)+'<i>'+'★'.repeat(4-r.lvl)+'</i> '+LVL[r.lvl]+'</span><b>'+esc(open? r.q : 'שאלה נעולה')+'</b><span>'+(open? esc(NAMES[r.who])+(s? ' · נפתרה'+(s>1?' לבד':'') : '') : 'נפתחת '+NEED_HE[r.need])+'</span></button>'; });
   h+='</div><h3>אימון</h3><div class="lab">'+

@@ -334,8 +334,7 @@ function menuTab(t){
     var seen=Object.keys(G.guide).length;
     h = '<h3>המגדיר: '+seen+' מתוך '+SPECIES.length+' מינים</h3><div class="guide">'+SPECIES.map(function(s){ var g=G.guide[s.c];
       if (!g) return '<div class="sp unk"><b>??</b><span>עוד לא נצפה</span></div>';
-      var max=Math.log(6239), wd=Math.max(4, Math.log(s.n+1)/max*100);
-      return '<div class="sp open" role="button" tabindex="0" data-spc="'+s.c+'" aria-label="כרטיס '+esc(s.he)+'"><canvas data-sp="'+s.c+'" width="48" height="40"></canvas><div><b>'+esc(s.he)+' <i>'+s.c+'</i></b><span>'+esc(s.sci)+'</span><span>ממוצע '+s.w+' גרם · כף רגל '+s.h+' מ"מ · זוהה נכון '+g.ok+' מתוך '+g.seen+'</span><span class="bar"><i style="width:'+wd.toFixed(0)+'%"></i></span><span>'+s.n.toLocaleString('en-US')+' לכידות 2016 עד 2026</span><span>'+esc(s.fact)+'</span><span class="more">לכרטיס המין ולגרפים ›</span></div></div>'; }).join('')+'</div>';
+      return '<div class="sp open" role="button" tabindex="0" data-spc="'+s.c+'" aria-label="כרטיס '+esc(s.he)+'"><canvas data-sp="'+s.c+'" width="48" height="40"></canvas><div><b>'+esc(s.he)+' <i>'+s.c+'</i></b><span class="en" dir="ltr">'+esc(s.en)+'</span><span>'+s.w+' גרם · כף רגל '+s.h+' מ"מ</span></div><span class="chev" aria-hidden="true">←</span></div>'; }).join('')+'</div>';
   } else if (t==='arch'){
     var own = ARCHIVE.filter(function(a){ return G.unlocked[a.id]; });
     h = '<h3>הארכיון שלך: '+own.length+' מתוך '+ARCHIVE.length+'</h3><p>פותחים פריטים חדשים בלוח הסוגיות שבמחנה, ליד בניין התחנה.</p>'+

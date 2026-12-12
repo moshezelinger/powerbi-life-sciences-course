@@ -288,7 +288,7 @@ function builder(parent, cfg){
       [['class','קובץ הכיתה · 2016 עד 2026'],['long','הכרטיסים של תמר · 1977 עד 2025']].forEach(function(o){ var b=document.createElement('button'); b.textContent=o[1]; b.setAttribute('aria-pressed', st.ds===o[0]);
         b.onclick=function(){ if (st.ds===o[0]) return; st.ds=o[0]; if (st.f.year) st.f.year=dimVals('year',st.ds).slice(); tone(600,'triangle',.05,.04); changed(); }; dsw.appendChild(b); });
       root.appendChild(dsw); }
-    var fl=document.createElement('div'); fl.className='fields'; fl.setAttribute('data-drop','fields'); fl.innerHTML='<span class="wl"><b>שדות</b> · גררי לתיבה, או לחצי על שדה ואז על תיבה</span>';
+    var fl=document.createElement('div'); fl.className='fields'; fl.setAttribute('data-drop','fields'); fl.innerHTML='<span class="wl"><b>שדות</b> · גררי לתיבה</span>';
     var row=document.createElement('div'); row.className='chips';
     // like the Fields pane: every field stays here, and a used one is marked. A field can sit in the legend and the filter together.
     cfg.fields.forEach(function(fid){ var c=chip(fid); if (st.v===fid||st.x===fid||st.lg===fid||(st.fw||[]).indexOf(fid)>=0) c.classList.add('used'); row.appendChild(c); });
@@ -325,7 +325,7 @@ function checkNeed(st, need, msgs){
 // A build step: the builder, a check button, and the companion's hint ladder.
 function stepBuild(o){
   return { hints:o.hints, render:function(api){
-    if (o.intro) html(api, o.intro);
+    if (o.say) api.lead(o.who, o.say); if (o.intro) html(api, o.intro); if (o.more) html(api, more(o.moreT||'איך?', o.more));
     var ctx=api.ctx||{}, b=builder(api.body, {fields:o.fields, wells:o.wells, vis:o.vis, ds:o.ds, st:o.st, q:o.q, mark:o.mark});
     var go=document.createElement('button'); go.className='go chk'; go.textContent=o.btn||'בדיקה: הגרף עונה על השאלה?'; api.body.appendChild(go);
     go.onclick=function(){ var m=checkNeed(b.st, o.need, o.msgs); if (m){ api.fail(m, o.who); return; }
@@ -336,7 +336,9 @@ function stepBuild(o){
 // A prediction: no wrong answer. It is saved and returned to after the chart.
 function stepPredict(o){
   return { hints:[], render:function(api){
-    html(api, (o.q? '<p class="bq"><span>שאלת החקר</span>'+esc(o.q)+'</p>' : '')+'<p><b>'+esc(o.ask||'לפני שבונים: מה את מצפה לראות?')+'</b></p><p class="small">אין כאן תשובה נכונה. ניחוש לפני הגרף עוזר לשים לב להפתעות.</p>');
+    if (o.q) html(api, '<p class="bq"><span>שאלת החקר</span>'+esc(o.q)+'</p>');
+    api.lead(api.helper, 'אין כאן תשובה נכונה. ניחוש עוזר לשים לב להפתעות.');
+    html(api, '<p class="ask">'+esc(o.ask||'לפני שבונים: מה את מצפה לראות?')+'</p>');
     var w=document.createElement('div'); w.className='opts';
     o.opts.forEach(function(t,i){ var b=document.createElement('button'); b.textContent=t; b.onclick=function(){ (api.ctx||{}).guess=i; w.querySelectorAll('button').forEach(function(x){ x.disabled=true; }); b.classList.add('pick'); tone(620,'triangle',.08,.05); api.ok(o.after||'רשמתי. עכשיו בונים ובודקים.'); }; w.appendChild(b); });
     api.body.appendChild(w);
@@ -348,7 +350,7 @@ function stepConclude(o){
     var ctx=api.ctx||{};
     if (ctx.built){ var d=document.createElement('div'); d.className='cbox mini'; api.body.appendChild(d); drawChart(d, ctx.built, query(ctx.built), {mark:o.mark}); }
     if (o.predict && ctx.guess!=null) html(api,'<p class="small">הניחוש שלך: "'+esc(o.predict[ctx.guess])+'"</p>');
-    html(api,'<p><b>'+esc(o.ask)+'</b></p>');
+    html(api,'<p class="ask">'+esc(o.ask)+'</p>');
     opts(api, o.opts, o.ok, function(k){ api.fail(o.fb[k]); }, function(){ api.ok(o.fb[o.ok], o.okWho); });
   }};
 }
