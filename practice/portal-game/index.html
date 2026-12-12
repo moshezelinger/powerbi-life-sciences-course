@@ -208,6 +208,8 @@ body.fs .bezel{flex:1;display:flex;align-items:center;justify-content:center;min
 body.fs .scr{width:min(100%,calc((100dvh - 120px) * 1.5));max-height:100%}
 @media (hover:none),(pointer:coarse){body.fs .scr{width:min(100%,calc((100dvh - 300px) * 1.5))}}
 body.fs .keys-hint{display:none}
+
+.word-editor{direction:rtl;margin:14px 0}.word-bank,.word-line{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:60px;padding:12px;border:2px dashed #9c8668;margin:8px 0;direction:rtl}.word-line:empty:before{content:'גררי לכאן או לחצי על אריח במאגר';color:#6d5c48}.word-editor button.word-tile{touch-action:none;user-select:none;min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere;padding:8px 12px;background:#fff4dc;color:#30261d;border:2px solid #867052;border-radius:8px}.word-tile:focus-visible{outline:3px solid #257de0;outline-offset:2px}.word-editor .word-feedback{min-height:24px}.word-ghost{position:fixed;z-index:10000;pointer-events:none;opacity:.8;max-width:240px;padding:10px;background:#fff4dc;border:2px solid #257de0;direction:rtl}.word-line.drop-over,.word-bank.drop-over{border-color:#257de0;background:#e4efff}.word-example{padding:12px;background:#e5efdf;line-height:1.7}
 </style>
 </head>
 <body>
@@ -266,6 +268,7 @@ body.fs .keys-hint{display:none}
 <script src="world.js"></script>
 <script src="game.js"></script>
 <script src="puzzles.js"></script>
+<script src="sentences.js"></script>
 <script src="lab.js"></script>
 <script src="story.js"></script>
 <script>
