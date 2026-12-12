@@ -1,0 +1,614 @@
+// Field puzzles: "what goes with what". Sahar's notebook of eight riddles.
+// Every chart here is computed live: riddles 1-6 from the 15,120 rows of the class file (field.js),
+// riddles 7-8 from the station's rain table and the storm table (RAIN_YEARS, STORMS in data.js).
+// The player picks a chart, what goes into it, filters and cleaning; a companion judges
+// whether the chart answers the question, and then asks what the chart shows.
+
+/* ---------- rows ---------- */
+var FR = null, SRC = null, LABP = null;
+function fieldRows(){
+  if (SRC) return SRC;
+  if (FR) return FR;
+  var n=FIELD.n, w=FIELD.w.split(','), h=FIELD.h.split(','), id=FIELD.id.split(','), rows=new Array(n);
+  for (var i=0;i<n;i++){
+    var p=parseInt(FIELD.p[i],36);
+    rows[i]={ y:2016+parseInt(FIELD.y[i],36), m:parseInt(FIELD.m[i],36), p:p, t:DATA.plots[p-1], s:FIELD.codes[FIELD.s.charCodeAt(i)-48],
+      neg:FIELD.neg[i]==='1', w:w[i]===''?null:+w[i], h:h[i]===''?null:+h[i], id:id[i]===''?null:id[i] };
+  }
+  return FR=rows;
+}
+var PT_HE = {control:'ביקורת', exclosure:'בלי חולדות קנגורו', removal:'בלי מכרסמים'};
+var MONTHS_HE = ['ינו','פבר','מרץ','אפר','מאי','יוני','יולי','אוג','ספט','אוק','נוב','דצמ'];
+var YEARS = [2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026];
+var MAIN_SP = ['PP','DM','PB','OT','DO','PE','RM','NA','PF','OL','DS'];
+var SP_COL = {PP:'#c4572c', DM:'#3e6fa8', PB:'#1f7f78', OT:'#d4a017', DO:'#7b4fa0', PE:'#5c8a3a', RM:'#d17fa6', NA:'#2a1d14', PF:'#6fa3d6', OL:'#9a5b2e', DS:'#e8467c'};
+var PT_COL = {control:'#3e6fa8', exclosure:'#c4572c', removal:'#7b6249'};
+var CYCLE = ['#c4572c','#3e6fa8','#1f7f78','#c9a23a','#7b4fa0','#5c8a3a','#d17fa6','#2a1d14','#6fa3d6','#9a5b2e','#e07c46'];
+var OTHER_COL = '#bdb09a';
+function spEn(c){ return c ? (FIELD.names[c]||c) : ''; }
+function spLabel(c){ return c ? spEn(c)+' ('+c+')' : 'בלי מין'; }
+
+var DIMS = {
+  capture:{he:'לכידה אחת'},
+  species:{he:'מין', key:function(r){ return r.s; }, label:spLabel},
+  plot:{he:'חלקה', key:function(r){ return r.p; }, label:function(k){ return 'חלקה '+k; }, sort:'key'},
+  ptype:{he:'סוג חלקה', key:function(r){ return r.t; }, label:function(k){ return PT_HE[k]; }, sort:['control','exclosure','removal']},
+  year:{he:'שנה', key:function(r){ return r.y; }, label:String, sort:'key'},
+  month:{he:'חודש', key:function(r){ return r.m; }, label:function(k){ return MONTHS_HE[k-1]; }, sort:'key'},
+  storm:{he:'סופה', key:function(r){ return r.k; }, label:function(k){ return stormLabel(k); }, sort:'key'},
+  phase:{he:'לפני או אחרי', key:function(r){ return r.ph; }, label:function(k){ return k==='b'? 'הסבב שלפני הסופה' : 'הסבב שאחרי הסופה'; }, sort:['b','a']}
+};
+function stormLabel(k){ var d=STORMS[k][0].split('.'); return MONTHS_HE[+d[1]-1]+' '+d[2]; }
+// Columns of the rain and storm tables: averaged per group (one row per group, so the value itself), caps summed.
+var COLM = { rain:{f:'rain'}, prev:{f:'prev'}, ps:{f:'ps'}, caps:{f:'c', sum:1}, mm:{f:'mm'} };
+var MEAS = { count:'מספר לכידות', perPlot:'לכידות לחלקה', perSurvey:'לכידות לסבב', distinct:'מספר חיות שונות (לפי תג)', wgt:'משקל', hfl:'כף רגל אחורית',
+  rain:'גשם באותה שנה (מ"מ)', prev:'גשם בשנה הקודמת (מ"מ)', ps:'לכידות לסבב', caps:'לכידות בסבב', mm:'גשם ביום הסופה (מ"מ)' };
+function measHe(k, g){
+  if (k.indexOf('cnt:')===0) return 'לכידות של '+spEn(k.slice(4));
+  if (k==='wgt') return g==='capture'? 'משקל (גרם)' : 'משקל ממוצע (גרם)';
+  if (k==='hfl') return g==='capture'? 'כף רגל אחורית (מ"מ)' : 'כף רגל ממוצעת (מ"מ)';
+  return MEAS[k];
+}
+// [key, label, remove(row, cfg)]
+var CLEAN = [
+  ['neg','להוציא לכידות מחוץ לסבב הרשמי (מספר סבב שלילי)', function(r){ return r.neg; }],
+  ['empty','להוציא שורות בלי מין (חלקה ריקה או שלא נבדקה)', function(r){ return !r.s; }],
+  ['na','להוציא שורות שכתוב בהן NA', function(r){ return r.s==='NA'; }],
+  ['nowgt','להוציא שורות בלי משקל', function(r){ return r.w==null; }]
+];
+// Distinct surveys (positive periods) per year in the class file. A survey can run across two months,
+// so the monthly counts in FIELD.surv add up to more than this.
+var YEAR_SURV = {2016:12,2017:13,2018:12,2019:12,2020:2,2021:5,2022:13,2023:11,2024:11,2025:11,2026:5};
+
+/* ---------- computing ---------- */
+function setOf(a){ var s={}; a.forEach(function(v){ s[v]=1; }); return s; }
+function applyRows(cfg){
+  var R=fieldRows(), out=[], f=cfg.f, cl=((LABP&&LABP.clean)||CLEAN).filter(function(c){ return cfg.clean[c[0]]; });
+  var fs=f.sp.length?setOf(f.sp):null, ft=f.pt.length?setOf(f.pt):null, fy=f.yr.length?setOf(f.yr):null;
+  for (var i=0;i<R.length;i++){ var r=R[i], drop=false;
+    for (var j=0;j<cl.length && !drop;j++) drop=cl[j][2](r, cfg);
+    if (drop) continue;
+    if (fs && !fs[r.s]) continue; if (ft && !ft[r.t]) continue; if (fy && !fy[r.y]) continue;
+    out.push(i); }
+  return out;
+}
+function surveysFor(dim, key, cfg){
+  var ys=cfg.f.yr.length? cfg.f.yr : YEARS, s=0;
+  ys.forEach(function(y){
+    if (dim==='year'){ if (y===key) s+=YEAR_SURV[y]; }
+    else if (dim==='month') s+=FIELD.surv[y-2016][key-1];
+    else s+=YEAR_SURV[y]; });
+  return s;
+}
+function plotsFor(dim, key, cfg){
+  if (dim==='plot') return 1;
+  var ts = dim==='ptype'? [key] : (cfg.f.pt.length? cfg.f.pt : ['control','exclosure','removal']);
+  return DATA.plots.filter(function(t){ return ts.indexOf(t)>=0; }).length;
+}
+function measure(k, list, dim, key, cfg){
+  var R=fieldRows(), i, c=0;
+  if (k==='count') return list.length;
+  if (COLM[k]){ var m=COLM[k], t=0; for (i=0;i<list.length;i++){ var v=R[list[i]][m.f]; if (v!=null){ t+=v; c++; } } return c? (m.sum? t : t/c) : null; }
+  if (k.indexOf('cnt:')===0){ var code=k.slice(4); for (i=0;i<list.length;i++) if (R[list[i]].s===code) c++; return c; }
+  if (k==='distinct'){ var s={}; for (i=0;i<list.length;i++){ var id=R[list[i]].id; if (id && !s[id]){ s[id]=1; c++; } } return c; }
+  if (k==='wgt'||k==='hfl'){ var f=k==='wgt'?'w':'h', sum=0; for (i=0;i<list.length;i++){ var v=R[list[i]][f]; if (v!=null){ sum+=v; c++; } } return c? sum/c : null; }
+  if (k==='perSurvey'){ var sv=surveysFor(dim,key,cfg); return sv? list.length/sv : null; }
+  if (k==='perPlot'){ var pl=plotsFor(dim,key,cfg); return pl? list.length/pl : null; }
+  return null;
+}
+function rowValue(k, r){
+  if (k==='wgt') return r.w; if (k==='hfl') return r.h;
+  if (k==='count'||k==='distinct') return 1;
+  if (k.indexOf('cnt:')===0) return r.s===k.slice(4)?1:0;
+  return null;
+}
+function groupKeys(map, dim){
+  var ks=Object.keys(map), d=DIMS[dim];
+  if (Array.isArray(d.sort)) return d.sort.filter(function(k){ return map[k]; });
+  if (d.sort==='key') return ks.map(Number).sort(function(a,b){ return a-b; });
+  return ks.sort(function(a,b){ return map[b].length-map[a].length; });
+}
+function groupBy(idx, dim){
+  var R=fieldRows(), map={}, key=DIMS[dim].key;
+  idx.forEach(function(i){ var k=key(R[i]); (map[k]||(map[k]=[])).push(i); });
+  return map;
+}
+function seriesColor(dim, k, n){
+  if (dim==='species') return SP_COL[k]||OTHER_COL;
+  if (dim==='ptype') return PT_COL[k];
+  if (dim==='phase') return k==='b'? '#3e6fa8' : '#c4572c';
+  return CYCLE[n%CYCLE.length];
+}
+// Turn a configuration into something drawable: {kind, n, ...}
+function build(cfg){
+  var idx=applyRows(cfg), R=fieldRows(), res={n:idx.length, chart:cfg.chart}, c=cfg.c==='none'?null:cfg.c;
+  if (cfg.chart==='scatter'){
+    if (!cfg.g || !cfg.x || !cfg.y) return res;
+    var pts=[], dropped=0, i;
+    if (cfg.g==='capture'){
+      var seen={};
+      for (i=0;i<idx.length;i++){ var r=R[idx[i]], x=rowValue(cfg.x,r), y=rowValue(cfg.y,r);
+        if (x==null||y==null){ dropped++; continue; }
+        var s=c? DIMS[c].key(r) : '', kk=x+'|'+y+'|'+s;
+        if (seen[kk]) seen[kk].n++; else { seen[kk]={x:x,y:y,s:s,n:1}; pts.push(seen[kk]); } }
+    } else {
+      var map=groupBy(idx, cfg.g);
+      groupKeys(map, cfg.g).forEach(function(k){
+        var lists={}; if (c && c!==cfg.g){ map[k].forEach(function(i){ var s=DIMS[c].key(R[i]); (lists[s]||(lists[s]=[])).push(i); }); } else lists[c? k : '']=map[k];
+        Object.keys(lists).forEach(function(s){ var x=measure(cfg.x,lists[s],cfg.g,+k||k,cfg), y=measure(cfg.y,lists[s],cfg.g,+k||k,cfg);
+          if (x==null||y==null){ dropped++; return; }
+          pts.push({x:x, y:y, s:s, n:lists[s].length, lab: cfg.g==='species'? k : (cfg.g==='plot'? String(k) : DIMS[cfg.g].label(+k||k))}); }); });
+    }
+    res.pts=pts; res.dropped=dropped; res.ok=true; return res;
+  }
+  if (cfg.chart==='card'){ if (!cfg.v) return res; res.val=measure(cfg.v, idx, 'all', null, cfg); res.ok=true; return res; }
+  if (!cfg.g || !cfg.v) return res;
+  if (cfg.g==='capture'){ res.cats=idx.length; res.tooMany=true; res.idx=idx; return res; }
+  var gm=groupBy(idx, cfg.g), keys=groupKeys(gm, cfg.g);
+  res.cats=keys.length;
+  var useC = c && c!==cfg.g && cfg.chart!=='pie';
+  var sKeys=[''];
+  if (useC){ var sm=groupBy(idx, c); sKeys=groupKeys(sm, c); }
+  res.series=sKeys.map(function(s,n){ return {k:s, label: useC? DIMS[c].label(s) : measHe(cfg.v,cfg.g), col: useC? seriesColor(c,s,n) : '#c4572c'}; });
+  res.rows=keys.map(function(k){
+    var kv=DIMS[cfg.g].sort==='key'? +k : k, vals;
+    if (useC){ var sub={}; gm[k].forEach(function(i){ var s=DIMS[c].key(R[i]); (sub[s]||(sub[s]=[])).push(i); }); vals=sKeys.map(function(s){ return sub[s]? measure(cfg.v, sub[s], cfg.g, kv, cfg) : (cfg.v==='wgt'||cfg.v==='hfl'? null : measure(cfg.v, [], cfg.g, kv, cfg)); }); }
+    else vals=[measure(cfg.v, gm[k], cfg.g, kv, cfg)];
+    return {k:kv, label:DIMS[cfg.g].label(kv), vals:vals};
+  });
+  res.ok=true; return res;
+}
+
+/* ---------- drawing ---------- */
+function fmt(v){ if (v==null || isNaN(v)) return ''; return Math.abs(v-Math.round(v))<1e-9 ? Math.round(v).toLocaleString('en-US') : v.toLocaleString('en-US',{maximumFractionDigits:1, minimumFractionDigits:1}); }
+function niceMax(v){ if (v<=0) return 1; var p=Math.pow(10, Math.floor(Math.log10(v))), m=v/p, c=[1,1.2,1.6,2,2.4,3,4,5,6,8,10]; for (var i=0;i<c.length;i++) if (m<=c[i]+1e-9) return c[i]*p; return 10*p; }
+function ticks(max){ var out=[]; for (var i=0;i<=4;i++) out.push(max*i/4); return out; }
+function xesc(s){ return esc(s); }
+function legendHTML(items){
+  var gray=items.filter(function(it){ return it.col===OTHER_COL; });
+  if (gray.length>1){ items=items.filter(function(it){ return it.col!==OTHER_COL; }).concat([{col:OTHER_COL, label:'עוד '+gray.length+' מינים'}]); }
+  return '<div class="legend">'+items.map(function(it){ return '<span><i style="background:'+it.col+'"></i><bdi>'+esc(it.label)+'</bdi></span>'; }).join('')+'</div>';
+}
+function drawScatter(res, cfg){
+  var pts=res.pts; if (!pts.length) return '<p class="small">אין נקודות להציג. אולי הסינון או הניקוי הוציאו הכול?</p>';
+  var Wd=640, Ht=360, L=58, Rm=14, T=12, B=46, xs=0, ys=0;
+  pts.forEach(function(p){ xs=Math.max(xs,p.x); ys=Math.max(ys,p.y); });
+  var xm=niceMax(xs), ym=niceMax(ys), sx=function(v){ return L+(v/xm)*(Wd-L-Rm); }, sy=function(v){ return Ht-B-(v/ym)*(Ht-T-B); };
+  var g='<svg class="plot" viewBox="0 0 '+Wd+' '+Ht+'" role="img" aria-label="גרף פיזור">';
+  ticks(xm).forEach(function(t){ g+='<line x1="'+sx(t)+'" x2="'+sx(t)+'" y1="'+T+'" y2="'+(Ht-B)+'" class="gl"/><text x="'+sx(t)+'" y="'+(Ht-B+16)+'" text-anchor="middle">'+fmt(t)+'</text>'; });
+  ticks(ym).forEach(function(t){ g+='<line x1="'+L+'" x2="'+(Wd-Rm)+'" y1="'+sy(t)+'" y2="'+sy(t)+'" class="gl"/><text x="'+(L-6)+'" y="'+(sy(t)+4)+'" text-anchor="end">'+fmt(t)+'</text>'; });
+  g+='<text x="'+((L+Wd-Rm)/2)+'" y="'+(Ht-8)+'" text-anchor="middle" direction="rtl" class="ax">'+xesc(measHe(cfg.x,cfg.g))+'</text>';
+  g+='<text transform="translate(14 '+((T+Ht-B)/2)+') rotate(-90)" text-anchor="middle" direction="rtl" class="ax">'+xesc(measHe(cfg.y,cfg.g))+'</text>';
+  var c=cfg.c==='none'?null:cfg.c, counts={};
+  pts.forEach(function(p){ counts[p.s]=(counts[p.s]||0)+p.n; });
+  var order=Object.keys(counts).sort(function(a,b){ return counts[b]-counts[a]; }), col={};
+  order.forEach(function(s,n){ col[s]= c? seriesColor(c, s, n) : '#c4572c'; });
+  var many = cfg.g==='capture';
+  order.forEach(function(s){ pts.filter(function(p){ return p.s===s; }).forEach(function(p){
+    var r = many? Math.min(5, 1.8+Math.sqrt(p.n)*.5) : 5.5;
+    g+='<circle cx="'+sx(p.x).toFixed(1)+'" cy="'+sy(p.y).toFixed(1)+'" r="'+r.toFixed(1)+'" fill="'+col[s]+'" fill-opacity="'+(many?.55:.85)+'"><title>'+xesc((p.lab? p.lab+': ' : '')+fmt(p.x)+', '+fmt(p.y)+(c? ' · '+DIMS[c].label(s):''))+'</title></circle>'; }); });
+  if (!many && pts.length<=40){ var boxes=[]; pts.slice().sort(function(a,b){ return b.n-a.n; }).forEach(function(p){
+    var w=String(p.lab).length*7+2, x=sx(p.x)+8, y=sy(p.y)+4; if (x+w>Wd-2) x=sx(p.x)-8-w;
+    var hit=boxes.some(function(q){ return x<q[0]+q[2] && q[0]<x+w && y-11<q[1] && q[1]-11<y; });
+    if (hit) return; boxes.push([x,y,w]); g+='<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" class="pl">'+xesc(p.lab)+'</text>'; }); }
+  g+='</svg>';
+  var leg = c? legendHTML(order.map(function(s){ return {col:col[s], label:DIMS[c].label(s)}; }).slice(0, c==='species'? 99 : 12)) : '';
+  return g+leg;
+}
+function drawLine(res, cfg){
+  var rows=res.rows, Wd=640, Ht=330, L=52, Rm=14, T=12, B=40, mx=0;
+  rows.forEach(function(r){ r.vals.forEach(function(v){ if (v!=null) mx=Math.max(mx,v); }); });
+  var ym=niceMax(mx), n=rows.length, sx=function(i){ return n<2? (L+Wd-Rm)/2 : L+12+i*(Wd-L-Rm-24)/(n-1); }, sy=function(v){ return Ht-B-(v/ym)*(Ht-T-B); };
+  var g='<svg class="plot" viewBox="0 0 '+Wd+' '+Ht+'" role="img" aria-label="גרף קו">';
+  ticks(ym).forEach(function(t){ g+='<line x1="'+L+'" x2="'+(Wd-Rm)+'" y1="'+sy(t)+'" y2="'+sy(t)+'" class="gl"/><text x="'+(L-6)+'" y="'+(sy(t)+4)+'" text-anchor="end">'+fmt(t)+'</text>'; });
+  var step = n>16? Math.ceil(n/12) : 1;
+  rows.forEach(function(r,i){ if (i%step===0) g+='<text x="'+sx(i)+'" y="'+(Ht-B+16)+'" text-anchor="middle">'+xesc(r.label)+'</text>'; });
+  g+='<text transform="translate(14 '+((T+Ht-B)/2)+') rotate(-90)" text-anchor="middle" direction="rtl" class="ax">'+xesc(measHe(cfg.v,cfg.g))+'</text>';
+  res.series.forEach(function(s,si){ var d='', pen=false;
+    rows.forEach(function(r,i){ var v=r.vals[si]; if (v==null){ pen=false; return; } d+=(pen?'L':'M')+sx(i).toFixed(1)+' '+sy(v).toFixed(1)+' '; pen=true; });
+    g+='<path d="'+d+'" fill="none" stroke="'+s.col+'" stroke-width="2.5"/>';
+    rows.forEach(function(r,i){ var v=r.vals[si]; if (v!=null) g+='<circle cx="'+sx(i).toFixed(1)+'" cy="'+sy(v).toFixed(1)+'" r="3.5" fill="'+s.col+'"><title>'+xesc(r.label+' · '+s.label+': '+fmt(v))+'</title></circle>'; }); });
+  g+='</svg>';
+  return g + (res.series.length>1? legendHTML(res.series.slice(0,12)) : '');
+}
+function drawBars(res, cfg){
+  var mx=0; res.rows.forEach(function(r){ r.vals.forEach(function(v){ if (v!=null) mx=Math.max(mx,v); }); });
+  var h='<div class="chart wide"><p class="small">'+esc(measHe(cfg.v,cfg.g))+'</p>'+res.rows.map(function(r){
+    return '<div class="row"><span><bdi>'+esc(r.label)+'</bdi></span><div>'+r.vals.map(function(v,si){ return '<i style="background:'+res.series[si].col+';width:'+(v? Math.max(1,v/mx*100):0).toFixed(1)+'%;'+(res.series.length>1?'height:8px':'')+'"></i>'; }).join('')+'</div><b>'+r.vals.map(fmt).join(' · ')+'</b></div>'; }).join('')+'</div>';
+  return h + (res.series.length>1? legendHTML(res.series.slice(0,12)) : '');
+}
+function drawPie(res, cfg){
+  var rows=res.rows.filter(function(r){ return r.vals[0]>0; }), tot=0; rows.forEach(function(r){ tot+=r.vals[0]; });
+  if (!tot) return '<p class="small">אין מה לחלק.</p>';
+  rows.sort(function(a,b){ return b.vals[0]-a.vals[0]; });
+  var top=rows.slice(0,8), rest=rows.slice(8), acc=0, stops=[], items=[];
+  top.forEach(function(r,i){ var col=cfg.g==='species'? (SP_COL[r.k]||CYCLE[i%CYCLE.length]) : (cfg.g==='ptype'? PT_COL[r.k] : CYCLE[i%CYCLE.length]); var a=acc/tot*100; acc+=r.vals[0]; stops.push(col+' '+a.toFixed(2)+'% '+(acc/tot*100).toFixed(2)+'%'); items.push({col:col, label:r.label+' · '+Math.round(r.vals[0]/tot*100)+'%'}); });
+  if (rest.length){ stops.push(OTHER_COL+' '+(acc/tot*100).toFixed(2)+'% 100%'); items.push({col:OTHER_COL, label:'עוד '+rest.length+' · '+Math.round((tot-acc)/tot*100)+'%'}); }
+  return '<div class="pie" style="background:conic-gradient('+stops.join(',')+')"></div>'+legendHTML(items);
+}
+function drawTable(res, cfg){
+  var rows=res.rows.slice(0,24), multi=res.series.length>1;
+  var h='<div class="scroll"><table class="row1"><tr><th>'+esc(DIMS[cfg.g].he)+'</th>'+(multi? res.series.slice(0,8).map(function(s){ return '<th><bdi>'+esc(s.label)+'</bdi></th>'; }).join('') : '<th>'+esc(measHe(cfg.v,cfg.g))+'</th>')+'</tr>'+
+    rows.map(function(r){ return '<tr><td><bdi>'+esc(r.label)+'</bdi></td>'+r.vals.slice(0,multi?8:1).map(function(v){ return '<td>'+fmt(v)+'</td>'; }).join('')+'</tr>'; }).join('')+'</table></div>';
+  if (res.rows.length>24) h+='<p class="small">ועוד '+(res.rows.length-24)+' שורות.</p>';
+  return h;
+}
+function drawRaw(res){
+  var R=fieldRows(), rows=res.idx.slice(0,12);
+  return '<div class="scroll"><table class="row1"><tr><th>שנה</th><th>חודש</th><th>חלקה</th><th>מין</th><th>משקל (גרם)</th><th>כף רגל (מ"מ)</th></tr>'+rows.map(function(i){ var r=R[i]; return '<tr><td>'+r.y+'</td><td>'+r.m+'</td><td>'+r.p+'</td><td>'+(r.s||'<span class="blank">ריק</span>')+'</td><td>'+(r.w==null?'':r.w)+'</td><td>'+(r.h==null?'':r.h)+'</td></tr>'; }).join('')+'</table></div><p class="small">ועוד '+(res.idx.length-12).toLocaleString('en-US')+' שורות. זו רשימה, עוד לא תשובה.</p>';
+}
+function drawCard(res, cfg){ return '<div class="card"><b>'+(res.val==null?'אין ערך':fmt(res.val))+'</b><span>'+esc(measHe(cfg.v,'all'))+'</span></div>'; }
+function missingMsg(cfg){
+  if (!cfg.chart) return 'בחרי גרף, והוא יופיע כאן.';
+  if (cfg.chart==='scatter') return !cfg.g? 'מה כל נקודה מייצגת?' : (!cfg.x? 'מה יהיה על הציר האופקי?' : 'מה יהיה על הציר האנכי?');
+  if (cfg.chart==='card') return 'איזה מספר יופיע בכרטיס?';
+  return !cfg.g? (cfg.chart==='pie'?'לפי מה מחלקים את העוגה?':'מה יהיה על הציר?') : 'איזה מספר מודדים?';
+}
+function drawRes(res, cfg){
+  if (!res.ok && !res.tooMany) return '<p class="wb-wait">'+esc(missingMsg(cfg))+'</p>';
+  if (cfg.chart==='scatter') return drawScatter(res,cfg) + (res.dropped? '<p class="small">'+res.dropped.toLocaleString('en-US')+' '+({capture:'לכידות',species:'מינים',plot:'חלקות',year:'שנים'}[cfg.g]||'קבוצות')+' בלי ערך באחד הצירים לא מופיעים בגרף.</p>' : '');
+  if (cfg.chart==='card') return drawCard(res,cfg);
+  if (res.tooMany){ if (cfg.chart==='table') return drawRaw(res); return '<p class="wb-wait">כל לכידה היא קבוצה לעצמה: '+res.cats.toLocaleString('en-US')+' '+(cfg.chart==='pie'?'פרוסות':'נקודות על הציר')+'. זה כבר לא גרף.</p>'; }
+  if (res.cats>40 && cfg.chart!=='table') return '<p class="wb-wait">'+res.cats+' קבוצות על ציר אחד. צפוף מדי לקריאה.</p>';
+  if (cfg.chart==='line') return drawLine(res,cfg);
+  if (cfg.chart==='cols') return drawBars(res,cfg);
+  if (cfg.chart==='pie') return drawPie(res,cfg);
+  if (cfg.chart==='table') return drawTable(res,cfg);
+  return '';
+}
+
+/* ---------- the bench ---------- */
+// The first decision has nothing to do with any software: what must the chart let us see?
+var KINDS = [['compare','הבדל בין כמה קבוצות'],['time','איך משהו משתנה לאורך זמן'],['relation','אם שני מספרים עולים ויורדים יחד'],['part','איך שלם אחד מתחלק לחלקים'],['one','מספר אחד']];
+var CHARTS = [['cols','עמודות'],['line','קו'],['scatter','פיזור'],['pie','עוגה'],['card','כרטיס מספר'],['table','טבלה']];
+function newCfg(){ return {kind:null, chart:null, g:null, x:null, y:null, v:null, c:'none', f:{sp:[],pt:[],yr:[]}, clean:{neg:false,empty:false,na:false,nowgt:false}}; }
+function el(tag, cls, html){ var e=document.createElement(tag); if (cls) e.className=cls; if (html!=null) e.innerHTML=html; return e; }
+function chipRow(list, isOn, onTap){
+  var d=el('div','chips');
+  list.forEach(function(o){ var b=el('button',null,o[2]||esc(o[1])); b.type='button'; b.onclick=function(){ onTap(o[0]); sync(); }; b._v=o[0]; d.appendChild(b); });
+  function sync(){ d.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', !!isOn(b._v)); }); }
+  sync(); d.sync=sync; return d;
+}
+// Move the companion's latest line next to the controls, so it is seen on a phone too.
+function pullTalk(box){ box.innerHTML=''; var t=$('pzTalk'); while (t.firstChild) box.appendChild(t.firstChild); }
+function bench(api, P, state){
+  var cfg=state.cfg, root=el('div','wb'), fieldsBox=el('div'), out=el('div','wb-out'), info=el('p','small rows'), fb=el('div','wb-fb');
+  fb.setAttribute('aria-live','polite');
+  api.body.appendChild(root);
+  var total=fieldRows().length;
+  function changed(){ state.res=build(cfg); out.innerHTML=drawRes(state.res, cfg); info.textContent='אחרי הניקוי והסינון: '+state.res.n.toLocaleString('en-US')+' '+(P.unit||'שורות')+' מתוך '+total.toLocaleString('en-US')+'.'; }
+  root.appendChild(el('h4',null,'1. מה הגרף צריך להראות?'));
+  root.appendChild(chipRow(KINDS, function(v){ return cfg.kind===v; }, function(v){ cfg.kind=v; rest.hidden=false; }));
+  var rest=el('div'); rest.hidden=!cfg.kind; root.appendChild(rest);
+  var add=function(n){ rest.appendChild(n); return n; };
+  add(el('h4',null,'2. איזה גרף מראה את זה?'));
+  add(chipRow(CHARTS.map(function(c){ return [c[0], c[1], '<span class="ico '+({cols:'cols',line:'line',scatter:'dots',pie:'pie',card:'kpi',table:'table'})[c[0]]+'"></span>'+esc(c[1])]; }),
+    function(v){ return cfg.chart===v; }, function(v){ cfg.chart=v; fields(); changed(); }));
+  add(fieldsBox);
+  function pick(label, opts, key){
+    fieldsBox.appendChild(el('h5',null,label));
+    fieldsBox.appendChild(chipRow(opts.map(function(o){ return [o, o==='none'?'בלי':(DIMS[o]? DIMS[o].he : measHe(o, key==='g'?null:cfg.g))]; }), function(v){ return cfg[key]===v; }, function(v){ cfg[key]=v; if (key==='g') fields(); changed(); }));
+  }
+  function fields(){
+    fieldsBox.innerHTML='';
+    if (!cfg.chart) return;
+    fieldsBox.appendChild(el('h4',null,'3. מה נכנס לגרף?'));
+    var dims=P.dims, meas=P.meas, colors=['none'].concat(P.colors||['species','ptype']);
+    var col = colors.length>1? pick : function(){};
+    if (cfg.chart==='scatter'){ pick('כל נקודה היא', dims, 'g'); pick('ציר אופקי', meas, 'x'); pick('ציר אנכי', meas, 'y'); col('צבע לפי', colors, 'c'); }
+    else if (cfg.chart==='card'){ pick('המספר בכרטיס', meas, 'v'); }
+    else if (cfg.chart==='pie'){ pick('פרוסות לפי', dims, 'g'); pick('גודל הפרוסה', meas, 'v'); }
+    else if (cfg.chart==='table'){ pick('שורה לכל', dims, 'g'); pick('המספר בטבלה', meas, 'v'); col('עמודה לכל', colors, 'c'); }
+    else { pick(cfg.chart==='line'?'ציר אופקי':'פס לכל', dims, 'g'); pick(cfg.chart==='line'?'גובה הקו':'אורך הפס', meas, 'v'); col(cfg.chart==='line'?'קו נפרד לכל':'פסים בצבעים לפי', colors, 'c'); }
+  }
+  fields();
+  // filters
+  var flt=el('div','flt'), fkeys=P.filters||['sp','pt','yr']; if (fkeys.length) add(el('h4',null,'4. על מי השאלה? (סינון)'));
+  function fgroup(title, key, list){
+    var det=el('details'), sum=el('summary'); det.appendChild(sum);
+    function label(){ var a=cfg.f[key]; sum.textContent=title+': '+(a.length? a.length+' נבחרו' : 'הכול'); }
+    det.appendChild(chipRow(list, function(v){ return cfg.f[key].indexOf(v)>=0; }, function(v){ var a=cfg.f[key], i=a.indexOf(v); if (i>=0) a.splice(i,1); else a.push(v); label(); changed(); }));
+    var clr=el('button','link','לבטל סינון'); clr.type='button'; clr.onclick=function(){ cfg.f[key]=[]; label(); det.querySelector('.chips').sync(); changed(); }; det.appendChild(clr);
+    label(); flt.appendChild(det);
+  }
+  if (has(fkeys,'sp')) fgroup('מינים', 'sp', (P.spList||MAIN_SP).map(function(c){ return [c, spLabel(c), '<bdi>'+esc(spEn(c))+'</bdi> <i>'+c+'</i>']; }));
+  if (has(fkeys,'pt')) fgroup('סוג חלקה', 'pt', ['control','exclosure','removal'].map(function(t){ return [t, PT_HE[t]]; }));
+  if (has(fkeys,'yr')) fgroup('שנים', 'yr', YEARS.map(function(y){ return [y, String(y)]; }));
+  add(flt);
+  add(el('h4',null,(fkeys.length?'5':'4')+'. אילו שורות לא שייכות לבדיקה? (ניקוי)'));
+  var cl=chipRow((P.clean||CLEAN).map(function(c){ return [c[0], c[1]]; }), function(v){ return cfg.clean[v]; }, function(v){ cfg.clean[v]=!cfg.clean[v]; changed(); }); cl.classList.add('clean'); add(cl);
+  add(info);
+  add(out);
+  var go=el('button','go','זה עונה על השאלה'); go.type='button';
+  go.onclick=function(){
+    if (!cfg.kind){ api.fail('קודם כול: מה הגרף צריך להראות?'); return pullTalk(fb); }
+    if (P.kind.indexOf(cfg.kind)<0){ api.fail('עוד לפני הגרף: '+P.kindHint); return pullTalk(fb); }
+    if (!state.res || (!state.res.ok && !state.res.tooMany)){ api.fail(missingMsg(cfg)); return pullTalk(fb); }
+    var issue=P.check(cfg, state.res);
+    if (issue){ api.fail(issue[0], issue[1]); return pullTalk(fb); }
+    go.disabled=true; root.querySelectorAll('button').forEach(function(b){ b.disabled=true; });
+    api.ok(P.win, P.helper, 'מה רואים בגרף?'); pullTalk(fb);
+  };
+  add(fb);
+  add(go);
+  changed();
+}
+function readStep(P, q, state){
+  return { hints:q.hints, render:function(api){
+    // q.alt: show a variation of the learner's chart (same choices, one thing changed) instead of the chart itself.
+    var cfg=q.alt? q.alt(JSON.parse(JSON.stringify(state.cfg))) : state.cfg, res=q.alt? build(cfg) : state.res;
+    html(api, (q.lead? '<p>'+esc(q.lead)+'</p>' : '')+'<div class="wb-out">'+drawRes(res, cfg)+'</div><p><b>'+esc(q.ask)+'</b></p>');
+    var w=el('div','opts'), fb=el('div','wb-fb'); fb.setAttribute('aria-live','polite');
+    q.opts.forEach(function(t,i){ var b=el('button'); b.type='button'; b.innerHTML='<bdi>'+esc(t)+'</bdi>'; b.onclick=function(){
+      if (i===q.ok){ b.classList.add('ok'); w.querySelectorAll('button').forEach(function(x){ x.disabled=true; }); api.body.insertBefore(fb, null); api.ok(q.fb[i], q.who||P.helper); pullTalk(fb); var g=api.body.querySelector('button.go'); if (g) api.body.appendChild(g); }
+      else { b.classList.add('no'); api.fail(q.fb[i], q.who||P.helper); pullTalk(fb); } }; w.appendChild(b); });
+    api.body.appendChild(w); api.body.appendChild(fb);
+  }};
+}
+
+/* ---------- the six riddles ---------- */
+function has(a, v){ return a.indexOf(v)>=0; }
+function axes(cfg, a, b){ return (cfg.x===a && cfg.y===b) || (cfg.x===b && cfg.y===a); }
+function notOnly(cfg, key, all){ return cfg.f[key].length && cfg.f[key].length<all; }
+var LAB = [
+  { id:'fence', title:'הגדר והשכנים', giver:'sahar', helper:'sahar',
+    q:'האם סוג הגדר קשור למספר המכרסמים שנלכדים בחלקה?',
+    kind:['compare'], kindHint:'השאלה משווה בין שלושה סוגי גדר.',
+    intro:'שלושה סוגי גדרות, 24 חלקות. תראי לי בגרף אחד אם הגדר משנה משהו.',
+    dims:['ptype','plot','species','year'], meas:['count','perPlot','distinct','wgt'], colors:['species','year'],
+    hints:['השאלה משווה בין שלושה סוגי גדר. מה צריך להיות על הציר?','יש 10 חלקות ביקורת, 8 בלי חולדות קנגורו ו-6 בלי מכרסמים. השוואה הוגנת סופרת לכל חלקה.','וזכרי מה מיינו בשורות הרטובות: שורה בלי מין היא לא לכידה, ושורה מחוץ לסבב לא נספרת.'],
+    check:function(cfg){
+      if (cfg.chart==='pie') return ['עוגה מראה איך שלם מתחלק לחלקים. כאן משווים שלוש קבוצות זו לזו.'];
+      if (cfg.chart==='scatter') return ['נקודות מתאימות לשני מספרים שהולכים יחד. כאן יש קבוצה ומספר אחד.'];
+      if (cfg.chart==='line') return ['קו מחבר דברים שבאים זה אחרי זה, כמו חודשים. בין סוגי גדר אין "אחרי".'];
+      if (cfg.chart==='card') return ['מספר אחד לא משווה בין שלוש גדרות.'];
+      if (cfg.chart==='table') return ['טבלה נותנת את המספרים, אבל גדעון לא יקרא טבלה. מה יראה את ההבדל במבט אחד?'];
+      if (cfg.g!=='ptype') return [cfg.g==='plot'? '24 פסים. אפשר לראות, אבל השאלה על סוג הגדר, לא על כל חלקה.' : 'השאלה על סוג הגדר. מה יש אצלך על הציר?'];
+      if (notOnly(cfg,'pt',3)) return ['חסר סוג גדר בגרף. איך משווים בלי כולם?'];
+      if (cfg.v==='wgt') return ['משקל לא אומר כמה מכרסמים נלכדו.'];
+      if (cfg.v==='count'||cfg.v==='distinct') return ['ספרת סך הכול. אבל לביקורת יש 10 חלקות, ולחלקות בלי מכרסמים רק 6. זו השוואה הוגנת?'];
+      if (cfg.f.sp.length) return ['השאלה על כל המכרסמים, לא על מינים נבחרים.'];
+      if (notOnly(cfg,'yr',11)) return ['למה רק חלק מהשנים? השאלה על כל התקופה.'];
+      if (cfg.clean.na) return ['מישהו נעלם מהספירה. NA כאן הוא שם של מין.'];
+      if (cfg.clean.nowgt) return ['מחקת לכידות אמיתיות רק כי חסר בהן משקל. כדי לספור לא צריך משקל.'];
+      if (!cfg.clean.empty) return ['יש בספירה שורות בלי מין: חלקה שנבדקה ונמצאה ריקה. בחלקות בלי מכרסמים יש הרבה כאלה, והן מנפחות אותן.'];
+      if (!cfg.clean.neg) return ['יש בקובץ לכידות מחוץ לסבב הרשמי. בהשוואה בין חלקות סופרים רק את הסבבים הרשמיים.'];
+      return null;
+    },
+    win:'זה הגרף. כל חלקה נספרת באותו משקל.',
+    reads:[
+      {ask:'מה הגרף מראה?', opts:['בביקורת הכי הרבה לכל חלקה, ובחלקות בלי מכרסמים הכי מעט, אבל לא אפס','בחלקות בלי מכרסמים לא נלכד אף מכרסם','אין הבדל בין סוגי הגדר'], ok:0,
+       fb:['כ-784 לחלקה בביקורת, 613 בלי חולדות קנגורו, ו-291 בלי מכרסמים.','תסתכלי שוב על הפס התחתון. הוא לא ריק.','ההבדל כמעט פי שלושה. זה לא "אין הבדל".'], hints:['השוו את שלושת הפסים.','הפס של "בלי מכרסמים" קצר, אבל לא ריק.','הראשונה.']},
+      {ask:'חלקה "בלי מכרסמים", ובכל זאת כ-291 לכידות לחלקה. איך?', opts:['מכרסמים נכנסים בכל זאת. כשהם נלכדים מוציאים אותם מהחלקה','זו טעות בקובץ','בחלקות האלה אין גדר בכלל'], ok:0,
+       fb:['נכון. לכן קוראים להן removal: מי שנכנס, מוצא החוצה.','אלה לכידות אמיתיות, עם משקל ותג.','יש גדר. היא פשוט לא מושלמת.'], hints:['מכרסם יכול לחפור או לטפס.','מה עושים עם מי שנלכד בחלקה כזו?','הראשונה.']}
+    ]},
+  { id:'feet', title:'רגליים וגוף', giver:'kaf', helper:'kaf',
+    q:'למכרסם כבד יותר יש גם כף רגל ארוכה יותר? והאם זה נכון לכל המינים באותה מידה?',
+    kind:['relation'], kindHint:'לכל חיה יש שני מספרים, משקל וכף רגל, והשאלה אם הם עולים יחד.',
+    intro:'הופ! יש לי רגליים ענקיות. זה כי אני כבד, או כי אני קופץ?',
+    dims:['capture','species','plot','year'], meas:['wgt','hfl','count','distinct'], colors:['species','ptype','year'],
+    hints:['הופ! יש כאן שני מספרים לכל חיה. איזה גרף מראה אם שני מספרים הולכים יחד?','כל נקודה יכולה להיות חיה אחת שנלכדה. על ציר אחד משקל, על השני כף רגל.','והחלק השני של השאלה: "לכל המינים?". איך תדעי איזו נקודה של מי?'],
+    check:function(cfg){
+      if (cfg.chart!=='scatter') return [{cols:'עמודות משוות קבוצות. כאן יש שני מדדים לכל חיה, ורוצים לראות אם הם עולים יחד.', line:'קו מתאים לזמן. משקל הוא לא "לפני" ו"אחרי".', pie:'הופ? עוגה של משקלים?', card:'מספר אחד לא מראה שום קשר.', table:'14,000 שורות בטבלה. אף אחד לא יראה בהן קשר.'}[cfg.chart]];
+      if (cfg.g!=='capture' && cfg.g!=='species') return ['כל נקודה צריכה להיות חיה, או לפחות מין. מה הנקודות אצלך?'];
+      if (!axes(cfg,'wgt','hfl')) return ['השאלה על משקל ועל כף רגל. מה יש על הצירים?'];
+      if (cfg.clean.na) return ['המכרסם הכבד ביותר בעמק נעלם מהגרף. NA הוא מין.'];
+      if (cfg.f.sp.length) return ['השאלה על כל המינים. למה להסתיר חלק?'];
+      if (cfg.c!=='species') return ['הקשר כבר נראה. אבל "לכל המינים באותה מידה?". איך תדעי איזו נקודה של מי?'];
+      return null;
+    },
+    win:'הופ! עכשיו רואים גם את הכלל וגם את היוצאים ממנו.',
+    reads:[
+      {ask:'מה הגרף מראה על משקל וכף רגל?', opts:['ככל שהמשקל גבוה יותר, כף הרגל בדרך כלל ארוכה יותר','ככל שהמשקל גבוה יותר, כף הרגל קצרה יותר','אין שום קשר'], ok:0,
+       fb:['נכון. הענן עולה משמאל לימין.','הענן עולה, לא יורד.','יש מגמה ברורה. היא לא מושלמת, אבל היא שם.'], hints:['לאן הענן הולך?','שמאל למטה, ימין למעלה.','הראשונה.']},
+      {ask:'יש מין כבד מאוד, מעל 100 גרם, עם כף רגל של כ-31 מ"מ בלבד. מי זה?', opts:['White-throated woodrat (NA)','Banner-tailed kangaroo rat (DS)','Merriam\'s kangaroo rat (DM)'], ok:0,
+       fb:['כן. חולדת העצים מטפסת, לא קופצת. לחולדות הקנגורו, כמוני, רגליים ארוכות ביחס למשקל.','היא כבדה, אבל כף הרגל שלה ארוכה: כמעט 48 מ"מ.','הופ! אני שוקל 44 גרם, לא מעל 100.'], hints:['חפשי את הצבע של הנקודות הימניות.','מי מטפס במקום לקפוץ?','הראשונה.']}
+    ]},
+  { id:'season', title:'הקיץ של מי?', giver:'sahar', helper:'sahar',
+    q:'Desert pocket mouse ו-Merriam\'s kangaroo rat: האם הם נלכדים הרבה באותה עונה?',
+    kind:['time'], kindHint:'יש כאן קשר בין עונה לשכיחות, אבל כדי לראות אותו צריך לעקוב אחרי כל מין לאורך חודשי השנה.',
+    intro:'ביומן שלי יש מינים של קיץ ומינים של חורף. תבדקי אם השניים האלה הולכים יחד.',
+    dims:['month','year','species','plot'], meas:['count','perSurvey','distinct','wgt'], colors:['species','ptype'],
+    hints:['עונה היא חלק מהשנה. מה צריך להיות על הציר?','השאלה על שני מינים בלבד, וכל אחד צריך קו משלו.','סנני רק את Desert pocket mouse ואת Merriam\'s kangaroo rat, ותני לכל מין צבע.'],
+    check:function(cfg){
+      if (cfg.chart==='scatter') return ['פיזור מראה זוגות של מספרים. כאן רוצים לראות איך כל מין עולה ויורד לאורך השנה.'];
+      if (cfg.chart==='pie'||cfg.chart==='card') return ['השאלה על שינוי לאורך השנה. '+(cfg.chart==='pie'?'עוגה':'כרטיס')+' לא מראה שינוי.'];
+      if (cfg.chart==='table') return ['טבלה של 12 חודשים ושני מינים? אפשר, אבל קשה לראות בה עלייה וירידה.'];
+      if (cfg.g==='year') return ['שנים לא מראות עונות. איפה יש קיץ וחורף?'];
+      if (cfg.g!=='month') return ['השאלה על עונה. מה יש אצלך על הציר?'];
+      if (cfg.v==='wgt') return ['משקל לא אומר כמה נלכדו.'];
+      if (!(has(cfg.f.sp,'PP') && has(cfg.f.sp,'DM'))) return [cfg.f.sp.length? 'חסר אחד משני המינים של השאלה.' : 'בגרף יש את כל המינים יחד. השאלה על שניים.'];
+      if (cfg.f.sp.length>2) return ['יש בגרף מינים שהשאלה לא שואלת עליהם.'];
+      if (cfg.c!=='species') return ['שני המינים מחוברים לקו אחד. איך תשווי ביניהם?'];
+      if (cfg.clean.na||cfg.clean.nowgt) return ['ניקית יותר ממה שצריך. מה זה משנה לשני המינים האלה?'];
+      return null;
+    },
+    win:'שני קווים, שתי עונות. בדיוק כמו ביומן.',
+    reads:[
+      {ask:'מה הקשר בין העונה לשני המינים?', opts:['הפוך: Desert pocket mouse בשיא בקיץ ובסתיו, Merriam\'s kangaroo rat בחורף ובאביב','שניהם בשיא באותם חודשים','אין הבדל בין החודשים'], ok:0,
+       fb:['נכון. כשאחד עולה, השני יורד.','תסתכלי על יולי ואוגוסט. מי למעלה ומי למטה?','יש הבדל של פי עשרה בין פברואר לספטמבר אצל Desert pocket mouse.'], hints:['מתי כל קו בשיא?','Desert pocket mouse ממריא ביוני וספטמבר.','הראשונה.']},
+      {ask:'ביולי ובאוגוסט היו רק 8 סבבים, ובמאי 11. איזה מדד מתקן את זה?', opts:['לכידות לסבב','מספר לכידות','משקל ממוצע'], ok:0,
+       fb:['נכון. כך כל חודש נמדד באותו מאמץ. כאן התמונה כמעט לא משתנה, אבל טוב לבדוק.','מספר לכידות מעניש חודשים שבהם חיפשו פחות.','משקל לא סופר.'], hints:['יש חודשים שבהם חיפשו פחות.','מחלקים במאמץ.','הראשונה.']}
+    ]},
+  { id:'neighbors', title:'השכנים מהחורים הקטנים', giver:'kaf', helper:'kaf',
+    q:'בחלקה שיש בה הרבה Merriam\'s kangaroo rat, יש פחות Bailey\'s pocket mouse?',
+    kind:['relation'], kindHint:'לכל חלקה יש שני מספרים: כמה חולדות קנגורו וכמה עכברי כיס. השאלה אם כשאחד גבוה, השני נמוך.',
+    intro:'הופ. אומרים שאיפה שאני גר, עכברי הכיס של ביילי לא באים. זה נכון?',
+    dims:['plot','ptype','species','capture','year'], meas:['cnt:DM','cnt:PB','count','perPlot'], colors:['ptype','species'],
+    hints:['הופ! לכל חלקה יש שני מספרים: כמה ממני וכמה מהם. איזה גרף מראה זוג מספרים?','כל נקודה צריכה להיות חלקה. ציר אחד לכל מין.','ויש חלקות שבהן אף מכרסם לא אמור להיות. הן מושכות את התמונה. סמני אותן בצבע או הוציאי אותן.'],
+    check:function(cfg){
+      if (cfg.chart==='cols'||cfg.chart==='table') return ['24 חלקות, 48 מספרים. אפשר, אבל קשה לראות אם כשאחד גבוה השני נמוך. יש גרף שמראה זוג מספרים כנקודה אחת.'];
+      if (cfg.chart==='line') return ['קו מחבר דברים שבאים זה אחרי זה. חלקה 8 לא באה "אחרי" חלקה 7.'];
+      if (cfg.chart!=='scatter') return ['הופ? זה לא מראה שני מינים יחד.'];
+      if (cfg.g==='capture') return ['לכידה אחת היא חיה אחת. היא לא יכולה להיות גם אני וגם עכבר כיס.'];
+      if (cfg.g==='ptype') return ['שלוש נקודות בלבד? השאלה על כל חלקה.'];
+      if (cfg.g!=='plot') return ['מה כל נקודה מייצגת? השאלה על חלקות.'];
+      if (!axes(cfg,'cnt:DM','cnt:PB')) return ['על הצירים צריך שני מינים, כל אחד בציר משלו.'];
+      if (cfg.f.sp.length) return ['סיננת מינים, אבל כל ציר כבר סופר מין אחד. מה הסינון משנה?'];
+      if (cfg.f.pt.length && !(has(cfg.f.pt,'control') && has(cfg.f.pt,'exclosure'))) return ['חסר בגרף סוג חלקה שבו אחד המינים שולט. איך תראי את הקשר בלי שני הצדדים?'];
+      if (has(cfg.f.pt,'removal') || (!cfg.f.pt.length && cfg.c!=='ptype')) return ['יש בגרף חלקות בלי מכרסמים. שם אין כמעט אף אחד מאיתנו, והן מבלבלות את התמונה. איך תבדילי אותן?'];
+      return null;
+    },
+    win:'הופ! תראי איך הנקודות בורחות זו מזו.',
+    reads:[
+      {ask:'מה הקשר?', opts:['שלילי: בחלקה עם הרבה Merriam\'s kangaroo rat יש מעט Bailey\'s pocket mouse','חיובי: הרבה מזה, הרבה מזה','אין קשר'], ok:0,
+       fb:['כן. חלקות הביקורת למטה מימין, החלקות בלי חולדות קנגורו למעלה משמאל.','הנקודות לא עולות יחד. הן בורחות לשני צדדים.','יש שתי קבוצות ברורות, משני צדי הגרף.'], hints:['איפה נמצאות חלקות הביקורת?','ואיפה החלקות בלי חולדות קנגורו?','הראשונה.']},
+      {ask:'מותר כאן לומר שחולדות הקנגורו גורמות לכך?', opts:['כן, כי החוקרים בנו את הגדרות בכוונה, והשאר זהה','לא, אף פעם אי אפשר לדעת','כן, כי הקשר חזק'], ok:0,
+       fb:['נכון. זה ניסוי. שינו דבר אחד והשוו לביקורת.','כשיש ניסוי, אפשר. בגלל זה בנו את הגדרות.','חוזק הקשר לבד לא מוכיח. הניסוי מוכיח.'], hints:['מי החליט איפה יהיו חולדות קנגורו?','החוקרים. ב-1977.','הראשונה.']}
+    ]},
+  { id:'together', title:'עולים ויורדים יחד', giver:'gid', helper:'sahar',
+    q:'גדעון טוען: Cactus mouse ו-Southern grasshopper mouse עולים ויורדים יחד משנה לשנה. בדקי בהשוואה הוגנת בין השנים.',
+    kind:['time','relation'], kindHint:'גדעון מדבר על שני מינים שעולים ויורדים יחד משנה לשנה.',
+    intro:'אני רואה דפוס. אם שניהם עולים יחד, אחד רודף אחרי השני. פשוט.',
+    dims:['year','month','species','plot'], meas:['count','perSurvey','distinct','wgt'], colors:['species','ptype'],
+    hints:['גדעון מדבר על שנים. ומה קרה בחלק מהשנים?','ב-2020 היו 2 סבבים, וב-2022 היו 13. מה ישווה חיפוש לחיפוש?','לכידות לסבב, לכל שנה, קו לכל אחד משני המינים.'],
+    check:function(cfg){
+      if (cfg.chart==='pie'||cfg.chart==='card') return ['השאלה על שינוי משנה לשנה. זה לא נראה ב'+(cfg.chart==='pie'?'עוגה':'כרטיס')+'.','gid'];
+      if (cfg.chart==='table') return ['טבלה עם 22 מספרים. גדעון ירצה לראות את זה, לא לקרוא.','gid'];
+      if (cfg.chart==='scatter') return ['פיזור יכול לעבוד, אבל אז לא רואים מתי. גדעון מדבר על שנים. מה מראה שנים ברצף?'];
+      if (cfg.g==='month') return ['חודשים מראים עונה. גדעון מדבר על שנים.'];
+      if (cfg.g!=='year') return ['מה יש על הציר? הטענה על שנים.'];
+      if (cfg.v==='wgt') return ['משקל לא אומר כמה נלכדו.'];
+      if (cfg.v==='count'||cfg.v==='distinct') return ['2020 שוב? ב-2020 היו 2 סבבים, וב-2022 היו 13. זו השוואה הוגנת בין שנים?'];
+      if (!(has(cfg.f.sp,'PE') && has(cfg.f.sp,'OT'))) return [cfg.f.sp.length? 'חסר אחד משני המינים של הטענה.' : 'יש בגרף את כל המינים יחד. הטענה על שניים.'];
+      if (cfg.f.sp.length>2) return ['יש בגרף מינים שגדעון לא דיבר עליהם.'];
+      if (cfg.c!=='species') return ['שני המינים מחוברים לקו אחד. איך תראי שהם עולים יחד?'];
+      return null;
+    },
+    win:'הוגן. עכשיו נראה מה גדעון יגיד.',
+    reads:[
+      {ask:'הם באמת עולים ויורדים יחד?', opts:['כן. שניהם בשיא ב-2023 ונמוכים ברוב השנים האחרות','לא, הם הפוכים','אי אפשר לדעת בלי ניסוי'], ok:0, who:'gid',
+       fb:['אמרתי לכם.','תסתכלי על 2023. שניהם שם למעלה.','את זה שהם עולים יחד אפשר לראות. "למה" זו כבר שאלה אחרת.'], hints:['איפה השיא של כל קו?','2023, אצל שניהם.','הראשונה.']},
+      {ask:'אז עכבר החגבים רודף אחרי עכבר הקקטוס?', opts:['לא בהכרח. ב-2023 כמעט כל המינים עלו, אולי כי הייתה שנה עשירה במזון','כן, הקשר חזק, אז זו הסיבה','כן, כי הוא טורף'], ok:0, who:'sahar',
+       fb:['נכון. שני דברים יכולים לעלות יחד כי משהו שלישי מזיז את שניהם.','קשר חזק עדיין לא אומר מי גורם למה. אולי אף אחד מהם.','הוא טורף חרקים ועקרבים בעיקר. וגם אילו אכל עכברים, קשר לבד לא מוכיח סיבה.'], hints:['מה עוד עלה ב-2023?','Bailey\'s pocket mouse ו-Merriam\'s kangaroo rat עלו גם הם.','הראשונה.']}
+    ]},
+  { id:'small', title:'קטן ושכיח?', giver:'dor', helper:'dor',
+    q:'האם מינים קטנים נלכדים יותר פעמים ממינים גדולים?',
+    kind:['relation'], kindHint:'לכל מין יש שני מספרים: כמה הוא שוקל וכמה פעמים נלכד. השאלה אם הם קשורים.',
+    intro:'יש לי תחושה שהקטנים תמיד בכל מקום. תחושה זה לא נתון.',
+    dims:['species','capture','plot','year'], meas:['wgt','count','distinct','hfl'], colors:['species','ptype'],
+    spList:MAIN_SP.concat(['PM','SH','RO','PL','BA','SF']),
+    hints:['לכל מין יש שני מספרים: כמה הוא שוקל, וכמה פעמים נלכד.','כל נקודה צריכה להיות מין.','ואל תשכחי: יש מין שהקוד שלו נראה כמו "אין נתון".'],
+    check:function(cfg){
+      if (cfg.chart==='cols') return ['פסים של משקל ופסים של לכידות, בשני גרפים? אפשר. אבל יש גרף אחד שמראה את שניהם לכל מין.'];
+      if (cfg.chart==='table') return ['30 מינים בטבלה. את הקשר עוד צריך לחפש בעיניים.'];
+      if (cfg.chart!=='scatter') return ['זה לא מראה גודל ושכיחות יחד.'];
+      if (cfg.g==='capture') return ['כל לכידה שווה 1. איך תספרי כמה פעמים נלכד כל מין?'];
+      if (cfg.g!=='species') return ['השאלה על מינים. מה כל נקודה מייצגת?'];
+      if (!(axes(cfg,'wgt','count')||axes(cfg,'wgt','distinct'))) return ['צריך גודל על ציר אחד, וכמה נלכד על השני.'];
+      if (cfg.clean.na) return ['המין הכבד בעמק נעלם. בלי הנקודה שלו התמונה אחרת.'];
+      if (cfg.clean.nowgt) return ['מחקת לכידות רק כי חסר בהן משקל. כך כל מין נספר פחות ממה שנלכד.'];
+      if (cfg.f.sp.length && cfg.f.sp.length<6) return ['כמה מינים בודדים לא מספיקים כדי לדבר על "קטנים" ו"גדולים".'];
+      return null;
+    },
+    win:'נקודה לכל מין. עכשיו בואי נראה אם התחושה שלי מחזיקה.',
+    reads:[
+      {ask:'מה הגרף מראה?', opts:['אין קשר פשוט: הנלכד ביותר קטן, אבל קטנים אחרים נדירים, ו-Merriam\'s kangaroo rat גם כבד וגם שכיח','ככל שהמין קטן יותר, הוא נלכד יותר','ככל שהמין כבד יותר, הוא נלכד יותר'], ok:0,
+       fb:['נכון. Silky pocket mouse הוא הקל ביותר, ונלכד רק כמאה פעמים.','ומה עם Silky pocket mouse? 7.5 גרם, ומעט מאוד לכידות.','White-throated woodrat הוא הכבד ביותר, ונדיר.'], hints:['תסתכלי על הנקודות השמאליות. כולן גבוהות?','PF, BA ו-RO קטנים ונדירים.','הראשונה.']},
+      {ask:'גם "אין קשר" היא תשובה. מה היא אומרת?', opts:['שגודל הגוף לבד לא מסביר כמה מכל מין נלכד','שהנתונים לא טובים','שצריך לנסות עוד גרפים עד שיימצא קשר'], ok:0,
+       fb:['נכון. ואז שואלים מה עוד משפיע: מזון, עונה, שכנים.','הנתונים טובים. הם פשוט לא מסכימים עם התחושה שלי.','מי שמחפש עד שהוא מוצא, ימצא גם קשר מקרי.'], hints:['תוצאה ריקה היא עדיין תוצאה.','מה לא מסביר את השכיחות?','הראשונה.']}
+    ]},
+  { id:'rain', title:'אחרי הגשם', giver:'eli', helper:'sahar',
+    q:'אלי טוען: אחרי שנה גשומה, בשנה שאחריה נלכדים יותר מכרסמים. האם הגשם של שנה אחת קשור ללכידות של השנה הבאה?',
+    kind:['relation'], kindHint:'לכל שנה יש שני מספרים: כמה גשם ירד, וכמה נלכדו בשנה שאחריה. השאלה אם הם הולכים יחד.',
+    intro:'שלושים שנה אני רואה את זה אצל הציפורים: שנה של גשם, ובשנה שאחריה הכול מלא. אצל המכרסמים זה אותו דבר?',
+    sub:'הנתונים: מד הגשם של התחנה ולכידות לסבב, 1990 עד 2025, מכל קובצי המחקר.',
+    rows:function(){ return RAIN_YEARS.map(function(r){ return {y:r[0], rain:r[1], miss:r[2], prev:r[3], missPrev:r[4], ps:r[5]}; }); },
+    unit:'שנים', filters:[], dims:['year'], meas:['prev','rain','ps'], colors:[],
+    preview:function(){ return '<p class="small">כך נראית טבלת הגשם. שורה לכל שנה:</p><div class="scroll"><table class="row1"><tr><th>שנה</th><th>גשם באותה שנה (מ"מ)</th><th>חודשים בלי מדידה</th><th>גשם בשנה הקודמת (מ"מ)</th><th>חודשים בלי מדידה בשנה הקודמת</th><th>לכידות לסבב</th></tr>'+
+      RAIN_YEARS.filter(function(r){ return r[0]>=2001 && r[0]<=2004; }).map(function(r){ return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td><td>'+fmt(r[5])+'</td></tr>'; }).join('')+'<tr><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td></tr></table></div>'; },
+    clean:[
+      ['gauge','להוציא שנים שבהן מד הגשם לא מדד חלק מהחודשים', function(r,cfg){ function on(m){ return cfg.x===m||cfg.y===m||cfg.v===m; } return (on('rain') && r.miss>0) || (on('prev') && r.missPrev>0); }],
+      ['y2020','להוציא את 2020 (רק שני סבבים, ושניהם בחורף)', function(r){ return r.y===2020; }]
+    ],
+    hints:['יש כאן שני מספרים לכל שנה: כמה גשם ירד, וכמה מכרסמים נלכדו. איזה גרף מראה אם שני מספרים הולכים יחד?','כל נקודה היא שנה. ציר אחד לגשם של השנה הקודמת, ציר אחד ללכידות לסבב.','ותסתכלי בטבלה על 2002: 25 מ"מ, ו-11 חודשים בלי מדידה. שנה כזו לא הייתה יבשה. פשוט לא מדדו.'],
+    check:function(cfg){
+      if (cfg.chart==='line') return ['קו מראה מדד אחד לאורך השנים. כאן רוצים לבדוק אם שני מדדים הולכים יחד: כל שנה נקודה, עם גשם ועם לכידות.'];
+      if (cfg.chart==='cols') return ['פסים מראים כל מדד לחוד. איזה גרף מראה שני מספרים לכל שנה, יחד?'];
+      if (cfg.chart==='pie') return ['עוגה של גשם? אין כאן חלקים של שלם.'];
+      if (cfg.chart==='card') return ['מספר אחד לא מראה שום קשר.'];
+      if (cfg.chart==='table') return ['36 שורות של מספרים. את הקשר עוד צריך לחפש בעיניים.'];
+      if (axes(cfg,'rain','ps')) return ['זה הגשם של אותה שנה. אלי מדבר על השנה שאחרי: הגשם צריך זמן להפוך לזרעים, והמכרסמים צריכים זמן להתרבות.'];
+      if (!axes(cfg,'prev','ps')) return ['על ציר אחד הגשם של השנה הקודמת, ועל השני הלכידות לסבב.'];
+      if (!cfg.clean.gauge) return ['תסתכלי על 2003. לפי הגרף, לפניה הייתה שנה של 25 מ"מ בלבד. אבל ב-2002 מד הגשם מדד רק חודש וחצי. שנה כזו נראית יבשה רק כי לא מדדו.'];
+      return null;
+    },
+    win:'עכשיו כל נקודה היא שנה שבה הגשם נמדד באמת.',
+    reads:[
+      {ask:'מה הקשר בין הגשם של השנה הקודמת ללכידות?', opts:['חיובי אבל לא חזק: אחרי שנה גשומה בדרך כלל נלכדים יותר, ויש לא מעט חריגות','חזק כמעט מושלם: כל שנה גשומה מביאה שיא','אין שום קשר'], ok:0,
+       fb:['נכון. הענן עולה, אבל מפוזר. 2007 באה אחרי 393 מ"מ והגיעה לשיא של כל השנים. 2013 באה אחרי שנה יבשה, ובכל זאת הייתה גבוהה.','תסתכלי על 2013: לפניה ירדו רק 103 מ"מ, ובכל זאת 151.6 לסבב, יותר מרוב השנים.','הענן עולה משמאל לימין. למשל 2007: אחרי 393 מ"מ, 374 לכידות לסבב.'], hints:['לאן הענן הולך משמאל לימין?','הוא עולה, אבל יש נקודות רחוקות מהמגמה.','הראשונה.']},
+      {lead:'אותו גרף, עם הגשם של אותה שנה במקום הגשם של השנה הקודמת:', alt:function(c){ if (c.x==='prev') c.x='rain'; if (c.y==='prev') c.y='rain'; return c; },
+       ask:'מה ההבדל בין שני הגרפים?', opts:['עם הגשם של אותה שנה כמעט אין קשר. הגשם משפיע באיחור של שנה','אין הבדל, זה אותו קשר','עם הגשם של אותה שנה הקשר חזק יותר'], ok:0,
+       fb:['נכון. גשם הופך לצמחים, הצמחים לזרעים, והזרעים לגורים. כל זה לוקח חודשים.','תשווי לגרף הקודם. כאן הענן כמעט שטוח.','כאן הענן אפילו יורד קצת. הקשר החזק יותר הוא עם השנה הקודמת.'], hints:['השווי את הכיוון של שני העננים.','כאן הענן כמעט שטוח.','הראשונה.']},
+      {ask:'אפשר לומר שהגשם גורם לכך שיש יותר מכרסמים?', opts:['יש הסבר סביר, אבל זו תצפית: אף אחד לא שלט בגשם, ויש עוד דברים שמשפיעים','כן, הקשר מוכיח את זה','לא, אין שום דרך לדעת'], ok:0,
+       fb:['נכון. כדי לומר "בגלל" צריך ניסוי, כמו הגדרות. כאן רק צפינו, ו-2025 מזכירה שיש עוד גורמים: היא באה אחרי שנה רגילה ונפלה לשפל.','קשר לא מוכיח סיבה. אולי משהו אחר, כמו טמפרטורה, הולך יחד עם הגשם.','אפשר להמשיך לבדוק: עוד שנים, מדידה של זרעים, השוואה בין אזורים. עד אז זו השערה טובה.'], hints:['מי החליט כמה גשם ירד?','אף אחד. זו תצפית, לא ניסוי.','הראשונה.']}
+    ]},
+  { id:'storm', title:'אחרי השיטפון', giver:'dor', helper:'dor',
+    q:'דור חושש שהשיטפון הטביע את המכרסמים. האם אחרי יום של גשם כבד נלכדים פחות בסבב הבא?',
+    kind:['compare','time'], kindHint:'השאלה משווה, לכל סופה, בין הסבב שלפניה לסבב שאחריה.',
+    intro:'מאז 1989 היו כאן 18 ימים עם יותר מ-30 מ"מ גשם. לכל אחד רשמתי את הסבב שלפניו ואת הסבב שאחריו.',
+    sub:'הנתונים: 18 הימים הגשומים ביותר מאז 1989, והסבבים שלפניהם ואחריהם, מכל קובצי המחקר.',
+    rows:function(){ var out=[]; STORMS.forEach(function(s,i){ ['b','a'].forEach(function(ph){ out.push({k:i, ph:ph, c: ph==='b'? s[2] : s[4], mm:s[1], pl0:s[3], pl1:s[5], days:s[6]}); }); }); return out; },
+    unit:'שורות', filters:[], dims:['storm','phase'], meas:['caps','mm'], colors:['phase'],
+    preview:function(){ return '<p class="small">כך נראית טבלת הסופות. שורה לכל סופה:</p><div class="scroll"><table class="row1"><tr><th>תאריך</th><th>גשם ביום (מ"מ)</th><th>לכידות בסבב שלפני</th><th>חלקות שנבדקו לפני</th><th>לכידות בסבב שאחרי</th><th>חלקות שנבדקו אחרי</th><th>ימים עד הסבב שאחרי</th></tr>'+
+      [8,14,16].map(function(i){ var r=STORMS[i]; return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td><td>'+r[5]+'</td><td>'+r[6]+'</td></tr>'; }).join('')+'<tr><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td></tr></table></div>'; },
+    clean:[
+      ['late','להוציא סופות שאחריהן עברו יותר מחודשיים עד הסבב', function(r){ return r.days>60; }],
+      ['part','להוציא סופות שבאחד הסבבים שלהן לא נבדקו כל 24 החלקות', function(r){ return r.pl0<24 || r.pl1<24; }]
+    ],
+    hints:['לכל סופה יש שני מספרים: לפני ואחרי. איזה גרף שם אותם זה ליד זה?','פס לכל סופה, ובכל סופה שני צבעים: הסבב שלפני והסבב שאחרי.','ובדקי בטבלה: אחרי מרץ 2020 עברו 464 ימים עד הסבב. ויש סבבים שבהם נבדקו רק 12 חלקות.'],
+    check:function(cfg){
+      if (cfg.chart==='pie'||cfg.chart==='card') return ['השאלה משווה לפני ואחרי. '+(cfg.chart==='pie'?'עוגה':'כרטיס')+' לא מראה השוואה כזו.'];
+      if (cfg.chart==='line') return ['קו מחבר סופות שאין ביניהן קשר. סופה של 1995 לא "ממשיכה" לסופה של 1996.'];
+      if (cfg.chart==='scatter') return ['פיזור יכול לעבוד, אבל קשה לראות בו לפני ואחרי. איזה גרף שם את שני הסבבים של כל סופה זה ליד זה?'];
+      if (cfg.chart==='table') return ['טבלה של 36 מספרים. דור רוצה לראות במבט אחד אם יש ירידה.'];
+      if (cfg.g==='phase') return ['שני פסים, סכום של כל הסופות יחד. השאלה היא מה קרה אחרי כל סופה.'];
+      if (cfg.g!=='storm') return ['מה יש על הציר? השאלה על סופות.'];
+      if (cfg.v!=='caps') return ['גשם ביום הסופה לא אומר כמה מכרסמים נלכדו.'];
+      if (cfg.c!=='phase') return ['כל סופה מקבלת פס אחד, הלכידות של לפני ושל אחרי יחד. איך תפרידי ביניהן?'];
+      if (!cfg.clean.late) return ['תסתכלי על מרץ 2020: הסבב הבא היה רק אחרי 464 ימים, בגלל הקורונה. מה שהשתנה בזמן הזה כבר לא קשור לסופה.'];
+      if (!cfg.clean.part) return ['בחלק מהסבבים נבדקו רק 12 או 16 חלקות מתוך 24. שם נלכדו פחות כי חיפשו פחות, לא בגלל הסופה.'];
+      return null;
+    },
+    win:'עכשיו כל סופה נמדדת באותו מאמץ, לפני ואחרי.',
+    reads:[
+      {ask:'אחרי סופה כבדה נלכדים פחות?', opts:['לא באופן עקבי: אחרי 7 סופות נלכדו פחות, ואחרי 6 נלכדו יותר','כן, אחרי כל סופה יש ירידה','כן, וככל שהסופה כבדה יותר הירידה גדולה יותר'], ok:0,
+       fb:['נכון. סופה אחת לא מסבירה את השינוי.','תסתכלי על אוקטובר 2006: אחרי הסופה נלכדו כמעט פי שניים.','הסופה הכבדה ביותר, 67 מ"מ בספטמבר 2014, הורידה מ-303 ל-235. אחרי 40 מ"מ ביוני 2025 הירידה הייתה גדולה בהרבה, מ-126 ל-34.'], hints:['ספרי: בכמה סופות הפס של "אחרי" קצר יותר?','שבע ירידות ושש עליות.','הראשונה.']},
+      {ask:'שש מתוך שבע הירידות באו אחרי סופות של סוף הקיץ והסתיו. מה עוד משתנה בחודשים האלה?', opts:['העונה: בסתיו נלכדים פחות עכברי כיס בכל שנה, גם בלי סופה','שום דבר. זו בטוח הסופה','המלכודות נרטבות'], ok:0,
+       fb:['נכון. כשהעונה משתנה יחד עם הסופה, קשה להפריד ביניהן. משהו שלישי מזיז את המספר.','אם בכל סתיו יש ירידה, גם בלי סופה, אי אפשר לתלות אותה רק בסופה.','המלכודות מתייבשות ונבדקות לפני כל סבב. ומה עם העונה?'], hints:['זוכרת את הקיץ של עכבר הכיס?','מספטמבר עד נובמבר הוא נלכד פחות ופחות.','הראשונה.']},
+      {ask:'אז מה אפשר לומר על השיטפון של השנה?', who:'dor', opts:['שאחרי סופות קודמות לא הייתה ירידה עקבית. כדי לדעת, מחכים לסבב הבא וסופרים','ברור שהם טבעו','ברור שלא קרה להם כלום'], ok:0,
+       fb:['נכון. אז אני לא מתאבל מראש. מחכה לסבב.','"ברור" שוב. מה הנתונים מראים על סופות קודמות?','גם "ברור שלא" זה ניחוש. כל עוד לא ספרנו, לא יודעים.'], hints:['מה קרה אחרי הסופות הקודמות?','לפעמים ירידה, לפעמים עלייה.','הראשונה.']}
+    ]}
+];
+
+/* ---------- board and flow ---------- */
+var LAB_LADDER = [50, 100, 160];
+function labOpen(id){
+  var P=LAB.filter(function(p){ return p.id===id; })[0], state={cfg:newCfg(), res:null};
+  LABP=P; SRC=P.rows? P.rows() : null;
+  if (P.clean){ state.cfg.clean={}; P.clean.forEach(function(c){ state.cfg.clean[c[0]]=false; }); }
+  var steps=[{ hints:P.hints, render:function(api){
+      html(api, '<p class="big">'+esc(P.q)+'</p>'+(P.preview? P.preview() : ''));
+      api.say(P.giver, P.intro);
+      bench(api, P, state);
+    }}].concat(P.reads.map(function(q){ return readStep(P, q, state); }));
+  return puzzle({ title:'חידה: '+P.title, sub:P.sub||'מחברת הקשרים של סהר. הנתונים: כל 15,120 השורות של קובץ הכיתה.', helper:P.helper, ladder:LAB_LADDER,
+    praise:({kaf:'הופ! לבד, בלי רמז אחד. בונוס!', sahar:'לבד ובלי רמז. רשמתי לך בונוס ביומן.', dor:'בלי רמז. גם הקורא שלי מתרשם. בונוס.', eli:'בלי רמז. כמו צפרית ותיקה. בונוס.'})[P.helper]||'לבד, בלי רמז. בונוס.',
+    steps:steps,
+    reward:function(fails, hints, alone){
+      var pts=Math.max(40, 120-10*fails-5*hints)+(alone?30:0), prev=(G.lab[id]||{}).pts||0, gain=Math.max(0, pts-prev);
+      G.lab[id]={pts:Math.max(pts,prev), alone: alone||(G.lab[id]||{}).alone};
+      return {coins: prev? 0 : 3+(alone?2:0), pts:gain, why: prev? (gain? 'שיפרת את התוצאה' : 'כבר פתרת. התוצאה הטובה נשמרה') : 'חידה נפתרה'};
+    }
+  });
+}
+function labUnlocked(i){ return G.f.ch1done && (i===0 || !!G.lab[LAB[i-1].id]); }
+function labTab(){
+  var solved=LAB.filter(function(p){ return G.lab[p.id]; }).length, rk=rank(), h='<h3>מחברת הקשרים: '+solved+' מתוך '+LAB.length+'</h3>';
+  h+='<p>'+esc(rk.name)+' · <b>'+G.score.toLocaleString('en-US')+'</b> נקודות'+(rk.next? '. עוד '+(rk.next-G.score).toLocaleString('en-US')+' עד "'+esc(rk.nextName)+'".' : '.')+'</p><span class="bar"><i style="width:'+rk.pct+'%"></i></span>';
+  if (!G.f.ch1done) return h+'<p>המחברת אצל סהר, במחסן שמתחת לרשת החלקות. קודם תעזרי לו עם השורות הרטובות.</p>';
+  h+='<p>אין כאן תוכנה ללמוד. יש שאלה, יש נתונים אמיתיים, ויש ההחלטות שכל חוקר מקבל: מה הגרף צריך להראות, איזה גרף מראה את זה, על מי השאלה, ואילו שורות לא שייכות לבדיקה. עד 150 נקודות לחידה, ופחות על כל ניסיון שגוי ורמז. אפשר לחזור לחידה ולשפר.</p><div class="board">';
+  LAB.forEach(function(p,i){ var ok=G.lab[p.id], open=labUnlocked(i);
+    h+='<button data-lab="'+p.id+'" class="'+(ok?'own':'')+'"'+(open?'':' disabled')+'><span class="kind">חידה '+(i+1)+' · '+esc(NAMES[p.giver])+'</span><b>'+esc(p.title)+'</b><span>'+(ok? '★ '+ok.pts+' נקודות'+(ok.alone?' · לבד':'') : (open? esc(p.q) : 'נפתחת אחרי החידה הקודמת'))+'</span></button>'; });
+  return h+'</div>';
+}
