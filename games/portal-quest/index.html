@@ -256,6 +256,21 @@ body.dragging .well{border-color:#c9a23a}
 .mine{padding-inline-start:20px}.mine li{margin:4px 0}
 @media (max-width:600px){.wells{grid-template-columns:1fr 1fr}.sheet .body{padding:10px}.chip small{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* sound button and species card */
+.hud .snd{flex:none;width:34px;height:30px;border-radius:16px;border:0;background:var(--ink);color:var(--gold);display:grid;place-items:center;padding:0;cursor:pointer}
+.hud .snd svg{width:18px;height:18px}.hud .snd .x{display:none}.hud .snd.off .x{display:inline}.hud .snd.off .w{display:none}.hud .snd.off{color:#b9a98f}
+.sp.open{cursor:pointer;transition:transform .12s,border-color .12s}.sp.open:hover,.sp.open:focus-visible{border-color:var(--ink);transform:translateY(-1px)}
+.sp .more{color:#1f7f78;font-weight:700;margin-top:2px}
+.spcard{display:flex;flex-direction:column;gap:8px}.spcard h3{margin:2px 0 0}.spcard h3 i{font-style:normal;opacity:.55;font-size:.8em}.spcard h4{margin:10px 0 0}
+.spcard .back{align-self:flex-start;border:2px solid var(--ink);background:#fff;border-radius:18px;padding:5px 12px;font-size:14px;min-height:36px}
+.spcard .stage{width:100%;max-width:560px;height:auto;image-rendering:pixelated;border-radius:10px;border:2px solid var(--ink);cursor:pointer;align-self:center}
+.spcard .beh{margin:0;text-align:center}.spcard .sci{margin:0;font-style:italic;opacity:.7;direction:ltr;text-align:right}
+.spcard .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.spcard .stats div{background:#fff;border:2px solid #e3cfa6;border-radius:10px;padding:6px;text-align:center;display:flex;flex-direction:column}
+.spcard .stats b{font-size:20px;color:#1f5f5a}.spcard .stats span{font-size:13px}.spcard .stats small{font-size:11px;opacity:.65}
+.spcard .sphi{margin:0}.spcard .spown{background:#fff6e0;border:2px dashed #d9a660;border-radius:10px;padding:8px 10px}.spcard .spown p{margin:4px 0}
+@media (max-width:520px){.spcard .stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -265,7 +280,7 @@ body.dragging .well{border-color:#c9a23a}
     <p>הרפתקה בעמק Portal שבאריזונה, מתוך 49 שנה של נתונים אמיתיים.</p>
   </div>
   <div class="case" id="game">
-    <div class="hud"><span class="chap" id="chap"></span><span class="obj" id="obj"></span><button class="coins" id="btnMenu" title="יומן"><i></i><span id="coins">0</span></button></div>
+    <div class="hud"><span class="chap" id="chap"></span><span class="obj" id="obj"></span><button class="snd" id="btnSound" title="השתקה" aria-label="קולות ומוזיקה"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path class="w" d="M11 5.5q1.6 2.5 0 5M12.8 4q2.8 4 0 8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path class="x" d="M11 6l4 4M15 6l-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button><button class="coins" id="btnMenu" title="יומן"><i></i><span id="coins">0</span></button></div>
     <div class="bezel">
       <div class="scr">
         <canvas id="screen" width="240" height="160" aria-label="מסך המשחק"></canvas>
@@ -319,5 +334,7 @@ body.dragging .well{border-color:#c9a23a}
 <script src="puzzles.js"></script>
 <script src="lab.js"></script>
 <script src="story.js"></script>
+<script src="music.js"></script>
+<script src="guide.js"></script>
 </body>
 </html>

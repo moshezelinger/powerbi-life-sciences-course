@@ -22,7 +22,7 @@ var AC=null, muted=false;
 var VOICE = { noy:[620,'square',.05], tamar:[330,'triangle',.07], sahar:[240,'square',.06], dor:[440,'triangle',.06], gid:[170,'sawtooth',.05], kaf:[980,'square',.035], neta:[210,'triangle',.08], rosa:[480,'triangle',.06], eli:[300,'square',.06], nar:[0] };
 function audio(){ if (!AC){ try { AC = new (window.AudioContext||window.webkitAudioContext)(); } catch(e){ AC=null; } } if (AC && AC.state==='suspended') AC.resume().catch(function(){}); }
 function tone(f,type,len,vol){ if (!AC||muted||!f) return; try { var o=AC.createOscillator(), g=AC.createGain(); o.type=type; o.frequency.value=f*(0.95+Math.random()*.1); g.gain.value=vol||.04; g.gain.exponentialRampToValueAtTime(.0001, AC.currentTime+len); o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime+len); } catch(e){} }
-function sfx(k){ if (k==='coin'){ tone(988,'square',.08,.05); setTimeout(function(){tone(1319,'square',.12,.05);},70); }
+function sfx(k){ if (typeof SFX_MORE!=='undefined' && SFX_MORE[k]) return SFX_MORE[k](); if (k==='coin'){ tone(988,'square',.08,.05); setTimeout(function(){tone(1319,'square',.12,.05);},70); }
   else if (k==='bad'){ tone(160,'sawtooth',.18,.05); } else if (k==='ok'){ tone(660,'triangle',.1,.06); setTimeout(function(){tone(880,'triangle',.14,.06);},90); }
   else if (k==='enc'){ [520,660,520,780].forEach(function(f,i){ setTimeout(function(){tone(f,'square',.07,.05);}, i*70); }); }
   else if (k==='thunder'){ fxShake(.5); if (!AC||muted) return; try { var b=AC.createBuffer(1,AC.sampleRate*1.2,AC.sampleRate), d=b.getChannelData(0); for (var i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2); var s=AC.createBufferSource(), f=AC.createBiquadFilter(), g=AC.createGain(); f.type='lowpass'; f.frequency.value=300; g.gain.value=.5; s.buffer=b; s.connect(f); f.connect(g); g.connect(AC.destination); s.start(); } catch(e){} }
@@ -318,10 +318,11 @@ function frame(ts){
 
 /* ---------- menu: objective, field guide, archive, map ---------- */
 var CHAPTERS = ['פתיחה: ערב של מלכודות','פרק 1: השורות הרטובות','פרק 2: המים שנראו רדודים','פרק 3: תגים בקניון','פרק 4: החלקה עם החורים הקטנים','פרק 5: שכבות באי בשמיים','סיום: הלוח של כולם','אחרי הסוף'];
-function openMenu(tab){ busy++; $('menu').hidden=false; menuTab(tab||'obj'); }
-function closeMenu(){ $('menu').hidden=true; busy--; blur(); }
+function openMenu(tab){ busy++; $('menu').hidden=false; sfx('page'); menuTab(tab||'obj'); }
+function closeMenu(){ spStop(); $('menu').hidden=true; busy--; blur(); }
 function blur(){ if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
 function menuTab(t){
+  spStop();
   document.querySelectorAll('#menuTabs button').forEach(function(b){ b.setAttribute('aria-selected', b.getAttribute('data-t')===t); });
   var body=$('menuBody'), h='';
   if (t==='obj'){
@@ -334,7 +335,7 @@ function menuTab(t){
     h = '<h3>המגדיר: '+seen+' מתוך '+SPECIES.length+' מינים</h3><div class="guide">'+SPECIES.map(function(s){ var g=G.guide[s.c];
       if (!g) return '<div class="sp unk"><b>??</b><span>עוד לא נצפה</span></div>';
       var max=Math.log(6239), wd=Math.max(4, Math.log(s.n+1)/max*100);
-      return '<div class="sp"><canvas data-sp="'+s.c+'" width="48" height="40"></canvas><div><b>'+esc(s.he)+' <i>'+s.c+'</i></b><span>'+esc(s.sci)+'</span><span>ממוצע '+s.w+' גרם · כף רגל '+s.h+' מ"מ · זוהה נכון '+g.ok+' מתוך '+g.seen+'</span><span class="bar"><i style="width:'+wd.toFixed(0)+'%"></i></span><span>'+s.n.toLocaleString('en-US')+' לכידות 2016 עד 2026</span><span>'+esc(s.fact)+'</span></div></div>'; }).join('')+'</div>';
+      return '<div class="sp open" role="button" tabindex="0" data-spc="'+s.c+'" aria-label="כרטיס '+esc(s.he)+'"><canvas data-sp="'+s.c+'" width="48" height="40"></canvas><div><b>'+esc(s.he)+' <i>'+s.c+'</i></b><span>'+esc(s.sci)+'</span><span>ממוצע '+s.w+' גרם · כף רגל '+s.h+' מ"מ · זוהה נכון '+g.ok+' מתוך '+g.seen+'</span><span class="bar"><i style="width:'+wd.toFixed(0)+'%"></i></span><span>'+s.n.toLocaleString('en-US')+' לכידות 2016 עד 2026</span><span>'+esc(s.fact)+'</span><span class="more">לכרטיס המין ולגרפים ›</span></div></div>'; }).join('')+'</div>';
   } else if (t==='arch'){
     var own = ARCHIVE.filter(function(a){ return G.unlocked[a.id]; });
     h = '<h3>הארכיון שלך: '+own.length+' מתוך '+ARCHIVE.length+'</h3><p>פותחים פריטים חדשים בלוח הסוגיות שבמחנה, ליד בניין התחנה.</p>'+
@@ -344,14 +345,15 @@ function menuTab(t){
   } else if (t==='lab'){
     h = labHTML();
   } else if (t==='opt'){
-    h = '<h3>הגדרות</h3><div class="arch"><button id="optMute">'+(muted?'הפעלת קולות':'השתקת קולות')+'</button><button id="optReset">התחלה מחדש</button></div><p class="small">המשחק נשמר בדפדפן הזה בלבד.</p>';
+    h = '<h3>הגדרות</h3><div class="arch"><button id="optMute" aria-pressed="'+!muted+'">'+(muted?'הפעלת צלילים':'השתקת צלילים')+'</button><button id="optMusic" aria-pressed="'+!musicOff+'">'+(musicOff?'הפעלת מוזיקה':'השתקת מוזיקה')+'</button><button id="optReset">התחלה מחדש</button></div><p class="small">צלילים: דיבור, מטבעות וגרירה. מוזיקה: מנגינה ביום, מנגינה שקטה בלילה ומנגינה רגועה כשבונים גרף. המשחק וההגדרות נשמרים בדפדפן הזה בלבד.</p>';
   }
   body.innerHTML=h;
   body.querySelectorAll('canvas[data-sp]').forEach(function(c){ var s=speciesBy(c.getAttribute('data-sp')), x=c.getContext('2d'); x.imageSmoothingEnabled=false; x.drawImage(rodentArt(s),0,0); });
   body.querySelectorAll('[data-a]').forEach(function(b){ b.onclick=function(){ readArchive(b.getAttribute('data-a')); }; });
   if (t==='map') drawMini();
   if (t==='lab') bindLab(body);
-  if (t==='opt'){ $('optMute').onclick=function(){ muted=!muted; menuTab('opt'); }; $('optReset').onclick=function(){ $('optReset').textContent='בטוח? לחצי שוב'; $('optReset').onclick=function(){ try{localStorage.removeItem(SAVE_KEY);}catch(e){} location.reload(); }; }; }
+  body.querySelectorAll('[data-spc]').forEach(function(d){ function go(){ speciesCard(d.getAttribute('data-spc')); } d.onclick=go; d.onkeydown=function(e){ if (e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } }; });
+  if (t==='opt'){ $('optMute').onclick=function(){ muted=!muted; audio(); saveAudio(); sfx('ok'); menuTab('opt'); }; $('optMusic').onclick=function(){ musicOff=!musicOff; audio(); saveAudio(); menuTab('opt'); }; $('optReset').onclick=function(){ $('optReset').textContent='בטוח? לחצי שוב'; $('optReset').onclick=function(){ try{localStorage.removeItem(SAVE_KEY);}catch(e){} location.reload(); }; }; }
 }
 function drawMini(){
   var c=$('mini'), x=c.getContext('2d'), col={};
@@ -411,6 +413,7 @@ window.addEventListener('load', function(){
   document.querySelectorAll('#menuTabs button').forEach(function(b){ b.onclick=function(){ menuTab(b.getAttribute('data-t')); }; });
   $('menuClose').onclick=closeMenu;
   $('btnMenu').onclick=function(){ if (mode==='play' && !busy) openMenu(); };
+  $('btnSound').onclick=function(e){ e.stopPropagation(); toggleAllSound(); blur(); }; hudSound();
   drawTitleArt();
   requestAnimationFrame(frame);
 });

@@ -132,12 +132,12 @@ function runReverse(){
 }
 
 /* ---------- free: a question of your own ---------- */
-function runFree(){
+function runFree(st0){
   var L=labState(), first=!L.mine.length;
   return puzzle({ title:'שאלה משלך', sub:'כל השדות פתוחים. בני גרף, והמחברת תנסח את השאלה שהוא עונה עליה.', helper:'tamar', wide:1, coins: first? 3 : 0,
     steps:[{ hints:[], render:function(api){
-      html(api,'<p>בחרי משהו שמסקרן אותך: מין, עונה, סוג חלקה, שנה. נסי, החליפי ותראי מה משתנה.</p>');
-      var b=builder(api.body, {fields:ALL_FIELDS, wells:['v','x','lg','f'], vis:['col','bar','line','card','table'], ds:'both'});
+      html(api, st0? '<p>המסנן כבר מכוון למין שבחרת במגדיר. עכשיו גררי מדד לערכים ושדה לציר, ונסי לענות על מה שרצית לדעת.</p>' : '<p>בחרי משהו שמסקרן אותך: מין, עונה, סוג חלקה, שנה. נסי, החליפי ותראי מה משתנה.</p>');
+      var b=builder(api.body, {fields:ALL_FIELDS, wells:['v','x','lg','f'], vis:['col','bar','line','card','table'], ds:'both', st:st0});
       var go=document.createElement('button'); go.className='go chk'; go.textContent='זו השאלה שלי'; api.body.appendChild(go);
       go.onclick=function(){ var r=query(b.st); if (r.err){ api.fail(QERR[r.err]||'עוד אין גרף.'); return; }
         var q=questionFor(b.st); if (L.mine.indexOf(q)<0) L.mine.unshift(q); L.mine=L.mine.slice(0,12); save(); go.remove();

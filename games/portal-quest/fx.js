@@ -44,7 +44,7 @@ function fxShake(t){ if (!FX_CALM) G.shake=Math.max(G.shake||0, t); }
 
 /* ---------- DOM effects ---------- */
 function fxConfetti(){
-  if (FX_CALM) return; var host=$('pzSheet'); if (!host) return;
+  sfx('win'); if (FX_CALM) return; var host=$('pzSheet'); if (!host) return;
   var box=document.createElement('div'); box.className='confetti'; var cols=['#c4572c','#1f7f78','#f2c14a','#257de0','#e24d8b','#6a4ce2'];
   for (var i=0;i<46;i++){ var s=document.createElement('i'); s.style.left=(Math.random()*100)+'%'; s.style.background=cols[i%cols.length]; s.style.animationDelay=(Math.random()*.35)+'s'; s.style.setProperty('--dx', ((Math.random()-.5)*160)+'px'); s.style.setProperty('--r', (Math.random()*720-360)+'deg'); box.appendChild(s); }
   host.appendChild(box); setTimeout(function(){ box.remove(); }, 2200);
