@@ -33,8 +33,8 @@
 - **תרגול לקראת המבחן המעשי:** שש חזרות, שלוש לכל מאגר, ולצידן תרגול מתקדם עם פחות הנחיות. [הסבר על התרגולים](project/claude/הכנה%20למבחן%20המעשי/).
   - [תרגול Portal](https://moshezelinger.github.io/powerbi-life-sciences-course/practice/portal.html), ההנחיות מתקצרות מחלק לחלק: (1) לכידות DM בביקורת ובניסוי, עם המורה; (2) מה קורה ל-OT, עם הנחיות חלקיות; (3) מה קורה ל-PP, לבד. עמוד דוח נפרד לכל שאלה.
   - [תרגול BRFSS](https://moshezelinger.github.io/powerbi-life-sciences-course/practice/brfss.html), לפי רמת הכנסה: (1) אימוני כוח בארצות הברית; (2) פעילות אירובית בארצות הברית; (3) פעילות אירובית בוושינגטון, לבד. ובונוס על השנה החסרה.
-  - [תרגול מתקדם Portal](https://moshezelinger.github.io/powerbi-life-sciences-course/practice/portal-advanced.html): משימה מקדימה (הסרת עמודות ושמות בעברית), מקרא עמודות ומינים, ניקוי שהתלמידים מחליטים עליו, ושלוש שאלות חקר: מאמץ הדגימה לאורך השנים, לכידות לעומת פרטים, ומשקל לפי מין וזוויג.
-  - [תרגול מתקדם BRFSS](https://moshezelinger.github.io/powerbi-life-sciences-course/practice/brfss-advanced.html): משימה מקדימה, מקרא, סינון שהתלמידים מחליטים עליו, ושלוש שאלות חקר: מפה שמשווה שני מדדים, גיל ומין, וספירה ונתונים חסרים.
+  - [תרגול מתקדם Portal](https://moshezelinger.github.io/powerbi-life-sciences-course/practice/portal-advanced.html): משימה מקדימה ומקרא בעברית, ושלוש שאלות חקר על השפעה: האם הגדר משפיעה על PB, האם העונה משפיעה על הלכידות, והאם הזוויג משפיע על המשקל. כל השאלות סגורות, עם משוב מיד.
+  - [תרגול מתקדם BRFSS](https://moshezelinger.github.io/powerbi-life-sciences-course/practice/brfss-advanced.html): משימה מקדימה ומקרא בעברית, ושלוש שאלות חקר על קשר לפעילות גופנית: מדינה (מפה שמשווה שני מדדים), השכלה וגיל. כל השאלות סגורות, עם משוב מיד.
 - **לפני הקליק, תרגול פעולות Power BI:** [מעבדה לשדות, אגרגציות ו־Slicers](https://moshezelinger.github.io/powerbi-life-sciences-course/practice/powerbi-lab/). כולל הסבר על Count לעומת Count (Distinct), נתונים חסרים וקבצי תרגול ליישום ב־Desktop.
 - **להתאמת האפליקציות:** [השבלונות למורה ולתלמיד](project/claude/מערכת/שבלונות/) ו[מדריך השימוש](docs/app-usage.md).
 
