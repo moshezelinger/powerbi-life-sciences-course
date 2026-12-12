@@ -2,32 +2,36 @@
 // Ladder: the clock runs only while the panel is open and the step is unsolved.
 // Steps at 15, 30 and 48 seconds; a failed try moves one step, but not sooner than 5 s after the last.
 // Solving everything with no failed try and no hint brings praise and a bonus.
+// Difficulty grows chapter by chapter: from sorting cards (1), through a guided chart (2),
+// to a full chart with legend and filter (4) and a whole dashboard built alone (finale).
 var LADDER = [15, 30, 48];
 function puzzle(def){
   return new Promise(function(done){
-    busy++; var pz=$('pz'), body=$('pzBody'), hint=$('pzHint'), si=0, level=0, tStep=0, lastLevelAt=-99, fails=0, hintsUsed=0, solved=false, timer=null;
+    busy++; var pz=$('pz'), body=$('pzBody'), hint=$('pzHint'), si=0, level=0, tStep=0, lastLevelAt=-99, fails=0, hintsUsed=0, solved=false, timer=null, ladder=def.ladder||LADDER;
     pz.hidden=false; $('pzTitle').textContent=def.title; $('pzWho').textContent=def.sub||'';
+    $('pzSheet').className='sheet'+(def.wide?' wide':'');
+    function pips(){ var p=$('pzPips'); p.innerHTML=def.steps.length>1? def.steps.map(function(s,i){ return '<i class="'+(i<si?'done':(i===si?'now':''))+'"></i>'; }).join('') : ''; }
     function face(who){ var c=document.createElement('canvas'); c.width=32; c.height=32; var x=c.getContext('2d'); x.imageSmoothingEnabled=false; x.drawImage((who==='kaf'||who==='neta')?critter(who,'r',0):person(who,'d',0,false),0,0,16,16,0,0,32,32); return c; }
     function bubble(who, text, off){ var d=document.createElement('div'); d.className='bub'+(off?' off':''); d.appendChild(face(who)); var p=document.createElement('p'); p.innerHTML='<b>'+esc(NAMES[who])+(off?' · מחוץ לתמונה':'')+'</b>'+esc(text); d.appendChild(p); return d; }
     function showHint(){ var st=def.steps[si], h=st.hints&&st.hints[level-1]; if (!h) return; hintsUsed++; hint.innerHTML='';
       if (level<3) hint.appendChild(bubble(def.helper, h)); else { var b=document.createElement('div'); b.className='hintbox'; b.textContent='רמז: '+h; hint.appendChild(b); }
       var v=VOICE[def.helper]; if (v) tone(v[0],v[1],.08); }
     function setLevel(n){ if (n<=level || n>3) return; level=n; lastLevelAt=tStep; showHint(); }
-    timer=setInterval(function(){ if (solved || pz.hidden) return; tStep+=.25; for (var i=0;i<3;i++) if (tStep>=LADDER[i] && level<i+1) setLevel(i+1); }, 250);
+    timer=setInterval(function(){ if (solved || pz.hidden) return; tStep+=.25; for (var i=0;i<3;i++) if (tStep>=ladder[i] && level<i+1) setLevel(i+1); }, 250);
     var api = {
-      body: body,
-      say: function(who, text, off){ var b=bubble(who,text,off); $('pzTalk').innerHTML=''; $('pzTalk').appendChild(b); var v=VOICE[who]; if (v&&v[0]) tone(v[0],v[1],.1); },
+      body: body, ctx: def.ctx||{},
+      say: function(who, text, off){ var b=bubble(who,text,off); $('pzTalk').innerHTML=''; $('pzTalk').appendChild(b); b.classList.add('in'); var v=VOICE[who]; if (v&&v[0]) tone(v[0],v[1],.1); setTimeout(function(){ b.scrollIntoView({block:'nearest', behavior:'smooth'}); },30); },
       fail: function(msg, who){ fails++; sfx('bad'); if (msg) api.say(who||def.helper, msg); body.classList.remove('shake'); void body.offsetWidth; body.classList.add('shake'); if (tStep-lastLevelAt>=5 || level===0) setLevel(level+1); },
-      ok: function(msg, who, btn){ solved=true; sfx('ok'); if (msg) api.say(who||def.helper, msg); var b=document.createElement('button'); b.className='go'; b.textContent=btn||'המשך'; b.onclick=next; body.appendChild(b); b.focus(); },
+      ok: function(msg, who, btn){ solved=true; sfx('ok'); fxSparkPanel(); hint.innerHTML=''; if (msg) api.say(who||def.helper, msg); var b=document.createElement('button'); b.className='go'; b.textContent=btn||'המשך'; b.onclick=next; $('pzAct').innerHTML=''; $('pzAct').appendChild(b); b.focus({preventScroll:true}); b.scrollIntoView({block:'nearest', behavior:'smooth'}); },
       next: function(){ next(); }
     };
     function next(){ si++; if (si>=def.steps.length) return finish(); run(); }
-    function run(){ solved=false; level=0; tStep=0; lastLevelAt=-99; hint.innerHTML=''; $('pzTalk').innerHTML=''; body.innerHTML=''; body.scrollTop=0; def.steps[si].render(api); var f=body.querySelector('button'); if (f) f.focus(); }
-    function finish(){ clearInterval(timer); var alone = fails===0 && hintsUsed===0;
-      body.innerHTML=''; hint.innerHTML=''; $('pzTalk').innerHTML='';
+    function run(){ solved=false; level=0; tStep=0; lastLevelAt=-99; hint.innerHTML=''; $('pzTalk').innerHTML=''; $('pzAct').innerHTML=''; body.innerHTML=''; $('pzScroll').scrollTop=0; pips(); def.steps[si].render(api); var f=body.querySelector('button'); if (f) f.focus({preventScroll:true}); }
+    function finish(){ clearInterval(timer); var alone = fails===0 && hintsUsed===0, base = def.coins!=null? def.coins : 5;
+      body.innerHTML=''; hint.innerHTML=''; $('pzTalk').innerHTML=''; $('pzAct').innerHTML=''; si=def.steps.length; pips(); fxConfetti();
       if (alone && def.praise){ api.say(def.helper, def.praise); }
-      var b=document.createElement('button'); b.className='go'; b.textContent='סגירה'; body.appendChild(b); b.focus();
-      b.onclick=function(){ pz.hidden=true; busy--; blur(); coin(5 + (alone?2:0), alone? 'פתרת לבד':'חידה'); done({alone:alone, fails:fails}); };
+      var b=document.createElement('button'); b.className='go'; b.textContent='סגירה'; $('pzAct').appendChild(b); b.focus();
+      b.onclick=function(){ pz.hidden=true; busy--; blur(); var n = base + (alone && base>0 ? 2:0); if (n>0) coin(n, alone? 'פתרת לבד':'חידה'); else save(); done({alone:alone, fails:fails}); };
       if (!def.praise || !alone) b.click();
     }
     run();
@@ -41,37 +45,45 @@ function opts(api, list, ok, onWrong, onOk){
 function html(api, h){ var d=document.createElement('div'); d.innerHTML=h; api.body.appendChild(d); return d; }
 function bars(rows, opt){ opt=opt||{}; var max=Math.max.apply(null, rows.map(function(r){return r[1];}));
   return '<div class="chart">'+(opt.title?'<p class="small">'+esc(opt.title)+'</p>':'')+rows.map(function(r){ return '<div class="row"><span>'+r[0]+'</span><div><i class="'+(r[2]||'')+'" style="width:'+Math.max(1,r[1]/max*100).toFixed(1)+'%"></i></div><b>'+(opt.dec? r[1].toFixed(1) : r[1].toLocaleString('en-US'))+'</b></div>'; }).join('')+'</div>'; }
+function chartOf(api, st, mark){ var d=document.createElement('div'); d.className='cbox mini'; api.body.appendChild(d); var s=newState(st); drawChart(d, s, query(s), {mark:mark}); return d; }
 
-/* ---------- chapter 1: the wet rows ---------- */
+/* ---------- chapter 1: the wet rows (easy: drag a card into a basket) ---------- */
 function puzzleWet(){
   var bins=['לכידה של חיה','חלקה שנבדקה ונמצאה ריקה','חלקה שלא נבדקה','מחוץ לפרוטוקול'], i=0, naTried=false;
   return puzzle({ title:'השורות הרטובות', sub:'סהר לא יכול ללכת. את ממיינת, הוא מסביר.', helper:'kaf', praise:'הופ הופ! לבד! אפילו בלי לרחרח!',
     steps:[
-      { hints:['הופ! תסתכלי קודם בעמודה species.','שורה בלי מין, אין בה חיה. ושימי לב ל-period.','period שלילי: מחוץ לפרוטוקול. note1=2: ריקה. note1=4: לא נבדקה. NA הוא מין.'],
+      { hints:['הופ! תסתכלי קודם בעמודה "מין".','שורה בלי מין, אין בה חיה. ושימי לב לעמודה "סבב".','סבב שלילי: מחוץ לפרוטוקול. הערה 2: ריקה. הערה 4: לא נבדקה. NA הוא מין.'],
         render:function(api){
           function card(){
             var c=WET_CARDS[i]; api.body.innerHTML='';
-            html(api,'<p class="small">כרטיס '+(i+1)+' מתוך '+WET_CARDS.length+'. לאיזה סל הוא שייך?</p>'+
-              '<div class="scroll"><table class="row1"><tr><th>recordID</th><th>date</th><th>period</th><th>plot</th><th>species</th><th>sex</th><th>wgt</th><th>note1</th></tr>'+
-              '<tr><td>'+c.rid+'</td><td>'+c.date+'</td><td class="'+(c.period<0?'hot':'')+'">'+c.period+'</td><td>'+c.plot+'</td><td>'+(c.sp||'<span class="blank">ריק</span>')+'</td><td>'+(c.sex||'<span class="blank">ריק</span>')+'</td><td>'+(c.wgt===''?'<span class="blank">ריק</span>':c.wgt)+'</td><td>'+(c.note||'<span class="blank">ריק</span>')+'</td></tr></table></div>');
-            opts(api, bins, c.ans, function(k){
-              if (c.na){ if (!naTried){ naTried=true; G.f.naDeleted=1; } api.say('neta','היי! אני לא ריקה! NA זה אני!', true); api.fail(); }
-              else if (c.period<0 && k===0) api.fail('הופ... יש בו חיה אמיתית. אבל תסתכלי על ה-period.');
-              else if (!c.sp && k===0) api.fail('הופ? אין כאן שום מין. במה נלכד?');
-              else if (c.note==='1') api.fail('note1=1: חסר משהו קטן, אבל הלכידה תקינה.');
-              else api.fail('הופ, לא. תסתכלי שוב בעמודה note1.');
-            }, function(){
-              if (c.na && !naTried){ G.f.naKept=1; api.say('neta','...תודה. מעטים שמים לב.', true); }
+            html(api,'<p class="small">כרטיס '+(i+1)+' מתוך '+WET_CARDS.length+'. גררי אותו לסל, או לחצי על הסל.</p>'+
+              '<div class="wet" id="wetCard"><div class="scroll"><table class="row1">'+thead(['recordID','date','period','plot','species','sex','wgt','note1'])+
+              '<tr><td>'+c.rid+'</td><td>'+c.date+'</td><td class="'+(c.period<0?'hot':'')+'">'+c.period+'</td><td>'+c.plot+'</td><td>'+(c.sp||'<span class="blank">ריק</span>')+'</td><td>'+(c.sex||'<span class="blank">ריק</span>')+'</td><td>'+(c.wgt===''?'<span class="blank">ריק</span>':c.wgt)+'</td><td>'+(c.note||'<span class="blank">ריק</span>')+'</td></tr></table></div><span class="drip"></span></div>');
+            var w=document.createElement('div'); w.className='bins';
+            bins.forEach(function(t,k){ var b=document.createElement('button'); b.className='bin'; b.setAttribute('data-drop',k); b.innerHTML='<i></i>'+esc(t); b.onclick=function(){ pick(k,b); }; w.appendChild(b); });
+            api.body.appendChild(w);
+            dragify($('wetCard'), function(to, el){ if (to!=null && to!=='') pick(+to, el); });
+            function pick(k, el){
+              if (k!==c.ans){ if (el){ el.classList.remove('no'); void el.offsetWidth; el.classList.add('no'); }
+                if (c.na){ if (!naTried){ naTried=true; G.f.naDeleted=1; } api.say('neta','היי! אני לא ריקה! NA זה אני!', true); api.fail(); }
+                else if (c.period<0 && k===0) api.fail('הופ... יש בו חיה אמיתית. אבל תסתכלי בעמודה "סבב".');
+                else if (!c.sp && k===0) api.fail('הופ? אין כאן שום מין. במה נלכד?');
+                else if (c.note==='1') api.fail('הערה 1: חסר משהו קטן, אבל הלכידה תקינה.');
+                else api.fail('הופ, לא. תסתכלי שוב בעמודה "הערה".');
+                return; }
+              w.querySelectorAll('button').forEach(function(x){ x.disabled=true; }); if (el) el.classList.add('ok'); $('wetCard').classList.add('gone'); sfx('ok');
+              if (c.na && !naTried){ G.f.naKept=1; api.say('neta','...תודה. מעטים שמים לב. NA זו אני: חולדת העצים לבנת הגרון.', true); }
+              else if (c.na) api.say('kaf','הופ. NA הוא '+spName('NA')+'. לא חור.');
               else if (c.period<0) api.say('sahar','נכון. חיה אמיתית, אבל לא בסבב הרשמי. לא סופרים.');
-              else api.say('kaf', c.ans===0?'הופ! חיה!':'הופ. בלי חיה.');
-              i++; if (i<WET_CARDS.length) setTimeout(card, 650); else api.ok(null,null,'לסיכום');
-            });
+              else api.say('kaf', c.ans===0? 'הופ! '+c.sp+' זה '+spName(c.sp)+'!' : 'הופ. בלי חיה.');
+              i++; if (i<WET_CARDS.length) setTimeout(card, 800); else setTimeout(function(){ api.ok(null,null,'לסיכום'); }, 400);
+            }
           }
           card();
         }},
       { hints:['הופ! לכידה זה לא בהכרח חיה חדשה.','זוכרת את קפיץ? הוא נכנס למלכודת שוב ושוב.','התשובה: 14,492 לכידות. מכרסמים סופרים בפרק אחר.'],
         render:function(api){
-          html(api,'<p>ככה נראה כל הקובץ, אחרי אותו מיון:</p>'+bars([['כל השורות',DATA.classRows],['בלי period שלילי',DATA.afterNeg],['גם בלי שורות ריקות',DATA.captures,'hi']],{title:'מספר שורות בקובץ הכיתה, 2016 עד מאי 2026'})+
+          html(api,'<p>ככה נראה כל הקובץ, אחרי אותו מיון:</p>'+bars([['כל השורות',DATA.classRows],['בלי סבב שלילי',DATA.afterNeg],['גם בלי שורות ריקות',DATA.captures,'hi']],{title:'מספר שורות בקובץ הכיתה, 2016 עד מאי 2026'})+
             '<p><b>גדעון אמר: "15,120 מכרסמים". מה באמת יש בקובץ?</b></p>');
           opts(api, ['15,120 מכרסמים','14,492 לכידות','14,492 מכרסמים'], 1,
             function(k){ if (k===0) api.fail('הופ! זה בדיוק מה שמיינו עכשיו.'); else api.fail('לכידות. לא מכרסמים. אותה חיה נלכדת שוב.','sahar'); },
@@ -80,40 +92,31 @@ function puzzleWet(){
     ]});
 }
 
-/* ---------- chapter 2: the water that looked shallow ---------- */
+/* ---------- chapter 2: the water that looked shallow (first chart, guided) ---------- */
 function puzzleRate(){
-  var measure='caps';
-  function chart(){
-    var rows = DATA.years.map(function(y,i){ var v = measure==='caps'? DATA.caps[i] : (measure==='surv'? Math.round(DATA.caps[i]/DATA.surveys[i]*10)/10 : DATA.per100[i]); return [y, v, y===2020?'gap':(y===2025?'low':'')]; });
-    var t = measure==='caps'?'לכידות בשנה':(measure==='surv'?'לכידות לסבב':'לכידות ל-100 לילות מלכודת');
-    return bars(rows,{title:t, dec: measure!=='caps'}) + '<p class="small">יומן המאמץ של סהר: סבבים בשנה · '+DATA.years.map(function(y,i){ return y+': '+DATA.surveys[i]; }).join(' · ')+'</p>';
-  }
-  function toggle(api){
-    var d=document.createElement('div'), box=document.createElement('div'); d.className='seg';
-    [['caps','לכידות'],['surv','לכידות לסבב'],['p100','ל-100 לילות מלכודת']].forEach(function(m){ var b=document.createElement('button'); b.textContent=m[1]; b.setAttribute('aria-pressed', measure===m[0]); b.onclick=function(){ measure=m[0]; box.innerHTML=chart(); d.querySelectorAll('button').forEach(function(x){ x.setAttribute('aria-pressed', x===b); }); }; d.appendChild(b); });
-    api.body.appendChild(d); box.innerHTML=chart(); api.body.appendChild(box); return box;
-  }
-  return puzzle({ title:'המים שנראו רדודים', sub:'גדעון על גג הרכב. הגרף שלו בידיים, והיומן של סהר בידיים שלך.', helper:'sahar', praise:'בלי שאלה אחת. אני כמעט מתרגש.',
+  return puzzle({ title:'המים שנראו רדודים', sub:'גדעון על גג הרכב. הגרף שלו נשטף, והיומן של סהר בידיים שלך.', helper:'sahar', praise:'בלי שאלה אחת. אני כמעט מתרגש.',
     steps:[
+      stepBuild({ who:'sahar', q:'כמה לכידות היו בכל שנה?', fields:['year','month','caps'], wells:['v','x'], vis:['col'],
+        intro:'<p>הגרף של גדעון נשטף בגשם. בני אותו מחדש מקובץ הכיתה: גררי שדה לכל תיבה. שדה עם <b>Σ</b> הוא מדד, מספר שמחשבים. שדה עם <b>▦</b> מחלק לקבוצות.</p>',
+        need:{v:['caps'], x:['year']}, msgs:{x:{month:'גדעון מדבר על שנים, לא על חודשים.', none:'לכידות יש. עכשיו: לפי מה מחלקים? גדעון סופר שנים.'}},
+        hints:['מה גדעון סופר? ולפי מה?','"לכידות" הולך לערכים. "שנה" הולך לציר X.','גררי "לכידות" אל ערכים ו"שנה" אל ציר X. אפשר גם ללחוץ על שדה ואז על התיבה.'],
+        mark:{2020:1}, okMsg:'זה הגרף שלו. 2020: 95. עכשיו השאלה למה.' }),
       { hints:['כמה חיפשנו בכל שנה?','95 משני סבבים זה לא 95 משנים-עשר סבבים.','ב-2020 היו רק סבבים בינואר ובפברואר. אחר כך הקורונה, והסבב הבא ביוני 2021.'],
         render:function(api){
-          html(api,'<p>הגרף של גדעון. אפשר להחליף מדד:</p>'); toggle(api);
-          html(api,'<p><b>ב-2020 נלכדו רק 95. למה?</b></p>');
+          chartOf(api, {x:'year', v:'caps'}, {2020:1});
+          html(api,'<p class="small">יומן המאמץ של סהר, סבבים בשנה: '+DATA.years.map(function(y,i){ return y+': '+DATA.surveys[i]; }).join(' · ')+'</p><p><b>ב-2020 נלכדו רק 95. למה?</b></p>');
           opts(api, ['המכרסמים כמעט נעלמו','היו רק שני סבבים, ואז הפסקה עד יוני 2021','השנה הייתה חמה במיוחד'], 1,
             function(k){ if (k===0){ api.say('gid','בדיוק! סוף סוף מישהו מסכים.'); api.fail(); } else api.fail('אולי. אבל מה כתוב ביומן על 2020?'); },
             function(){ api.ok('שני סבבים. ספרנו פחות כי חיפשנו פחות.'); });
         }},
-      { hints:['מה ישווה חיפוש לחיפוש?','לא בכל סבב נבדקו כל 24 החלקות.','המדד ההוגן: לכידות ל-100 לילות מלכודת. לילה של מלכודת אחת הוא יחידת המאמץ.'],
-        render:function(api){
-          html(api,'<p>נסי את שלושת המדדים בגרף.</p>'); toggle(api);
-          html(api,'<p><b>איזה מדד הוגן להשוואה בין שנים?</b></p>');
-          opts(api, ['לכידות','לכידות לסבב','לכידות ל-100 לילות מלכודת'], 2,
-            function(k){ if (k===1) api.fail('קרוב. אבל בחלק מהסבבים לא נבדקו כל החלקות.'); else api.fail('זה המדד של גדעון. הוא לא יודע כמה חיפשנו.'); },
-            function(){ api.ok('ככה. כל לילה של מלכודת אחת שווה לכל לילה אחר.'); });
-        }},
+      stepBuild({ who:'sahar', q:'איך משווים שנה לשנה בהוגנות, גם כשחיפשו פחות?', fields:['year','caps','animals','rate'], wells:['v','x'], vis:['col'], st:{x:'year', v:'caps'},
+        intro:'<p>החליפי את המדד בערכים, כך שכל שנה תימדד לפי כמה חיפשו בה.</p>',
+        need:{v:['rate'], x:['year']}, msgs:{v:{caps:'זה המדד של גדעון. הוא לא יודע כמה חיפשנו.', animals:'גם מספר החיות תלוי בכמה חיפשו. ב-2020 חיפשו רק פעמיים.', none:'ערכים ריקים. איזה מדד מתחשב במאמץ?'}},
+        hints:['מה ישווה חיפוש לחיפוש?','לא בכל סבב נבדקו כל 24 החלקות. צריך לחלק במאמץ.','"לכידות ל-100 לילות": לילה של מלכודת אחת הוא יחידת המאמץ. גררי אותו לערכים במקום "לכידות".'],
+        mark:{2020:1}, okMsg:'ככה. ב-2020: 5.4, לא רחוק מ-2019. כל לילה של מלכודת שווה לכל לילה אחר.' }),
       { hints:['עכשיו 2025. כמה סבבים היו בה?','ב-2023 וב-2025 היו 11 סבבים בכל שנה.','אותו מאמץ, ו-3.0 במקום 26.1. זו ירידה אמיתית, גם אם זה עוזר לגדעון.'],
         render:function(api){
-          measure='p100'; toggle(api);
+          chartOf(api, {x:'year', v:'rate'}, {2023:1, 2025:1});
           html(api,'<p><b>ומה עם 2025?</b></p>');
           opts(api, ['גם זו טעות מדידה','ירידה אמיתית: אותו מאמץ כמו 2023, ו-3.0 במקום 26.1','אי אפשר לדעת שום דבר'], 1,
             function(k){ if (k===0) api.fail('11 סבבים, כמו ב-2023. איפה הטעות?'); else api.fail('אפשר לדעת מה קרה. לא תמיד למה.'); },
@@ -122,26 +125,31 @@ function puzzleRate(){
     ]});
 }
 
-/* ---------- chapter 3: tags in the canyon ---------- */
+/* ---------- chapter 3: tags in the canyon (from a claim to a research question) ---------- */
 function puzzleTags(){
   return puzzle({ title:'תגים בקניון', sub:'דור בטוח שהעמק מתרוקן. הקורא חזר, והקריאות על המסך.', helper:'neta', praise:'אני זוכרת הרבה מבקרים. אותך אזכור.',
     steps:[
+      { hints:['"מתרוקן" זו הרגשה. מה אפשר לספור?','שאלה טובה אומרת מה סופרים, לפי מה מחלקים, ועל מי.','"כמה חיות שונות נלכדו בכל שנה" אפשר לבדוק בקובץ. "למה" ו"האם דור צודק" לא.'],
+        render:function(api){
+          html(api,'<p>דור אמר: <b>"העמק מתרוקן."</b> זו טענה. כדי לבדוק אותה צריך שאלה שהנתונים יכולים לענות עליה.</p><p class="small">שאלת חקר טובה אומרת מה מודדים, לפי מה מחלקים, ועל מי מסתכלים.</p><p><b>איזו שאלה אפשר לבדוק בקובץ?</b></p>');
+          opts(api, ['האם העמק מתרוקן?','כמה חיות שונות נלכדו בכל שנה, מ-2016 עד 2026?','למה המכרסמים עוזבים את העמק?','האם דור צודק?'], 1,
+            function(k){ api.fail(['מה זה "מתרוקן"? מכרסמים? מינים? לכידות? עוד לא בחרנו מה סופרים.','','השאלה כבר מניחה שהם עוזבים, ושואלת "למה". ספירה לא עונה על "למה".','זו שאלה על דור, לא על הנתונים.'][k]); },
+            function(){ api.ok('בדיוק. יש מה לספור, חיות. יש לפי מה לחלק, שנה. ויש על מי, קובץ הכיתה. עכשיו: מה זו "חיה"?'); });
+        }},
       { hints:['אני זוכרת כל מבקר. ואת?','אותו תג פעמיים, אותה חיה.','לחצי על תג כדי לראות את כל ההופעות שלו. ספרי תגים שונים, לא שורות.'],
         render:function(api){
-          var h='<p>חלקה 6, שלושה לילות ב-2024. 15 קריאות. לחצי על תג:</p><div class="reads">'+READS.map(function(r,i){ return '<button class="read" data-t="'+r[2]+'"><span>'+r[0]+'</span><b>'+r[1]+'</b><code>'+r[2]+'</code></button>'; }).join('')+'</div>';
+          var h='<p>חלקה 6, שלושה לילות ב-2024. 15 קריאות. לחצי על תג:</p><div class="reads">'+READS.map(function(r){ return '<button class="read" data-t="'+r[2]+'"><span class="d">'+r[0]+'</span><span class="n">'+spTag(r[1])+'</span><code>'+r[2]+'</code></button>'; }).join('')+'</div>';
           var d=html(api,h);
-          d.querySelectorAll('.read').forEach(function(b){ b.onclick=function(){ var t=b.getAttribute('data-t'); d.querySelectorAll('.read').forEach(function(x){ x.classList.toggle('sel', x.getAttribute('data-t')===t); }); var n=READS.filter(function(r){return r[2]===t;}).length; api.say('neta', t+(n>1?': '+n+' פעמים. אותה חיה.':': פעם אחת.')); }; });
+          d.querySelectorAll('.read').forEach(function(b){ b.onclick=function(){ var t=b.getAttribute('data-t'); d.querySelectorAll('.read').forEach(function(x){ x.classList.toggle('sel', x.getAttribute('data-t')===t); }); var n=READS.filter(function(r){return r[2]===t;}).length; tone(1200,'square',.04,.04); api.say('neta', t+(n>1?': '+n+' פעמים. אותה חיה.':': פעם אחת.')); }; });
           html(api,'<p><b>כמה חיות שונות נכנסו למלכודות?</b></p>');
           opts(api, ['15','12','9','4'], 2, function(k){ api.fail(k===0? 'חמש עשרה שורות. כמה פנים?' : 'ספרי שוב, תג אחרי תג.'); },
             function(){ api.ok('תשע חיות. 15 שורות.','dor'); });
         }},
-      { hints:['בטבלה אחת יש שורות. בעמודה אחת יש שמות.','איזו פעולה סופרת כל שם פעם אחת?','ספירה של ערכים שונים בעמודה id: ב-Power BI זה DISTINCTCOUNT.'],
-        render:function(api){
-          html(api,'<p>בכל קובץ הכיתה יש '+DATA.captures.toLocaleString('en-US')+' לכידות.</p><p><b>איזו פעולה סופרת חיות?</b></p>');
-          opts(api, ['ספירת שורות (COUNT)','ספירת ערכים שונים בעמודה id (DISTINCTCOUNT)','סכום העמודה wgt (SUM)'], 1,
-            function(k){ api.fail(k===0?'וכל ותיק ייספר כמה חיות.':'סכום משקלים? זה כמה גרם מכרסם יש, לא כמה מכרסמים.'); },
-            function(){ api.body.insertAdjacentHTML('beforeend', bars([['לכידות (COUNT)',DATA.captures],['חיות (DISTINCTCOUNT)',DATA.animals,'hi']],{title:'קובץ הכיתה אחרי הניקוי'})); api.ok('6,258 חיות. כל אחת נלכדה בממוצע 2.3 פעמים.','dor'); });
-        }},
+      stepBuild({ who:'neta', q:'כמה חיות שונות יש בקובץ הכיתה?', fields:['caps','animals','wgt'], wells:['v'], vis:['card'], st:{vis:'card'},
+        intro:'<p>עכשיו בכל הקובץ. כרטיס מציג מספר אחד. איזה מדד סופר חיות?</p>',
+        need:{v:['animals'], vis:['card']}, msgs:{v:{caps:'זה 14,492: כל שורה נספרת. ותיק כמו B2B328 ייספר 29 פעמים.', wgt:'זה כמה גרם מכרסם בממוצע, לא כמה מכרסמים.'}},
+        hints:['בטבלה יש שורות. בעמודת המזהה יש שמות.','איזה מדד סופר כל מזהה פעם אחת?','"חיות שונות" הוא DISTINCTCOUNT על עמודת המזהה id. גררי אותו לערכים.'],
+        onOk:function(api){ api.body.insertAdjacentHTML('beforeend', bars([['לכידות (COUNT)',DATA.captures],['חיות שונות (DISTINCTCOUNT)',DATA.animals,'hi']],{title:'קובץ הכיתה אחרי הניקוי'})); api.ok('6,258 חיות. כל אחת נלכדה בממוצע 2.3 פעמים.','dor'); } }),
       { hints:['מה ההבדל בין "לא ראיתי" לבין "איננו"?','גם ב-2020 "לא ראינו". זוכרת למה?','לא נלכד זה לא אומר שאיננו. אולי פשוט לא נכנס למלכודת.'],
         render:function(api){
           html(api,'<p>התג BF0CDC נלכד 27 פעמים, מינואר 2023 עד ספטמבר 2025, תמיד בחלקות 5 ו-6. מאז לא נלכד.</p><p><b>מה אפשר להסיק?</b></p>');
@@ -152,46 +160,52 @@ function puzzleTags(){
     ]});
 }
 
-/* ---------- chapter 4: the plot with small holes ---------- */
+/* ---------- chapter 4: the plot with small holes (merge, then a chart with legend and filter) ---------- */
 var TONIGHT = [[11,'PP',17],[6,'DM',44],[20,'DM',41],[20,'PB',29]];
 function puzzleMerge(){
   return puzzle({ title:'החלקה עם החורים הקטנים', sub:'קפיץ נעלם בין החלקות. לקורא של דור נגמרת הסוללה: אין תגים, רק מין, חלקה ומשקל.', helper:'dor', praise:'בלי רמז אחד. הקורא ואני מצדיעים.',
     steps:[
-      { hints:['בטבלת הלכידות אין עמודת טיפול. איפה היא?','בטבלת החלקות יש שורה לכל חלקה בכל חודש. הטיפולים השתנו לאורך השנים.','מחברים לפי year, month ו-plot יחד. רק כך כל לכידה מקבלת את הטיפול שהיה באותו חודש.'],
+      { hints:['בטבלת הלכידות אין עמודת טיפול. איפה היא?','בטבלת החלקות יש שורה לכל חלקה בכל חודש. הטיפולים השתנו לאורך השנים.','מחברים לפי שנה, חודש וחלקה יחד. רק כך כל לכידה מקבלת את הטיפול שהיה באותו חודש.'],
         render:function(api){
-          html(api,'<p>שתי טבלאות. בלכידות אין עמודת טיפול. היא נמצאת ב-Portal_plots.csv:</p><div class="scroll"><table class="row1"><tr><th>year</th><th>month</th><th>plot</th><th>treatment</th></tr><tr><td>2026</td><td>5</td><td>6</td><td>control</td></tr><tr><td>2026</td><td>5</td><td>20</td><td>exclosure</td></tr><tr><td>…</td><td>…</td><td>…</td><td>…</td></tr></table></div><p><b>לפי אילו עמודות מחברים (Merge)?</b></p>');
-          opts(api, ['plot בלבד','year, month ו-plot','species'], 1,
-            function(k){ if (k===0) api.fail('היום זה יעבוד. אבל הטיפולים השתנו כמה פעמים מאז 1977, ואז לכידות ישנות יקבלו טיפול שגוי.'); else api.fail('בטבלת החלקות אין בכלל עמודת species.'); },
+          html(api,'<p>שתי טבלאות. בלכידות אין עמודת טיפול. היא נמצאת ב-Portal_plots.csv:</p><div class="scroll"><table class="row1">'+thead(['year','month','plot','treatment'])+'<tr><td>2026</td><td>5</td><td>6</td><td>'+TREAT_HE.control+'</td></tr><tr><td>2026</td><td>5</td><td>20</td><td>'+TREAT_HE.exclosure+'</td></tr><tr><td>…</td><td>…</td><td>…</td><td>…</td></tr></table></div><p><b>לפי אילו עמודות מחברים (Merge)?</b></p>');
+          opts(api, ['חלקה בלבד','שנה, חודש וחלקה','מין'], 1,
+            function(k){ if (k===0) api.fail('היום זה יעבוד. אבל הטיפולים השתנו כמה פעמים מאז 1977, ואז לכידות ישנות יקבלו טיפול שגוי.'); else api.fail('בטבלת החלקות אין בכלל עמודת מין.'); },
             function(){ api.ok('ככה כל לכידה מקבלת את הטיפול של אותו חודש.'); });
         }},
-      { hints:['איזו שורה חריגה אחרי החיבור?','חולדת קנגורו לא אמורה להיות בחלקה עם חורים קטנים.','DM בחלקת exclosure היא החריגה. וקפיץ שוקל בדרך כלל 40 עד 43 גרם.'],
+      { hints:['איזו שורה חריגה אחרי החיבור?','חולדת קנגורו לא אמורה להיות בחלקה עם חורים קטנים.','חולדת קנגורו בחלקה "בלי חולדות קנגורו" היא החריגה. וקפיץ שוקל בדרך כלל 40 עד 43 גרם.'],
         render:function(api){
-          html(api,'<p>ארבע הקריאות של הלילה, אחרי החיבור:</p><div class="scroll"><table class="row1"><tr><th>plot</th><th>species</th><th>wgt</th><th>treatment</th></tr>'+TONIGHT.map(function(r){ return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+DATA.plots[r[0]-1]+'</td></tr>'; }).join('')+'</table></div><p><b>איזו קריאה היא כנראה קפיץ?</b></p>');
-          opts(api, TONIGHT.map(function(r){ return 'חלקה '+r[0]+' · '+r[1]+' · '+r[2]+' גרם'; }), 2,
-            function(k){ if (k===1) api.fail('בחלקה 6 חיות הרבה חולדות קנגורו. מה כאן חריג?'); else api.fail('קפיץ הוא חולדת קנגורו של מריאם. DM.'); },
-            function(){ api.ok('חלקה 20. DM בחלקה שחולדות קנגורו לא אמורות להיכנס אליה.'); api.say('sahar','מ-2016 נלכדו 18 חולדות כאלה לחלקה מגודרת, מול 330 בביקורת. הוא חריג.'); });
+          html(api,'<p>ארבע הקריאות של הלילה, אחרי החיבור:</p><div class="scroll"><table class="row1">'+thead(['plot','species','wgt','treatment'])+TONIGHT.map(function(r){ return '<tr><td>'+r[0]+'</td><td class="spc">'+spTag(r[1])+'</td><td>'+r[2]+'</td><td>'+TREAT_HE[DATA.plots[r[0]-1]]+'</td></tr>'; }).join('')+'</table></div><p><b>איזו קריאה היא כנראה קפיץ?</b></p>');
+          opts(api, TONIGHT.map(function(r){ return 'חלקה '+r[0]+' · '+spName(r[1])+' · '+r[2]+' גרם'; }), 2,
+            function(k){ if (k===1) api.fail('בחלקה 6 חיות הרבה חולדות קנגורו. מה כאן חריג?'); else api.fail('קפיץ הוא חולדת קנגורו של מריאם.'); },
+            function(){ api.ok('חלקה 20. חולדת קנגורו בחלקה שהיא לא אמורה להיכנס אליה.'); api.say('sahar','מ-2016: 6.8 לכידות ל-100 לילות בביקורת, 0.4 בחלקה מגודרת. הוא חריג.'); });
         }}
     ]});
 }
 function puzzleKeystone(){
-  return puzzle({ title:'מה הגדר מלמדת', sub:'קפיץ בחוץ, ושואל למה בכלל גידרו אותו.', helper:'neta', praise:'אני זוכרת את הגדרות האלה מאז שהיו חדשות. הבנת אותן מהר.',
+  var Q='האם עכבר הכיס של ביילי נלכד יותר בחלקות שאין בהן חולדות קנגורו?', P=['כן, הרבה יותר','בערך אותו דבר','פחות'];
+  return puzzle({ title:'מה הגדר מלמדת', sub:'קפיץ בחוץ, ושואל למה בכלל גידרו אותו. הפעם את בונה את הגרף לבד.', helper:'neta', praise:'אני זוכרת את הגדרות האלה מאז שהיו חדשות. הבנת אותן מהר.', wide:1, ctx:{},
     steps:[
-      { hints:['תסתכלי על שתי השורות של עכבר הכיס של ביילי.','מה קורה ל-PB כשחולדות הקנגורו לא שם?','בלי חולדות קנגורו, PB נלכד פי 10. הן משפיעות על כל הקהילה.'],
-        render:function(api){
-          html(api, bars([['DM · ביקורת',DATA.byTreat.DM.control],['DM · בלי חולדות קנגורו',DATA.byTreat.DM.exclosure],['PB · ביקורת',DATA.byTreat.PB.control,'b'],['PB · בלי חולדות קנגורו',DATA.byTreat.PB.exclosure,'b']],{title:'לכידות לחלקה, 2016 עד 2026 (חיבור לפי שנה, חודש וחלקה)'})+
-            '<p class="small">גם בניסוי טוב יש חריגים: ב-2025 חולדת קנגורו אחת, 79FAF9, נלכדה 9 פעמים בחלקה 20. לכן רושמים כל שורה.</p><p><b>מה הגדר מלמדת?</b></p>');
-          opts(api, ['שחולדות הקנגורו מזיקות','שבלעדיהן הקהילה משתנה: עכבר הכיס של ביילי נלכד פי 10','שהגדר לא עובדת'], 1,
-            function(k){ api.fail(k===0? 'מזיקות למי? תסתכלי מה קורה בלעדיהן.' : '18 מול 330. היא עובדת לא רע.'); },
-            function(){ api.ok('בדיוק. ובשנות ה-80 גדל שם דשא סמיך. בגלל זה קוראים לכם מין מפתח.'); });
-        }}
+      stepPredict({ q:Q, opts:P }),
+      stepBuild({ who:'neta', q:Q, fields:['year','species','treatment','caps','rate'], wells:['v','x','lg','f'], vis:['col','bar','line'],
+        intro:'<p>הגרף צריך להשוות שני מינים בשלושה סוגי חלקות. השתמשי במקרא ובמסנן.</p>',
+        need:{v:['rate'], x:['treatment','species'], lg:['species','treatment'], f:{species:['DM','PB']}, vis:['col','bar']},
+        msgs:{ v:{caps:'יש 10 חלקות ביקורת, 8 מגודרות ו-6 בלי מכרסמים. סכום לכידות משווה קבוצות לא שוות. זוכרת את 2020?'},
+          x:{year:'השאלה לא על שנים. לפי מה החלקות שונות זו מזו?', none:'לפי מה מחלקים? השאלה משווה סוגי חלקות.'},
+          lg:{none:'השאלה משווה שני מינים. שימי את המין במקרא, כך כל מין יקבל צבע.', year:'השאלה לא על שנים.'},
+          f:'השאלה על שני מינים: חולדת הקנגורו של מריאם ועכבר הכיס של ביילי. סנני את השאר.', vis:{line:'קו מתאים לשינוי לאורך זמן. כאן משווים קבוצות.'} },
+        hints:['מה משווים, ובין מה?','ערכים: לכידות ל-100 לילות. ציר X: טיפול. מקרא: מין.','גררי "מין" גם למסנן, והשאירי רק את DM ואת PB (לחצי "כלום" ואז על שניהם).'],
+        okMsg:'זה הגרף. עכשיו לקרוא אותו.' }),
+      stepConclude({ predict:P, ask:'מה הגדר מלמדת?', opts:['שחולדות הקנגורו מזיקות','שבלעדיהן הקהילה משתנה: עכבר הכיס של ביילי נלכד פי 10','שהגדר לא עובדת'], ok:1,
+        fb:['מזיקות למי? תסתכלי מה קורה לעכבר הכיס בלעדיהן.','בדיוק. 3.1 מול 0.3. ובשנות ה-80 גדל שם דשא סמיך. בגלל זה קוראים לכם מין מפתח.','0.4 מול 6.8. היא עובדת לא רע.'],
+        hints:['תסתכלי על הצבע של עכבר הכיס של ביילי.','מה קורה לו כשחולדות הקנגורו לא שם?','בלי חולדות קנגורו הוא נלכד פי 10. הן משפיעות על כל הקהילה.'] })
     ]});
 }
 
-/* ---------- chapter 5: layers on the sky island ---------- */
+/* ---------- chapter 5: layers on the sky island (49 years, and what data cannot say) ---------- */
 var EVENTS = [
   [1977,'מתחילים לספור ב-24 חלקות'],
-  [1978,'שיא של DS: 305 לכידות'],
-  [1995,'ספטמבר: PB נלכד לראשונה'],
+  [1978,'שיא של חולדת הקנגורו בעלת זנב הדגל: 305 לכידות'],
+  [1995,'ספטמבר: עכבר הכיס של ביילי נלכד לראשונה'],
   [2010,'שפל: 4.6 לכידות ל-100 לילות'],
   [2015,'התאוששות: 27.3'],
   [2020,'שני סבבים, ואז שקט עד יוני 2021'],
@@ -199,50 +213,64 @@ var EVENTS = [
 ];
 function puzzleLayers(){
   var order=EVENTS.slice().sort(function(){ return Math.random()-.5; }), got=0;
-  return puzzle({ title:'שכבות באי בשמיים', sub:'תמר תקועה ליד התחנה. הסופה ערבבה את כרטיסי 49 השנים.', helper:'neta', praise:'שכבה מתחת לשכבה, בלי טעות. את קוראת כמו מאורה.',
+  return puzzle({ title:'שכבות באי בשמיים', sub:'תמר תקועה ליד התחנה. הסופה ערבבה את כרטיסי 49 השנים.', helper:'neta', praise:'שכבה מתחת לשכבה, בלי טעות. את קוראת כמו מאורה.', wide:1, ctx:{},
     steps:[
       { hints:['אני זוכרת. שכבה מתחת לשכבה.','הכי ישן קודם. מה קרה ראשון?','לחצי לפי השנים: 1977, 1978, 1995, 2010, 2015, 2020, 2025.'],
         render:function(api){
           var d=html(api,'<p>לחצי על הכרטיסים לפי הסדר, מהישן לחדש:</p><div class="layers"></div><ol class="placed"></ol>'), L=d.querySelector('.layers'), O=d.querySelector('.placed');
-          order.forEach(function(e){ var b=document.createElement('button'); b.textContent=e[1]; b.onclick=function(){ if (e===EVENTS[got]){ got++; b.disabled=true; b.classList.add('ok'); var li=document.createElement('li'); li.innerHTML='<b>'+e[0]+'</b> '+esc(e[1]); O.appendChild(li); if (got===EVENTS.length){ api.body.insertAdjacentHTML('beforeend', bars([1977,1982,1987,1994,1997,2003,2007,2010,2015,2020,2023,2025].map(function(y){ return [y, DATA.long[y], y===2025?'low':(y===2010?'low2':'')]; }),{title:'לכידות ל-100 לילות מלכודת, 1977 עד 2025', dec:1})); api.ok('ככה זה נראה ביחד. עליות וירידות, שוב ושוב.','tamar'); } } else { api.fail('זה מאוחר יותר. מה קרה לפני?'); } }; L.appendChild(b); });
+          order.forEach(function(e){ var b=document.createElement('button'); b.textContent=e[1]; b.onclick=function(){ if (e===EVENTS[got]){ got++; b.disabled=true; b.classList.add('ok'); tone(400+got*80,'triangle',.08,.05); var li=document.createElement('li'); li.innerHTML='<b>'+e[0]+'</b> '+esc(e[1]); O.appendChild(li); if (got===EVENTS.length){ chartOf(api, {ds:'long', x:'year', v:'rate', vis:'line'}, {2010:1, 2025:1}); api.ok('ככה זה נראה ביחד. עליות וירידות, שוב ושוב.','tamar'); } } else { api.fail('זה מאוחר יותר. מה קרה לפני?'); } }; L.appendChild(b); });
         }},
-      { hints:['מה הנתונים מראים, ומה הם לא יכולים להראות?','על DS לא נערך ניסוי. אף אחד לא הוציא אותה בכוונה.','הנתונים מראים מתי היא נעלמה, לא למה. השיחים שהתעבו הם השערה.'],
+      stepBuild({ who:'tamar', q:'מתי נעלמה חולדת הקנגורו בעלת זנב הדגל מהעמק?', ds:'long', st:{ds:'long'}, fields:['year','species','caps','rate'], wells:['v','x','f'], vis:['col','line'],
+        intro:'<p>הכרטיסים של תמר: כל 49 השנים. יש בהם רק שנה, מין ולכידות. בני גרף שעונה על השאלה.</p>',
+        need:{ds:'long', v:['caps','rate'], x:['year'], f:{species:['DS']}, vis:['line','col']},
+        msgs:{ x:{species:'השאלה שואלת "מתי". מה על ציר הזמן?'}, f:'הגרף מראה את כל המינים יחד. השאלה רק על חולדת הקנגורו בעלת זנב הדגל (DS).' },
+        hints:['"מתי" זו שאלה על זמן.','שנה בציר X, לכידות בערכים. ועל מי?','גררי "מין" למסנן, לחצי "כלום", ואז רק על DS, חולדת הקנגורו בעלת זנב הדגל.'],
+        okMsg:'שיא בסוף שנות ה-70, ואז ירידה. מאז שנות ה-90 כמעט אפס.' }),
+      stepConclude({ ask:'מה הנתונים מראים על חולדת הקנגורו בעלת זנב הדגל?', opts:['שהגדרות גרמו לה להיעלם','שהיא כמעט נעלמה מאז שנות ה-90, אבל לא למה','שהיא עברה לחלקות אחרות'], ok:1, okWho:'tamar',
+        fb:['היא נעלמה דווקא מחלקות הביקורת, שאין בהן גדר נגדה.','מתי, ולא למה. החוקרים קישרו את זה לשיחים שהתעבו. השערה.','אין לנו ראיה לזה. במה הנתונים בטוחים?'],
+        hints:['מה הנתונים מראים, ומה הם לא יכולים להראות?','על זנב הדגל לא נערך ניסוי. אף אחד לא הוציא אותה בכוונה.','הנתונים מראים מתי היא נעלמה, לא למה. השיחים שהתעבו הם השערה.'] }),
+      { hints:['על הגדר אפשר לומר "בגלל". למה?','מה עשו בגדר שלא עשו לחולדת זנב הדגל?','בגדר שינו דבר אחד בכוונה והשוו לביקורת. זה ניסוי. ב-DS רק צפו.'],
         render:function(api){
-          html(api, bars([1978,1982,1985,1988,1991,1994,1998,2008,2018,2024].map(function(y){ return [y, DATA.ds[y]]; }),{title:'לכידות של חולדת הקנגורו בעלת זנב הדגל (DS)'})+'<p><b>מה הנתונים מראים על DS?</b></p>');
-          opts(api, ['שהגדרות גרמו לה להיעלם','שהיא כמעט נעלמה מאז שנות ה-90, אבל לא למה','שהיא עברה לחלקות אחרות'], 1,
-            function(k){ api.fail(k===0?'היא נעלמה דווקא מחלקות הביקורת, שאין בהן גדר נגדה.':'אין לנו ראיה לזה. במה הנתונים בטוחים?'); },
-            function(){ api.ok('מתי, ולא למה. החוקרים קישרו את זה לשיחים שהתעבו. השערה.','tamar'); });
-        }},
-      { hints:['על הגדר אפשר לומר "בגלל". למה?','מה עשו בגדר שלא עשו ל-DS?','בגדר שינו דבר אחד בכוונה והשוו לביקורת. זה ניסוי. ב-DS רק צפו.'],
-        render:function(api){
-          html(api,'<p><b>למה על הגדר מותר לומר "בגלל", ועל DS לא?</b></p>');
-          opts(api, ['כי הגדר חדשה יותר','כי בגדר שינו דבר אחד בכוונה והשוו לחלקות ביקורת','כי על DS יש פחות שורות'], 1,
+          html(api,'<p><b>למה על הגדר מותר לומר "בגלל", ועל חולדת הקנגורו בעלת זנב הדגל לא?</b></p>');
+          opts(api, ['כי הגדר חדשה יותר','כי בגדר שינו דבר אחד בכוונה והשוו לחלקות ביקורת','כי עליה יש פחות שורות'], 1,
             function(k){ api.fail(k===0?'הגדרות עומדות מ-1977. זה לא העניין.':'גם עם מיליון שורות, תצפית לבד לא מוכיחה סיבה.'); },
             function(){ api.ok('ניסוי מול תצפית. זה כל הסיפור של המקום הזה.','tamar'); });
         }}
     ]});
 }
 
-/* ---------- finale: everyone's board ---------- */
+/* ---------- finale: everyone's board (the hardest: a whole dashboard, built alone) ---------- */
+var ALL_FIELDS = ['year','month','species','treatment','caps','animals','wgt','rate'];
 var CLAIMS = [
   {c:'ב-2020 לא הייתה קריסה', who:'sahar', line:'זה שלי. כמה חיפשנו, ביחס למה שמצאנו.',
-   o:[['עמודות של מספר הלכידות בכל שנה','cols'],['קו של לכידות ל-100 לילות, עם סימון פער הקורונה','line'],['עוגה של המינים ב-2020','pie']], ok:1},
-  {c:'14,492 לכידות הן 6,258 חיות', who:'dor', line:'וכל אחת מהן עם תג. ככה מכירים חיות.',
-   o:[['שני כרטיסי מספר: COUNT ו-DISTINCTCOUNT','kpi'],['טבלה של כל 14,492 השורות','table'],['מפה של החלקות','map']], ok:0},
+   need:{ds:'class', v:['rate'], x:['year'], lg:[null], vis:['col','line']},
+   msgs:{v:{caps:'זה בדיוק הגרף של גדעון.', animals:'גם חיות תלויות בכמה חיפשנו.'}, ds:'השאלה על 2020 מול השנים הסמוכות. קובץ הכיתה מספיק.'},
+   hints:['מה הטענה צריכה להראות? כמות, השוואה, או זמן?','הבעיה ב-2020 היא המאמץ. איזה מדד מתחשב בו?','לכידות ל-100 לילות בערכים, שנה בציר X, בקובץ הכיתה.']},
+  {c:'בקובץ יש 6,258 חיות, לא 15,120', who:'dor', line:'וכל אחת מהן עם תג. ככה מכירים חיות.',
+   need:{ds:'class', v:['animals'], x:[null], lg:[null], vis:['card']},
+   msgs:{v:{caps:'כל ותיק ייספר כמה חיות.'}, vis:'הטענה היא מספר אחד. איזה ויזואל מציג מספר אחד?', x:{_:'מספר אחד לכל הקובץ. אין צורך בציר.'}},
+   hints:['כמה מספרים הטענה צריכה?','מספר אחד: כרטיס. ומה סופר חיות?','כרטיס, ו"חיות שונות" בערכים. בלי ציר.']},
   {c:'חולדות הקנגורו משנות את הקהילה', who:'kaf', line:'הופ! זה עליי! טוב, עליי ועל הגדר.',
-   o:[['קו של DM לאורך השנים','line'],['עמודות מקובצות: מין לפי טיפול','group'],['כרטיס עם מספר הלכידות של DM','kpi']], ok:1},
+   need:{ds:'class', v:['rate'], x:['treatment','species'], lg:['species','treatment'], f:{species:['DM','PB']}, vis:['col','bar']},
+   msgs:{v:{caps:'מספר החלקות בכל טיפול שונה. איזה מדד מתקן את זה?'}, f:'על אילו שני מינים הסיפור? סנני את השאר.'},
+   hints:['איזו השוואה עשינו ליד חלקה 20?','טיפול בציר, מין במקרא, ומסנן לשני מינים.','לכידות ל-100 לילות, ציר X: טיפול, מקרא: מין, מסנן: DM ו-PB, עמודות.']},
   {c:'העמק כבר נפל והתאושש', who:'neta', line:'אני זוכרת את 2010. וזוכרת את 2015.',
-   o:[['קו ארוך מ-1977 עד 2025, עם 2010 ו-2025 מסומנים','long'],['השוואה של 2024 ל-2025 בלבד','two'],['ממוצע אחד לכל 49 השנים','one']], ok:0}
+   need:{ds:'long', v:['rate'], x:['year'], lg:[null], f:{species:null}, vis:['line','col']},
+   msgs:{ds:'בקובץ הכיתה יש רק עשר שנים. איפה רואים את 2010?', f:'הטענה על כל העמק, לא על מין אחד.', v:{caps:'במשך 49 שנה המאמץ השתנה. איזה מדד מתקן את זה?'}},
+   hints:['כדי לראות שפל והתאוששות צריך הרבה שנים.','הכרטיסים של תמר: 1977 עד 2025.','החליפי לכרטיסים של תמר, שנה בציר, לכידות ל-100 לילות בערכים, קו.']}
 ];
 function puzzleBoard(){
-  return puzzle({ title:'הלוח של כולם', sub:'גדעון מחכה למספר אחד. את בונה לו לוח, וכל חבר מביא את החלק שלו.', helper:'tamar', praise:'בלי רמז אחד. זה הלוח שתמיד רציתי להראות.',
-    steps: CLAIMS.map(function(cl, n){ return {
-      hints:['מה הטענה צריכה להראות: כמות, השוואה, או זמן?', n===0?'הבעיה ב-2020 היא המאמץ. איזה גרף מראה אותו?':(n===1?'שני מספרים שצריך להשוות זה לזה.':(n===2?'השוואה בין סוגי חלקות.':'כדי לראות שפל והתאוששות צריך את כל השנים.')), 'התשובה: '+cl.o[cl.ok][0]+'.'],
-      render:function(api){
-        html(api,'<p class="small">טענה '+(n+1)+' מתוך '+CLAIMS.length+'</p><p class="big">"'+esc(cl.c)+'"</p><p><b>איזה גרף מוכיח אותה?</b></p>');
-        var w=document.createElement('div'); w.className='viz';
-        cl.o.forEach(function(o,i){ var b=document.createElement('button'); b.innerHTML='<span class="ico '+o[1]+'"></span>'+esc(o[0]); b.onclick=function(){ if (i===cl.ok){ b.classList.add('ok'); w.querySelectorAll('button').forEach(function(x){x.disabled=true;}); api.ok(cl.line, cl.who); } else { b.classList.add('no'); api.fail(o[1]==='cols'?'זה בדיוק הגרף של גדעון.':'זה לא מראה את מה שהטענה אומרת.'); } }; w.appendChild(b); });
-        api.body.appendChild(w);
-      }}; })
-  });
+  G.board=[];
+  var steps = CLAIMS.map(function(cl, n){ return stepBuild({ who:cl.who, q:'"'+cl.c+'"', fields:ALL_FIELDS, wells:['v','x','lg','f'], vis:['col','bar','line','card','table'], ds:'both',
+      intro:'<p class="small">טענה '+(n+1)+' מתוך '+CLAIMS.length+'. בני ויזואל אחד שמוכיח אותה. בלי הוראות: מה מודדים, לפי מה מחלקים, ועל מי.</p>',
+      need:cl.need, msgs:cl.msgs, hints:cl.hints, btn:'הוספה ללוח',
+      onOk:function(api, st){ G.board[n]=st; api.ok(cl.line, cl.who); } }); });
+  steps.push({ hints:[], render:function(api){
+    html(api,'<p><b>הלוח של כולם.</b> ארבע טענות, ארבעה ויזואלים. כל אחד עונה על שאלה אחרת.</p>');
+    var g=document.createElement('div'); g.className='dash'; api.body.appendChild(g);
+    var boxes = G.board.map(function(st,n){ var t=document.createElement('div'); t.className='tile'; t.innerHTML='<p class="tt">'+esc(CLAIMS[n].c)+'</p>'; var c=document.createElement('div'); c.className='cbox mini'; t.appendChild(c); g.appendChild(t); return c; });
+    G.board.forEach(function(st,n){ drawChart(boxes[n], st, query(st)); }); // drawn once the grid has its columns
+    api.ok('זה הלוח שתמיד רציתי להראות.','tamar','להראות לגדעון');
+  }});
+  return puzzle({ title:'הלוח של כולם', sub:'גדעון מחכה למספר אחד. את בונה לו לוח, וכל חבר מביא את החלק שלו.', helper:'tamar', praise:'בלי רמז אחד. זה הלוח שתמיד רציתי להראות.', wide:1, ladder:[25,50,80], ctx:{}, steps:steps });
 }

@@ -158,6 +158,103 @@ td.hot{background:#f6d6cc;font-weight:700}.blank{opacity:.45;font-style:italic}
 #endStats li{background:#fff;border:2px solid #e3cfa6;border-radius:10px;padding:10px}#endStats b{display:block;font-size:28px;color:var(--red)}
 .credit{color:#f6dfb5;font-size:13px;opacity:.8;margin:14px 6px 0}
 .credit a{color:#fff}
+
+/* puzzle sheet: wider for charts, step pips, glow and confetti */
+.sheet{position:relative;overflow:hidden}
+.sheet.wide{width:min(860px,100%)}
+.pips{display:flex;gap:5px;flex:none}.pips i{width:10px;height:10px;border-radius:50%;background:#e3cfa6;border:2px solid var(--ink)}.pips i.done{background:var(--teal)}.pips i.now{background:var(--gold);transform:scale(1.25)}
+.sheet.glow{animation:glow .6s}
+@keyframes glow{40%{box-shadow:0 0 0 6px rgba(242,193,74,.7),0 8px 0 rgba(0,0,0,.3)}}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-10px;width:7px;height:11px;border-radius:2px;animation:fall 1.8s cubic-bezier(.3,.6,.5,1) forwards}
+@keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
+#pzTalk:empty{display:none}
+.go.chk{background:var(--red);box-shadow:0 3px 0 #8c3518}
+/* chapter title card */
+#chapCard{position:absolute;inset:auto 0 38% 0;text-align:center;color:#fbf1dc;pointer-events:none;text-shadow:0 2px 0 #1b130d,0 0 12px rgba(0,0,0,.6)}
+#chapCard span{display:block;font:700 clamp(16px,3vw,22px)/1 Rubik,sans-serif;letter-spacing:2px;opacity:.9}
+#chapCard b{display:block;font:700 clamp(34px,8vw,60px)/1 Karantina,Rubik,sans-serif}
+#chapCard.show{animation:card 3.2s ease forwards}
+@keyframes card{0%{opacity:0;transform:scale(1.3)}12%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-12px)}}
+/* chapter 1: cards and baskets */
+.wet{position:relative;background:#fff;border:2px dashed #8aa7b8;border-radius:10px;padding:6px;cursor:grab;transition:transform .2s,opacity .3s}
+.wet.lift{opacity:.35}.wet.gone{transform:scale(.6) translateY(30px);opacity:0}
+.wet .drip{position:absolute;inset:auto 18px -7px auto;width:6px;height:9px;background:#8db8d8;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;animation:drip 1.4s infinite}
+@keyframes drip{0%{opacity:0;transform:translateY(-4px)}50%{opacity:1}100%{opacity:0;transform:translateY(8px)}}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+.bin{border:2px solid var(--ink);background:#fbf1dc;border-radius:6px 6px 16px 16px;padding:10px;min-height:64px;font-weight:500;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.bin i{width:34px;height:10px;border:2px solid var(--ink);border-top:0;border-radius:0 0 8px 8px;background:repeating-linear-gradient(90deg,#c9a66a 0 4px,#e3cfa6 4px 8px)}
+.bin.over{background:var(--gold);transform:scale(1.05)}.bin.ok{background:#d9efd2;border-color:#3d7a35}.bin.no{animation:shake .3s;background:#f6d6cc}
+/* table headers in Hebrew with the file name small */
+table.row1 th small{display:block;font-size:10.5px;opacity:.6;font-weight:400;direction:ltr}
+table.row1 th{direction:rtl}
+td.spc{direction:rtl;text-align:start}
+img.th{width:30px;height:25px;image-rendering:pixelated;vertical-align:middle;flex:none}
+td.spc img.th,.read img.th,.lgd img.th,.fvb img.th,.ctab img.th{width:22px;height:18px;margin-inline-end:4px}
+.read{direction:rtl;flex-wrap:wrap}.read .d{opacity:.7;direction:ltr}.read .n{display:flex;align-items:center;flex:1 1 100%;font-weight:700;font-size:13px}
+.reads{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.enc-o button{display:grid;grid-template-columns:auto 1fr;gap:0 8px;align-items:center}.enc-o button img.th{grid-row:1/3}
+/* the chart builder */
+.bld{display:flex;flex-direction:column;gap:8px;margin:6px 0}
+.bq{background:var(--ink);color:var(--paper);border-radius:10px;padding:8px 12px;margin:4px 0;font-weight:500}
+.bq span{display:block;font-size:12px;color:var(--gold);font-weight:700;letter-spacing:.5px}
+.bq.big{font-size:19px}
+.wl{display:block;font-size:12.5px;opacity:.85;margin-bottom:4px}.wl b{opacity:1}
+.fields,.well{border:2px dashed #cdb999;border-radius:10px;padding:6px 8px;background:#fffaf0;transition:background .15s,border-color .15s}
+.fields.over,.well.over{background:#fff1bf;border-color:var(--ink);border-style:solid}
+body.dragging .well{border-color:#c9a23a}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.wells{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.slot{display:flex;flex-wrap:wrap;gap:6px;min-height:36px;align-items:center}
+.ph{font-size:13px;opacity:.55}
+.chip{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--ink);background:#fff;border-radius:18px;padding:4px 10px;min-height:36px;font-size:14px;user-select:none;cursor:grab;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.chip small{font-size:10.5px;opacity:.55;direction:ltr}
+.chip .k{font-weight:700;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:12px}
+.chip.m .k{background:var(--gold)}.chip.d .k{background:#cfe3e1}
+.chip.sel{background:var(--gold);transform:translateY(-2px)}
+.chip.lift{opacity:.3}
+.well[data-drop=f]{grid-column:1/-1}.well .chip small{display:none}.fvb img.th{width:18px;height:15px}
+.fields .chip.used{background:#efe6d4;box-shadow:none;border-style:dashed}.fields .chip.used::after{content:'✓';font-weight:700;color:var(--tealD)}
+.chip .rm{font-style:normal;font-size:12px;opacity:.6;margin-inline-start:2px}
+.ghost{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-60%) rotate(-4deg) scale(1.08);box-shadow:0 10px 18px rgba(0,0,0,.35);opacity:.95}
+.fgroup{display:flex;flex-wrap:wrap;gap:4px;align-items:center;flex:1 1 100%;padding:4px 0;border-top:1px dashed #e3cfa6}.fgroup:first-child{border-top:0}
+.fv{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 100%}
+.fvb{border:1.5px solid #cdb999;background:#fff;border-radius:12px;padding:2px 7px;font-size:12px;min-height:28px;display:inline-flex;align-items:center;opacity:.55}
+.fvb.on{opacity:1;border-color:var(--ink);background:#e9f3e5}.fvb.all{opacity:1;background:#f3e8d2}
+.vispick{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.vispick .wl{margin:0 4px 0 0}
+.vispick button{border:2px solid var(--ink);background:#fff;border-radius:10px;padding:4px 8px;min-height:40px;display:flex;align-items:center;gap:6px;font-size:13.5px}
+.vispick button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.vispick .ico{width:26px;height:18px}
+.ico.bar{background:linear-gradient(to left,#c4572c 80%,transparent 80%) 0 15%/100% 18% no-repeat,linear-gradient(to left,#c4572c 45%,transparent 45%) 0 50%/100% 18% no-repeat,linear-gradient(to left,#c4572c 65%,transparent 65%) 0 85%/100% 18% no-repeat,#f3e8d2}
+.bmsg{margin:0;min-height:0;font-size:14px;color:#8c3518;font-weight:500}.bmsg:empty{display:none}.bmsg.pop{animation:pop .3s}
+.cbox{background:#fff;border:2px solid #e3cfa6;border-radius:10px;padding:8px;min-height:60px;overflow:hidden}
+.cbox svg{display:block;max-width:100%;height:auto;font-family:Rubik,system-ui,sans-serif;direction:ltr}
+.cbox .grid{stroke:#eee3cf;stroke-width:1}.cbox .ax{font-size:11px;fill:#6b5a48}.cbox .ax.hi{fill:#2a1d14;font-weight:700}.cbox .lb{font-size:12px;fill:#2a1d14}.cbox .vl{font-size:10.5px;fill:#2a1d14}
+.cbox .pix{image-rendering:pixelated}.cbox .nod{fill:repeating-linear-gradient(45deg,#ccc,#eee);fill:#e9e1d2}
+.cbox .grow{transform-box:fill-box;transform-origin:bottom;animation:grow .55s cubic-bezier(.3,1.4,.5,1) both}
+.cbox .growx{transform-box:fill-box;transform-origin:right;animation:growx .55s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes grow{from{transform:scaleY(0)}}@keyframes growx{from{transform:scaleX(0)}}
+.cbox .draw{stroke-dasharray:1;animation:draw 1s ease both}@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.cunit{margin:2px 0 0;font-size:12px;opacity:.75}
+.cmsg{margin:10px;font-size:14px;opacity:.8}
+.lgd{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin:0 0 6px}.lgd span{display:inline-flex;align-items:center;gap:5px}.lgd i{width:12px;height:12px;border-radius:3px;flex:none}
+.kcard{display:flex;flex-direction:column;align-items:center;padding:14px}.kcard b{font:700 52px/1 Karantina,Rubik,sans-serif;color:var(--tealD);animation:pop .4s}.kcard small{opacity:.6;direction:ltr;display:block;text-align:center}
+.bsent{margin:0;background:#e9f3e5;border:2px solid #9cc59a;border-radius:10px;padding:6px 10px;font-weight:500}.bsent span{display:block;font-size:12px;color:#3d7a35;font-weight:700}
+.bld.done .chip,.bld.done .vispick button,.bld.done .fvb{cursor:default}
+.ctab td,.ctab th{direction:rtl}
+.opts button.pick{background:var(--gold)}
+.dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px}
+.dash .tile{background:#f3e8d2;border-radius:10px;padding:6px;animation:pop .5s both}.dash .tile:nth-child(2){animation-delay:.15s}.dash .tile:nth-child(3){animation-delay:.3s}.dash .tile:nth-child(4){animation-delay:.45s}
+.dash .tt{margin:2px 4px 6px;font-weight:700}
+.cbox.mini{margin:6px 0}
+/* research notebook */
+.lab{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-bottom:12px}
+.lab button{border:2px solid var(--ink);background:#fff;border-radius:10px;padding:10px;text-align:start;min-height:44px;display:flex;flex-direction:column;gap:3px}
+.lab button.own{background:#e9f3e5}.lab button:disabled{opacity:.5;cursor:default}
+.lab .kind{font-size:12.5px;color:#b07a10;font-weight:700}.lab .kind i{font-style:normal;color:#e3cfa6}
+.lab button span:last-child{font-size:13px;opacity:.75}
+.mine{padding-inline-start:20px}.mine li{margin:4px 0}
+@media (max-width:600px){.wells{grid-template-columns:1fr 1fr}.sheet .body{padding:10px}.chip small{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -177,6 +274,7 @@ td.hot{background:#f6d6cc;font-weight:700}.blank{opacity:.45;font-style:italic}
         <div id="encPanel" hidden></div>
         <button id="skip" hidden>דלג על הסצנה</button>
         <div id="toast" hidden></div>
+        <div id="chapCard" hidden></div>
         <div id="title">
           <canvas id="titleArt" width="240" height="160"></canvas>
           <div class="tbox">
@@ -196,14 +294,14 @@ td.hot{background:#f6d6cc;font-weight:700}.blank{opacity:.45;font-style:italic}
   <p class="credit">הנתונים: PortalData, שחרור 6.109.0 (Ernest, Brown, Valone, White ועמיתים, weecology). כל המספרים במשחק חושבו מהקבצים. הדמויות והעלילה בדיוניות, והמפה מסוגננת.</p>
 </main>
 
-<div class="panel" id="pz" hidden><div class="sheet" role="dialog" aria-labelledby="pzTitle">
-  <header><div><h2 id="pzTitle"></h2><p id="pzWho"></p></div></header>
-  <div class="body"><div id="pzTalk" aria-live="polite"></div><div id="pzBody"></div><div id="pzHint" aria-live="polite"></div></div>
+<div class="panel" id="pz" hidden><div class="sheet" id="pzSheet" role="dialog" aria-labelledby="pzTitle">
+  <header><div><h2 id="pzTitle"></h2><p id="pzWho"></p></div><div class="pips" id="pzPips" aria-hidden="true"></div></header>
+  <div class="body" id="pzScroll"><div id="pzBody"></div><div id="pzTalk" aria-live="polite"></div><div id="pzHint" aria-live="polite"></div><div id="pzAct"></div></div>
 </div></div>
 
 <div class="panel" id="menu" hidden><div class="sheet" role="dialog" aria-label="היומן">
   <header><div><h2>היומן של נוי</h2></div><button class="x" id="menuClose" aria-label="סגירה">✕</button></header>
-  <nav id="menuTabs"><button data-t="obj">משימה</button><button data-t="guide">מגדיר</button><button data-t="arch">ארכיון</button><button data-t="map">מפה</button><button data-t="opt">הגדרות</button></nav>
+  <nav id="menuTabs"><button data-t="obj">משימה</button><button data-t="guide">מגדיר</button><button data-t="lab">מחקר</button><button data-t="arch">ארכיון</button><button data-t="map">מפה</button><button data-t="opt">הגדרות</button></nav>
   <div class="body" id="menuBody"></div>
 </div></div>
 
@@ -212,10 +310,14 @@ td.hot{background:#f6d6cc;font-weight:700}.blank{opacity:.45;font-style:italic}
 </div></div>
 
 <script src="data.js"></script>
+<script src="cube.js"></script>
 <script src="art.js"></script>
 <script src="world.js"></script>
 <script src="game.js"></script>
+<script src="fx.js"></script>
+<script src="analysis.js"></script>
 <script src="puzzles.js"></script>
+<script src="lab.js"></script>
 <script src="story.js"></script>
 </body>
 </html>

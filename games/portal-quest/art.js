@@ -142,29 +142,68 @@ function critter(id, dir, step){
   x.restore(); outline(c, PAL.ink); SPR[key]=c; return c;
 }
 
-// Encounter rodent: drawn from the species' look, 48x40, scaled up on screen.
+// Encounter rodent, 48x40, facing right. Each group has its own body plan (issue #12):
+// kangaroo rats stand on huge hind feet with a long tufted tail; pocket mice are low with a cheek pouch
+// and a thin tail; grasshopper mice are round with a short thick tail; the cactus mouse has big ears;
+// the harvest mouse is tiny with a tail longer than its body; the woodrat is big with a white throat.
+var RGROUP = {DM:'kr',DO:'kr',DS:'kr',PP:'pm',PB:'pm',PF:'pm',OT:'gm',OL:'gm',PE:'cm',RM:'hm',NA:'wr'};
+function shade(hex, k){ var n=parseInt(hex.slice(1),16), r=n>>16, g=n>>8&255, b=n&255; function f(v){ return Math.max(0,Math.min(255,Math.round(k<0? v*(1+k) : v+(255-v)*k))); } return '#'+((1<<24)+(f(r)<<16)+(f(g)<<8)+f(b)).toString(16).slice(1); }
+function curve(x, pts, w, col){ // quadratic bezier through 3 points, w px thick
+  var a=pts[0], b=pts[1], c=pts[2]; for (var i=0;i<=40;i++){ var t=i/40, u=1-t, px=u*u*a[0]+2*u*t*b[0]+t*t*c[0], py=u*u*a[1]+2*u*t*b[1]+t*t*c[1]; x.fillStyle=typeof col==='function'? col(t) : col; x.fillRect(Math.round(px), Math.round(py), w, w); } }
+function eye(x, ex, ey, big){ R(x,ex,ey,big?3:2,big?3:2,PAL.ink); P(x,ex,ey,'#ffffff'); }
 function rodentArt(sp){
   var key='r'+sp.c; if (SPR[key]) return SPR[key];
-  var L=sp.look, c=mk(48,40), x=c.getContext('2d'), s=L.size, by=L.upright?24:28;
-  var bx=26, rx=Math.round(11*s), ry=Math.round(8*s);
-  // tail
-  var tl=Math.round(20*L.tail*s);
-  for (var i=0;i<tl;i++){ var tx=bx-rx+2-i, ty=by+3-Math.round(Math.sin(i/tl*2.2)*6*(L.upright?1.4:0.6)); if (tx<1) break; R(x,tx,ty,1,2,L.tuft?'#8a6a40':L.body); }
-  if (L.tuft){ var ex=Math.max(1,bx-rx+2-tl); R(x,ex-2,by-6,5,4,L.tuft==2?'#ffffff':'#2a1d14'); if (L.tuft==2) R(x,ex+2,by-5,3,2,'#2a1d14'); }
-  // body and belly
-  oval(x,bx,by,rx,ry,L.body); oval(x,bx+1,by+Math.round(ry*.45),Math.round(rx*.8),Math.round(ry*.5),L.belly);
-  if (L.stripe){ R(x,bx-rx+3,by,rx,1,'#ffffff'); }
-  // feet
-  var fl=Math.round(5*L.feet*s)+2; R(x,bx-2,by+ry-1,fl,2,'#f2dcc0'); R(x,bx+rx-6,by+ry-1,3,2,'#f2dcc0');
-  // head
-  var hx=bx+rx-1, hy=by-Math.round(ry*.6), hr=Math.round(6*s)+1;
-  oval(x,hx,hy,hr,hr-1,L.body);
-  if (L.throat){ oval(x,hx,hy+hr-1,hr-2,2,'#ffffff'); }
-  if (L.pouch){ oval(x,hx-1,hy+2,2,2,L.belly); }
-  if (L.stripe){ R(x,hx-2,hy+1,4,1,'#ffffff'); }
-  var er=Math.max(2,Math.round(5*L.ear*s)); oval(x,hx-2,hy-hr+1,Math.round(er*.7),er,L.body); oval(x,hx-2,hy-hr+1,Math.max(1,Math.round(er*.4)),Math.max(1,er-2),'#e8b4b0');
-  R(x,hx+1,hy-1,2,2,PAL.ink); P(x,hx+1,hy-1,'#ffffff'); P(x,hx+hr,hy+1,'#d98a8a');
-  for (i=0;i<3;i++) R(x,hx+hr-1,hy+i,4,1,'rgba(255,255,255,.7)');
+  var L=sp.look, c=mk(48,40), x=c.getContext('2d'), B=L.body, Be=L.belly, D=shade(B,-.3), Li=shade(B,.18), foot='#f2dcc0', pink='#e8a4a0', g=RGROUP[sp.c]||'pm', k, i;
+  if (g==='kr'){ // upright, enormous hind feet, white hip stripe, long tail with a tuft
+    k = sp.c==='DS'? 1.15 : (sp.c==='DO'? 1.02 : .95);
+    var bx=22, by=Math.round(31-8*k);
+    curve(x, [[bx-7,by+5],[4,38],[2,Math.round(16-4*k)]], 2, function(t){ return t<.78? D : (sp.c==='DS'? (t<.88?'#2a1d14':'#ffffff') : '#2a1d14'); });
+    curve(x, [[2,Math.round(16-4*k)],[1,Math.round(13-4*k)],[3,Math.round(10-4*k)]], 3, sp.c==='DS'?'#ffffff':'#2a1d14');
+    R(x, bx-6, 35, Math.round(17*k), 3, foot); R(x, bx-6, 35, Math.round(17*k), 1, shade(foot,-.15));
+    oval(x, bx, by, Math.round(8*k), Math.round(9*k), B); oval(x, bx+2, by+3, Math.round(5*k), Math.round(6*k), Be);
+    for (i=0;i<Math.round(7*k);i++) P(x, bx-6+i, by+6-i, '#ffffff');
+    var hx=bx+Math.round(8*k), hy=by-Math.round(8*k); oval(x, hx, hy, Math.round(6*k), Math.round(5*k), B); oval(x, hx+5, hy+2, 3, 2, B);
+    oval(x, hx-3, hy-5, 2, 3, B); P(x, hx-3, hy-5, pink); eye(x, hx+1, hy-2, true); R(x, hx-2, hy+2, 3, 1, '#ffffff'); P(x, hx+8, hy+2, '#d98a8a');
+    R(x, hx+1, hy+6, 3, 2, foot);
+    if (sp.c==='DS'){ R(x, bx-2, by-6, 5, 1, D); }
+  } else if (g==='pm'){ // low and long, cheek pouch, thin long tail
+    k = sp.c==='PB'? 1.15 : (sp.c==='PF'? .72 : .95);
+    var rx=Math.round(10*k), ry=Math.round(6*k), cx0=24, cy0=36-ry;
+    curve(x, [[cx0-rx+1,cy0+2],[cx0-rx-10*k,cy0+5],[Math.max(1,cx0-rx-20*k),cy0-1]], 1, D);
+    if (sp.c==='PB') R(x, Math.max(1,Math.round(cx0-rx-20*k)), cy0-3, 3, 3, D);
+    oval(x, cx0, cy0, rx, ry, B); oval(x, cx0+1, cy0+Math.round(ry*.5), rx-2, Math.max(1,Math.round(ry*.45)), Be);
+    if (sp.c==='PP') for (i=0;i<5;i++) R(x, cx0-rx+3+i*2, cy0-ry+1, 1, 2, '#3a2a20');
+    var px=cx0+rx-2, py=cy0-Math.round(2*k); oval(x, px, py, Math.round(5*k), Math.round(4*k), B); P(x, px+Math.round(5*k)+1, py+1, '#d98a8a');
+    oval(x, px, py+Math.round(2*k), Math.max(1,Math.round(2*k)), Math.max(1,Math.round(2*k)), Li);
+    oval(x, px-2, py-Math.round(4*k), Math.max(1,Math.round(1.6*k)), Math.max(1,Math.round(1.6*k)), B);
+    if (sp.c==='PF') oval(x, px-4, py-1, 1, 1, '#f6e2a0');
+    eye(x, px, py-1, false); R(x, cx0+2, 36, 3, 1, foot); R(x, cx0-rx+2, 36, 4, 1, foot);
+  } else if (g==='gm'){ // round and stocky, white belly, short thick tail with a white tip
+    k = sp.c==='OL'? 1.12 : 1;
+    var gx=23, gy=Math.round(37-8*k), grx=Math.round(10*k), gry=Math.round(8*k);
+    var tl = sp.c==='OL'? 5 : 8; R(x, gx-grx-tl+2, gy+1, tl, 3, D); R(x, gx-grx-tl+1, gy+1, 2, 3, '#ffffff');
+    oval(x, gx, gy, grx, gry, B); oval(x, gx+1, gy+Math.round(gry*.45), grx-1, Math.round(gry*.55), '#ffffff');
+    var ghx=gx+grx-1, ghy=gy-Math.round(3*k); oval(x, ghx, ghy, Math.round(6*k), Math.round(5*k), B); oval(x, ghx+1, ghy+3, Math.round(5*k), 2, '#ffffff');
+    oval(x, ghx-2, ghy-Math.round(5*k), 2, 2, B); P(x, ghx-2, ghy-Math.round(5*k), pink); eye(x, ghx+1, ghy-1, false); P(x, ghx+Math.round(6*k)+1, ghy+1, '#d98a8a');
+    R(x, gx+3, 36, 4, 2, foot); R(x, gx-grx+2, 36, 4, 2, foot);
+  } else if (g==='cm'){ // slender, very big ears, long tail curving up
+    curve(x, [[14,30],[2,36],[3,14]], 1, D);
+    oval(x, 22, 30, 9, 6, B); oval(x, 23, 33, 7, 3, Be);
+    oval(x, 31, 25, 5, 5, B); P(x, 36, 26, '#d98a8a');
+    oval(x, 28, 17, 4, 5, B); oval(x, 28, 17, 2, 3, pink); oval(x, 33, 18, 3, 4, B); oval(x, 33, 18, 1, 2, pink);
+    eye(x, 31, 23, true); R(x, 25, 36, 3, 1, foot); R(x, 15, 36, 4, 1, foot);
+  } else if (g==='hm'){ // tiny, tail much longer than the body, curling
+    curve(x, [[18,32],[4,38],[4,24]], 1, D); curve(x, [[4,24],[4,16],[10,18]], 1, D);
+    oval(x, 24, 32, 6, 4, B); R(x, 19, 29, 9, 1, D); oval(x, 25, 34, 4, 2, Be);
+    oval(x, 30, 29, 4, 3, B); P(x, 34, 30, '#d98a8a'); oval(x, 28, 25, 2, 2, B); P(x, 28, 25, pink); eye(x, 30, 28, false); R(x, 26, 36, 2, 1, foot);
+  } else { // woodrat: big, big round ears, white throat and belly, furry tail
+    curve(x, [[10,30],[2,34],[3,22]], 3, '#7a756f');
+    oval(x, 21, 27, 13, 9, B); oval(x, 23, 31, 10, 5, '#ffffff');
+    oval(x, 35, 20, 7, 6, B); oval(x, 36, 24, 5, 3, '#ffffff'); P(x, 42, 21, '#d98a8a');
+    oval(x, 31, 13, 4, 4, B); oval(x, 31, 13, 2, 2, pink); eye(x, 36, 18, true);
+    for (i=0;i<3;i++) R(x, 40, 22+i, 5, 1, 'rgba(255,255,255,.7)');
+    R(x, 28, 35, 4, 2, foot); R(x, 12, 35, 5, 2, foot);
+  }
   outline(c, PAL.ink); SPR[key]=c; return c;
 }
 
