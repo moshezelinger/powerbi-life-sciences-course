@@ -387,14 +387,14 @@ var LAB = [
     kind:['relation'], kindHint:'לכל חיה יש שני מספרים, משקל וכף רגל, והשאלה אם הם עולים יחד.',
     intro:'הופ! יש לי רגליים ענקיות. זה כי אני כבד, או כי אני קופץ?',
     dims:['capture','species','plot','year'], meas:['wgt','hfl','count','distinct'], colors:['species','ptype','year'],
-    hints:['הופ! יש כאן שני מספרים לכל חיה. איזה גרף מראה אם שני מספרים הולכים יחד?','כל נקודה יכולה להיות חיה אחת שנלכדה. על ציר אחד משקל, על השני כף רגל.','והחלק השני של השאלה: "לכל המינים?". איך תדעי איזו נקודה של מי?'],
+    hints:['הופ! יש כאן שני מספרים לכל חיה. איזה גרף מראה אם שני מספרים הולכים יחד?','כל נקודה יכולה להיות חיה אחת שנלכדה. על ציר אחד משקל, על השני כף רגל.','כדי לבדוק גם הבדלים בין מינים, צבעי את הנקודות לפי מין.'],
     check:function(cfg){
       if (cfg.chart!=='scatter') return [{cols:'עמודות משוות קבוצות. כאן יש שני מדדים לכל חיה, ורוצים לראות אם הם עולים יחד.', line:'קו מתאים לזמן. משקל הוא לא "לפני" ו"אחרי".', pie:'הופ? עוגה של משקלים?', card:'מספר אחד לא מראה שום קשר.', table:'14,000 שורות בטבלה. אף אחד לא יראה בהן קשר.'}[cfg.chart]];
       if (cfg.g!=='capture' && cfg.g!=='species') return ['כל נקודה צריכה להיות חיה, או לפחות מין. מה הנקודות אצלך?'];
       if (!axes(cfg,'wgt','hfl')) return ['השאלה על משקל ועל כף רגל. מה יש על הצירים?'];
       if (cfg.clean.na) return ['המכרסם הכבד ביותר בעמק נעלם מהגרף. NA הוא מין.'];
       if (cfg.f.sp.length) return ['השאלה על כל המינים. למה להסתיר חלק?'];
-      if (cfg.c!=='species') return ['הקשר כבר נראה. אבל "לכל המינים באותה מידה?". איך תדעי איזו נקודה של מי?'];
+      if (cfg.c!=='species') return ['הקשר כבר נראה. צבע לפי מין יעזור להבחין גם בהבדלים בין מינים.'];
       return null;
     },
     win:'הופ! עכשיו רואים גם את הכלל וגם את היוצאים ממנו.',
@@ -538,8 +538,8 @@ var LAB = [
       {ask:'מה הקשר בין הגשם של השנה הקודמת ללכידות?', opts:['חיובי אבל לא חזק: אחרי שנה גשומה בדרך כלל נלכדים יותר, ויש לא מעט חריגות','חזק כמעט מושלם: כל שנה גשומה מביאה שיא','אין שום קשר'], ok:0,
        fb:['נכון. הענן עולה, אבל מפוזר. 2007 באה אחרי 393 מ"מ והגיעה לשיא של כל השנים. 2013 באה אחרי שנה יבשה, ובכל זאת הייתה גבוהה.','תסתכלי על 2013: לפניה ירדו רק 103 מ"מ, ובכל זאת 151.6 לסבב, יותר מרוב השנים.','הענן עולה משמאל לימין. למשל 2007: אחרי 393 מ"מ, 374 לכידות לסבב.'], hints:['לאן הענן הולך משמאל לימין?','הוא עולה, אבל יש נקודות רחוקות מהמגמה.','הראשונה.']},
       {lead:'אותו גרף, עם הגשם של אותה שנה במקום הגשם של השנה הקודמת:', alt:function(c){ if (c.x==='prev') c.x='rain'; if (c.y==='prev') c.y='rain'; return c; },
-       ask:'מה ההבדל בין שני הגרפים?', opts:['עם הגשם של אותה שנה כמעט אין קשר. הגשם משפיע באיחור של שנה','אין הבדל, זה אותו קשר','עם הגשם של אותה שנה הקשר חזק יותר'], ok:0,
-       fb:['נכון. גשם הופך לצמחים, הצמחים לזרעים, והזרעים לגורים. כל זה לוקח חודשים.','תשווי לגרף הקודם. כאן הענן כמעט שטוח.','כאן הענן אפילו יורד קצת. הקשר החזק יותר הוא עם השנה הקודמת.'], hints:['השווי את הכיוון של שני העננים.','כאן הענן כמעט שטוח.','הראשונה.']},
+       ask:'מה ההבדל בין שני הגרפים?', opts:['עם הגשם של אותה שנה כמעט אין קשר; הקשר בולט יותר עם הגשם של השנה הקודמת','אין הבדל, זה אותו קשר','עם הגשם של אותה שנה הקשר חזק יותר'], ok:0,
+       fb:['נכון. זה מתאים להשערה שגשם קשור לצמחים, לזרעים ולרבייה לאורך חודשים. הגרף לבדו אינו מוכיח את ההסבר.','תשווי לגרף הקודם. כאן הענן כמעט שטוח.','כאן הענן אפילו יורד קצת. הקשר החזק יותר הוא עם השנה הקודמת.'], hints:['השווי את הכיוון של שני העננים.','כאן הענן כמעט שטוח.','הראשונה.']},
       {ask:'אפשר לומר שהגשם גורם לכך שיש יותר מכרסמים?', opts:['יש הסבר סביר, אבל זו תצפית: אף אחד לא שלט בגשם, ויש עוד דברים שמשפיעים','כן, הקשר מוכיח את זה','לא, אין שום דרך לדעת'], ok:0,
        fb:['נכון. כדי לומר "בגלל" צריך ניסוי, כמו הגדרות. כאן רק צפינו, ו-2025 מזכירה שיש עוד גורמים: היא באה אחרי שנה רגילה ונפלה לשפל.','קשר לא מוכיח סיבה. אולי משהו אחר, כמו טמפרטורה, הולך יחד עם הגשם.','אפשר להמשיך לבדוק: עוד שנים, מדידה של זרעים, השוואה בין אזורים. עד אז זו השערה טובה.'], hints:['מי החליט כמה גשם ירד?','אף אחד. זו תצפית, לא ניסוי.','הראשונה.']}
     ]},
@@ -587,17 +587,21 @@ function labOpen(id){
   var P=LAB.filter(function(p){ return p.id===id; })[0], state={cfg:newCfg(), res:null};
   LABP=P; SRC=P.rows? P.rows() : null;
   if (P.clean){ state.cfg.clean={}; P.clean.forEach(function(c){ state.cfg.clean[c[0]]=false; }); }
-  var steps=[{ hints:P.hints, render:function(api){
-      html(api, '<p class="big">'+esc(P.q)+'</p>'+(P.preview? P.preview() : ''));
-      api.say(P.giver, P.intro);
+  var steps=[];
+  if (id==='feet') steps.push(questionTileStep(P, state));
+  steps=steps.concat([{ hints:P.hints, render:function(api){
+      html(api, '<p class="big">'+esc(state.question||P.q)+'</p>'+(P.preview? P.preview() : ''));
+      if (state.hypothesis) html(api,'<p class="small">ההשערה שלך: '+esc(state.hypothesis)+'</p>');
+      api.say(P.giver, state.question? 'השאלה וההשערה שלך נרשמו. עכשיו בחרי גרף שיבדוק אותן.' : P.intro);
       bench(api, P, state);
-    }}].concat(P.reads.map(function(q){ return readStep(P, q, state); }));
+    }}].concat(P.reads.map(function(q){ return readStep(P, q, state); })));
+  steps.push(conclusionTileStep(P, state));
   return puzzle({ title:'חידה: '+P.title, sub:P.sub||'מחברת הקשרים של סהר. הנתונים: כל 15,120 השורות של קובץ הכיתה.', helper:P.helper, ladder:LAB_LADDER,
     praise:({kaf:'הופ! לבד, בלי רמז אחד. בונוס!', sahar:'לבד ובלי רמז. רשמתי לך בונוס ביומן.', dor:'בלי רמז. גם הקורא שלי מתרשם. בונוס.', eli:'בלי רמז. כמו צפרית ותיקה. בונוס.'})[P.helper]||'לבד, בלי רמז. בונוס.',
     steps:steps,
     reward:function(fails, hints, alone){
       var pts=Math.max(40, 120-10*fails-5*hints)+(alone?30:0), prev=(G.lab[id]||{}).pts||0, gain=Math.max(0, pts-prev);
-      G.lab[id]={pts:Math.max(pts,prev), alone: alone||(G.lab[id]||{}).alone};
+      G.lab[id]={pts:Math.max(pts,prev), alone: alone||(G.lab[id]||{}).alone, sentences:state.sentences, question:state.question, hypothesis:state.hypothesis};
       return {coins: prev? 0 : 3+(alone?2:0), pts:gain, why: prev? (gain? 'שיפרת את התוצאה' : 'כבר פתרת. התוצאה הטובה נשמרה') : 'חידה נפתרה'};
     }
   });
@@ -607,8 +611,10 @@ function labTab(){
   var solved=LAB.filter(function(p){ return G.lab[p.id]; }).length, rk=rank(), h='<h3>מחברת הקשרים: '+solved+' מתוך '+LAB.length+'</h3>';
   h+='<p>'+esc(rk.name)+' · <b>'+G.score.toLocaleString('en-US')+'</b> נקודות'+(rk.next? '. עוד '+(rk.next-G.score).toLocaleString('en-US')+' עד "'+esc(rk.nextName)+'".' : '.')+'</p><span class="bar"><i style="width:'+rk.pct+'%"></i></span>';
   if (!G.f.ch1done) return h+'<p>המחברת אצל סהר, במחסן שמתחת לרשת החלקות. קודם תעזרי לו עם השורות הרטובות.</p>';
-  h+='<p>אין כאן תוכנה ללמוד. יש שאלה, יש נתונים אמיתיים, ויש ההחלטות שכל חוקר מקבל: מה הגרף צריך להראות, איזה גרף מראה את זה, על מי השאלה, ואילו שורות לא שייכות לבדיקה. עד 150 נקודות לחידה, ופחות על כל ניסיון שגוי ורמז. אפשר לחזור לחידה ולשפר.</p><div class="board">';
+  h+='<p>אין כאן תוכנה ללמוד. יש שאלה, יש נתונים אמיתיים, ויש ההחלטות שכל חוקר מקבל: מה הגרף צריך להראות, איזה גרף מראה את זה, על מי השאלה, ואילו שורות לא שייכות לבדיקה. בסוף מרכיבים מסקנה והסתייגות מאריחים; בחידת רגליים וגוף בונים גם שאלה והשערה לפני הגרף. עד 150 נקודות לחידה, ופחות על כל ניסיון שגוי ורמז. אפשר לחזור לחידה ולשפר.</p><div class="board">';
   LAB.forEach(function(p,i){ var ok=G.lab[p.id], open=labUnlocked(i);
-    h+='<button data-lab="'+p.id+'" class="'+(ok?'own':'')+'"'+(open?'':' disabled')+'><span class="kind">חידה '+(i+1)+' · '+esc(NAMES[p.giver])+'</span><b>'+esc(p.title)+'</b><span>'+(ok? '★ '+ok.pts+' נקודות'+(ok.alone?' · לבד':'') : (open? esc(p.q) : 'נפתחת אחרי החידה הקודמת'))+'</span></button>'; });
-  return h+'</div>';
+    h+='<button data-lab="'+p.id+'" class="'+(ok?'own':'')+'"'+(open?'':' disabled')+'><span class="kind">חידה '+(i+1)+' · '+esc(NAMES[p.giver])+'</span><b>'+esc(p.title)+'</b><span>'+(ok? '★ '+ok.pts+' נקודות'+(ok.alone?' · לבד':'') : (open? esc(p.id==='feet'?'בני שאלת חקר והשערה משלך, ואז בדקי אותן בגרף.':p.q) : 'נפתחת אחרי החידה הקודמת'))+'</span></button>'; });
+  h+='</div>';
+  LAB.forEach(function(p){var saved=G.lab[p.id];if(!saved || !saved.sentences)return;h+='<details><summary>התוצרים שלי: '+esc(p.title)+'</summary>'+(saved.question?'<p>'+esc(saved.question)+'</p><p>'+esc(saved.hypothesis)+'</p>':'')+saved.sentences.map(function(t){return '<p>'+esc(t)+'.</p>';}).join('')+'</details>';});
+  return h;
 }
