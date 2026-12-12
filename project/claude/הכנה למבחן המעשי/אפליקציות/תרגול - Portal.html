@@ -247,8 +247,20 @@ button:not(:disabled):active { transform: scale(0.95); transition: transform 70m
 @media print { .legend { display: block; } }
 @media print { .viewset, .nav, .q-actions, .btn { display: none !important; } .app > * { animation: none; } body { background: #fff; } }
 </style>
+<style id="practice-tabs-css">
+.practice-tabs-wrap { max-width: 880px; margin: 0 auto; padding: 18px max(20px, env(safe-area-inset-right, 0px)) 0 max(20px, env(safe-area-inset-left, 0px)); }
+.practice-tabs { display: flex; gap: 4px; width: fit-content; max-width: 100%; padding: 4px; border: 1.5px solid var(--rule); border-radius: 999px; background: var(--card); box-shadow: var(--shadow); }
+.practice-tabs a { font-weight: 700; font-size: 1rem; text-decoration: none; color: var(--ink-2); border-radius: 999px; padding: 6px 18px; white-space: nowrap; }
+.practice-tabs a:hover { color: var(--lead-text); background: var(--lead-soft); }
+.practice-tabs a[aria-current="page"] { background: var(--lead); color: var(--on-lead); }
+.practice-tabs a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.practice-tabs-wrap + .app { padding-top: 14px; }
+@media (max-width: 480px) { .practice-tabs-wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); } .practice-tabs { width: 100%; } .practice-tabs a { flex: 1; text-align: center; padding: 6px 10px; } }
+@media print { .practice-tabs-wrap { display: none !important; } }
+</style>
 </head>
 <body>
+<div class="practice-tabs-wrap"><nav class="practice-tabs" aria-label="סוג התרגול"><a href="%D7%AA%D7%A8%D7%92%D7%95%D7%9C%20-%20Portal.html" aria-current="page">תרגול Portal</a><a href="%D7%AA%D7%A8%D7%92%D7%95%D7%9C%20%D7%9E%D7%AA%D7%A7%D7%93%D7%9D%20-%20Portal.html">תרגול מתקדם Portal</a></nav></div>
 <div class="app" id="app" dir="rtl" lang="he"></div>
 <div class="toast" dir="rtl" lang="he" id="toast" role="status" aria-live="polite" hidden></div>
 <script>
