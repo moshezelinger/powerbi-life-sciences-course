@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מקרא BRFSS</title>
+<style>
+body{font-family:Arial,"Segoe UI",sans-serif;margin:0;padding:24px;background:#f7f8fa;color:#1d2433;line-height:1.5}
+main{max-width:1200px;margin:auto}
+h1{color:#1f4e79;margin:0 0 4px}
+.lead{color:#555;margin:0 0 16px}
+.dl a{display:inline-block;margin-left:12px;padding:6px 12px;background:#1f4e79;color:#fff;border-radius:6px;text-decoration:none;font-size:14px}
+input{width:100%;max-width:360px;padding:8px;margin:16px 0;border:1px solid #bbb;border-radius:6px;font-size:15px}
+table{border-collapse:collapse;width:100%;background:#fff}
+th{background:#1f4e79;color:#fff;position:sticky;top:0;padding:8px;text-align:right}
+td{border:1px solid #ddd;padding:6px 8px;vertical-align:top}
+td:first-child{text-align:center;color:#777;width:48px}
+td:nth-child(2){text-align:left;white-space:nowrap}
+td:nth-child(3){white-space:nowrap}
+tr:nth-child(even) td{background:#f4f7fb}
+code{font-size:14px}
+section{margin-top:28px;background:#fff;padding:12px 20px;border-radius:8px}
+h3{margin:12px 0 4px;color:#1f4e79} section p{margin:2px 0}
+</style></head><body><main>
+<h1>מקרא BRFSS</h1>
+<p class="lead">32 העמודות בקובץ BRFSS_PA.csv. כל שורה היא אחוז אחד: שאלה × מקום × שנה × קבוצת אוכלוסייה.</p>
+<p class="dl"><a href="https://raw.githubusercontent.com/moshezelinger/powerbi-life-sciences-course/main/project/claude/%D7%A9%D7%91%D7%95%D7%A2%201/%D7%90%D7%A4%D7%9C%D7%99%D7%A7%D7%A6%D7%99%D7%95%D7%AA/data/%D7%9E%D7%A7%D7%A8%D7%90%20BRFSS.xlsx">הורדה כקובץ Excel</a></p>
+<input id="q" type="search" placeholder="חיפוש עמודה או קוד..." aria-label="חיפוש">
+<table><thead><tr><th>מס' בקובץ</th><th>עמודה</th><th>קבוצה</th><th>מה היא מייצגת</th><th>ערכים וקודים</th></tr></thead>
+<tbody id="t">
+<tr><td>1</td><td dir="ltr"><code>yearstart</code></td><td>זמן</td><td>שנת הסקר.</td><td>2011 עד 2025. Q047 בכל שנה, Q043 עד Q046 רק ב-2011, 2013, 2015, 2017, 2019, 2023</td></tr>
+<tr><td>2</td><td dir="ltr"><code>yearend</code></td><td>זמן</td><td>שנת הסיום. זהה תמיד ל-yearstart.</td><td></td></tr>
+<tr><td>3</td><td dir="ltr"><code>locationabbr</code></td><td>מקום</td><td>קיצור המיקום בשתי אותיות.</td><td>US = ממוצע ארצי, לא מדינה. 55 מיקומים: 50 מדינות, DC, US, GU, PR, VI</td></tr>
+<tr><td>4</td><td dir="ltr"><code>locationdesc</code></td><td>מקום</td><td>שם המיקום המלא באנגלית.</td><td>National = ממוצע ארצי</td></tr>
+<tr><td>5</td><td dir="ltr"><code>datasource</code></td><td>קבוע</td><td>מקור הנתונים. ערך אחד לכל הקובץ.</td><td>Behavioral Risk Factor Surveillance System</td></tr>
+<tr><td>6</td><td dir="ltr"><code>class</code></td><td>קבוע</td><td>תחום. ערך אחד לכל הקובץ.</td><td>Physical Activity</td></tr>
+<tr><td>7</td><td dir="ltr"><code>topic</code></td><td>קבוע</td><td>נושא. ערך אחד לכל הקובץ.</td><td>Physical Activity - Behavior</td></tr>
+<tr><td>8</td><td dir="ltr"><code>question</code></td><td>שאלה</td><td>הנוסח המלא באנגלית של המדד. הקוד שלו ב-questionid.</td><td></td></tr>
+<tr><td>9</td><td dir="ltr"><code>data_value_unit</code></td><td>ערך</td><td>יחידת המדידה.</td><td>%, מלא רק ב-2024 וב-2025. בכל השנים הערכים הם אחוזים</td></tr>
+<tr><td>10</td><td dir="ltr"><code>data_value_type</code></td><td>קבוע</td><td>סוג הערך. ערך אחד לכל הקובץ.</td><td>Value</td></tr>
+<tr><td>11</td><td dir="ltr"><code>data_value</code></td><td>ערך</td><td>המספר לניתוח: אחוז המבוגרים בקבוצה שעונים על הגדרת השאלה. אחוז ולא מספר אנשים, ולכן לא סוכמים אותו בין שורות.</td><td>ריק כשהמדגם קטן מדי (7,403 שורות). Q043 עד Q046 גבוה = טוב, Q047 גבוה = רע</td></tr>
+<tr><td>12</td><td dir="ltr"><code>data_value_alt</code></td><td>ערך</td><td>העתק של data_value.</td><td></td></tr>
+<tr><td>13</td><td dir="ltr"><code>data_value_footnote_symbol</code></td><td>הערות</td><td>סימן שמופיע כשאין data_value.</td><td>~ או - = אין נתון, המדגם קטן מדי או שלא דווח</td></tr>
+<tr><td>14</td><td dir="ltr"><code>data_value_footnote</code></td><td>הערות</td><td>ההסבר המילולי לסימן.</td><td>Data not available because sample size is insufficient or data not reported.</td></tr>
+<tr><td>15</td><td dir="ltr"><code>low_confidence_limit</code></td><td>ערך</td><td>הגבול התחתון של טווח הביטחון (95%).</td><td></td></tr>
+<tr><td>16</td><td dir="ltr"><code>high_confidence_limit</code></td><td>ערך</td><td>הגבול העליון של טווח הביטחון (95%). טווח רחב = מדגם קטן ופחות ודאות.</td><td></td></tr>
+<tr><td>17</td><td dir="ltr"><code>sample_size</code></td><td>ערך</td><td>כמה אנשים ענו בקבוצה הזו.</td><td>50 עד 476,876</td></tr>
+<tr><td>18</td><td dir="ltr"><code>total</code></td><td>פילוח</td><td>מלא רק בשורות של כלל האוכלוסייה. חוזר על stratification1.</td><td>Total</td></tr>
+<tr><td>19</td><td dir="ltr"><code>age_years</code></td><td>פילוח</td><td>מלא רק בשורות של פילוח גיל. חוזר על stratification1.</td><td>18 - 24, 25 - 34, 35 - 44, 45 - 54, 55 - 64, 65 or older</td></tr>
+<tr><td>20</td><td dir="ltr"><code>education</code></td><td>פילוח</td><td>מלא רק בשורות של פילוח השכלה. חוזר על stratification1.</td><td>Less than high school פחות מתיכון, High school graduate בוגרי תיכון, Some college or technical school לימודים על-תיכוניים חלקיים, College graduate בוגרי תואר</td></tr>
+<tr><td>21</td><td dir="ltr"><code>sex</code></td><td>פילוח</td><td>מלא רק בשורות של פילוח מין. חוזר על stratification1.</td><td>Male גברים, Female נשים</td></tr>
+<tr><td>22</td><td dir="ltr"><code>income</code></td><td>פילוח</td><td>מלא רק בשורות של פילוח הכנסה שנתית למשק בית. חוזר על stratification1.</td><td>שש קבוצות מ-Less than $15,000 עד $75,000 or greater. Data not reported = לא דווח, לא קבוצת הכנסה</td></tr>
+<tr><td>23</td><td dir="ltr"><code>race_ethnicity</code></td><td>פילוח</td><td>מלא רק בשורות של פילוח מוצא. חוזר על stratification1.</td><td>Hispanic היספנים, ושבע קבוצות לא היספניות (NH / Non-Hispanic): White, Black, Asian, American Indian/Alaska Native, Hawaiian/Pacific Islander, 2 or more races, Other</td></tr>
+<tr><td>24</td><td dir="ltr"><code>classid</code></td><td>קבוע</td><td>קוד התחום.</td><td>PA = Physical Activity</td></tr>
+<tr><td>25</td><td dir="ltr"><code>topicid</code></td><td>קבוע</td><td>קוד הנושא.</td><td>PA1</td></tr>
+<tr><td>26</td><td dir="ltr"><code>questionid</code></td><td>שאלה</td><td>קוד השאלה. כל שאלה היא מדד נפרד, ולא מערבבים שאלות באותו ממוצע.</td><td>Q043 לפחות 150 דקות בשבוע פעילות אירובית מתונה (או 75 מאומצת), Q044 גם זה וגם אימוני כוח פעמיים בשבוע, Q045 יותר מ-300 דקות מתונה (או 150 מאומצת), Q046 אימוני כוח פעמיים בשבוע או יותר, Q047 שום פעילות גופנית בשעות הפנאי</td></tr>
+<tr><td>27</td><td dir="ltr"><code>datavaluetypeid</code></td><td>קבוע</td><td>קוד סוג הערך.</td><td>VALUE</td></tr>
+<tr><td>28</td><td dir="ltr"><code>locationid</code></td><td>מקום</td><td>קוד FIPS מספרי של המיקום. נשמר כטקסט בגלל האפס המוביל.</td><td>01 עד 78. 59 = US</td></tr>
+<tr><td>29</td><td dir="ltr"><code>stratificationcategory1</code></td><td>פילוח</td><td>לפי מה מחולקת האוכלוסייה בשורה.</td><td>Total, Sex, Age (years), Education, Income, Race/Ethnicity. קבוצות מסוגים שונים חופפות, ולכן לא מערבבים סוגים</td></tr>
+<tr><td>30</td><td dir="ltr"><code>stratification1</code></td><td>פילוח</td><td>הקבוצה עצמה. 28 קבוצות לכל שאלה, מקום ושנה.</td><td>הערכים מפורטים בעמודות total עד race_ethnicity</td></tr>
+<tr><td>31</td><td dir="ltr"><code>stratificationcategoryid1</code></td><td>פילוח</td><td>קוד סוג הפילוח.</td><td>OVR, SEX, AGEYR, EDU, INC, RACE</td></tr>
+<tr><td>32</td><td dir="ltr"><code>stratificationid1</code></td><td>פילוח</td><td>קוד הקבוצה.</td><td>למשל EDUHS = Less than high school, AGEYR65PLUS = 65 or older</td></tr>
+</tbody></table>
+<section><h3>מקורות:</h3><p><a href="https://data.cdc.gov/d/hn4x-zwk7" dir="ltr">https://data.cdc.gov/d/hn4x-zwk7</a> (סינון ClassID = PA)</p><p><a href="https://www.cdc.gov/pcd/issues/2023/23_0012.htm" dir="ltr">https://www.cdc.gov/pcd/issues/2023/23_0012.htm</a> (התנודה בין שנים זוגיות לאי-זוגיות)</p><h3>מה לא אומת:</h3><p>הערכים, מספרי השורות והשנים נבדקו דרך ה-API של ה-CDC בדצמבר 2026. ההורדה של BRFSS_PA.csv עצמה לא נבדקה.</p><p>ההגדרה המדויקת של כל שאלה בשאלון ה-BRFSS לא נקראה. התרגום מבוסס על נוסח השאלה בקובץ.</p></section>
+</main>
+<script>
+document.getElementById('q').addEventListener('input',e=>{const v=e.target.value.toLowerCase();
+document.querySelectorAll('#t tr').forEach(r=>r.style.display=r.textContent.toLowerCase().includes(v)?'':'none')});
+</script></body></html>
