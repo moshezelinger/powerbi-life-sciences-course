@@ -39,14 +39,22 @@
 - **לפני הקליק, תרגול פעולות Power BI:** [מעבדה לשדות, אגרגציות ו־Slicers](https://moshezelinger.github.io/powerbi-life-sciences-course/practice/powerbi-lab/). כולל הסבר על Count לעומת Count (Distinct), נתונים חסרים וקבצי תרגול ליישום ב־Desktop.
 - **להתאמת האפליקציות:** [השבלונות למורה ולתלמיד](project/claude/מערכת/שבלונות/) ו[מדריך השימוש](docs/app-usage.md).
 
-## הורדת נתוני Portal – שתי גרסאות
+## הורדת נתוני Portal – שתי גרסאות ומקרא
 
 | גרסה | מאפיינים ושימוש | הורדה |
 | --- | --- | --- |
 | גרסת הכיתה, המורכבת יותר | 2016–2026, 15,120 רשומות, 31 עמודות. הקובץ ששימש לאורך הלמידה, עם שדות המחקר המקוריים ומורכבות לניקוי ב-Power Query. | [הורדת Portal_rodents_2016_2026.csv](https://raw.githubusercontent.com/moshezelinger/powerbi-life-sciences-course/main/project/claude/%D7%A9%D7%91%D7%95%D7%A2%201/%D7%90%D7%A4%D7%9C%D7%99%D7%A7%D7%A6%D7%99%D7%95%D7%AA/data/Portal_rodents_2016_2026.csv) |
 | גרסת ההוראה הפשוטה, Data Carpentry | 1977–2002, 35,549 רשומות, 9 עמודות. גרסה היסטורית מותאמת להוראה, עם שמות שדות ברורים ונתונים חסרים שנותרו לתרגול. מועמדת למבחן, טרם נבדקה ב-Power BI. | [הורדת surveys.csv](https://ndownloader.figshare.com/files/2292172) |
+| מקרא בעברית | 31 העמודות של קובץ הכיתה: מה כל עמודה מייצגת, קבוצה (זמן, מקום, החיה, רבייה, תגים, הערות) וקודים. בלשונית נפרדת מקורות ומה לא אומת. | [צפייה בדפדפן](https://moshezelinger.github.io/powerbi-life-sciences-course/practice/legend-portal.html) · [Google Sheets](https://docs.google.com/spreadsheets/d/1xoqnVGqdCIQe4Ew1dMYt7jWbdIrJMQZCZ4GO38bYc68/edit) · [Excel](https://raw.githubusercontent.com/moshezelinger/powerbi-life-sciences-course/main/project/claude/%D7%A9%D7%91%D7%95%D7%A2%201/%D7%90%D7%A4%D7%9C%D7%99%D7%A7%D7%A6%D7%99%D7%95%D7%AA/data/%D7%9E%D7%A7%D7%A8%D7%90%20Portal.xlsx) |
 
 גרסת ההוראה אינה עדכון של קובץ הכיתה אלא מבוססת על תקופת מחקר אחרת. [השוואה מפורטת, טבלאות עזר ומקורות בסל המאגרים](project/claude/סל%20המאגרים%20לקורס%20Power%20BI.md). [מקור גרסת ההוראה](https://doi.org/10.6084/m9.figshare.1314459.v6).
+
+## נתוני BRFSS ומקרא בעברית
+
+| קובץ | מאפיינים ושימוש | הורדה |
+| --- | --- | --- |
+| קובץ הכיתה, BRFSS_PA.csv | 2011–2025, 60,060 שורות, 32 עמודות. שאלות הפעילות הגופנית בלבד (ClassID = PA), לפי מדינה, שנה וקבוצת אוכלוסייה. מורידים ישירות מה-CDC. | [דף המאגר ב-CDC](https://data.cdc.gov/d/hn4x-zwk7) |
+| מקרא בעברית | 32 העמודות של הקובץ: מה כל עמודה מייצגת, קבוצה (זמן, מקום, שאלה, ערך, פילוח, קבוע) וקודים, כולל פירוש חמש השאלות. בלשונית נפרדת מקורות ומה לא אומת. | [צפייה בדפדפן](https://moshezelinger.github.io/powerbi-life-sciences-course/practice/legend-brfss.html) · [Excel](https://raw.githubusercontent.com/moshezelinger/powerbi-life-sciences-course/main/project/claude/%D7%A9%D7%91%D7%95%D7%A2%201/%D7%90%D7%A4%D7%9C%D7%99%D7%A7%D7%A6%D7%99%D7%95%D7%AA/data/%D7%9E%D7%A7%D7%A8%D7%90%20BRFSS.xlsx) |
 
 <details dir="rtl">
 <summary>הנחיות וכלים להמשך העבודה</summary>
