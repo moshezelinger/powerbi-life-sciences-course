@@ -35,6 +35,7 @@
   - [תרגול BRFSS](https://moshezelinger.github.io/powerbi-life-sciences-course/practice/brfss.html), לפי רמת הכנסה: (1) אימוני כוח בארצות הברית; (2) פעילות אירובית בארצות הברית; (3) פעילות אירובית בוושינגטון, לבד. ובונוס על השנה החסרה.
   - [תרגול מתקדם Portal](https://moshezelinger.github.io/powerbi-life-sciences-course/practice/portal-advanced.html): משימה מקדימה ומקרא בעברית, ושלוש שאלות חקר על השפעה: האם הגדר משפיעה על PB, האם העונה משפיעה על הלכידות, והאם הזוויג משפיע על המשקל. כל השאלות סגורות, עם משוב מיד.
   - [תרגול מתקדם BRFSS](https://moshezelinger.github.io/powerbi-life-sciences-course/practice/brfss-advanced.html): משימה מקדימה ומקרא בעברית, ושלוש שאלות חקר על קשר לפעילות גופנית: מדינה (מפה שמשווה שני מדדים), השכלה וגיל. כל השאלות סגורות, עם משוב מיד.
+- **משחק חקר נתונים — פורטל אריזונה: לכידות בירח מלא:** [פתיחת המשחק בדפדפן](https://moshezelinger.github.io/powerbi-life-sciences-course/practice/portal-game/). שמונה חידות על נתוני מחקר Portal: בניית גרפים, סינון וניקוי, הרכבת מסקנה והסתייגות מאריחי מילים, ובניית שאלת חקר והשערה לפני הגרף. [הסבר על המשחק](practice/portal-game/README.md).
 - **לפני הקליק, תרגול פעולות Power BI:** [מעבדה לשדות, אגרגציות ו־Slicers](https://moshezelinger.github.io/powerbi-life-sciences-course/practice/powerbi-lab/). כולל הסבר על Count לעומת Count (Distinct), נתונים חסרים וקבצי תרגול ליישום ב־Desktop.
 - **להתאמת האפליקציות:** [השבלונות למורה ולתלמיד](project/claude/מערכת/שבלונות/) ו[מדריך השימוש](docs/app-usage.md).
 
