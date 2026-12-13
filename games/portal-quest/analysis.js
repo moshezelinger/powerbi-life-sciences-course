@@ -5,11 +5,11 @@
 /* ---------- labels ---------- */
 var MONTHS_HE = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
 var MONTHS_SH = ['ינו','פבר','מרץ','אפר','מאי','יוני','יולי','אוג','ספט','אוק','נוב','דצמ'];
-var TREAT_HE = { control:'ביקורת', exclosure:'בלי חולדות קנגורו', removal:'בלי מכרסמים' };
-var TREAT_IN = { control:'בחלקות הביקורת', exclosure:'בחלקות בלי חולדות קנגורו', removal:'בחלקות בלי מכרסמים' };
+var TREAT_HE = { control:'ביקורת', exclosure:'ניסוי', removal:'בלי מכרסמים' };
+var TREAT_IN = { control:'בחלקות הביקורת', exclosure:'בחלקות הניסוי', removal:'בחלקות בלי מכרסמים' };
 // Column headers: Hebrew first, the name in the file small underneath (the name students meet in Power BI).
 var COLS_HE = { recordID:'מספר רשומה', date:'תאריך', period:'סבב', plot:'חלקה', species:'מין', sex:'זוויג', wgt:'משקל (גרם)', note1:'הערה', year:'שנה', month:'חודש', treatment:'טיפול' };
-function thead(cols){ return '<tr>'+cols.map(function(c){ return '<th>'+COLS_HE[c]+'<small>'+c+'</small></th>'; }).join('')+'</tr>'; }
+function thead(cols){ return '<tr>'+cols.map(function(c){ return '<th>'+COLS_HE[c]+'</th>'; }).join('')+'</tr>'; }
 function spName(c){ if (c==='OTH') return 'מינים אחרים'; var s=speciesBy(c); return s? s.he : c; }
 // A small picture of the species next to its name (issue #12). Cached as a data URL.
 var THUMB = {};

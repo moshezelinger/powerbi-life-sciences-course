@@ -307,7 +307,7 @@ function pickEnc(i){
   var first = ok && !g.ok;
   if (ok){ g.ok++; sfx('ok'); } else sfx('bad');
   var close = !ok && Math.abs(s.w-e.sp.w) < e.sp.ws*1.2 && Math.abs(s.h-e.sp.h) < 3;
-  p.innerHTML = '<p class="enc-h">'+(ok?'נכון! ':(close?'כמעט. המדידות חופפות, וגם חוקרים בודקים פעמיים. ':'לא הפעם. '))+esc(e.sp.he)+', <bdi>'+esc(spLabel(e.sp.c))+'</bdi>.</p>'+
+  p.innerHTML = '<p class="enc-h">'+(ok?'נכון! ':(close?'כמעט. המדידות חופפות, וגם חוקרים בודקים פעמיים. ':'לא הפעם. '))+esc(e.sp.he)+', <bdi>'+esc(spEn(e.sp.c))+' ('+e.sp.c+')</bdi>.</p>'+
     '<p class="enc-m">'+esc(e.sp.fact)+'</p><p class="enc-m small">נלכד בקובץ הכיתה '+e.sp.n.toLocaleString('en-US')+' פעמים. נרשם במגדיר.</p><div class="enc-o"><button id="encGo">שחרור</button></div>';
   $('encGo').focus();
   $('encGo').onclick=function(){ p.hidden=true; blur(); enc.phase='out'; enc.t=0; setTimeout(function(){ enc=null; busy--; if (ok) coin(first?2:1, first?'מין חדש במגדיר':'זיהוי'); else save(); }, 700); };
@@ -591,8 +591,8 @@ function readArchive(id){
 }
 function chartHTML(kind){
   var rows=[], max=1, unit='';
-  if (kind==='ds'){ [1977,1978,1980,1982,1985,1988,1990,1994,1998,2008,2016,2024].forEach(function(y){ rows.push([y, DATA.ds[y]]); }); unit='לכידות של '+spLabel('DS'); }
-  if (kind==='pb'){ Object.keys(DATA.pb).forEach(function(y){ rows.push([y, DATA.pb[y]]); }); unit='לכידות של '+spLabel('PB'); }
+  if (kind==='ds'){ [1977,1978,1980,1982,1985,1988,1990,1994,1998,2008,2016,2024].forEach(function(y){ rows.push([y, DATA.ds[y]]); }); unit='לכידות של '+spName('DS'); }
+  if (kind==='pb'){ Object.keys(DATA.pb).forEach(function(y){ rows.push([y, DATA.pb[y]]); }); unit='לכידות של '+spName('PB'); }
   if (kind==='long'){ [1977,1982,1987,1994,1997,2003,2007,2010,2015,2019,2020,2023,2024,2025].forEach(function(y){ rows.push([y, DATA.long[y], y==2025?'low':(y==2010?'low2':'')]); }); unit='לכידות לסבב (מספר הלכידות בשנה חלקי מספר הסבבים)'; }
   if (kind==='season'){ ['ינו','פבר','מרץ','אפר','מאי','יוני','יולי','אוג','ספט','אוק','נוב','דצמ'].forEach(function(m,i){ rows.push([m, DATA.dmMonth[i], '', DATA.ppMonth[i]]); }); unit='ממוצע לכידות לסבב לפי חודש: '+spLabel('DM')+' (כתום), '+spLabel('PP')+' (כחול)'; }
   rows.forEach(function(r){ max=Math.max(max, r[1], r[3]||0); });
