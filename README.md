@@ -23,6 +23,10 @@
 - **מסע הכנה למורה:** רקע, התנסות במשימות, צ'קליסט ושאלות לבדיקת המוכנות לשיעור.
 - **דוח למידה לתלמיד:** שלבי עבודה, תוצאות צפויות, רמזים ושאלות לבדיקת ההבנה.
 
+## מצגת על הרתמה
+
+[פתיחת המצגת: רתמת בינה מלאכותית לבניית קורס](https://moshezelinger.github.io/powerbi-life-sciences-course/presentations/ai-harness.html). כוללת מפת ארכיטקטורה עם התמקדות בחלקים, קישורי הדגמה, הערות למרצה ועריכת טקסטים. [המפה בנפרד](https://moshezelinger.github.io/powerbi-life-sciences-course/presentations/harness-map.html).
+
 ## מאיפה מתחילים?
 
 - **סקירה כללית PBI (לתלמידים ולמורה, שיעורים 1 עד 6):** [סקירה כללית PBI](https://moshezelinger.github.io/powerbi-life-sciences-course/סקירה-כללית-PBI.html). בדיקת התמצאות עצמית בפעולות בתוכנה עם סימון לכל פעולה (שולט היטב, לחזרה, חדש לי) ודרך חלופית, עיצוב והנגשה, פעולות שעוד נלמד (כולל חיבור טבלאות), [מילון משותף](https://moshezelinger.github.io/powerbi-life-sciences-course/סקירה-כללית-PBI.html#glossary) לאקסל, ל-SQL ול-Power BI, המלצות להכנה, ו[סיכום השיעורים](https://moshezelinger.github.io/powerbi-life-sciences-course/סקירה-כללית-PBI.html#summary) עם שאלות רב־ברירה ומשוב על הפעולות שתורגלו. למורה הדף משמש גם למעקב אחרי מה שנלמד.
