@@ -2,6 +2,7 @@
 var G = { f:{}, coins:0, score:0, lab:{}, unlocked:{}, guide:{}, marks:{}, cards:{}, party:[], obj:'', ch:0, px:62*16, py:52*16, dir:'d' };
 var SAVE_KEY = 'portalQuest.v1';
 var cv, cx, W=240, H=160, ZOOM=1;
+var encCv, encCx, encCssScale=1;
 var cam = {x:0, y:0, z:1, tz:1, target:null};
 var keys = {}, pressed = {};
 var mode = 'title';          // title | play
@@ -313,6 +314,7 @@ function pickEnc(i){
   $('encGo').onclick=function(){ p.hidden=true; blur(); enc.phase='out'; enc.t=0; setTimeout(function(){ enc=null; busy--; if (ok) coin(first?2:1, first?'מין חדש במגדיר':'זיהוי'); else save(); }, 700); };
 }
 function drawEncounter(dt){
+  prepareEncLabels();
   var e=enc; e.t+=dt;
   if (e.phase==='in' && e.t>=.9){ e.phase='measure'; e.t=0; }
   else if (e.phase==='measure' && e.t>=ENC_T.end) finishMeasure();
@@ -334,6 +336,17 @@ function encLerp(a,b,p){ return a+(b-a)*p; }
 function encTag(){ var h='0123456789ABCDEF', s=''; for (var i=0;i<6;i++) s+=h.charAt((Math.random()*16)|0); return s; }
 function skipMeasure(){ if (enc && enc.phase==='measure') enc.t=ENC_T.end; }
 function finishMeasure(){ if (!enc || enc.phase!=='measure') return; enc.phase='ask'; showEncPanel(); }
+// Keep the world pixelated, but render encounter lettering at the display's resolution.
+function prepareEncLabels(){
+  encCv.hidden=false;
+  var width=cv.clientWidth, height=cv.clientHeight, dpr=window.devicePixelRatio||1;
+  var bw=Math.max(1,Math.round(width*dpr)), bh=Math.max(1,Math.round(height*dpr));
+  if (encCv.width!==bw || encCv.height!==bh){ encCv.width=bw; encCv.height=bh; }
+  encCssScale=Math.max(1/4,width/W);
+  encCx.setTransform(bw/W,0,0,bh/H,0,0);
+  encCx.clearRect(0,0,W,H);
+}
+function encFont(size){ return Math.max(size,12/encCssScale); }
 // A ruler drawn pixel by pixel, from (x1,y1) towards (x2,y2), p = how much of it is drawn.
 function encRuler(x1,y1,x2,y2,p){
   if (p<=0) return;
@@ -344,10 +357,13 @@ function encRuler(x1,y1,x2,y2,p){
     for (m=-3;m<=3;m++) cx.fillRect(Math.round(x1+ux*L+nx*m)+o, Math.round(y1+uy*L+ny*m)+o, 1, 1); });
 }
 function encChip(x,y,txt){
-  cx.font='bold 8px monospace'; cx.direction='ltr';
-  var w=Math.ceil(cx.measureText(txt).width)+6; x=Math.max(2,Math.min(W-w-2,Math.round(x))); y=Math.max(2,Math.round(y));
-  cx.fillStyle='#2a1d14'; cx.fillRect(x,y,w,11); cx.fillStyle='#f2c14a'; cx.textAlign='left'; cx.textBaseline='middle'; cx.fillText(txt,x+3,y+6);
-  cx.textAlign='left'; cx.textBaseline='alphabetic';
+  var c=encCx, f=encFont(8), h=f+4, tr=cx.getTransform();
+  c.save(); c.transform(tr.a,tr.b,tr.c,tr.d,tr.e,tr.f);
+  c.font='700 '+f+'px Rubik, sans-serif'; c.direction='ltr';
+  var w=Math.ceil(c.measureText(txt).width)+6;
+  x=Math.max(2,Math.min(W-w-2,Math.round(x))); y=Math.max(2-tr.f,Math.min(H-h-2-tr.f,Math.round(y)));
+  c.fillStyle='#2a1d14'; c.fillRect(x,y,w,h); c.fillStyle='#f2c14a'; c.textAlign='left'; c.textBaseline='middle'; c.fillText(txt,x+3,y+h/2);
+  c.restore();
 }
 // Spring scales (Pesola): the smallest range that fits the animal, as a field biologist would pick.
 function encMax(w){ var r=[10,30,60,100,300,500]; for (var i=0;i<r.length;i++) if (r[i]>=w*1.2) return r[i]; return 500; }
@@ -369,8 +385,7 @@ function encPesola(sx,st,cur,mx){
   cx.fillStyle='#e2553a'; cx.fillRect(sx-5,my,10,2);
   cx.fillStyle='#2a1d14'; cx.fillRect(sx-2,51,4,Math.round(5+st)); cx.fillStyle='#9aa0a6'; cx.fillRect(sx-1,51,2,Math.round(4+st));
   cx.fillStyle='#4d5156'; cx.fillRect(sx-2,Math.round(55+st),1,3); cx.fillRect(sx-2,Math.round(57+st),4,1); cx.fillRect(sx+1,Math.round(56+st),1,2);
-  cx.font='bold 6px monospace'; cx.direction='ltr'; cx.textAlign='left'; cx.textBaseline='middle'; cx.fillStyle='#fbf1dc'; cx.fillText(mx+'g',sx+7,25);
-  cx.textAlign='left'; cx.textBaseline='alphabetic';
+  encChip(sx+7,4,mx+' g');
 }
 // A cloth bag around the animal, gathered at the top into the hook.
 function encBag(kx,ky,bt,bb,hw,al){
@@ -392,14 +407,15 @@ function encHand(x,y){
 function encCard(e,t){
   var a=encSeg(t,.8,1.1); if (a<=0) return;
   var rows=[['משקל',e.wgt,' גרם',ENC_T.weigh],['כף רגל',e.hfl,' מ"מ',ENC_T.foot],['זנב',e.tail,' מ"מ',ENC_T.tail],['ירך',e.thigh,' מ"מ',ENC_T.thigh],['תג',e.tag,'',ENC_T.tag]];
-  cx.globalAlpha=a; cx.fillStyle='#2a1d14'; cx.fillRect(3,3,98,66); cx.fillStyle='#fbf1dc'; cx.fillRect(4,4,96,64);
-  rows.forEach(function(r,i){ var y=6+i*12, st=r[3], p=encSeg(t,st[0],st[1]), cur=t>=st[0]&&t<st[1];
-    if (cur){ cx.fillStyle='#f2c14a'; cx.fillRect(5,y,94,11); }
-    cx.textBaseline='middle'; cx.fillStyle='#2a1d14'; cx.font='bold 8px Rubik, sans-serif'; cx.direction='rtl'; cx.textAlign='right'; cx.fillText(r[0],96,y+6);
-    cx.direction='ltr'; cx.textAlign='left'; cx.font='bold 8px monospace';
+  var c=encCx, f=encFont(8), rowH=Math.max(12,f+4), w=Math.max(98,f*12), h=rowH*5+6;
+  c.save(); c.globalAlpha=a; c.fillStyle='#2a1d14'; c.fillRect(3,3,w,h); c.fillStyle='#fbf1dc'; c.fillRect(4,4,w-2,h-2);
+  rows.forEach(function(r,i){ var y=6+i*rowH, st=r[3], p=encSeg(t,st[0],st[1]), cur=t>=st[0]&&t<st[1];
+    if (cur){ c.fillStyle='#f2c14a'; c.fillRect(5,y,w-4,rowH-1); }
+    c.textBaseline='middle'; c.fillStyle='#2a1d14'; c.font='700 '+f+'px Rubik, sans-serif'; c.direction='rtl'; c.textAlign='right'; c.fillText(r[0],w-2,y+rowH/2);
+    c.direction='ltr'; c.textAlign='left'; c.font='700 '+f+'px Rubik, sans-serif';
     var v = p<=0? '···' : (typeof r[1]==='string'? r[1].slice(0,Math.ceil(p*6)) : Math.round(r[1]*encEase(p))+r[2]);
-    cx.fillStyle = p>=1? '#14605a' : '#2a1d14'; cx.fillText(v,8,y+6); });
-  cx.globalAlpha=1; cx.textAlign='left'; cx.textBaseline='alphabetic'; cx.direction='ltr';
+    c.fillStyle = p>=1? '#14605a' : '#2a1d14'; c.fillText(v,8,y+rowH/2); });
+  c.restore();
 }
 function drawEncScene(e){
   var T=ENC_T, ph=e.phase, t= ph==='in' ? -1 : (ph==='measure' ? e.t : T.end);
@@ -457,15 +473,17 @@ function drawEncScene(e){
   if (t>=T.tag[0]+.45 && t<T.tag[1]+.3){ var n=Math.ceil(encSeg(t,T.tag[0]+.45,T.tag[1]-.1)*6); encChip(ex-24,ey-22,e.tag.slice(0,Math.max(1,n))); }
   encCard(e,t);
   if (ph==='measure'){
-    var ht='Enter או הקשה: לדלג'; cx.font='7px Rubik, sans-serif'; cx.direction='rtl'; var hw=Math.ceil(cx.measureText(ht).width)+8;
-    cx.fillStyle='rgba(42,29,20,.72)'; cx.fillRect(W-hw-4,H-14,hw,10); cx.fillStyle='#fbf1dc'; cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText(ht,W-4-hw/2,H-9);
-    cx.textAlign='left'; cx.textBaseline='alphabetic'; cx.direction='ltr';
+    var c=encCx, ht='Enter או הקשה: לדלג', f=encFont(8), hh=f+5;
+    c.save(); c.font='500 '+f+'px Rubik, sans-serif'; c.direction='rtl'; var hw=Math.ceil(c.measureText(ht).width)+8;
+    c.fillStyle='#2a1d14'; c.fillRect(W-hw-4,H-hh-4,hw,hh); c.fillStyle='#fbf1dc'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(ht,W-4-hw/2,H-4-hh/2);
+    c.restore();
   }
 }
 
 /* ---------- rendering ---------- */
 function render(dt){
   if (enc){ drawEncounter(dt); return; }
+  encCv.hidden=true;
   var z=cam.z, vw=W/z, vh=H/z;
   var fx = cam.target? cam.target.x : player.x+8, fy = cam.target? cam.target.y : player.y+8;
   var k = Math.min(1, dt*(cam.target?3:10));
@@ -613,6 +631,7 @@ function start(cont){
 }
 window.addEventListener('load', function(){
   cv=$('screen'); cx=cv.getContext('2d'); cx.imageSmoothingEnabled=false; buildAtlas(); bindPad();
+  encCv=$('encLabels'); encCx=encCv.getContext('2d');
   cv.addEventListener('pointerdown', function(){ skipMeasure(); });
   var s=load(); if (s && s.f && s.f.started){ $('btnCont').hidden=false; }
   $('btnNew').onclick=function(){ try{ if (!$('btnCont').hidden && !confirmNew()) return; }catch(e){} G={ f:{}, coins:0, score:0, lab:{}, unlocked:{}, guide:{}, marks:{}, cards:{}, party:[], obj:'', ch:0, px:62*16, py:52*16, dir:'d' }; start(false); };
