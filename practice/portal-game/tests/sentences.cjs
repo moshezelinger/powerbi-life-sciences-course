@@ -22,3 +22,13 @@ test('questions accept either variable order and all testable hypotheses',()=>{
  assert.match(questionIssue([['טמפרטורת האוויר'],[]]),/אין בטבלה/);
  assert.ok(questionIssue([['האם','משקל','קשור ל','אורך כף הרגל'],[]]));
 });
+test('tiles join into natural Hebrew: one-letter prefixes attach to the next word',()=>{
+ const {joinTiles}=context;
+ assert.equal(joinTiles(['האם','משקל','קשור ל','אורך כף הרגל']),'האם משקל קשור לאורך כף הרגל');
+ assert.equal(joinTiles(['אני משערת ש','אין קשר בין משקל לאורך כף הרגל']),'אני משערת שאין קשר בין משקל לאורך כף הרגל');
+ for(const s of Object.values(CONCLUSIONS)) for(const line of [s.show,s.limit]){
+  const out=joinTiles(line);
+  assert.doesNotMatch(out,/(^|\s)[בהוכלמש]\s/,out);
+  assert.doesNotMatch(out,/קשור לה/,out);
+ }
+});

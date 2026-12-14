@@ -142,7 +142,7 @@ var STORY = {
   gate: function(x,y){
     for (var n=1;n<=24;n++){ var g=gateOf(n); if (g.x===x&&g.y===y){
       if (n===20 && G.f.ch4start && !G.f.gate20) return STORY.gate20();
-      var tr=DATA.plots[n-1], txt = tr==='control'? 'ביקורת (control). החורים גדולים, וכל המכרסמים נכנסים.' : (tr==='exclosure'? 'בלי חולדות קנגורו (exclosure). חורים קטנים: עכברי כיס כן, חולדות קנגורו לא.' : 'בלי מכרסמים (removal). גדר אטומה.');
+      var tr=DATA.plots[n-1], txt = tr==='control'? 'ביקורת (control). החורים גדולים, וכל המכרסמים נכנסים.' : (tr==='exclosure'? 'ניסוי: גדר נגד מכרסמים גדולים (exclosure). חורים קטנים: עכברי כיס כן, חולדות קנגורו לא.' : 'בלי מכרסמים (removal). גדר אטומה.');
       return scene([['nar','חלקה '+n+'. '+txt]]); } }
   },
 
