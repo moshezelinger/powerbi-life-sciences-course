@@ -2,13 +2,15 @@
 var CONCLUSIONS = {
   fence:{show:['סוג הגדר','קשור ל','מספר הלכידות לחלקה','בביקורת יותר ובחלקות בלי מכרסמים פחות'], limit:['אבל אי אפשר לומר ש','בחלקות בלי מכרסמים אין לכידות','כי גם בהן נלכדו מכרסמים'], wrong:'מספר הלכידות בכל החלקות שווה'},
   feet:{show:['ככל שהמשקל גבוה יותר','כך כף הרגל בדרך כלל ארוכה יותר','עם הבדלים בין המינים'], limit:['אבל אי אפשר לומר ש','המשקל גורם להתארכות כף הרגל','כי זה לא ניסוי'], wrong:'כף הרגל קצרה יותר'},
-  season:{show:['החודש','קשור ל','הלכידות לסבב','אצל עכבר הכיס המדברי בקיץ ובסתיו ואצל חולדת הקנגורו של מריאם בחורף ובאביב'], limit:['אבל אי אפשר לומר ש','עכבר הכיס המדברי גורם לירידה בלכידות של חולדת הקנגורו של מריאם','ייתכן שמשתנה אחר קשור לשניהם'], wrong:'שני המינים בשיא באותה עונה'},
+  season:{show:['החודש','קשור ל','לכידות לסבב','אצל עכבר הכיס המדברי בקיץ ובסתיו ואצל חולדת הקנגורו של מריאם בחורף ובאביב'], limit:['אבל אי אפשר לומר ש','עכבר הכיס המדברי גורם לירידה בלכידות של חולדת הקנגורו של מריאם','ייתכן שמשתנה אחר קשור לשניהם'], wrong:'שני המינים בשיא באותה עונה'},
   neighbors:{show:['בחלקות עם יותר לכידות של חולדת הקנגורו של מריאם','יש פחות','לכידות של עכבר הכיס של ביילי'], limit:['אבל אי אפשר לומר ש','הקשר לבדו מוכיח השפעה','הראיה הנוספת היא ניסוי הגדרות'], wrong:'הקשר לבדו מוכיח שחולדת הקנגורו של מריאם גורמת לירידה בעכבר הכיס של ביילי'},
   together:{show:['לכידות של עכבר הקקטוס','הולכות יחד עם','לכידות של עכבר החגבים הדרומי','שניהם בשיא ב-2023'], limit:['אבל אי אפשר לומר ש','עכבר החגבים הדרומי גורם לעלייה בלכידות של עכבר הקקטוס','ייתכן שמשתנה אחר קשור לשניהם'], wrong:'עכבר החגבים הדרומי בוודאות רודף אחרי עכבר הקקטוס'},
   small:{show:['אין קשר פשוט בין','משקל ממוצע של מין','לבין מספר הלכידות שלו'], limit:['אבל אי אפשר לומר ש','לגודל הגוף אין שום חשיבות','ייתכן שמשתנה אחר קשור ללכידות'], wrong:'ככל שהמין קטן יותר כך הוא תמיד נלכד יותר'},
   rain:{show:['הגשם בשנה הקודמת','קשור ל','לכידות לסבב','בקשר חיובי עם חריגות'], limit:['אבל אי אפשר לומר ש','הגשם גורם לעלייה בלכידות','כי זה לא ניסוי'], wrong:'קשר מושלם בלי חריגות'},
   storm:{show:['אחרי סופות','אין ירידה עקבית','במספר הלכידות'], limit:['אבל אי אפשר לומר ש','השיטפון השנה הטביע את המכרסמים','כי טרם נמדד הסבב הבא'], wrong:'אחרי כל סופה יש פחות לכידות'}
 };
+// Join tiles into a sentence. A tile that ends in a one-letter prefix ("קשור ל", "לומר ש") attaches to the next word.
+function joinTiles(a){ return a.reduce(function(s,w){ return !s? w : s+(/(^|\s)[בהוכלמש]$/.test(s)? '' : ' ')+w; }, ''); }
 function sameWords(a,b){ return a.length===b.length && a.every(function(v,i){return v===b[i];}); }
 function sentenceIssue(lines, spec){
   var expected=[spec.show,spec.limit];
@@ -58,7 +60,7 @@ function wordEditor(parent, labels, words){
 function conclusionTileStep(P,state){return {hints:['תארי רק מה שמופיע בגרף.','משפט שני: גבול המסקנה והסיבה להסתייגות.','בתצפית קשר אינו מוכיח סיבה. בניסוי הגדרות יש גם התערבות והשוואה.'],render:function(api){
   html(api,'<div class="wb-out">'+drawRes(state.res,state.cfg)+'</div>');
   var spec=CONCLUSIONS[P.id],words=Array.from(new Set(spec.show.concat(spec.limit,[spec.wrong,'גורם ל','משפיע על','טמפרטורת האוויר']))),editor=wordEditor(api.body,['מה הגרף מראה','מה אסור להסיק ממנו'],words),go=el('button','go','בדיקת המסקנה');api.body.appendChild(go);
-  go.onclick=function(){var lines=editor.lines(),issue=sentenceIssue(lines,spec);if(issue){editor.feedback.textContent=issue;api.fail(issue);return;}state.sentences=lines.map(function(a){return a.join(' ');});editor.lock();go.disabled=true;html(api,'<div class="word-example"><b>ניסוח לדוגמה</b><p>'+esc(spec.show.join(' '))+'.</p><p>'+esc(spec.limit.join(' '))+'.</p></div>');api.ok('המסקנה וההסתייגות מתאימות לראיות.');};
+  go.onclick=function(){var lines=editor.lines(),issue=sentenceIssue(lines,spec);if(issue){editor.feedback.textContent=issue;api.fail(issue);return;}state.sentences=lines.map(joinTiles);editor.lock();go.disabled=true;html(api,'<div class="word-example"><b>ניסוח לדוגמה</b><p>'+esc(joinTiles(spec.show))+'.</p><p>'+esc(joinTiles(spec.limit))+'.</p></div>');api.ok('המסקנה וההסתייגות מתאימות לראיות.');};
 }};}
 var QUESTION_WORDS=['האם','משקל','קשור ל','אורך כף הרגל','משפיע על','טמפרטורת האוויר','אני משערת ש','ככל שהמשקל גבוה יותר כך כף הרגל ארוכה יותר','אין קשר בין משקל לאורך כף הרגל','ככל שהמשקל גבוה יותר כך כף הרגל קצרה יותר'];
 function questionIssue(lines){
@@ -71,5 +73,5 @@ function questionIssue(lines){
 function questionTileStep(P,state){return {hints:['במאגר שני משתנים שנמדדו בכל לכידה: משקל ואורך כף רגל.','זו תצפית. אפשר לבדוק קשר, בלי להוכיח השפעה.','התחילי ב״האם״, בחרי משתנה, קשר ומשתנה נוסף; ואז השערה.'],render:function(api){
   html(api,'<p class="big">הפעם את בונה את שאלת החקר.</p><p>בטבלת הלכידות נמדדו משקל ואורך כף רגל אחורית. בחרי שני משתנים, נסחי את הקשר שתרצי לבדוק והרכיבי השערה. לאחר מכן תבני גרף.</p>');
   var editor=wordEditor(api.body,['שאלת החקר שלי','ההשערה שלי'],QUESTION_WORDS),go=el('button','go','בדיקת השאלה וההשערה');api.body.appendChild(go);
-  go.onclick=function(){var lines=editor.lines(),issue=questionIssue(lines);if(issue){editor.feedback.textContent=issue;api.fail(issue);return;}state.question=lines[0].join(' ')+'?';state.hypothesis=lines[1].join(' ');editor.lock();go.disabled=true;api.ok('שאלה שניתן לבדוק בנתונים. ההשערה נרשמה; עכשיו בונים גרף ובודקים.');};
+  go.onclick=function(){var lines=editor.lines(),issue=questionIssue(lines);if(issue){editor.feedback.textContent=issue;api.fail(issue);return;}state.question=joinTiles(lines[0])+'?';state.hypothesis=joinTiles(lines[1]);editor.lock();go.disabled=true;api.ok('שאלה שניתן לבדוק בנתונים. ההשערה נרשמה; עכשיו בונים גרף ובודקים.');};
 }};}

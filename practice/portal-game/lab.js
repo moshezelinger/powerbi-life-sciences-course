@@ -29,7 +29,7 @@ var CYCLE = ['#c4572c','#3e6fa8','#1f7f78','#c9a23a','#7b4fa0','#5c8a3a','#d17fa
 var OTHER_COL = '#bdb09a';
 function spEn(c){ return c ? (FIELD.names[c]||c) : ''; }
 // Hebrew names for codes outside SPECIES (rare rodents, birds and reptiles that appear in the class file).
-var SP_HE_EXTRA = {PM:'עכבר הצבי', SH:'חולדת הכותנה השעירה', RO:'עכבר הקציר של המישורים', PL:'עכבר לבן הרגל', AH:'סנאי האנטילופה של האריס', SS:'סנאי הקרקע המנוקד', BA:'עכבר הננס הצפוני', AB:'דרור שחור הגרון', SF:'חולדת הכותנה חומת הבטן', CB:'גדרון הקקטוס', DX:'חולדת קנגורו, מין לא מזוהה', PH:'עכבר הכיס השעיר', RF:'עכבר הקציר הצהבהב', EO:'סקינק המישורים', UR:'מכרסם לא מזוהה', RX:'עכבר קציר, מין לא מזוהה', PC:'טוהי ירוק הזנב', US:'דרור לא מזוהה', ZL:'דרור לבן הכתר', SB:'הדרור של ברואר', AS:'דרור החגבים', UL:'לטאה לא מזוהה', OX:'עכבר חגבים, מין לא מזוהה', UB:'ציפור לא מזוהה', PU:'טוהי חום'};
+var SP_HE_EXTRA = {PM:'עכבר הצבי', SH:'חולדת הכותנה השעירה', RO:'עכבר הקציר של המישורים', PL:'עכבר לבן הרגל', AH:'סנאי האנטילופה של האריס', SS:'סנאי הקרקע המנוקד', BA:'עכבר ננסי צפוני', AB:'דרור שחור הגרון', SF:'חולדת הכותנה חומת הבטן', CB:'גדרון הקקטוס', DX:'חולדת קנגורו, מין לא מזוהה', PH:'עכבר הכיס השעיר', RF:'עכבר הקציר הצהבהב', EO:'סקינק המישורים', UR:'מכרסם לא מזוהה', RX:'עכבר קציר, מין לא מזוהה', PC:'טוהי ירוק הזנב', US:'דרור לא מזוהה', ZL:'דרור לבן הכתר', SB:'הדרור של ברואר', AS:'דרור החגבים', UL:'לטאה לא מזוהה', OX:'עכבר חגבים, מין לא מזוהה', UB:'ציפור לא מזוהה', PU:'טוהי חום'};
 // Full Hebrew name for a species code (issue #11). The bare code appears only in the chapter 1 cards and next to the name in filter chips.
 function spName(c){ var s=speciesBy(c); return s? s.he : (SP_HE_EXTRA[c]||c); }
 function spLabel(c){ return c ? spName(c) : 'בלי מין'; }
@@ -143,7 +143,7 @@ function build(cfg){
         var lists={}; if (c && c!==cfg.g){ map[k].forEach(function(i){ var s=DIMS[c].key(R[i]); (lists[s]||(lists[s]=[])).push(i); }); } else lists[c? k : '']=map[k];
         Object.keys(lists).forEach(function(s){ var x=measure(cfg.x,lists[s],cfg.g,+k||k,cfg), y=measure(cfg.y,lists[s],cfg.g,+k||k,cfg);
           if (x==null||y==null){ dropped++; return; }
-          pts.push({x:x, y:y, s:s, n:lists[s].length, lab: cfg.g==='species'? k : (cfg.g==='plot'? String(k) : DIMS[cfg.g].label(+k||k))}); }); });
+          pts.push({x:x, y:y, s:s, s0:k, n:lists[s].length, lab: cfg.g==='species'? spName(k) : (cfg.g==='plot'? String(k) : DIMS[cfg.g].label(+k||k))}); }); });
     }
     res.pts=pts; res.dropped=dropped; res.ok=true; return res;
   }
@@ -193,10 +193,16 @@ function drawScatter(res, cfg){
   order.forEach(function(s){ pts.filter(function(p){ return p.s===s; }).forEach(function(p){
     var r = many? Math.min(5, 1.8+Math.sqrt(p.n)*.5) : 5.5;
     g+='<circle cx="'+sx(p.x).toFixed(1)+'" cy="'+sy(p.y).toFixed(1)+'" r="'+r.toFixed(1)+'" fill="'+col[s]+'" fill-opacity="'+(many?.55:.85)+'"><title>'+xesc((p.lab? p.lab+': ' : '')+fmt(p.x)+', '+fmt(p.y)+(c? ' · '+DIMS[c].label(s):''))+'</title></circle>'; }); });
-  if (!many && pts.length<=40){ var boxes=[]; pts.slice().sort(function(a,b){ return b.n-a.n; }).forEach(function(p){
-    var w=String(p.lab).length*7+2, x=sx(p.x)+8, y=sy(p.y)+4; if (x+w>Wd-2) x=sx(p.x)-8-w;
-    var hit=boxes.some(function(q){ return x<q[0]+q[2] && q[0]<x+w && y-11<q[1] && q[1]-11<y; });
-    if (hit) return; boxes.push([x,y,w]); g+='<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" class="pl">'+xesc(p.lab)+'</text>'; }); }
+  if (!many && pts.length<=40){ var boxes=[];
+    // Name the common species first; rare ones keep their dot and tooltip. Try right of the point, then left of it.
+    pts.filter(function(p){ return cfg.g!=='species' || MAIN_SP.indexOf(p.s0)>=0; }).sort(function(a,b){ return b.n-a.n; }).forEach(function(p){
+      var w=String(p.lab).length*6.4+4, px=sx(p.x), py=sy(p.y)+4;
+      var spots=[[px+8,py,'start'],[px-8-w,py,'end']];
+      for (var i=0;i<spots.length;i++){ var x=spots[i][0], y=spots[i][1];
+        if (x<L || x+w>Wd-2 || y<T+10 || y>Ht-B+12) continue;
+        if (boxes.some(function(q){ return x<q[0]+q[2] && q[0]<x+w && y-12<q[1] && q[1]-12<y; })) continue;
+        boxes.push([x,y,w]); g+='<text x="'+(spots[i][2]==='end'? px-8 : x).toFixed(1)+'" y="'+y.toFixed(1)+'" class="pl" direction="ltr" text-anchor="'+spots[i][2]+'">'+xesc(p.lab)+'</text>'; return; }
+    }); }
   g+='</svg>';
   var leg = c? legendHTML(order.map(function(s){ return {col:col[s], label:DIMS[c].label(s)}; }).slice(0, c==='species'? 99 : 12)) : '';
   return g+leg;
@@ -510,7 +516,7 @@ var LAB = [
     win:'נקודה לכל מין. עכשיו בואי נראה אם התחושה שלי מחזיקה.',
     reads:[
       {ask:'מה הגרף מראה?', opts:['אין קשר פשוט: הנלכד ביותר קטן, אבל קטנים אחרים נדירים, וחולדת הקנגורו של מריאם גם כבדה וגם שכיחה','ככל שהמין קטן יותר, הוא נלכד יותר','ככל שהמין כבד יותר, הוא נלכד יותר'], ok:0,
-       fb:['נכון. עכבר הכיס המשיי הוא הקל ביותר, ונלכד רק כמאה פעמים.','ומה עם עכבר הכיס המשיי? 7.5 גרם, ומעט מאוד לכידות.','חולדת העצים לבנת הגרון היא הכבדה ביותר, ונדירה.'], hints:['תסתכלי על הנקודות השמאליות. כולן גבוהות?','עכבר הכיס המשיי, עכבר הננס הצפוני ועכבר הקציר של המישורים קטנים ונדירים.','הראשונה.']},
+       fb:['נכון. עכבר הכיס המשיי הוא הקל ביותר, ונלכד רק כמאה פעמים.','ומה עם עכבר הכיס המשיי? 7.5 גרם, ומעט מאוד לכידות.','חולדת העצים לבנת הגרון היא הכבדה ביותר, ונדירה.'], hints:['תסתכלי על הנקודות השמאליות. כולן גבוהות?','עכבר הכיס המשיי, העכבר הננסי הצפוני ועכבר הקציר של המישורים קטנים ונדירים.','הראשונה.']},
       {ask:'גם "אין קשר" היא תשובה. מה היא אומרת?', opts:['שגודל הגוף לבד לא מסביר כמה מכל מין נלכד','שהנתונים לא טובים','שצריך לנסות עוד גרפים עד שיימצא קשר'], ok:0,
        fb:['נכון. ואז שואלים מה עוד משפיע: מזון, עונה, שכנים.','הנתונים טובים. הם פשוט לא מסכימים עם התחושה שלי.','מי שמחפש עד שהוא מוצא, ימצא גם קשר מקרי.'], hints:['תוצאה ריקה היא עדיין תוצאה.','מה לא מסביר את השכיחות?','הראשונה.']}
     ]},
