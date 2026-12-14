@@ -28,6 +28,7 @@ main{max-width:780px;margin:0 auto;padding:14px 12px 28px}
 .bezel{background:var(--ink);border-radius:14px;padding:10px}
 .scr{position:relative;width:100%;aspect-ratio:3/2;overflow:hidden;border-radius:4px;background:#1b130d}
 canvas#screen{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+canvas#encLabels{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:auto}
 .dlg{position:absolute;inset:auto 3% 3% 3%;background:var(--paper);border:3px solid var(--ink);border-radius:8px;padding:10px 14px 12px 14px;display:flex;gap:12px;align-items:flex-start;box-shadow:0 3px 0 rgba(0,0,0,.35);min-height:30%}
 .dlg.off{border-style:dashed;background:#efe6d4}
 .dlg.off #dlgText{font-style:italic}
@@ -48,13 +49,14 @@ canvas#screen{display:block;width:100%;height:100%;image-rendering:pixelated;ima
 #toast.show{animation:pop .3s}
 @keyframes pop{from{transform:translateY(-8px);opacity:0}}
 #encPanel{position:absolute;inset:auto 3% 3% 3%;background:var(--paper);border:3px solid var(--ink);border-radius:8px;padding:10px 14px;max-height:62%;overflow:auto}
-.enc-h{margin:0 0 4px;font-weight:700;font-size:clamp(15px,2.8vw,19px)}
-.enc-m{margin:0 0 8px;font-size:clamp(14px,2.5vw,17px)}
+.enc-h{margin:0 0 4px;font-weight:700;font-size:clamp(17px,2.8vw,19px);line-height:1.45}
+.enc-m{margin:0 0 8px;font-size:clamp(16px,2.5vw,17px);line-height:1.5}
 .small{font-size:13px;opacity:.85}
 .enc-o{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
 .enc-o button,.opts button{background:#fff;border:2px solid var(--ink);border-radius:8px;padding:8px 10px;text-align:start;min-height:44px}
-.enc-o button span{display:block;font-weight:700}.enc-o button i{font-style:normal;opacity:.6;font-weight:500}
-.enc-o button small{display:block;font-size:12.5px;opacity:.8}
+.enc-o button span{display:block;font-weight:700}.enc-o button i{font-style:normal;font-weight:500}
+.enc-o button small{display:block;font-size:14px;line-height:1.5}
+#encPanel .small{font-size:14px;opacity:1}
 #title{position:absolute;inset:0;display:grid;grid-template-rows:1fr auto;background:#1b130d}
 #titleArt{width:100%;height:100%;image-rendering:pixelated;grid-area:1/1/3/2}
 #title .tbox{grid-area:2/1/3/2;background:linear-gradient(transparent,rgba(27,19,13,.92) 35%);padding:30px 18px 16px;color:#fbf1dc;text-align:center}
@@ -217,13 +219,14 @@ body.fs .keys-hint{display:none}
 <main>
   <div class="top">
     <h1>פורטל אריזונה: לכידות בירח מלא</h1>
-    <p>מבוסס על 49 שנות נתוני מחקר, מ־1977 עד 2025</p>
+    <p>הרפתקת נתונים בעקבות מחקר מכרסמים במדבר</p>
   </div>
   <div class="case" id="game">
     <div class="hud"><span class="chap" id="chap"></span><span class="obj" id="obj"></span><button class="coins pts" id="btnPts" title="נקודות"><b>★</b><span id="pts">0</span></button><button class="fsb" id="btnFs" title="מסך מלא" aria-pressed="false">⛶ מסך מלא</button><button class="coins" id="btnMenu" title="יומן"><i></i><span id="coins">0</span></button></div>
     <div class="bezel">
       <div class="scr">
         <canvas id="screen" width="240" height="160" aria-label="מסך המשחק"></canvas>
+        <canvas id="encLabels" width="240" height="160" aria-hidden="true" hidden></canvas>
         <div class="dlg" id="dlg" hidden><canvas id="face" width="48" height="48"></canvas><div class="tx"><span id="dlgName"></span><p id="dlgText" aria-live="polite"></p></div><span id="dlgNext" hidden>▼</span></div>
         <div id="choices" hidden></div>
         <div id="encPanel" hidden></div>
@@ -232,9 +235,8 @@ body.fs .keys-hint{display:none}
         <div id="title">
           <canvas id="titleArt" width="240" height="160"></canvas>
           <div class="tbox">
-            <h2>פורטל אריזונה: לכידות בירח מלא</h2>
-            <p>מבוסס על 49 שנות נתוני מחקר, מ־1977 עד 2025</p>
-            <p>הסופה פיזרה את הצוות. בעוד חמישה ימים מחליטים אם לסגור מחקר בן 49 שנה.</p>
+            <h2>חמישה ימים להציל את המחקר</h2>
+            <p>הסופה פיזרה את הצוות. מצאי את החוקרים ובדקי מה הנתונים באמת מראים.</p>
             <div class="row"><button class="big-btn" id="btnCont" hidden>המשך</button><button class="big-btn alt" id="btnNew">משחק חדש</button></div>
           </div>
         </div>
@@ -245,7 +247,7 @@ body.fs .keys-hint{display:none}
       <div class="ab"><button class="a" data-k="A">פעולה</button><button class="b" data-k="B">יומן</button></div>
     </div>
   </div>
-  <p class="credit">נתוני המחקר והסיכומים המספריים: PortalData, שחרור 6.109.0 (Ernest, Brown, Valone, White ועמיתים, weecology). הסיפור מתרחש ביולי 2026; סדרת 49 השנים מסתיימת ב־2025 וקובץ הכיתה כולל נתונים עד מאי 2026. הדמויות, אירועי הלילה והמפה בדיוניים.</p>
+  <p class="credit">נתוני המחקר והסיכומים המספריים: PortalData, שחרור 6.109.0 (Ernest, Brown, Valone, White ועמיתים, weecology). הסיפור מתרחש ביולי 2026; הסדרה הארוכה כוללת 49 שנות לוח (1977–2025) וקובץ הכיתה כולל נתונים עד מאי 2026. הדמויות, אירועי הלילה והמפה בדיוניים.</p>
 </main>
 
 <div class="panel" id="pz" hidden><div class="sheet" role="dialog" aria-labelledby="pzTitle">
