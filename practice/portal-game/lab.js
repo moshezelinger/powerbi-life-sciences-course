@@ -614,18 +614,40 @@ function labOpen(id){
     reward:function(fails, hints, alone){
       var pts=Math.max(40, 120-10*fails-5*hints)+(alone?30:0), prev=(G.lab[id]||{}).pts||0, gain=Math.max(0, pts-prev);
       G.lab[id]={pts:Math.max(pts,prev), alone: alone||(G.lab[id]||{}).alone, sentences:state.sentences, question:state.question, hypothesis:state.hypothesis};
-      return {coins: prev? 0 : 3+(alone?2:0), pts:gain, why: prev? (gain? 'שיפרת את התוצאה' : 'כבר פתרת. התוצאה הטובה נשמרה') : 'חידה נפתרה'};
+      return {coins: prev? 0 : 3+(alone?2:0), pts:gain, why: prev? (gain? 'שיפרת את התוצאה' : 'כבר פתרת. התוצאה הטובה נשמרה') : (LAB_STORY[id].unlock? 'נקודת התקדמות מהמחברת' : 'חידה נפתרה')};
     }
   });
 }
-function labUnlocked(i){ return G.f.ch1done && (i===0 || !!G.lab[LAB[i-1].id]); }
+// Riddles become available when the story gives the player a reason to investigate them.
+var LAB_STORY = {
+  feet: {flag:'ch1done', where:'אחרי שסהר מוסר את המחברת, עם קפיץ'},
+  season: {flag:'ch1done', where:'במחסן, אחרי שמקבלים את היומן מסהר'},
+  storm: {flag:'ch3met', where:'בבקתה בקניון, אחרי המפגש עם דור', unlock:'המשך המסע מהקניון אל רשת החלקות'},
+  small: {flag:'ch3done', where:'אחרי זיהוי התגים עם דור בקניון'},
+  fence: {flag:'ch4start', where:'ברשת החלקות, אחרי שמאתרים את קפיץ', unlock:'פתיחת השער של חלקה 20'},
+  neighbors: {flag:'ch4done', where:'אחרי חילוץ קפיץ מחלקה 20'},
+  rain: {flag:'skyOpen', where:'אחרי פתיחת המעבר לאי בשמיים'},
+  together: {flag:'ch5done', where:'אחרי המפגש עם תמר, לקראת הדיון עם גדעון'}
+};
+var LAB_STORY_ORDER = Object.keys(LAB_STORY);
+function labUnlocked(id){
+  return !!G.lab[id] || !!G.f[LAB_STORY[id].flag];
+}
 function labTab(){
   var solved=LAB.filter(function(p){ return G.lab[p.id]; }).length, rk=rank(), h='<h3>מחברת הקשרים: '+solved+' מתוך '+LAB.length+'</h3>';
   h+='<p>'+esc(rk.name)+' · <b>'+G.score.toLocaleString('en-US')+'</b> נקודות'+(rk.next? '. עוד '+(rk.next-G.score).toLocaleString('en-US')+' עד "'+esc(rk.nextName)+'".' : '.')+'</p><span class="bar"><i style="width:'+rk.pct+'%"></i></span>';
   if (!G.f.ch1done) return h+'<p>המחברת אצל סהר, במחסן שמתחת לרשת החלקות. קודם תעזרי לו עם השורות הרטובות.</p>';
-  h+='<p>אין כאן תוכנה ללמוד. יש שאלה, יש נתונים אמיתיים, ויש ההחלטות שכל חוקר מקבל: מה הגרף צריך להראות, איזה גרף מראה את זה, על מי השאלה, ואילו שורות לא שייכות לבדיקה. בסוף מרכיבים מסקנה והסתייגות מאריחים; בחידת רגליים וגוף בונים גם שאלה והשערה לפני הגרף. עד 150 נקודות לחידה, ופחות על כל ניסיון שגוי ורמז. אפשר לחזור לחידה ולשפר.</p><div class="board">';
-  LAB.forEach(function(p,i){ var ok=G.lab[p.id], open=labUnlocked(i);
-    h+='<button data-lab="'+p.id+'" class="'+(ok?'own':'')+'"'+(open?'':' disabled')+'><span class="kind">חידה '+(i+1)+' · '+esc(NAMES[p.giver])+'</span><b>'+esc(p.title)+'</b><span>'+(ok? '★ '+ok.pts+' נקודות'+(ok.alone?' · לבד':'') : (open? esc(p.id==='feet'?'בני שאלת חקר והשערה משלך, ואז בדקי אותן בגרף.':p.q) : 'נפתחת אחרי החידה הקודמת'))+'</span></button>'; });
+  var required = LAB_STORY_ORDER.filter(function(id){ return LAB_STORY[id].unlock; });
+  var progress = required.filter(function(id){ return G.lab[id]; }).length;
+  h+='<p><b>נקודות התקדמות מהמחברת: '+progress+' מתוך '+required.length+'</b>. השלמה ראשונה של חידת עלילה מזכה בנקודת התקדמות, גם עם רמזים. כל החידות מעניקות גם ניקוד רגיל.</p>'+
+    '<p>בני גרף, בדקי מה הוא מראה והרכיבי מסקנה והסתייגות. אפשר לחזור לחידה ולשפר את הניקוד.</p><div class="board">';
+  LAB_STORY_ORDER.forEach(function(id){
+    var p=LAB.find(function(riddle){ return riddle.id===id; }), entry=LAB_STORY[id], ok=G.lab[id], open=labUnlocked(id);
+    var label=entry.unlock? 'חידת עלילה' : 'חידת רשות';
+    var detail=!open? 'נפתחת '+entry.where : (ok? '★ '+ok.pts+' נקודות'+(ok.alone?' · לבד':'') : p.q);
+    var unlock=entry.unlock? '<span>'+esc(entry.unlock)+(ok?' · הושלם':'')+'</span>' : '';
+    h+='<button data-lab="'+id+'" class="'+(ok?'own':'')+'"'+(open?'':' disabled')+'><span class="kind">'+label+' · '+esc(NAMES[p.giver])+'</span><b>'+esc(p.title)+'</b><span>'+esc(detail)+'</span>'+unlock+'</button>';
+  });
   h+='</div>';
   LAB.forEach(function(p){var saved=G.lab[p.id];if(!saved || !saved.sentences)return;h+='<details><summary>התוצרים שלי: '+esc(p.title)+'</summary>'+(saved.question?'<p>'+esc(saved.question)+'</p><p>'+esc(saved.hypothesis)+'</p>':'')+saved.sentences.map(function(t){return '<p>'+esc(t)+'.</p>';}).join('')+'</details>';});
   return h;
