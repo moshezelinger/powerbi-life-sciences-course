@@ -152,7 +152,7 @@ function puzzleTags(){
 }
 
 /* ---------- chapter 4: the plot with small holes ---------- */
-// Fictional night in July 2026: these four readings drive the plot, not the research dataset.
+// Fictional night in January 2027: these four readings drive the plot, not the research dataset.
 var TONIGHT = [[11,'PP',17],[6,'DM',44],[20,'DM',41],[20,'PB',29]];
 function puzzleMerge(){
   return puzzle({ title:'החלקה עם החורים הקטנים', sub:'אירוע עלילתי: קפיץ נעלם בין החלקות. לקורא של דור נגמרת הסוללה: אין תגים, רק מין, חלקה ומשקל.', helper:'dor', praise:'בלי רמז אחד. הקורא ואני מצדיעים.',
