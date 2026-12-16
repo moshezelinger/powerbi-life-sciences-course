@@ -62,7 +62,7 @@ function conclusionTileStep(P,state){return {hints:['תארי רק מה שמופ
   var spec=CONCLUSIONS[P.id],words=Array.from(new Set(spec.show.concat(spec.limit,[spec.wrong,'גורם ל','משפיע על','טמפרטורת האוויר']))),editor=wordEditor(api.body,['מה הגרף מראה','מה אסור להסיק ממנו'],words),go=el('button','go','בדיקת המסקנה');api.body.appendChild(go);
   go.onclick=function(){var lines=editor.lines(),issue=sentenceIssue(lines,spec);if(issue){editor.feedback.textContent=issue;api.fail(issue);return;}state.sentences=lines.map(joinTiles);editor.lock();go.disabled=true;html(api,'<div class="word-example"><b>ניסוח לדוגמה</b><p>'+esc(joinTiles(spec.show))+'.</p><p>'+esc(joinTiles(spec.limit))+'.</p></div>');api.ok('המסקנה וההסתייגות מתאימות לראיות.');};
 }};}
-var QUESTION_WORDS=['האם','משקל','קשור ל','אורך כף הרגל','משפיע על','טמפרטורת האוויר','אני משערת ש','ככל שהמשקל גבוה יותר כך כף הרגל ארוכה יותר','אין קשר בין משקל לאורך כף הרגל','ככל שהמשקל גבוה יותר כך כף הרגל קצרה יותר'];
+var QUESTION_WORDS=['האם','משקל','קשור ל','אורך כף הרגל','משפיע על','טמפרטורת האוויר','אני משערת ש','ככל שהמשקל גבוה יותר כך כף הרגל ארוכה יותר','אין קשר בין משקל לבין אורך כף הרגל','ככל שהמשקל גבוה יותר כך כף הרגל קצרה יותר'];
 function questionIssue(lines){
   if(lines.some(function(a){return a.indexOf('טמפרטורת האוויר')>=0;}))return 'אין בטבלה הזאת מדידת טמפרטורת אוויר. בחרי שני משתנים שנמדדו.';
   if(lines[0].indexOf('משפיע על')>=0)return 'משפיע על? זו תצפית: כאן נמדדו חיות, בלי לשנות את משקלן בניסוי. בחרי שאלת קשר.';
@@ -70,8 +70,8 @@ function questionIssue(lines){
   if(lines[1].length!==2||lines[1][0]!=='אני משערת ש'||QUESTION_WORDS.slice(7).indexOf(lines[1][1])<0)return 'הרכיבי השערה: ״אני משערת ש״, ואחריה כיוון קשר או היעדר קשר. זה ניחוש לבדיקה, ואין צורך שיתברר כנכון.';
   return null;
 }
-function questionTileStep(P,state){return {hints:['במאגר שני משתנים שנמדדו בכל לכידה: משקל ואורך כף רגל.','זו תצפית. אפשר לבדוק קשר, בלי להוכיח השפעה.','התחילי ב״האם״, בחרי משתנה, קשר ומשתנה נוסף; ואז השערה.'],render:function(api){
-  html(api,'<p class="big">הפעם את בונה את שאלת החקר.</p><p>בטבלת הלכידות נמדדו משקל ואורך כף רגל אחורית. בחרי שני משתנים, נסחי את הקשר שתרצי לבדוק והרכיבי השערה. לאחר מכן תבני גרף.</p>');
+function questionTileStep(P,state){return {hints:['במאגר שני משתנים שנמדדו בכל לכידה: משקל ואורך כף הרגל האחורית.','זו תצפית. אפשר לבדוק קשר, בלי להוכיח השפעה.','התחילי ב״האם״, בחרי משתנה, קשר ומשתנה נוסף; ואז השערה.'],render:function(api){
+  html(api,'<p class="big">הפעם את בונה את שאלת החקר.</p><p>בטבלת הלכידות נמדדו משקל הגוף ואורך כף הרגל האחורית. בחרי שני משתנים, נסחי את הקשר שתרצי לבדוק והרכיבי השערה. לאחר מכן תבני גרף.</p>');
   var editor=wordEditor(api.body,['שאלת החקר שלי','ההשערה שלי'],QUESTION_WORDS),go=el('button','go','בדיקת השאלה וההשערה');api.body.appendChild(go);
   go.onclick=function(){var lines=editor.lines(),issue=questionIssue(lines);if(issue){editor.feedback.textContent=issue;api.fail(issue);return;}state.question=joinTiles(lines[0])+'?';state.hypothesis=joinTiles(lines[1]);editor.lock();go.disabled=true;api.ok('שאלה שניתן לבדוק בנתונים. ההשערה נרשמה; עכשיו בונים גרף ובודקים.');};
 }};}

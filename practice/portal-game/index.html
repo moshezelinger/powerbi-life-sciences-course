@@ -118,8 +118,16 @@ td.hot{background:#f6d6cc;font-weight:700}.blank{opacity:.45;font-style:italic}
 .seg button{border:2px solid var(--ink);background:#fff;border-radius:18px;padding:6px 12px;min-height:40px;font-size:14px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .reads{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:5px;margin:8px 0}
-.read{display:flex;gap:6px;align-items:center;justify-content:space-between;border:2px solid #cdb999;background:#fff;border-radius:8px;padding:5px 8px;min-height:40px;direction:ltr;font-size:13px}
-.read code{font-size:13px;font-weight:700}.read.sel{background:var(--gold);border-color:var(--ink)}
+.read{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px;align-items:start;border:2px solid #cdb999;background:#fff;border-radius:8px;padding:8px;min-height:76px;direction:ltr;font-size:13px}
+.read>span{grid-column:1;grid-row:1;text-align:left}
+.read code{grid-column:2;grid-row:1;justify-self:end;direction:ltr;unicode-bidi:isolate;font-size:13px;font-weight:700}
+.read>b{grid-column:1/-1;grid-row:2;direction:rtl;text-align:right;line-height:1.4;overflow-wrap:anywhere}
+.read.sel{background:var(--gold);border-color:var(--ink)}
+.sampling caption{text-align:start;font-weight:700;margin:8px 0}
+.sampling td:last-child{white-space:normal;direction:rtl;min-width:10em}
+.history-journal{padding:10px;background:#fff6e2;border:2px solid #e3cfa6;border-radius:8px}
+.history-journal summary{cursor:pointer;font-weight:700}
+.history-journal li{margin:5px 0}
 .layers{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .layers button{border:2px solid var(--ink);background:#fff;border-radius:8px;padding:8px 10px;min-height:44px}
 .placed{margin:6px 0;padding-inline-start:22px}.placed li{margin:2px 0}
@@ -143,10 +151,10 @@ td.hot{background:#f6d6cc;font-weight:700}.blank{opacity:.45;font-style:italic}
 #menuBody h3{margin:4px 0 8px;font-size:19px}
 .keys{font-size:14px;opacity:.75}
 .guide{display:grid;gap:8px}
-.sp{display:flex;gap:10px;align-items:flex-start;background:#fff;border:2px solid #e3cfa6;border-radius:10px;padding:8px}
-.sp canvas{width:72px;height:60px;image-rendering:pixelated;flex:none;background:#f3e8d2;border-radius:6px}
-.sp div{display:flex;flex-direction:column;gap:2px;font-size:14px}.sp i{font-style:normal;opacity:.6}
-.sp.unk{opacity:.55;gap:16px;align-items:center}
+.guide .sp{display:flex;gap:10px;align-items:flex-start;background:#fff;border:2px solid #e3cfa6;border-radius:10px;padding:8px}
+.guide .sp canvas{width:72px;height:60px;image-rendering:pixelated;flex:none;background:#f3e8d2;border-radius:6px}
+.guide .sp div{display:flex;flex-direction:column;gap:2px;font-size:14px}.guide .sp i{font-style:normal;opacity:.6}
+.guide .sp.unk{opacity:.55;gap:16px;align-items:center}
 .bar{display:block;height:8px;background:#f3e8d2;border-radius:4px}.bar i{display:block;height:8px;background:var(--teal);border-radius:4px}
 .arch,.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
 .arch button,.board button{border:2px solid var(--ink);background:#fff;border-radius:10px;padding:10px;text-align:start;min-height:44px;display:flex;flex-direction:column;gap:2px}
@@ -253,7 +261,7 @@ body.fs .keys-hint{display:none}
   </div>
   <section class="credit" aria-labelledby="data-credit-title">
     <h2 id="data-credit-title">נתוני אמת, עלילה בדיונית</h2>
-    <p><strong>המחקר:</strong> מאז 1977 נערך באריזונה מחקר אקולוגי ארוך טווח הכולל דיגום מכרסמים, צמחים ונמלים ומעקב אחר תנאי מזג האוויר. המשחק מתבסס על לכידות מכרסמים בשנים <bdi dir="ltr">2016–2026</bdi> (עד מאי 2026), לצד סיכומים היסטוריים מהשנים <bdi dir="ltr">1977–2025</bdi>.</p>
+    <p><strong>המחקר:</strong> מאז 1977 נערך באריזונה מחקר אקולוגי ארוך טווח הכולל דיגום מכרסמים, צמחים ונמלים ומעקב אחר תנאי מזג האוויר. המשחק מתבסס על לכידות מכרסמים מינואר 2016 עד מאי 2026, לצד סיכומים היסטוריים משנת 1977 עד שנת 2025.</p>
     <p><strong>העלילה:</strong> הרפתקה בדיונית המתרחשת בינואר 2027 ומשלבת חידות המבוססות על נתוני המחקר.</p>
     <p><strong>מקור הנתונים:</strong> מאגר <a href="https://github.com/weecology/PortalData"><bdi dir="ltr" lang="en">PortalData</bdi></a>, גרסה <bdi dir="ltr">6.109.0</bdi>, של צוות המחקר <bdi dir="ltr" lang="en">weecology</bdi>. <a href="https://portal.weecology.org/">על המחקר ושיטות איסוף הנתונים</a>.</p>
   </section>

@@ -80,6 +80,15 @@ function puzzleWet(){
 }
 
 /* ---------- chapter 2: the water that looked shallow ---------- */
+function samplingCalendar(){
+  var rows = [2019,2020].map(function(year){
+    var months = FIELD.surv[year-2016].map(function(count, i){ return count? MONTHS_HE[i] : null; }).filter(Boolean);
+    var surveys = DATA.surveys[DATA.years.indexOf(year)];
+    return '<tr><td>'+year+'</td><td>'+surveys+'</td><td>'+months.map(esc).join(', ')+'</td></tr>';
+  });
+  return '<div class="scroll"><table class="row1 sampling"><caption>מיומן הדגימה של סהר</caption><tr><th>שנה</th><th>מספר סבבים</th><th>חודשים שבהם נערכה דגימה</th></tr>'+rows.join('')+'</table></div>';
+}
+
 function puzzleRate(){
   var measure='caps';
   function chart(){
@@ -97,8 +106,8 @@ function puzzleRate(){
       { hints:['כמה חיפשנו בכל שנה?','95 משני סבבים זה לא 95 משנים-עשר סבבים.','ב-2020 היו רק סבבים בינואר ובפברואר. אחר כך הקורונה, והסבב הבא ביוני 2021.'],
         render:function(api){
           html(api,'<p>הגרף של גדעון. אפשר להחליף מדד:</p>'); toggle(api);
-          html(api,'<p><b>ב-2020 נלכדו רק 95. למה?</b></p>');
-          opts(api, ['המכרסמים כמעט נעלמו','היו רק שני סבבים, ואז הפסקה עד יוני 2021','השנה הייתה חמה במיוחד'], 1,
+          html(api,samplingCalendar()+'<p><b>איזה פרט ביומן חשוב לפירוש 95 הלכידות ב-2020?</b></p>');
+          opts(api, ['המכרסמים כמעט נעלמו','נערכו רק שני סבבים, בינואר ובפברואר','השנה הייתה חמה במיוחד'], 1,
             function(k){ if (k===0){ api.say('gid','בדיוק! סוף סוף מישהו מסכים.'); api.fail(); } else api.fail('אולי. אבל מה כתוב ביומן על 2020?'); },
             function(){ api.ok('שני סבבים בלבד מסבירים חלק מהפער במספר הלכידות השנתי. את מצב המכרסמים צריך לבדוק בנפרד.'); });
         }},
@@ -113,7 +122,7 @@ function puzzleRate(){
       { hints:['עכשיו 2025. כמה סבבים היו בה?','ב-2023 וב-2025 היו 11 סבבים בכל שנה. אבל מספר לילות המלכודת שונה.','בדקי גם לכידות ל-100 לילות מלכודת: ב-2023 26.1, וב-2025 3.0.'],
         render:function(api){
           measure='surv'; toggle(api);
-          html(api,'<p>ב-2023 נבדקו '+DATA.trapNights[2023].toLocaleString('en-US')+' לילות מלכודת, וב-2025 '+DATA.trapNights[2025].toLocaleString('en-US')+'. בהתאמה ל-100 לילות מלכודת: '+(DATA.caps[7]/DATA.trapNights[2023]*100).toFixed(1)+' מול '+(DATA.caps[9]/DATA.trapNights[2025]*100).toFixed(1)+' לכידות.</p><p><b>ומה עם 2025?</b></p>');
+          html(api,'<p>ב-2023 נבדקו '+DATA.trapNights[2023].toLocaleString('en-US')+' לילות מלכודת, וב-2025 '+DATA.trapNights[2025].toLocaleString('en-US')+'. בהתאמה ל-100 לילות מלכודת: '+(DATA.caps[7]/DATA.trapNights[2023]*100).toFixed(1)+' מול '+(DATA.caps[9]/DATA.trapNights[2025]*100).toFixed(1)+' לכידות.</p><p><b>מה אפשר להסיק על הלכידות ב-2025?</b></p>');
           opts(api, ['זו רק טעות בגלל מספר סבבים שונה','נמדדה ירידה חדה בלכידות, גם לאחר התאמה למאמץ מלכודות','אי אפשר לדעת שום דבר'], 1,
             function(k){ if (k===0) api.fail('בשתי השנים נערכו 11 סבבים, ויחס הלכידות ל-100 לילות מלכודת עדיין ירד.'); else api.fail('אפשר לתאר את הירידה בלכידות; סיבתה ומה יקרה בהמשך אינם ידועים.'); },
             function(){ api.ok('נכון. 2025 היא שנת השפל בסדרת הלכידות לסבב עד 2025. הממצא מעיד על לכידות מעטות, לא על היעלמות החיות.'); api.say('gid','אז צדקתי לגבי הירידה בלכידות.'); });
@@ -129,7 +138,7 @@ function puzzleTags(){
         render:function(api){
           var h='<p>חלקה 6, שלושה לילות ב-2024. 15 קריאות. לחצי על תג:</p><div class="reads">'+READS.map(function(r,i){ return '<button class="read" data-t="'+r[2]+'"><span>'+r[0]+'</span><b>'+esc(spName(r[1]))+'</b><code>'+r[2]+'</code></button>'; }).join('')+'</div>';
           var d=html(api,h);
-          d.querySelectorAll('.read').forEach(function(b){ b.onclick=function(){ var t=b.getAttribute('data-t'); d.querySelectorAll('.read').forEach(function(x){ x.classList.toggle('sel', x.getAttribute('data-t')===t); }); var n=READS.filter(function(r){return r[2]===t;}).length; api.say('neta', t+(n>1?': '+n+' פעמים. אותה חיה.':': פעם אחת.')); }; });
+          d.querySelectorAll('.read').forEach(function(b){ b.onclick=function(){ var t=b.getAttribute('data-t'); d.querySelectorAll('.read').forEach(function(x){ x.classList.toggle('sel', x.getAttribute('data-t')===t); }); var n=READS.filter(function(r){return r[2]===t;}).length; api.say('neta', 'התג \u2066'+t+'\u2069'+(n>1?' מופיע '+n+' פעמים. זו אותה חיה.':' מופיע פעם אחת.')); }; });
           html(api,'<p><b>כמה חיות שונות נכנסו למלכודות?</b></p>');
           opts(api, ['15','12','9','4'], 2, function(k){ api.fail(k===0? 'חמש עשרה שורות. כמה פנים?' : 'ספרי שוב, תג אחרי תג.'); },
             function(){ api.ok('תשע חיות. 15 שורות.','dor'); });
@@ -159,17 +168,17 @@ function puzzleMerge(){
     steps:[
       { hints:['ברשימת הלכידות לא כתוב איזו גדר הייתה. איפה כן?','ברשימת החלקות יש שורה לכל חלקה בכל חודש, כי הגדרות השתנו לאורך השנים.','מחפשים את אותה חלקה, באותה שנה ובאותו חודש. רק כך כל לכידה מקבלת את הגדר שהייתה אז.'],
         render:function(api){
-          html(api,'<p>ברשימת הלכידות לא כתוב איזו גדר הייתה בחלקה. זה כתוב ברשימה אחרת, של החלקות:</p><div class="scroll"><table class="row1"><tr><th>שנה</th><th>חודש</th><th>חלקה</th><th>גדר</th></tr><tr><td>2026</td><td>5</td><td>6</td><td>ביקורת</td></tr><tr><td>2026</td><td>5</td><td>20</td><td>'+PT_HE.exclosure+'</td></tr><tr><td>…</td><td>…</td><td>…</td><td>…</td></tr></table></div><p><b>כדי לדעת איזו גדר הייתה בכל לכידה, מה צריך להתאים בין שתי הרשימות?</b></p>');
+          html(api,'<p>את סוג הגדר מצרפים לרשימת הלכידות מתוך יומן החלקות. הנה דוגמה מרישומי המחקר במאי 2026:</p><div class="scroll"><table class="row1"><tr><th>שנה</th><th>חודש</th><th>חלקה</th><th>גדר</th></tr><tr><td>2026</td><td>5</td><td>6</td><td>ביקורת</td></tr><tr><td>2026</td><td>5</td><td>20</td><td>'+PT_HE.exclosure+'</td></tr><tr><td>…</td><td>…</td><td>…</td><td>…</td></tr></table></div><p><b>כדי לדעת איזו גדר הייתה בכל לכידה, מה צריך להתאים בין שתי הרשימות?</b></p>');
           opts(api, ['רק את מספר החלקה','את מספר החלקה, השנה והחודש','את המין'], 1,
             function(k){ if (k===0) api.fail('היום זה יעבוד. אבל הגדרות הוחלפו כמה פעמים מאז 1977, ואז לכידות ישנות יקבלו גדר שגויה.'); else api.fail('ברשימת החלקות בכלל לא כתוב מין. הגדר שייכת לחלקה, לא לחיה.'); },
             function(){ api.ok('ככה כל לכידה מקבלת את הגדר שהייתה באותו חודש.'); });
         }},
       { hints:['עכשיו כשיודעים את הגדר, איזו שורה חריגה?','חולדת קנגורו לא אמורה להיות בחלקה עם חורים קטנים.','חולדת קנגורו של מריאם בחלקת ניסוי, עם גדר נגד מכרסמים גדולים, היא החריגה. וקפיץ שוקל בדרך כלל 40 עד 43 גרם.'],
         render:function(api){
-          html(api,'<p>ארבע הקריאות של הלילה, עם הגדר של כל חלקה:</p><div class="scroll"><table class="row1"><tr><th>חלקה</th><th>מין</th><th>משקל (גרם)</th><th>גדר</th></tr>'+TONIGHT.map(function(r){ return '<tr><td>'+r[0]+'</td><td class="sp">'+esc(spName(r[1]))+'</td><td>'+r[2]+'</td><td>'+PT_HE[DATA.plots[r[0]-1]]+'</td></tr>'; }).join('')+'</table></div><p><b>איזו קריאה היא כנראה קפיץ?</b></p>');
+          html(api,'<p>קפיץ הוא חולדת קנגורו של מריאם. במדידות האחרונות הוא שקל 40 עד 43 גרם. חפשי רישום שמתאים לו וגם חריג ביחס לסוג הגדר.</p><p>רישומי הלילה, עם סוג הגדר לפי יומן החלקות של הצוות:</p><p class="small">ארבעת הרישומים הם חלק מהאירוע הבדיוני בינואר 2027.</p><div class="scroll"><table class="row1"><tr><th>חלקה</th><th>מין</th><th>משקל (גרם)</th><th>גדר</th></tr>'+TONIGHT.map(function(r){ return '<tr><td>'+r[0]+'</td><td class="sp">'+esc(spName(r[1]))+'</td><td>'+r[2]+'</td><td>'+PT_HE[DATA.plots[r[0]-1]]+'</td></tr>'; }).join('')+'</table></div><p><b>באיזו חלקה כדאי להתחיל לחפש את קפיץ?</b></p>');
           opts(api, TONIGHT.map(function(r){ return 'חלקה '+r[0]+' · '+spName(r[1])+' · '+r[2]+' גרם'; }), 2,
             function(k){ if (k===1) api.fail('בחלקה 6 חיות הרבה חולדות קנגורו. מה כאן חריג?'); else api.fail('קפיץ הוא חולדת קנגורו של מריאם. חפשי אותה בטבלה.'); },
-            function(){ api.ok('חלקה 20. חולדת קנגורו של מריאם בחלקה שחולדות קנגורו לא אמורות להיכנס אליה.'); api.say('sahar','מ-2016 היו 18 לכידות כאלה לחלקת ניסוי, מול 330 לחלקת ביקורת. הוא חריג.'); });
+            function(){ api.ok('נתחיל בחלקה 20. המין והמשקל מתאימים לקפיץ, והלכידה חריגה בחלקת ניסוי. כשנגיע, נבדוק את התג שלו.','sahar'); });
         }}
     ]});
 }
@@ -187,24 +196,61 @@ function puzzleKeystone(){
     ]});
 }
 
-/* ---------- chapter 5: layers on the sky island ---------- */
+/* ---------- chapter 5: the valley's timeline ---------- */
 var EVENTS = [
   [1977,'מתחילים לספור ב-24 חלקות'],
   [1978,'שיא של חולדת הקנגורו בעלת זנב הדגל: 305 לכידות'],
-  [1995,'ספטמבר: עכבר הכיס של ביילי נלכד לראשונה'],
+  [1995,'עכבר הכיס של ביילי נלכד לראשונה בספטמבר'],
   [2010,'שפל: 53.9 לכידות לסבב'],
-  [2015,'התאוששות: 320 לסבב'],
-  [2020,'שני סבבים, ואז שקט עד יוני 2021'],
-  [2025,'השנה הנמוכה ביותר: 35.5 לסבב']
+  [2015,'עלייה ל-320.1 לכידות לסבב'],
+  [2020,'שני סבבים, ואחריהם הפסקת דגימה עד יוני 2021'],
+  [2025,'שפל בסדרת הלכידות לסבב: 35.5']
 ];
+function historyJournal(){
+  return '<details class="history-journal" open><summary>מיומן המחקר של תמר</summary><ul>'+EVENTS.map(function(event){
+    return '<li><b>'+event[0]+'</b> '+esc(event[1])+'</li>';
+  }).join('')+'</ul></details>';
+}
+
+function historyChart(){
+  return bars(Object.keys(DATA.long).map(function(year){
+    return [year, DATA.long[year], +year===2025?'low':(+year===2010?'low2':'')];
+  }),{title:'לכידות לסבב, 1977 עד 2025', dec:1});
+}
+
 function puzzleLayers(){
   var order=EVENTS.slice().sort(function(){ return Math.random()-.5; }), got=0;
-  return puzzle({ title:'שכבות באי בשמיים', sub:'הכרטיסים התערבבו. סדרי את אירועי המחקר מהישן לחדש.', helper:'neta', praise:'שכבה מתחת לשכבה, בלי טעות. את קוראת כמו מאורה.',
+  return puzzle({ title:'מה קרה בעמק, ובאיזה סדר?', sub:'הסופה ערבבה את הכרטיסים של תמר. היעזרי ביומן כדי לסדר אותם, ואז בדקי מה השתנה בלכידות לאורך השנים.', helper:'neta', praise:'סידרת את האירועים. עכשיו אפשר לראות איך הלכידות השתנו לאורך השנים.',
     steps:[
-      { hints:['אני זוכרת. שכבה מתחת לשכבה.','הכי ישן קודם. מה קרה ראשון?','לחצי לפי השנים: 1977, 1978, 1995, 2010, 2015, 2020, 2025.'],
+      { hints:['ביומן של תמר יש תאריך לכל אירוע.','חפשי ביומן את האירוע המוקדם ביותר שעדיין לא הוספת.','לחצי לפי השנים: 1977, 1978, 1995, 2010, 2015, 2020, 2025.'],
         render:function(api){
-          var d=html(api,'<p>לחצי על הכרטיסים לפי הסדר, מהישן לחדש:</p><div class="layers"></div><ol class="placed"></ol>'), L=d.querySelector('.layers'), O=d.querySelector('.placed');
-          order.forEach(function(e){ var b=document.createElement('button'); b.textContent=e[1]; b.onclick=function(){ if (e===EVENTS[got]){ got++; b.disabled=true; b.classList.add('ok'); var li=document.createElement('li'); li.innerHTML='<b>'+e[0]+'</b> '+esc(e[1]); O.appendChild(li); if (got===EVENTS.length){ api.body.insertAdjacentHTML('beforeend', bars([1977,1982,1987,1994,1997,2003,2007,2010,2015,2020,2023,2025].map(function(y){ return [y, DATA.long[y], y===2025?'low':(y===2010?'low2':'')]; }),{title:'לכידות לסבב, 1977 עד 2025', dec:1})); api.ok('ככה זה נראה ביחד. עליות וירידות, שוב ושוב.','tamar'); } } else { api.fail('זה מאוחר יותר. מה קרה לפני?'); } }; L.appendChild(b); });
+          var d=html(api,historyJournal()+'<p>היעזרי בתאריכים ביומן ולחצי על הכרטיסים מהאירוע המוקדם למאוחר:</p><div class="layers"></div><ol class="placed" aria-live="polite"></ol>');
+          var buttons=d.querySelector('.layers'), placed=d.querySelector('.placed');
+          order.forEach(function(event){
+            var button=document.createElement('button');
+            button.textContent=event[1];
+            button.onclick=function(){
+              if (event!==EVENTS[got]){
+                api.fail('יש אירוע מוקדם יותר שעדיין לא הוספת. בדקי את התאריכים ביומן.');
+                return;
+              }
+              got++;
+              button.disabled=true;
+              button.classList.add('ok');
+              var item=document.createElement('li');
+              item.innerHTML='<b>'+event[0]+'</b> '+esc(event[1]);
+              placed.appendChild(item);
+              if (got===EVENTS.length) api.ok('האירועים מסודרים. עכשיו נבדוק את גרף הלכידות.','tamar');
+            };
+            buttons.appendChild(button);
+          });
+        }},
+      { hints:['חפשי בגרף את 2010 ואת 2015.','השווי את מספר הלכידות לסבב בשתי השנים.','ב-2010 נרשמו 53.9 לכידות לסבב, וב-2015 נרשמו 320.1.'],
+        render:function(api){
+          html(api,historyChart()+'<p><b>מה קרה בלכידות לסבב בין 2010 ל-2015?</b></p>');
+          opts(api, ['הן עלו מ-53.9 ל-320.1','הן נשארו באותה רמה','הן ירדו בכל שנה'], 0,
+            function(){ api.fail('חפשי את שתי השנים בגרף והשווי את הערכים שלהן.'); },
+            function(){ api.ok('בעבר נרשמה עלייה אחרי שפל בלכידות. כדי לדעת מה יקרה אחרי 2025 צריך להמשיך לדגום.','tamar'); });
         }},
       { hints:['מה הנתונים מראים, ומה הם לא יכולים להראות?','על חולדת הקנגורו בעלת זנב הדגל לא נערך ניסוי. אף אחד לא הוציא אותה בכוונה.','הנתונים מראים מתי היא נעלמה, לא למה. השיחים שהתעבו הם השערה.'],
         render:function(api){
@@ -215,7 +261,7 @@ function puzzleLayers(){
         }},
       { hints:['למה ניסוי הגדרות תומך בטענה על השפעה?','מה עשו בגדר שלא עשו לחולדת הקנגורו בעלת זנב הדגל?','בגדר שינו בכוונה את גישת המכרסמים והשוו לביקורת. את היעלמות חולדת הקנגורו בעלת זנב הדגל לא בדקו בהתערבות כזו.'],
         render:function(api){
-          html(api,'<p><b>מה מחזק טענת השפעה בניסוי הגדרות, ואינו מוכיח את הסיבה לירידת חולדת הקנגורו בעלת זנב הדגל?</b></p>');
+          html(api,'<p><b>מה בניסוי הגדרות מאפשר לבדוק את השפעת ההרחקה על קהילת המכרסמים?</b></p>');
           opts(api, ['הגדר חדשה יותר','שינו בכוונה את גישת המכרסמים והשוו לחלקות ביקורת','על חולדת הקנגורו בעלת זנב הדגל יש פחות שורות'], 1,
             function(k){ api.fail(k===0?'הגדרות עומדות מ-1977. זה לא העניין.':'גם עם מיליון שורות, תצפית לבד לא מוכיחה סיבה.'); },
             function(){ api.ok('התערבות והשוואה לביקורת תומכות בטענת השפעה של הגדר. לגבי חולדת הקנגורו בעלת זנב הדגל, סדרת הלכידות מתארת מתי ירדה, לא מדוע.','tamar'); });
@@ -225,24 +271,69 @@ function puzzleLayers(){
 
 /* ---------- finale: everyone's board ---------- */
 var CLAIMS = [
-  {c:'95 לכידות ב-2020 לא מוכיחות קריסה', who:'sahar', line:'זה שלי. כמה חיפשנו, ובאילו חודשים?',
-   o:[['עמודות של מספר הלכידות בכל שנה','cols'],['קו של לכידות לסבב, עם סימון פער הקורונה','line'],['עוגה של המינים ב-2020','pie']], ok:1},
+  {c:'95 לכידות ב-2020 אינן מספיקות כדי לקבוע שאוכלוסיית המכרסמים קרסה', who:'sahar', line:'ב-2020 היו רק שני סבבים, בינואר ובפברואר. גם אחרי חלוקה במספר הסבבים צריך לבדוק חודשים דומים.',
+   o:[['עמודות של מספר הלכידות בכל שנה','cols'],['גרף לכידות לסבב לצד מספר הסבבים וחודשי הדגימה','line'],['עוגה של המינים ב-2020','pie']], ok:1},
   {c:'14,492 לכידות הן 6,258 חיות', who:'dor', line:'וכל אחת מהן עם תג. ככה מכירים חיות.',
    o:[['שני מספרים גדולים זה ליד זה: לכידות וחיות שונות','kpi'],['טבלה של כל 14,492 השורות','table'],['מפה של החלקות','map']], ok:0},
   {c:'חולדות הקנגורו משנות את הקהילה', who:'kaf', line:'הופ! זה עליי! טוב, עליי ועל הגדר.',
-   o:[['קו של חולדת הקנגורו של מריאם לאורך השנים','line'],['עמודות זו ליד זו: כל מין בכל סוג גדר','group'],['כרטיס עם מספר הלכידות של חולדת הקנגורו של מריאם','kpi']], ok:1},
-  {c:'העמק כבר נפל והתאושש', who:'neta', line:'אני זוכרת את 2010. וזוכרת את 2015.',
-   o:[['קו ארוך מ-1977 עד 2025, עם 2010 ו-2025 מסומנים','long'],['השוואה של 2024 ל-2025 בלבד','two'],['ממוצע אחד לכל התקופה','one']], ok:0}
+   o:[['קו של חולדת הקנגורו של מריאם לאורך השנים','line'],['עמודות של לכידות לחלקה לפי מין וסוג גדר','group'],['כרטיס עם מספר הלכידות של חולדת הקנגורו של מריאם','kpi']], ok:1},
+  {c:'בעבר נרשמה עלייה בלכידות לסבב אחרי שנת שפל', who:'neta', line:'ב-2010 היו 53.9 לכידות לסבב. ב-2015 היו 320.1. צריך להמשיך לדגום כדי לדעת מה יקרה הפעם.',
+   o:[['גרף לכידות לסבב בכל השנים מ-1977 עד 2025','long'],['השוואה של 2024 ל-2025 בלבד','two'],['ממוצע אחד לכל התקופה','one']], ok:0}
 ];
+
+function boardEvidence(index){
+  if (index===0){
+    return bars(DATA.years.map(function(year, i){ return [year, DATA.perSurv[i], year===2020?'gap':'']; }),{title:'לכידות לסבב, 2016 עד 2025', dec:1})+samplingCalendar();
+  }
+  if (index===1){
+    return bars([['לכידות',DATA.captures],['תגים שונים',DATA.animals]],{title:'קובץ הכיתה אחרי הניקוי'});
+  }
+  if (index===2){
+    return bars(['DM','PB'].flatMap(function(code){
+      return ['control','exclosure'].map(function(treatment){
+        return ['<bdi>'+esc(spName(code)+' · '+PT_HE[treatment])+'</bdi>',DATA.byTreat[code][treatment],code==='PB'?'b':''];
+      });
+    }),{title:'שני מינים בניסוי הגדרות: לכידות לחלקה, 2016 עד מאי 2026',wide:1});
+  }
+  return historyChart();
+}
+
 function puzzleBoard(){
+  var steps=CLAIMS.map(function(cl, n){ return {
+    hints:['מה התצוגה צריכה להראות כדי לבדוק את הטענה?', n===0?'צריך לראות גם כמה סבבים נערכו ובאילו חודשים.':(n===1?'כדי להבחין בלכידות חוזרות, משווים בין מספר הלכידות למספר התגים השונים.':(n===2?'השווי לכידות לחלקה בכל סוג גדר, בנפרד לכל מין.':'חפשי תצוגה שמראה גם את שנת השפל וגם את השנים שאחריה.')), 'התשובה: '+cl.o[cl.ok][0]+'.'],
+    render:function(api){
+      html(api,'<p class="small">טענה '+(n+1)+' מתוך '+CLAIMS.length+'</p><p class="big">"'+esc(cl.c)+'"</p><p><b>איזו תצוגה תעזור לבדוק את הטענה?</b></p>');
+      var choices=document.createElement('div');
+      choices.className='viz';
+      cl.o.forEach(function(option, i){
+        var button=document.createElement('button');
+        button.innerHTML='<span class="ico '+option[1]+'" aria-hidden="true"></span>'+esc(option[0]);
+        button.onclick=function(){
+          if (i!==cl.ok){
+            button.classList.add('no');
+            api.fail('בדקי איזה מידע חסר בתצוגה שבחרת כדי לבחון את הטענה.');
+            return;
+          }
+          button.classList.add('ok');
+          choices.querySelectorAll('button').forEach(function(other){ other.disabled=true; });
+          html(api,boardEvidence(n));
+          api.ok(cl.line,cl.who);
+        };
+        choices.appendChild(button);
+      });
+      api.body.appendChild(choices);
+    }
+  }; });
+  steps.splice(1,0,{
+    hints:['האם דגמו באותם חודשים בשתי השנים?','חלוקה במספר הסבבים עדיין משאירה הבדל בין עונות הדגימה.','לפני הסקת מסקנה צריך להשוות חודשים דומים ולבדוק גם את מאמץ המלכודות.'],
+    render:function(api){
+      html(api,samplingCalendar()+'<p><b>איזו הסתייגות צריך להוסיף להשוואת הלכידות לסבב בין 2019 ל-2020?</b></p>');
+      opts(api,['חלוקה במספר הסבבים מבטיחה שההשוואה הוגנת','צריך להשוות חודשים דומים ולבדוק גם את מאמץ המלכודות','מספר לכידות נמוך מוכיח שהחיות נעלמו'],1,
+        function(){ api.fail('ב-2020 דגמו רק בחורף. חפשי תשובה שמתייחסת להבדל הזה.'); },
+        function(){ api.ok('נוסיף שההשוואה מוגבלת בגלל עונת הדגימה. נוכל לבדוק בהמשך את אותם חודשים ובמאמץ מלכודות דומה.','noy'); });
+    }
+  });
   return puzzle({ title:'הלוח של כולם', sub:'גדעון מחכה למספר אחד. את בונה לו לוח, וכל חבר מביא את החלק שלו.', helper:'tamar', praise:'בלי רמז אחד. זה הלוח שתמיד רציתי להראות.',
-    steps: CLAIMS.map(function(cl, n){ return {
-      hints:['מה הטענה צריכה להראות: כמות, השוואה, או זמן?', n===0?'הבעיה ב-2020 היא המאמץ. איזה גרף מראה אותו?':(n===1?'שני מספרים שצריך להשוות זה לזה.':(n===2?'השוואה בין סוגי חלקות.':'כדי לראות שפל והתאוששות צריך את כל השנים.')), 'התשובה: '+cl.o[cl.ok][0]+'.'],
-      render:function(api){
-        html(api,'<p class="small">טענה '+(n+1)+' מתוך '+CLAIMS.length+'</p><p class="big">"'+esc(cl.c)+'"</p><p><b>איזה גרף מציג ראיות לטענה?</b></p>');
-        var w=document.createElement('div'); w.className='viz';
-        cl.o.forEach(function(o,i){ var b=document.createElement('button'); b.innerHTML='<span class="ico '+o[1]+'"></span>'+esc(o[0]); b.onclick=function(){ if (i===cl.ok){ b.classList.add('ok'); w.querySelectorAll('button').forEach(function(x){x.disabled=true;}); api.ok(cl.line, cl.who); } else { b.classList.add('no'); api.fail(o[1]==='cols'?'זה בדיוק הגרף של גדעון.':'זה לא מראה את מה שהטענה אומרת.'); } }; w.appendChild(b); });
-        api.body.appendChild(w);
-      }}; })
+    steps:steps
   });
 }
