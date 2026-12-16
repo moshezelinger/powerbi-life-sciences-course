@@ -542,7 +542,7 @@ function frame(ts){
 }
 
 /* ---------- menu: objective, field guide, archive, map ---------- */
-var CHAPTERS = ['פתיחה: ערב של מלכודות','פרק 1: השורות הרטובות','פרק 2: המים שנראו רדודים','פרק 3: תגים בקניון','פרק 4: החלקה עם החורים הקטנים','פרק 5: שכבות באי בשמיים','סיום: הלוח של כולם','אחרי הסוף'];
+var CHAPTERS = ['פתיחה: ערב של מלכודות','פרק 1: השורות הרטובות','פרק 2: המים שנראו רדודים','פרק 3: תגים בקניון','פרק 4: החלקה עם החורים הקטנים','פרק 5: מה קרה בעמק, ובאיזה סדר?','סיום: הלוח של כולם','אחרי הסוף'];
 function openMenu(tab){ busy++; $('menu').hidden=false; menuTab(tab||'obj'); var sel=document.querySelector('#menuTabs [aria-selected=true]'); if (sel) sel.focus({preventScroll:true}); }
 function closeMenu(){ $('menu').hidden=true; busy--; blur(); }
 function blur(){ if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
