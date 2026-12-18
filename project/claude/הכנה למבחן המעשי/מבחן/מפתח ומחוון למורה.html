@@ -218,7 +218,7 @@ td.n { font-weight: 700 }
   };
   // Each part: small components worth points (label for the teacher, miss for the student) and common mistakes.
   var PARTS = [
-    { id: "p1", title: "חלק 1: הכנת הנתונים", max: 15, comps: [
+    { id: "p1", title: "פרק 1: הכנת הנתונים", max: 15, comps: [
       { id: "cols", pts: 3, label: "ארבע עמודות בלבד", miss: "בטבלה נשארו עמודות מעבר לארבע הנדרשות." },
       { id: "neg", pts: 3, label: "אין ערכים שליליים בעמודה \"סבב\"", miss: "השורות עם סבב שלילי לא הוסרו." },
       { id: "blank", pts: 3, label: "אין שורות בלי מין", miss: "השורות שבהן המין ריק לא הוסרו." },
@@ -231,7 +231,7 @@ td.n { font-weight: 700 }
       "הוחלפו גם קודים של מינים אחרים.",
       "שמות העמודות לא כתובים כמו במקרא (שגיאת כתיב או שם אחר)."
     ] },
-    { id: "p2", title: "חלק 2: עמוד הדוח", max: 35, comps: [
+    { id: "p2", title: "פרק 2: עמוד הדוח", max: 35, comps: [
       { id: "slMonths", pts: 3, label: function (f) { return "מסנן: מסומנים רק " + f.m1 + " ו-" + f.m2; }, miss: function (f) { return "במסנן צריכים להיות מסומנים רק " + f.m1 + " ו-" + f.m2 + "."; } },
       { id: "slAll", pts: 3, label: "המסנן משפיע על הגרף, הכרטיס והטבלה", miss: "המסנן לא משפיע על כל הרכיבים בעמוד." },
       { id: "chType", pts: 3, label: "גרף עמודות מקובץ", miss: "הגרף אינו גרף עמודות מקובץ." },
@@ -249,8 +249,8 @@ td.n { font-weight: 700 }
       "מספר הסבבים חושב ב-Sum, וזה מספר חסר משמעות.",
       "העמודה \"חודש\" נשארה מספר: המסנן הוא טווח, והטבלה מציגה שורה אחת או סכום של החודשים."
     ] },
-    { id: "p3", title: "חלק 2: כותרות, שמות וצבעים", max: 15, comps: [
-      { id: "tTitles", pts: 5, label: "כותרת לכל רכיב בדוח, בדיוק כמו בהנחיה", miss: "חלק מכותרות הרכיבים לא כתובות בדיוק כמו בהנחיה." },
+    { id: "p3", title: "פרק 2: כותרות, שמות וצבעים", max: 15, comps: [
+      { id: "tTitles", pts: 5, label: "כותרת לכל רכיב בדוח ושאלת החקר בתיבת טקסט, בדיוק כמו בהנחיה", miss: "חלק מהכותרות או שאלת החקר בתיבת הטקסט לא כתובים בדיוק כמו בהנחיה." },
       { id: "tAxes", pts: 4, label: "כותרות הצירים והמקרא", miss: "כותרות הצירים או המקרא לא כתובות כמו בהנחיה." },
       { id: "tNames", pts: 3, label: "שמות הערכים בכרטיס והעמודות בטבלה", miss: "שמות הערכים בכרטיס או העמודות בטבלה לא כתובים כמו בהנחיה." },
       { id: "tColors", pts: 3, label: "כל מין בצבע אחר, ושני הצבעים אינם ברירת המחדל", miss: "צריך לצבוע כל מין בצבע אחר, שונה מצבעי ברירת המחדל." }
@@ -269,11 +269,11 @@ td.n { font-weight: 700 }
       "שם הקובץ לא נראה בצילום.",
       "הצילומים במסמך ה-Word לא מסודרים לפי המספרים."
     ] },
-    { id: "p5", title: "חלק 3: שאלות 1 ו-2", max: 10, comps: [
+    { id: "p5", title: "פרק 3: שאלות 1 ו-2", max: 10, comps: [
       { id: "q1", pts: 5, label: "שאלה 1: Count (Distinct)", miss: "שאלה 1: כל סבב מופיע בהרבה שורות, ולכן סופרים אותו ב-Count (Distinct)." },
       { id: "q2", pts: 5, label: "שאלה 2: סופרים ומשווים ישירות", miss: "שאלה 2: מספר הסבבים בשני החודשים שווה, ולכן אפשר לספור את הלכידות ולהשוות ישירות." }
     ], errs: [] },
-    { id: "p6", title: "חלק 3: שאלה 3", max: 20, comps: [
+    { id: "p6", title: "פרק 3: שאלה 3", max: 20, comps: [
       { id: "d1", pts: 3, label: function (f) { return "כיוון: " + f.n1 + " נלכד יותר ב" + f.dir1; }, miss: function (f) { return "לא צוין באיזו עונה " + f.n1 + " נלכד יותר."; } },
       { id: "d2", pts: 3, label: function (f) { return "כיוון: " + f.n2 + " נלכד יותר ב" + f.dir2; }, miss: function (f) { return "לא צוין באיזו עונה " + f.n2 + " נלכד יותר."; } },
       { id: "v1", pts: 3, label: function (f) { return "מספרים: " + f.n1 + ", " + f.v1[0] + " ו-" + f.v1[1]; }, miss: function (f) { return "מספרי הלכידות של " + f.n1 + " בשני החודשים חסרים או שגויים."; } },
@@ -377,7 +377,7 @@ td.n { font-weight: 700 }
     var f = FORMS[S.form], t = totals();
     document.getElementById("total").textContent = t.total + " / 100" + (t.bonus ? "  (בונוס " + t.bonus + ")" : "");
     var ps = document.getElementById("partSums"); ps.innerHTML = "";
-    PARTS.forEach(function (p) { ps.appendChild(el("span", null, p.title.replace(/^חלק \d: /, "") + " " + partScore(p) + "/" + p.max)); });
+    PARTS.forEach(function (p) { ps.appendChild(el("span", null, p.title.replace(/^פרק \d: /, "") + " " + partScore(p) + "/" + p.max)); });
     PARTS.forEach(function (p) {
       var r = partLines(p, f); subHosts[p.id].textContent = r.got + " / " + p.max;
       var fb = fbHosts[p.id]; fb.innerHTML = ""; fb.className = "fb" + (r.full ? " ok" : "");
