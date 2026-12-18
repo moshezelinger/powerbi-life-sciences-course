@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מבחן Portal 2: מפתח ומחוון למורה</title>
+<meta name="claude:search" content="מפתח תשובות ומחוון למורה למבחן מעשי ב-Power BI על נתוני מכרסמים, בשני טורים. טבלאות עם המספרים הנכונים לכל טור, התשובות לשאלות האמריקאיות, תשובה לדוגמה, חלוקת הניקוד וטעויות נפוצות.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=IBM+Plex+Mono:wght@400&family=Secular+One&display=swap">
+<style>
+:root { color-scheme: light dark; --bg: light-dark(#fff, #121214); --ink: light-dark(#2b2829, #f1efef); --ink2: light-dark(#4a4748, #cfcccc); --rule: light-dark(#d5d8db, #3a3a3d); --lead: light-dark(#3e3597, #a5a0f0); --soft: light-dark(rgba(79,70,184,.08), rgba(165,160,240,.14)); --chip: light-dark(#eceff1, #2a2a2d); }
+:root[data-theme=light] { color-scheme: light } :root[data-theme=dark] { color-scheme: dark }
+* { box-sizing: border-box; min-width: 0 }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 'Assistant', Arial, sans-serif; overflow-x: clip }
+main { max-width: 900px; margin: 0 auto; padding: 24px 16px 60px; display: grid; gap: 22px }
+h1, h2, h3 { font-family: 'Secular One', 'Assistant', sans-serif; font-weight: 400; margin: 0; line-height: 1.15 }
+h1 { font-size: clamp(28px, 5vw, 40px) } h2 { font-size: 24px; color: var(--lead) } h3 { font-size: 18px }
+p { margin: 0 } ul { margin: 0; padding-inline-start: 22px; display: grid; gap: 4px }
+section { display: grid; gap: 10px; border-top: 3px solid var(--lead); padding-top: 12px }
+.scroll { overflow-x: auto }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums }
+th, td { text-align: start; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--rule) }
+th { background: var(--soft); font-size: 14px }
+td.n { font-weight: 700 }
+code { font-family: 'IBM Plex Mono', monospace; font-size: .88em; background: var(--chip); border-radius: 4px; padding: 0 5px; direction: ltr; unicode-bidi: isolate; overflow-wrap: anywhere }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 18px }
+.box { background: var(--soft); border-radius: 10px; padding: 12px 14px; display: grid; gap: 6px }
+.lede { color: var(--ink2) }
+</style>
+</head>
+<body>
+<main>
+  <h1>מבחן Portal 2: מפתח ומחוון למורה</h1>
+  <p class="lede">שני טורים עם אותה פרוצדורה. טור א: עכבר הכיס המדברי (PP) ועכבר הקציר המערבי (RM), פברואר מול ספטמבר. טור ב: עכבר הכיס של ביילי (PB) וחולדת הקנגורו של אורד (DO), ינואר מול ספטמבר. כל המספרים חושבו בקוד מ-<code>Portal_rodents_2016_2026.csv</code>.</p>
+
+  <section>
+    <h2>הכנת הנתונים: זהה בשני הטורים</h2>
+    <ul>
+      <li>15,120 שורות בקובץ. 99 שורות עם סבב שלילי, 541 בלי קוד מין, ו-12 מהן גם וגם. נשארות <b>14,492</b> שורות.</li>
+      <li>ארבע עמודות: <code>recordID</code>, <code>month</code>, <code>period</code>, <code>species</code>, בשמות מזהה לכידה, חודש, סבב, מין.</li>
+      <li>סוג הנתונים: ההנחיה אומרת רק "בדקו שסוג הנתונים מתאים לכל עמודה". מקבלים <code>month</code> כ-Text, וגם כמספר שלם אם בטבלה יש שורה לכל חודש (Don't summarize). תלמיד שהשאיר מספר ולא טיפל בזה יקבל Slicer של טווח וטבלה בשורה אחת, ויאבד נקודות בעמוד הדוח, לא בהכנה. <code>recordID</code> ו-<code>period</code> מספרים, <code>species</code> טקסט.</li>
+      <li>Replace Values רק לשני קודי המינים של הטור. אין קודים אחרים שמכילים את הצירופים האלה, כך שההחלפה לא פוגעת בקודים אחרים.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>המספרים בדוח</h2>
+    <div class="cols">
+      <div class="scroll">
+        <h3>טור א: פברואר (2) מול ספטמבר (9)</h3>
+        <table>
+          <thead><tr><th>נתון</th><th>פברואר</th><th>ספטמבר</th></tr></thead>
+          <tbody>
+            <tr><td>סבבי לכידה</td><td class="n">10</td><td class="n">10</td></tr>
+            <tr><td>לכידות, כל המינים</td><td class="n">948</td><td class="n">1,868</td></tr>
+            <tr><td>עכבר הכיס המדברי (PP)</td><td class="n">96</td><td class="n">1,164</td></tr>
+            <tr><td>עכבר הקציר המערבי (RM)</td><td class="n">88</td><td class="n">5</td></tr>
+          </tbody>
+        </table>
+        <p>כרטיס: 20 סבבים, 2,816 לכידות.</p>
+      </div>
+      <div class="scroll">
+        <h3>טור ב: ינואר (1) מול ספטמבר (9)</h3>
+        <table>
+          <thead><tr><th>נתון</th><th>ינואר</th><th>ספטמבר</th></tr></thead>
+          <tbody>
+            <tr><td>סבבי לכידה</td><td class="n">10</td><td class="n">10</td></tr>
+            <tr><td>לכידות, כל המינים</td><td class="n">948</td><td class="n">1,868</td></tr>
+            <tr><td>עכבר הכיס של ביילי (PB)</td><td class="n">84</td><td class="n">193</td></tr>
+            <tr><td>חולדת הקנגורו של אורד (DO)</td><td class="n">91</td><td class="n">55</td></tr>
+          </tbody>
+        </table>
+        <p>כרטיס: 20 סבבים, 2,816 לכידות. שהמספרים בינואר ובפברואר זהים (948) זה צירוף מקרים בנתונים.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>שאלות 1 ו-2 (5 נקודות כל אחת)</h2>
+    <ul>
+      <li>שאלה 1: <b>Count (Distinct)</b>. כל סבב מופיע בהרבה שורות. Count נותן את מספר השורות (948 בפברואר או בינואר), ו-Sum נותן מספר חסר משמעות.</li>
+      <li>שאלה 2: <b>סופרים לכידות ומשווים ישירות</b>, כי בשני החודשים 10 סבבים. Sum של מזהה הלכידה ב-PP בפברואר נותן 6,987,041, וזו המלכודת שהשאלה בודקת.</li>
+    </ul>
+    <p>בדף המבחן סדר האפשרויות מעורבב לכל תלמיד. בודקים לפי הטקסט שבסיכום, לא לפי האות.</p>
+  </section>
+
+  <section>
+    <h2>שאלה 3: תשובה לדוגמה (20 נקודות)</h2>
+    <div class="cols">
+      <div class="box">
+        <h3>טור א</h3>
+        <p>העונה משפיעה על שני המינים, אבל בכיוונים הפוכים. עכבר הכיס המדברי נלכד 96 פעמים בפברואר ו-1,164 פעמים בספטמבר, כמעט פי 12 יותר בקיץ. עכבר הקציר המערבי נלכד 88 פעמים בפברואר ורק 5 פעמים בספטמבר, כלומר הוא נלכד בעיקר בחורף. ההשוואה הוגנת, כי בכל חודש נערכו 10 סבבי לכידה. ההשפעה חזקה בשני המינים, אבל בכיוון הפוך.</p>
+      </div>
+      <div class="box">
+        <h3>טור ב</h3>
+        <p>העונה משפיעה על שני המינים בכיוונים הפוכים. עכבר הכיס של ביילי נלכד 84 פעמים בינואר ו-193 פעמים בספטמבר, פי 2.3 יותר בקיץ. חולדת הקנגורו של אורד נלכדה 91 פעמים בינואר ו-55 בספטמבר, כ-40% פחות בקיץ. בשני החודשים נערכו 10 סבבים, ולכן אפשר להשוות ישירות. אצל עכבר הכיס של ביילי ההשפעה חזקה יותר.</p>
+      </div>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>רכיב</th><th>נקודות</th><th>מה מקבל ניקוד מלא</th></tr></thead>
+        <tbody>
+          <tr><td>כיוון לכל מין</td><td>6</td><td>לכל מין: באיזו עונה נלכד יותר (3 לכל מין).</td></tr>
+          <tr><td>מספרים מהדוח</td><td>6</td><td>ארבעת המספרים הנכונים, או לפחות מספר לכל מין בכל חודש. מספר שגוי בגלל Sum או Count של סבב: 0 על הרכיב.</td></tr>
+          <tr><td>השוואה בין המינים</td><td>4</td><td>פי כמה, או כמה יותר, ובאיזה מין ההשפעה חזקה יותר.</td></tr>
+          <tr><td>מאמץ הדגימה</td><td>2</td><td>10 סבבים בכל חודש, ולכן ההשוואה הוגנת.</td></tr>
+          <tr><td>רק מה שהדוח מראה</td><td>2</td><td>בלי הסבר ביולוגי (שינה חורפית, מזון) שמוצג כעובדה.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>הקובץ וצילומי המסך (70 נקודות, ובונוס 5)</h2>
+    <p>רוב הניקוד על עמוד הדוח: 35 על הוויזואלים ו-15 על הכותרות, השמות והצבעים.</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>רכיב</th><th>נקודות</th><th>מה בודקים בצילום או בקובץ</th></tr></thead>
+        <tbody>
+          <tr><td>הכנת הנתונים</td><td>15</td><td>4 עמודות (3); אין סבב שלילי (3); אין מין ריק (3); סוג נתונים מתאים (2); שמות בעברית (2); שמות המינים המלאים (2).</td></tr>
+          <tr><td>עמוד הדוח</td><td>35</td><td>Slicer עם שני החודשים, משפיע על הכול (6); גרף עמודות מקובץ עם מקרא ושני מינים בלבד (12); כרטיס: 20 ו-2,816 (8); טבלה: שורה לכל חודש, 10 סבבים ו-948 או 1,868 לכידות (9).</td></tr>
+          <tr><td>כותרות, שמות וצבעים</td><td>15</td><td>כותרות ויזואלים בדיוק לפי ההנחיה (5); צירים ומקרא (4); שמות בכרטיס ובטבלה (3); צבעים שאינם ברירת המחדל (3).</td></tr>
+          <tr><td>צילומי מסך</td><td>5</td><td>שם קובץ אישי (2); צילום מלא של Power Query אחרי ההכנה וצילום מלא של הדוח, ובשניהם שם הקובץ (3).</td></tr>
+          <tr><td>בונוס</td><td>5</td><td>קווי גבול (1); ערכים מעל העמודות (2); ערכים מוגדלים (2).</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>טעויות צפויות</h2>
+    <ul>
+      <li><code>month</code> נשאר מספר: Slicer של טווח, וטבלה עם שורה אחת או עם <code>Sum of חודש</code>.</li>
+      <li>סינון המינים בכל העמוד ולא רק בגרף: הכרטיס והטבלה יראו פחות לכידות. גם מספר הסבבים בחודש החורף יורד מ-10 ל-9, כי באחד הסבבים לא נלכד אף אחד משני המינים. מי שקיבל 9 ו-10 סינן את כל העמוד.</li>
+      <li>בגרף, Power BI ממיין לפי ערך הלכידות. אם ספטמבר מופיע לפני פברואר או ינואר, זה בסדר.</li>
+      <li>Count של <code>recordID</code> ו-Count (Distinct) של <code>recordID</code> נותנים אותו מספר. שניהם נכונים.</li>
+      <li>אם תלמיד החליף את הקודים לפני שינוי השמות, או בסדר אחר, זה בסדר כל עוד כל הצעדים נמצאים.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>
