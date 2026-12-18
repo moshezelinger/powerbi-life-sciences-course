@@ -382,7 +382,7 @@ function chartHTML(kind){
   var rows=[], max=1, unit='';
   if (kind==='ds'){ [1977,1978,1980,1982,1985,1988,1990,1994,1998,2008,2016,2024].forEach(function(y){ rows.push([y, DATA.ds[y]]); }); unit='לכידות של '+spName('DS'); }
   if (kind==='pb'){ Object.keys(DATA.pb).forEach(function(y){ rows.push([y, DATA.pb[y]]); }); unit='לכידות של '+spName('PB'); }
-  if (kind==='long'){ [1977,1982,1987,1994,1997,2003,2007,2010,2015,2019,2020,2023,2024,2025].forEach(function(y){ rows.push([y, DATA.long[y], y==2025?'low':(y==2010?'low2':'')]); }); unit='לכידות ל-100 לילות מלכודת'; }
+  if (kind==='long'){ [1977,1982,1987,1994,1997,2003,2007,2010,2015,2019,2020,2023,2024,2025].forEach(function(y){ rows.push([y, DATA.long[y], y==2025?'low':(y==2010?'low2':'')]); }); unit='לכידות לחלקה בסבב'; }
   if (kind==='season'){ ['ינו','פבר','מרץ','אפר','מאי','יוני','יולי','אוג','ספט','אוק','נוב','דצמ'].forEach(function(m,i){ rows.push([m, DATA.dmMonth[i], '', DATA.ppMonth[i]]); }); unit='ממוצע לכידות לסבב: '+spName('DM')+' (כתום), '+spName('PP')+' (כחול)'; }
   rows.forEach(function(r){ max=Math.max(max, r[1], r[3]||0); });
   return '<div class="chart"><p class="small">'+unit+'</p>'+rows.map(function(r){ return '<div class="row"><span>'+r[0]+'</span><div><i class="'+(r[2]||'')+'" style="width:'+(r[1]/max*100).toFixed(1)+'%"></i>'+(r[3]!=null?'<i class="b2" style="width:'+(r[3]/max*100).toFixed(1)+'%"></i>':'')+'</div><b>'+(kind==='long'? r[1].toFixed(1) : r[1])+(r[3]!=null?' · '+r[3]:'')+'</b></div>'; }).join('')+'</div>';

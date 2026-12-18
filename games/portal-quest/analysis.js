@@ -24,7 +24,7 @@ var FIELDS = {
   caps:{he:'לכידות', en:'COUNT(rows)', kind:'m'},
   animals:{he:'חיות שונות', en:'DISTINCTCOUNT(id)', kind:'m'},
   wgt:{he:'משקל ממוצע', en:'AVERAGE(wgt)', kind:'m'},
-  rate:{he:'לכידות ל-100 לילות', en:'COUNT ÷ effort × 100', kind:'m'}
+  rate:{he:'לכידות לחלקה בסבב', en:'COUNT ÷ בדיקות חלקה', kind:'m'}
 };
 var VIS = { col:'עמודות', bar:'פסים', line:'קו', card:'כרטיס', table:'טבלה' };
 var VIS_ICO = { col:'cols', bar:'bar', line:'line', card:'kpi', table:'table' };
@@ -101,7 +101,7 @@ function query(st){
   function val(c,s){
     var k=c+'|'+s, dk=(x==='species'?'*':c)+'|'+(lg==='species'?'*':s);
     if (v==='wgt') return wcnt[k]? wsum[k]/wcnt[k] : null;
-    if (v==='rate') return den[dk]? (num[k]||0)/den[dk]*100 : null;
+    if (v==='rate') return den[dk]? (num[k]||0)/den[dk] : null;
     return num[k]||0;
   }
   var series = keys.map(function(s){ return {key:s, vals:cats.map(function(c){ return val(c,s); })}; });
@@ -112,7 +112,7 @@ function query(st){
   if (!cats.length || !series.length) return {err:'empty'};
   return {cats:cats, series:series};
 }
-function fmt(v, m){ if (v==null) return 'אין סבב'; if (m==='caps'||m==='animals') return Math.round(v).toLocaleString('en-US'); return v<1 && v>0? v.toFixed(2) : v.toFixed(1); }
+function fmt(v, m){ if (v==null) return 'אין סבב'; if (m==='caps'||m==='animals') return Math.round(v).toLocaleString('en-US'); return v>0 && v<0.1? v.toFixed(3) : v>0 && v<1? v.toFixed(2) : v.toFixed(1); }
 var QERR = {
   nov:'עוד אין מה למדוד. גררי מדד אל "ערכים".',
   same:'אותו שדה גם בציר וגם במקרא. כל תיבה צריכה שדה אחר.',
@@ -131,7 +131,7 @@ function questionFor(st){
   var sps = f.species && f.species.length<CUBE.sp.length ? f.species : null;
   var who='';
   if (sps && x!=='species' && lg!=='species') who = sps.length===1? ' של '+spName(sps[0]) : (sps.length===2? ' של '+spName(sps[0])+' ושל '+spName(sps[1]) : ' של '+sps.length+' מינים');
-  var m = {caps:'כמה לכידות'+who+' היו', animals:'כמה חיות שונות'+who+' נלכדו', wgt:'מה המשקל הממוצע'+who, rate:'כמה לכידות'+who+' היו לכל 100 לילות מלכודת'}[v];
+  var m = {caps:'כמה לכידות'+who+' היו', animals:'כמה חיות שונות'+who+' נלכדו', wgt:'מה המשקל הממוצע'+who, rate:'כמה לכידות'+who+' היו בממוצע בכל בדיקת חלקה'}[v];
   var xs = !x? ' בסך הכול' : {year:' בכל שנה', month:' בכל חודש', treatment:' בכל סוג חלקה', species: sps? ' אצל כל אחד מ-'+sps.length+' המינים שנבחרו' : ' אצל כל מין'}[x];
   if (x==='year' && st.ds==='long') xs=' בכל שנה מ-1977 עד 2025';
   var where='';

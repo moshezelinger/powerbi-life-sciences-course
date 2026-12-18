@@ -26,7 +26,7 @@ var LAB = [
       msgs:{x:{year:'רוזה שואלת על חודשים בשנה, לא על שנים.'}, f:'השאלה רק על עכבר הכיס המדברי (PP). סנני את השאר.'},
       hints:['באיזה חודש: מה על הציר?','חודש בציר X. ועל מי השאלה?','גררי "מין" למסנן, לחצי "כלום" ואז עכבר הכיס המדברי (PP).']},
    c:{ask:'מה התשובה לרוזה?', opts:['מיוני עד ספטמבר, כמעט פי עשרה מינואר','בינואר','אין הבדל בין החודשים'], ok:0,
-      fb:['נכון. אחרי המונסון יש יותר עכברי כיס, גם במחסן.','בינואר הם כמעט לא נלכדים.','יש הבדל של פי עשרה.']}},
+      fb:['נכון. בקיץ, עונת הסופות, יש יותר עכברי כיס, גם במחסן.','בינואר הם כמעט לא נלכדים.','יש הבדל של פי עשרה.']}},
   {id:'animyear', lvl:2, need:'ch2done', who:'dor', title:'כמה חיות בכל שנה?',
    q:'כמה חיות שונות נלכדו בכל שנה?',
    b:{fields:['year','month','caps','animals','rate'], wells:['v','x'], vis:['col','line'], need:{v:['animals'], x:['year'], vis:['col','line']},
@@ -46,41 +46,47 @@ var LAB = [
    q:'האם עכבר החגבים הדרומי נעלם מהעמק?',
    b:{fields:['year','species','treatment','caps','rate'], wells:['v','x','f'], vis:['col','line'], need:{v:['rate','caps'], x:['year'], f:{species:['OT']}, vis:['col','line']},
       msgs:{f:'השאלה רק על עכבר החגבים הדרומי (OT).', x:{treatment:'"נעלם" זו שאלה על זמן.'}},
-      hints:['"נעלם" זו שאלה על זמן.','שנה בציר X, לכידות ל-100 לילות בערכים.','ומסנן: רק עכבר החגבים הדרומי (OT).']},
+      hints:['"נעלם" זו שאלה על זמן.','שנה בציר X, לכידות לחלקה בסבב בערכים.','ומסנן: רק עכבר החגבים הדרומי (OT).']},
    c:{ask:'מה אפשר לומר?', opts:['מ-2025 לא נלכד. אבל ב-2021 כמעט נעלם, וב-2023 היה בשיא','הוא נכחד','הוא אף פעם לא היה נפוץ בעמק'], ok:0,
-      fb:['נכון. לא נלכד זה לא אומר שאיננו, וכבר היו לו שנים כאלה.','"נכחד" זו מסקנה שהנתונים לא מראים.','ב-2023: 2.5 לכידות ל-100 לילות.']}},
+      fb:['נכון. לא נלכד זה לא אומר שאיננו, וכבר היו לו שנים כאלה.','"נכחד" זו מסקנה שהנתונים לא מראים.','ב-2023: 1.2 לכידות לחלקה בסבב, השיא שלו בעשור.']}},
   {id:'dofence', lvl:3, need:'ch4done', who:'tamar', title:'גם אורד?',
    q:'האם הגדר עוצרת גם את חולדת הקנגורו של אורד?',
    predict:['כן','לא','אולי חלקית'],
    b:{fields:['year','species','treatment','caps','rate'], wells:['v','x','lg','f'], vis:['col','bar','line'], need:{v:['rate'], x:['treatment'], lg:[null], f:{species:['DO']}, vis:['col','bar']},
       msgs:{v:{caps:'מספר החלקות בכל טיפול שונה: 10, 8 ו-6. איזה מדד מתקן?'}, f:'השאלה רק על חולדת הקנגורו של אורד (DO).', lg:{_:'יש מין אחד בשאלה. המקרא לא נחוץ.'}},
-      hints:['משווים סוגי חלקות. מה בציר?','טיפול בציר X, לכידות ל-100 לילות בערכים.','ומסנן: רק חולדת הקנגורו של אורד (DO).']},
-   c:{ask:'מה התשובה?', opts:['כן: 1.3 בביקורת, 0.06 בחלקות הניסוי','לא, היא עוברת בחורים','אי אפשר לדעת'], ok:0,
-      fb:['נכון. גם היא חולדת קנגורו, וגם היא גדולה מהחורים.','0.06 מול 1.3. הגדר עוצרת אותה.','בניסוי הזה אפשר. משווים לביקורת.']}},
+      hints:['משווים סוגי חלקות. מה בציר?','טיפול בציר X, לכידות לחלקה בסבב בערכים.','ומסנן: רק חולדת הקנגורו של אורד (DO).']},
+   c:{ask:'מה התשובה?', opts:['כן: 0.63 בביקורת, 0.028 בחלקות הניסוי','לא, היא עוברת בחורים','אי אפשר לדעת'], ok:0,
+      fb:['נכון. גם היא חולדת קנגורו, וגם היא גדולה מהחורים.','0.028 מול 0.63. הגדר עוצרת אותה.','בניסוי הזה אפשר. משווים לביקורת.']}},
   {id:'pffence', lvl:3, need:'ch4done', who:'sahar', title:'העכבר הקטן ביותר',
    q:'האם עכבר הכיס המשיי נלכד יותר בחלקות הניסוי, שהגדר בהן חוסמת מכרסמים גדולים?',
    predict:['כן, כמו עכבר הכיס של ביילי','לא','אי אפשר לדעת'],
    b:{fields:['species','treatment','caps','rate','wgt'], wells:['v','x','lg','f'], vis:['col','bar','table'], need:{v:['rate'], x:['treatment'], f:{species:['PF']}, vis:['col','bar','table']},
       msgs:{v:{caps:'מספר החלקות בכל טיפול שונה. איזה מדד מתקן?'}, f:'השאלה רק על עכבר הכיס המשיי (PF).'},
-      hints:['משווים סוגי חלקות.','טיפול בציר X, לכידות ל-100 לילות בערכים.','ומסנן: רק עכבר הכיס המשיי (PF).']},
-   c:{ask:'מה אפשר לומר?', opts:['נראה שכן: 0.18 מול 0.01. אבל זה רק 101 לכידות, כדאי לבדוק בעוד שנים','לא, אין הבדל','כן, וזו הוכחה חותכת'], ok:0,
+      hints:['משווים סוגי חלקות.','טיפול בציר X, לכידות לחלקה בסבב בערכים.','ומסנן: רק עכבר הכיס המשיי (PF).']},
+   c:{ask:'מה אפשר לומר?', opts:['נראה שכן: 0.086 מול 0.004. אבל זה רק 101 לכידות, כדאי לבדוק בעוד שנים','לא, אין הבדל','כן, וזו הוכחה חותכת'], ok:0,
       fb:['נכון. כיוון ברור, אבל מדגם קטן. לכן ממשיכים למדוד.','יש הבדל גדול ביחס. השאלה כמה לסמוך עליו.','101 לכידות זה מעט. "חותכת" זו מילה חזקה מדי.']}},
   {id:'dropall', lvl:3, need:'ch5done', who:'gid', title:'הירידה של 2025',
    q:'האם הירידה של 2025 קרתה בכל סוגי החלקות?',
    predict:['רק בחלקות הביקורת','בכל סוגי החלקות','רק בחלקות המגודרות'],
    b:{fields:['year','month','species','treatment','caps','rate'], wells:['v','x','lg','f'], vis:['col','line'], need:{v:['rate'], x:['year'], lg:['treatment'], vis:['line','col']},
       msgs:{lg:{none:'השאלה משווה סוגי חלקות. כל סוג צריך צבע.', species:'השאלה על סוגי חלקות, לא על מינים.'}, v:{caps:'מספר החלקות בכל טיפול שונה.'}},
-      hints:['שינוי לאורך זמן, בכמה קבוצות.','שנה בציר X, טיפול במקרא.','לכידות ל-100 לילות בערכים, קו.']},
+      hints:['שינוי לאורך זמן, בכמה קבוצות.','שנה בציר X, טיפול במקרא.','לכידות לחלקה בסבב בערכים, קו.']},
    c:{ask:'מה התשובה לגדעון?', opts:['כן, בכל שלושת סוגי החלקות. זו ירידה של כל העמק, לא של הגדרות','רק בחלקות הביקורת','רק בחלקות המגודרות'], ok:0,
-      fb:['נכון. כשכל הקבוצות יורדות יחד, הסיבה כנראה משותפת לכולן.','גם המגודרות ירדו: מ-29.3 ל-3.6.','גם הביקורת ירדה: מ-30.4 ל-4.2.']}},
+      fb:['נכון. כשכל הקבוצות יורדות יחד, הסיבה כנראה משותפת לכולן.','גם המגודרות ירדו: מ-14.4 ל-1.8.','גם הביקורת ירדה: מ-14.9 ל-2.1.']}},
   {id:'y2026', lvl:4, need:'ch5done', who:'gid', title:'מוקדם לחגוג?',
    q:'האם 2026 כבר טובה יותר מ-2025?',
    predict:['כן','לא','מוקדם לדעת'],
    b:{fields:['year','month','species','treatment','caps','rate'], wells:['v','x','lg','f'], vis:['col','line','table'], need:{v:['rate'], x:['year'], lg:[null], f:{year:[2025,2026], month:[1,2,3,4,5]}, vis:['col','table']},
       msgs:{f:{year:'השאלה על 2025 ו-2026 בלבד.', month:'ב-2026 היו סבבים רק עד מאי. אם משווים את כל 2025, משווים חורף מול קיץ. סנני לאותם חודשים.'}, v:{caps:'ב-2026 היו רק חמישה סבבים. איזה מדד מתקן?'}},
       hints:['כמה חודשים של 2026 כבר נמדדו?','השוואה הוגנת: אותם חודשים בשתי השנים.','מסנן שנה: 2025 ו-2026. מסנן חודש: ינואר עד מאי.']},
-   c:{ask:'מה התשובה?', opts:['באותם חודשים 2026 קצת גבוהה: 4.6 מול 3.3. אבל הקיץ עוד לפניה, אז מוקדם לקבוע','2026 כבר הצילה את העמק','2026 גרועה יותר'], ok:0,
-      fb:['נכון. השוואה הוגנת, ומסקנה זהירה.','4.6 זה עדיין רחוק מ-26.1 של 2023.','באותם חודשים היא גבוהה יותר.']}}
+   c:{ask:'מה התשובה?', opts:['באותם חודשים 2026 קצת גבוהה: 2.3 מול 1.6. אבל הקיץ עוד לפניה, אז מוקדם לקבוע','2026 כבר הצילה את העמק','2026 גרועה יותר'], ok:0,
+      fb:['נכון. השוואה הוגנת, ומסקנה זהירה.','2.3 זה עדיין רחוק מ-12.8 של 2023.','באותם חודשים היא גבוהה יותר.']}},
+  {id:'storm', lvl:3, need:'ch3done', who:'dor', run:'storm', title:'אחרי השיטפון',
+   q:'דור חושש שהשיטפון הטביע את המכרסמים. האם אחרי יום של גשם כבד נלכדים פחות בסבב הבא?',
+   predict:['כן, אחרי סופה נלכדים פחות','אין הבדל עקבי','דווקא יותר']},
+  {id:'rain', lvl:4, need:'ch5done', who:'eli', run:'rain', title:'אחרי הגשם',
+   q:'אלי טוען: אחרי שנה גשומה, בשנה שאחריה נלכדים יותר מכרסמים. האם הגשם של שנה אחת קשור ללכידות של השנה הבאה?',
+   predict:['כן, אחרי שנה גשומה נלכדים יותר','אין קשר','דווקא פחות']}
 ];
 var LVL = ['','קל','בינוני','מאתגר','חוקרת'];
 var NEED_HE = {ch2done:'אחרי פרק 2', ch3done:'אחרי פרק 3', ch4done:'אחרי פרק 4', ch5done:'אחרי פרק 5'};
@@ -89,6 +95,7 @@ function labOpen(r){ return !!G.f[r.need]; }
 
 function runLab(id){
   var r=LAB.filter(function(q){ return q.id===id; })[0], L=labState(), first=!L.solved[id];
+  if (r.run) return RELATE[r.run](r, first).then(function(res){ L.solved[id]=Math.max(L.solved[id]||0, res.alone?2:1); save(); });
   var steps=[];
   steps.push({ hints:[], render:function(api){ html(api,'<p class="bq big"><span>שאלת החקר · '+LVL[r.lvl]+'</span>'+esc(r.q)+'</p>'+more('איך ניגשים?','מה מודדים, לפי מה מחלקים, ועל מי מסתכלים. ואחרי הגרף: מה הוא מראה, ומה לא.')); api.ok(null,null,'מתחילים'); } });
   if (r.predict) steps.push(stepPredict({ q:r.q, opts:r.predict }));
@@ -162,3 +169,142 @@ function bindLab(body){
   body.querySelectorAll('[data-lab]').forEach(function(b){ b.onclick=function(){ var id=b.getAttribute('data-lab'); closeMenu();
     if (id==='rev') runReverse(); else if (id==='free') runFree(); else runLab(id); }; });
 }
+
+/* ---------- relationships between phenomena: rain and captures (data outside the cube) ---------- */
+// Two questions about how one thing goes with another. Their data come from the weather file too
+// (RAIN_YEARS and STORMS in data.js), so they have their own small chart instead of the builder.
+function toggles(api, list, on, onChange){
+  var w=document.createElement('div'); w.className='fv tg';
+  list.forEach(function(t){ var b=document.createElement('button'); b.className='fvb'; b.setAttribute('aria-pressed', !!on[t[0]]); b.textContent=(on[t[0]]?'✓ ':'')+t[1];
+    b.onclick=function(){ on[t[0]]=!on[t[0]]; b.setAttribute('aria-pressed', on[t[0]]); b.classList.toggle('on', on[t[0]]); b.textContent=(on[t[0]]?'✓ ':'')+t[1]; tone(on[t[0]]?600:400,'triangle',.04,.04); onChange(); };
+    if (on[t[0]]) b.classList.add('on'); w.appendChild(b); });
+  api.body.appendChild(w); return w;
+}
+function seg(api, list, cur, onPick){
+  var w=document.createElement('div'); w.className='seg';
+  list.forEach(function(t){ var b=document.createElement('button'); b.textContent=t[1]; b.setAttribute('aria-pressed', cur===t[0]);
+    b.onclick=function(){ w.querySelectorAll('button').forEach(function(x){ x.setAttribute('aria-pressed', x===b); }); tone(600,'triangle',.05,.04); onPick(t[0]); }; w.appendChild(b); });
+  api.body.appendChild(w); return w;
+}
+// pts: [{x, y, lab, hi}]
+function drawScatter(el, pts, xl, yl){
+  var W=Math.max(260, Math.min(680, el.clientWidth||520)), H=250, pl=44, pr=14, pt=12, pb=40, pW=W-pl-pr, pH=H-pt-pb;
+  var TX=ticks(Math.max.apply(null, pts.map(function(p){ return p.x; }))), TY=ticks(Math.max.apply(null, pts.map(function(p){ return p.y; })));
+  var svg='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img">', g;
+  for (g=0;g<=TY.n;g++){ var gy=pt+pH-pH*g/TY.n; svg+='<line x1="'+pl+'" y1="'+gy+'" x2="'+(W-pr)+'" y2="'+gy+'" class="grid"/><text x="'+(pl-6)+'" y="'+(gy+4)+'" class="ax" text-anchor="end">'+fmtAx(TY.step*g)+'</text>'; }
+  for (g=0;g<=TX.n;g++){ var gx=pl+pW*g/TX.n; svg+='<text x="'+gx+'" y="'+(pt+pH+15)+'" class="ax" text-anchor="middle">'+fmtAx(TX.step*g)+'</text>'; }
+  svg+='<text x="'+(pl+pW/2)+'" y="'+(H-4)+'" class="lb" text-anchor="middle" direction="rtl">'+svgEsc(xl)+'</text>';
+  pts.forEach(function(p, i){ var px=pl+pW*p.x/TX.max, py=pt+pH-pH*p.y/TY.max;
+    svg+='<circle cx="'+px.toFixed(1)+'" cy="'+py.toFixed(1)+'" r="'+(p.hi?5.5:4)+'" fill="'+(p.hi?'#2a1d14':'#257de0')+'" fill-opacity="'+(p.hi?1:.75)+'" stroke="#fff" stroke-width="1.2"><title>'+svgEsc(p.lab+': '+p.x+' מ"מ, '+fmt(p.y,'rate'))+'</title></circle>';
+    if (p.hi){ var anc = px>W-60? 'end' : (px<pl+40? 'start' : 'middle'); svg+='<text x="'+px.toFixed(1)+'" y="'+(py-9).toFixed(1)+'" class="vl" text-anchor="'+anc+'">'+svgEsc(p.lab)+'</text>'; } });
+  el.innerHTML=svg+'</svg><p class="cunit">כל נקודה היא שנה · גובה: '+esc(yl)+'</p>';
+}
+function stormLabel(s){ return s[0]+' · '+s[1]+' מ"מ'; }
+// rows: STORMS rows. Two bars per storm: the survey before (blue) and the survey after (orange).
+function drawStorms(el, rows){
+  var W=Math.max(260, Math.min(680, el.clientWidth||520)), rowH=26, L=120, H=rows.length*rowH+26, pw=W-L-40;
+  var TK=ticks(Math.max.apply(null, rows.map(function(s){ return Math.max(s[2], s[4]); }))), g;
+  var svg='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img">';
+  for (g=0;g<=TK.n;g++){ var gx=W-L-pw*g/TK.n; svg+='<line x1="'+gx+'" y1="4" x2="'+gx+'" y2="'+(H-22)+'" class="grid"/><text x="'+gx+'" y="'+(H-8)+'" class="ax" text-anchor="middle">'+fmtAx(TK.step*g)+'</text>'; }
+  rows.forEach(function(s, i){ var y=4+i*rowH;
+    svg+='<text x="'+(W-4)+'" y="'+(y+rowH/2+4)+'" class="lb" text-anchor="start" direction="rtl">'+svgEsc(stormLabel(s))+'</text>';
+    [[s[2],'#257de0','לפני'],[s[4],'#c4572c','אחרי']].forEach(function(b, j){ var bw=pw*b[0]/TK.max, by=y+3+j*10, x0=W-L-bw;
+      svg+='<rect x="'+x0.toFixed(1)+'" y="'+by+'" width="'+bw.toFixed(1)+'" height="9" rx="2" fill="'+b[1]+'" class="growx" style="animation-delay:'+(i*30)+'ms"><title>'+svgEsc(s[0]+', '+b[2]+': '+b[0])+'</title></rect>';
+      svg+='<text x="'+(x0-3).toFixed(1)+'" y="'+(by+8)+'" class="vl" text-anchor="end">'+b[0]+'</text>'; }); });
+  var down=rows.filter(function(s){ return s[4]<s[2]; }).length;
+  el.innerHTML='<div class="lgd"><span><i style="background:#257de0"></i>הסבב שלפני הסופה</span><span><i style="background:#c4572c"></i>הסבב שאחרי הסופה</span></div>'+svg+
+    '</svg><p class="cunit">לכידות בסבב · '+rows.length+' סופות: אחרי '+down+' נלכדו פחות, אחרי '+(rows.length-down)+' נלכדו יותר</p>';
+}
+function introStep(r){ return { hints:[], render:function(api){ html(api,'<p class="bq big"><span>שאלת החקר · '+LVL[r.lvl]+' · קשר בין תופעות</span>'+esc(r.q)+'</p>'+more('איך ניגשים?','שני דברים שנמדדו בנפרד: גשם ולכידות. בודקים אם הם משתנים יחד. ואחרי הגרף: האם אחד גורם לשני, או שרק הלכו יחד?')); api.ok(null,null,'מתחילים'); } }; }
+function readStep(o){ return { hints:o.hints||[], render:function(api){
+  if (o.lead) html(api,'<p class="small">'+esc(o.lead)+'</p>');
+  if (o.chart){ var d=document.createElement('div'); d.className='cbox mini'; api.body.appendChild(d); o.chart(d); }
+  html(api,'<p class="ask">'+esc(o.ask)+'</p>');
+  opts(api, o.opts, o.ok, function(k){ api.fail(o.fb[k], o.who); }, function(){ api.ok(o.fb[o.ok], o.who); });
+}}; }
+var RAIN_X = { rain:'גשם באותה שנה (מ"מ)', prev:'גשם בשנה הקודמת (מ"מ)' };
+function rainPts(c){
+  return RAIN_YEARS.filter(function(r){ return !(c.clean.gauge && (c.x==='rain'? r[2] : r[4])>0) && !(c.clean.y2020 && r[0]===2020); })
+    .map(function(r){ return {x: c.x==='rain'? r[1] : r[3], y:r[5], lab:String(r[0]), hi:(c.mark||[]).indexOf(r[0])>=0}; });
+}
+function stormRows(c){ return STORMS.filter(function(s){ return !(c.clean.late && s[6]>60) && !(c.clean.part && (s[3]<24 || s[5]<24)); }); }
+var RELATE = {
+  rain: function(r, first){
+    var cfg={x:null, clean:{gauge:false, y2020:false}};
+    return puzzle({ title:r.title, sub:'אלי שואל. מחברת החקר, '+LVL[r.lvl]+'. הנתונים: מד הגשם של התחנה ולכידות לחלקה בסבב, 1990 עד 2025.', helper:'sahar', wide:1, ctx:{}, coins: first? 3+r.lvl : 0, steps:[
+      introStep(r),
+      stepPredict({ q:r.q, opts:r.predict }),
+      { hints:['יש כאן שני מספרים לכל שנה. איזה גרף מראה אם הם הולכים יחד?','קו ועמודות מראים מדד אחד לאורך הזמן.','פיזור: כל שנה נקודה, ציר אחד לגשם וציר אחד ללכידות.'], render:function(api){
+        api.lead('eli','שלושים שנה אני רואה את זה אצל הציפורים: שנה של גשם, ובשנה שאחריה הכול מלא. אצל המכרסמים זה אותו דבר?');
+        html(api,'<p class="ask">באיזה ויזואל בודקים אם שני מספרים הולכים יחד?</p>');
+        opts(api, ['פיזור: כל שנה נקודה, גשם בציר אחד ולכידות בשני','קו: לכידות לפי שנה','עמודות: גשם לפי שנה'], 0,
+          function(k){ api.fail(k===1? 'קו מראה מדד אחד לאורך השנים. כאן יש שניים.' : 'עמודות של גשם לא אומרות כלום על המכרסמים.'); },
+          function(){ api.ok('פיזור. אם הנקודות עולות משמאל לימין, שני המספרים גדלים יחד.','sahar'); });
+      }},
+      { hints:['אלי מדבר על השנה שאחרי הגשם. איזה גשם צריך להיות בציר?','גשם בשנה הקודמת. ועכשיו הטבלה: יש שנים שבהן מד הגשם לא מדד חלק מהחודשים.','סמני "להוציא שנים שבהן מד הגשם לא מדד חלק מהחודשים". 2002 לא הייתה יבשה, פשוט לא מדדו.'], render:function(api){
+        html(api,'<p class="small">חלק מטבלת הגשם. שורה לכל שנה:</p><div class="scroll"><table class="row1"><tr><th>שנה</th><th>גשם באותה שנה (מ"מ)</th><th>חודשים בלי מדידה</th><th>גשם בשנה הקודמת (מ"מ)</th><th>חודשים בלי מדידה בשנה הקודמת</th><th>לכידות לחלקה בסבב</th></tr>'+
+          RAIN_YEARS.filter(function(x){ return x[0]>=2001 && x[0]<=2004; }).map(function(x){ return '<tr><td>'+x[0]+'</td><td>'+x[1]+'</td><td>'+x[2]+'</td><td>'+x[3]+'</td><td>'+x[4]+'</td><td>'+fmt(x[5],'rate')+'</td></tr>'; }).join('')+'<tr><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td></tr></table></div>');
+        html(api,'<p class="ask">ציר X: איזה גשם?</p>');
+        seg(api, [['rain',RAIN_X.rain],['prev',RAIN_X.prev]], null, function(k){ cfg.x=k; draw(); });
+        html(api,'<p class="ask">ניקוי:</p>');
+        toggles(api, [['gauge','להוציא שנים שבהן מד הגשם לא מדד חלק מהחודשים'],['y2020','להוציא את 2020']], cfg.clean, draw);
+        var box=document.createElement('div'); box.className='cbox'; api.body.appendChild(box);
+        function draw(){ if (!cfg.x){ box.innerHTML='<p class="cmsg">בחרי מה יהיה בציר X.</p>'; return; } cfg.mark=[2003,2007,2025]; drawScatter(box, rainPts(cfg), RAIN_X[cfg.x], 'לכידות לחלקה בסבב'); }
+        draw();
+        var go=document.createElement('button'); go.className='go chk'; go.textContent='בדיקה: הגרף עונה על השאלה?'; api.body.appendChild(go);
+        go.onclick=function(){
+          if (!cfg.x) return api.fail('מה בציר X? עוד לא בחרת.');
+          if (cfg.x==='rain') return api.fail('זה הגשם של אותה שנה. אלי מדבר על השנה שאחרי: הגשם צריך זמן להפוך לזרעים, והמכרסמים צריכים זמן להתרבות.');
+          if (!cfg.clean.gauge) return api.fail('תסתכלי על 2003. לפי הגרף, לפניה ירדו רק 25 מ"מ. אבל ב-2002 מד הגשם לא מדד 11 חודשים. שנה כזו נראית יבשה רק כי לא מדדו.');
+          go.remove(); api.body.querySelectorAll('.seg button, .tg button').forEach(function(x){ x.disabled=true; });
+          api.ok(cfg.clean.y2020? 'עכשיו כל נקודה היא שנה שבה הגשם נמדד באמת. גם 2020, עם שני סבבים בלבד, בחוץ.' : 'עכשיו כל נקודה היא שנה שבה הגשם נמדד באמת.','sahar');
+        };
+      }},
+      readStep({ chart:function(d){ drawScatter(d, rainPts({x:'prev', clean:cfg.clean, mark:[2007,2013]}), RAIN_X.prev, 'לכידות לחלקה בסבב'); },
+        ask:'מה הקשר בין הגשם של השנה הקודמת ללכידות?', opts:['חיובי אבל לא חזק: אחרי שנה גשומה בדרך כלל נלכדים יותר, ויש לא מעט חריגות','חזק כמעט מושלם: כל שנה גשומה מביאה שיא','אין שום קשר'], ok:0,
+        fb:['נכון. הענן עולה, אבל מפוזר. 2007 באה אחרי 393 מ"מ והגיעה לשיא של כל השנים, 17.0. ו-2013 באה אחרי 103 מ"מ בלבד, ובכל זאת הייתה מעל רוב השנים.','תסתכלי על 2013: לפניה ירדו רק 103 מ"מ, ובכל זאת 6.3, יותר מרוב השנים.','הענן עולה משמאל לימין. למשל 2007: אחרי 393 מ"מ, 17.0 לכידות לחלקה בסבב.'],
+        hints:['לאן הענן הולך משמאל לימין?','עולה, אבל הנקודות רחוקות מקו ישר.','הראשונה.'] }),
+      readStep({ lead:'אותו גרף, עם הגשם של אותה שנה במקום הגשם של השנה הקודמת:', chart:function(d){ drawScatter(d, rainPts({x:'rain', clean:cfg.clean, mark:[]}), RAIN_X.rain, 'לכידות לחלקה בסבב'); },
+        ask:'מה ההבדל בין שני הגרפים?', opts:['עם הגשם של אותה שנה כמעט אין קשר. הגשם משפיע באיחור של שנה','אין הבדל, זה אותו קשר','עם הגשם של אותה שנה הקשר חזק יותר'], ok:0,
+        fb:['נכון. גשם הופך לצמחים, הצמחים לזרעים, והזרעים לגורים. כל זה לוקח חודשים.','תשווי לגרף הקודם. כאן הענן כמעט שטוח.','כאן הענן אפילו יורד קצת. הקשר החזק יותר הוא עם השנה הקודמת.'],
+        hints:['השווי את הכיוון של שני העננים.','כאן הענן כמעט שטוח.','הראשונה.'] }),
+      readStep({ ask:'אפשר לומר שהגשם גורם לכך שיש יותר מכרסמים?', opts:['יש הסבר סביר, אבל זו תצפית: אף אחד לא שלט בגשם, ויש עוד דברים שמשפיעים','כן, הקשר מוכיח את זה','לא, אין שום דרך לדעת'], ok:0,
+        fb:['נכון. כדי לומר "בגלל" צריך ניסוי, כמו הגדרות. כאן רק צפינו, ו-2025 מזכירה שיש עוד גורמים: היא באה אחרי שנה רגילה ונפלה לשפל.','קשר לא מוכיח סיבה. אולי משהו אחר, כמו טמפרטורה, הולך יחד עם הגשם.','אפשר להמשיך לבדוק: עוד שנים, מדידה של זרעים, השוואה בין אזורים. עד אז זו השערה טובה.'],
+        hints:['מי קבע כמה גשם ירד?','בגדרות החוקרים קבעו מי נכנס. בגשם אף אחד לא קבע.','הראשונה.'] })
+    ]});
+  },
+  storm: function(r, first){
+    var cfg={clean:{late:false, part:false}};
+    return puzzle({ title:r.title, sub:'דור שואל. מחברת החקר, '+LVL[r.lvl]+'. הנתונים: 18 הימים הגשומים ביותר מאז 1989, והסבבים שלפניהם ואחריהם.', helper:'dor', wide:1, ctx:{}, coins: first? 3+r.lvl : 0, steps:[
+      introStep(r),
+      stepPredict({ q:r.q, opts:r.predict }),
+      { hints:['השוואה הוגנת: אותו מאמץ לפני ואחרי, וזמן קצר אחרי הסופה.','תסתכלי בטבלה על עמודת הימים ועל עמודות החלקות.','סמני את שני הניקויים: סופות שהסבב אחריהן היה אחרי יותר מחודשיים, וסבבים שלא נבדקו בהם כל 24 החלקות.'], render:function(api){
+        api.lead('dor','מאז 1989 היו כאן 18 ימים עם 30 מ"מ גשם ויותר. לכל אחד רשמתי את הסבב שלפניו ואת הסבב שאחריו.');
+        html(api,'<div class="scroll"><table class="row1"><tr><th>תאריך</th><th>גשם ביום (מ"מ)</th><th>לכידות לפני</th><th>חלקות לפני</th><th>לכידות אחרי</th><th>חלקות אחרי</th><th>ימים עד הסבב</th></tr>'+
+          STORMS.map(function(s){ return '<tr><td>'+s[0]+'</td><td>'+s.slice(1).join('</td><td>')+'</td></tr>'; }).join('')+'</table></div>');
+        html(api,'<p class="ask">ניקוי: אילו סופות לא מתאימות להשוואה?</p>');
+        toggles(api, [['late','להוציא סופות שאחריהן עברו יותר מחודשיים עד הסבב'],['part','להוציא סופות שבאחד הסבבים שלהן לא נבדקו כל 24 החלקות']], cfg.clean, draw);
+        var box=document.createElement('div'); box.className='cbox'; api.body.appendChild(box);
+        function draw(){ drawStorms(box, stormRows(cfg)); }
+        draw();
+        var go=document.createElement('button'); go.className='go chk'; go.textContent='בדיקה: ההשוואה הוגנת?'; api.body.appendChild(go);
+        go.onclick=function(){
+          if (!cfg.clean.late) return api.fail('תסתכלי על מרץ 2020: הסבב הבא היה רק אחרי 464 ימים, בגלל הקורונה. מה שהשתנה בזמן הזה כבר לא קשור לסופה.');
+          if (!cfg.clean.part) return api.fail('בחלק מהסבבים נבדקו רק 12 או 16 חלקות מתוך 24. שם נלכדו פחות כי חיפשו פחות, לא בגלל הסופה.');
+          go.remove(); api.body.querySelectorAll('.tg button').forEach(function(x){ x.disabled=true; });
+          api.ok('עכשיו כל סופה נמדדת באותו מאמץ, לפני ואחרי.','dor');
+        };
+      }},
+      readStep({ chart:function(d){ drawStorms(d, stormRows(cfg)); }, who:'dor',
+        ask:'אחרי סופה כבדה נלכדים פחות?', opts:['לא באופן עקבי: אחרי 7 סופות נלכדו פחות, ואחרי 6 נלכדו יותר','כן, אחרי כל סופה יש ירידה','כן, וככל שהסופה כבדה יותר הירידה גדולה יותר'], ok:0,
+        fb:['נכון. סופה אחת לא מסבירה את השינוי.','תסתכלי על אוקטובר 2006: אחרי הסופה נלכדו כמעט פי שניים.','הסופה הכבדה ביותר, 67 מ"מ בספטמבר 2014, הורידה מ-303 ל-235. אחרי 40 מ"מ ביוני 2025 הירידה הייתה גדולה בהרבה: מ-126 ל-34.'],
+        hints:['ספרי: אחרי כמה סופות הפס הכתום קצר מהכחול?','מתחת לגרף כתוב כמה ירדו וכמה עלו.','הראשונה.'] }),
+      readStep({ who:'dor', ask:'שש מתוך שבע הירידות באו אחרי סופות של אוגוסט עד נובמבר. מה עוד משתנה בחודשים האלה?', opts:['העונה: בסתיו נלכדים פחות עכברי כיס בכל שנה, גם בלי סופה','שום דבר. זו הוכחה שהסופות מזיקות','המלכודות'], ok:0,
+        fb:['נכון. כשהעונה משתנה יחד עם הסופה, קשה להפריד ביניהן. משהו שלישי מזיז את המספר.','אם בכל סתיו יש ירידה, גם בלי סופה, אי אפשר לתלות אותה רק בסופה.','המלכודות אותן מלכודות כל השנה.'],
+        hints:['זוכרת את השאלה של רוזה על עכברי הכיס?','עכבר הכיס המדברי נלכד הרבה בקיץ ומעט בחורף.','הראשונה.'] }),
+      readStep({ who:'dor', ask:'אז מה אפשר לומר על השיטפון של השנה?', opts:['שאחרי סופות קודמות לא הייתה ירידה עקבית. כדי לדעת, מחכים לסבב הבא וסופרים','ברור שהם טבעו','ברור שלא קרה להם כלום'], ok:0,
+        fb:['נכון. אז אני לא מתאבל מראש. מחכה לסבב.','"ברור" שוב. מה הנתונים מראים על סופות קודמות?','גם "ברור שלא" זה ניחוש. כל עוד לא ספרנו, לא יודעים.'],
+        hints:['מה קרה אחרי הסופות הקודמות?','לפעמים ירידה, לפעמים עלייה.','הראשונה.'] })
+    ]});
+  }
+};
