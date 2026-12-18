@@ -70,6 +70,7 @@
 - **תכנון וחלוקת אחריות:** [מסגרת בניית הקורס](course-building-template/COURSE_BUILDING_SYSTEM.md) ו[הנחיות הפרויקט](project/הנחיות%20הפרויקט%20-%20קורס%20Power%20BI.md).
 - **הכנת המורה:** [הנחיות ההוראה](skills/powerbi-teaching/) ו[מדריך המורה והצ'קליסט](project/claude/שבוע%201/).
 - **פיתוח ובדיקת יחידה:** [מדריך הפיתוח](project/claude/מערכת/מדריך%20פיתוח%20שבוע%20חדש.md), [תהליך בניית שבוע](skills/pbi-course-week-builder/), [כלי הבדיקה](project/claude/מערכת/check_week.py) ו[מערכת העיצוב](design-system/).
+- **ליווי פרויקטים אישיים והכנת הערכה:** [מניקוי נתונים לדשבורד](docs/student-project-dashboard-guidelines.md), מסמך משלים כללי עם עקרונות ניקוי, סדר בנייה מוצע, נקודות ליווי וכתיבת הנחיות הגשה ומחוון.
 - **בדיקת עבודות:** [הנחיות לסוכן](AGENTS.md), [תבנית תיק עבודה](grading/assignments/template.md) ו[הכרעות עבודה 3](grading/assignments/03.md). מחוונים והכרעות נפרדים לכל עבודה; תוצאות תלמידים נשמרות מקומית.
 - **יעילות הבדיקה:** [דוח HTML מצרפי](grading/reports/index.html) ו[מתודולוגיית ההשוואה](grading/reports/README.md). זמן מורה ואיכות משוב נבדקים בנפרד; אין להסיק חיסכון כשחסרות מדידות.
 - **משוב לעבודות:** [הוספת ציונים והערות לקובצי Word לפי מחוון וקובץ ציונים](skills/rubric-feedback-docx/).
