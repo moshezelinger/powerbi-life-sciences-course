@@ -1,52 +1,125 @@
 <!doctype html>
-<html lang="he" dir="rtl">
+<html lang="he" dir="rtl" data-form="A">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>מבחן Portal 2: מפתח ומחוון למורה</title>
-<meta name="claude:search" content="מפתח תשובות ומחוון למורה למבחן מעשי ב-Power BI על נתוני מכרסמים, בשני טורים. טבלאות עם המספרים הנכונים לכל טור, התשובות לשאלות האמריקאיות, תשובה לדוגמה, חלוקת הניקוד וטעויות נפוצות.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=IBM+Plex+Mono:wght@400&family=Secular+One&display=swap">
+<meta name="claude:search" content="מחוון אינטראקטיבי ומפתח תשובות למורה למבחן מעשי ב-Power BI על נתוני מכרסמים, בשני טורים. לחצן לכל רכיב ניקוד, סימון טעויות נפוצות, הערה חופשית בכל חלק, משוב אוטומטי להעתקה ורשימת תלמידים שנבדקו. מתחת למחוון: המספרים הנכונים, התשובות ותשובה לדוגמה.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Secular+One&display=swap">
 <style>
-:root { color-scheme: light dark; --bg: light-dark(#fff, #121214); --ink: light-dark(#2b2829, #f1efef); --ink2: light-dark(#4a4748, #cfcccc); --rule: light-dark(#d5d8db, #3a3a3d); --lead: light-dark(#3e3597, #a5a0f0); --soft: light-dark(rgba(79,70,184,.08), rgba(165,160,240,.14)); --chip: light-dark(#eceff1, #2a2a2d); }
-:root[data-theme=light] { color-scheme: light } :root[data-theme=dark] { color-scheme: dark }
+:root { color-scheme: light dark; --bg: light-dark(#f6f6f8, #121214); --card: light-dark(#fff, #1b1b1e); --ink: light-dark(#2b2829, #f1efef); --ink2: light-dark(#4a4748, #cfcccc); --rule: light-dark(#d5d8db, #3a3a3d); --warn: light-dark(#a3471a, #f0a57c); --warn-soft: light-dark(rgba(163,71,26,.08), rgba(240,165,124,.14)); }
+:root[data-form=A] { --lead: light-dark(#3e3597, #a5a0f0); --fill: light-dark(#4f46b8, #a5a0f0); --on: light-dark(#fff, #0e0e0f); --soft: light-dark(rgba(79,70,184,.09), rgba(165,160,240,.15)); }
+:root[data-form=B] { --lead: light-dark(#8f1d4b, #f29cbf); --fill: light-dark(#b0275e, #f29cbf); --on: light-dark(#fff, #0e0e0f); --soft: light-dark(rgba(176,39,94,.08), rgba(242,156,191,.15)); }
 * { box-sizing: border-box; min-width: 0 }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 'Assistant', Arial, sans-serif; overflow-x: clip }
-main { max-width: 900px; margin: 0 auto; padding: 24px 16px 60px; display: grid; gap: 22px }
-h1, h2, h3 { font-family: 'Secular One', 'Assistant', sans-serif; font-weight: 400; margin: 0; line-height: 1.15 }
-h1 { font-size: clamp(28px, 5vw, 40px) } h2 { font-size: 24px; color: var(--lead) } h3 { font-size: 18px }
-p { margin: 0 } ul { margin: 0; padding-inline-start: 22px; display: grid; gap: 4px }
-section { display: grid; gap: 10px; border-top: 3px solid var(--lead); padding-top: 12px }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 'Assistant', Arial, sans-serif; border-top: 10px solid var(--fill); overflow-x: clip }
+main { max-width: 980px; margin: 0 auto; padding: 24px 16px 80px; display: grid; gap: 20px }
+h1, h2, h3 { font-family: 'Secular One', 'Assistant', sans-serif; font-weight: 400; margin: 0; line-height: 1.2 }
+h1 { font-size: clamp(28px, 5vw, 38px) } h2 { font-size: 23px; color: var(--lead) } h3 { font-size: 18px }
+p { margin: 0 } ul { margin: 0; padding-inline-start: 22px; display: grid; gap: 6px }
+code { font-family: inherit; font-weight: 700; direction: ltr; unicode-bidi: isolate }
+.lede { color: var(--ink2) }
+.card { background: var(--card); border: 1px solid var(--rule); border-radius: 14px; padding: 16px 18px; display: grid; gap: 12px }
+.controls { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: end }
+.controls label { display: grid; gap: 4px; font-weight: 700; font-size: 15px }
+input[type=text], textarea { font: inherit; color: var(--ink); background: var(--card); border: 1.5px solid var(--rule); border-radius: 10px; padding: 8px 12px }
+input[type=text]:focus, textarea:focus { outline: none; border-color: var(--fill); box-shadow: 0 0 0 3px var(--soft) }
+textarea { width: 100%; min-height: 64px; resize: vertical }
+.seg { display: inline-flex; border: 1.5px solid var(--rule); border-radius: 999px; overflow: hidden }
+.seg button { font: inherit; font-weight: 700; border: 0; background: transparent; color: var(--ink); padding: 7px 18px; cursor: pointer }
+.seg button[data-f=A][aria-pressed=true] { background: light-dark(#4f46b8, #a5a0f0); color: light-dark(#fff, #0e0e0f) }
+.seg button[data-f=B][aria-pressed=true] { background: light-dark(#b0275e, #f29cbf); color: light-dark(#fff, #0e0e0f) }
+.btn { font: inherit; font-weight: 700; border-radius: 999px; border: 1.5px solid var(--fill); background: var(--fill); color: var(--on); padding: 7px 16px; cursor: pointer }
+.btn.ghost { background: transparent; color: var(--lead) }
+.btn.small { font-size: 14px; padding: 3px 12px }
+.sticky { position: sticky; top: 0; z-index: 5; background: var(--card); border: 2px solid var(--fill); border-radius: 14px; padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; box-shadow: 0 4px 14px rgba(0,0,0,.06) }
+.sticky .total { font-family: 'Secular One', sans-serif; font-size: 26px; color: var(--lead) }
+.sticky .parts { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; color: var(--ink2) }
+.part-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px }
+.sub { font-family: 'Secular One', sans-serif; font-size: 20px; color: var(--lead) }
+.comps { display: grid; gap: 8px }
+.comp { font: inherit; text-align: start; display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: center; width: 100%; border: 1.5px solid var(--rule); background: var(--card); color: var(--ink); border-radius: 12px; padding: 9px 12px; cursor: pointer }
+.comp .box { width: 24px; height: 24px; border: 2px solid var(--rule); border-radius: 7px; display: grid; place-items: center; font-weight: 700 }
+.comp .pts { font-weight: 700; color: var(--ink2); font-size: 15px; white-space: nowrap }
+.comp[aria-pressed=true] { border-color: var(--fill); background: var(--soft) }
+.comp[aria-pressed=true] .box { background: var(--fill); border-color: var(--fill); color: var(--on) }
+.comp[aria-pressed=true] .box::after { content: "✓" }
+.errs { display: grid; gap: 6px; border-top: 1px dashed var(--rule); padding-top: 10px }
+.errs > p { font-weight: 700; font-size: 15px; color: var(--warn) }
+.err { display: flex; gap: 10px; align-items: flex-start; padding: 6px 10px; border-radius: 10px; cursor: pointer }
+.err input { width: 20px; height: 20px; margin-top: 4px; accent-color: var(--warn); flex: none }
+.err:has(input:checked) { background: var(--warn-soft) }
+.fb { border-radius: 10px; padding: 10px 12px; background: var(--soft); font-size: 15.5px; display: grid; gap: 4px }
+.fb.ok { border-inline-start: 4px solid var(--fill) }
+.fb b { color: var(--lead) }
+.out { white-space: pre-wrap; background: var(--bg); border: 1px solid var(--rule); border-radius: 10px; padding: 12px; font-size: 15.5px }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center }
+.status { color: var(--lead); font-weight: 700 }
 .scroll { overflow-x: auto }
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums }
 th, td { text-align: start; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--rule) }
 th { background: var(--soft); font-size: 14px }
 td.n { font-weight: 700 }
-code { font-family: 'IBM Plex Mono', monospace; font-size: .88em; background: var(--chip); border-radius: 4px; padding: 0 5px; direction: ltr; unicode-bidi: isolate; overflow-wrap: anywhere }
-.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 18px }
-.box { background: var(--soft); border-radius: 10px; padding: 12px 14px; display: grid; gap: 6px }
-.lede { color: var(--ink2) }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 18px }
+.ref { display: grid; gap: 10px; border-top: 3px solid var(--fill); padding-top: 12px }
+.tag { display: inline-block; font-size: 13px; font-weight: 700; border-radius: 999px; padding: 0 10px; color: #fff }
+.tag.A { background: #4f46b8 } .tag.B { background: #b0275e }
+.box2 { background: var(--soft); border-radius: 10px; padding: 12px 14px; display: grid; gap: 6px }
+.small { font-size: 14.5px; color: var(--ink2) }
+@media print { .sticky { position: static } .no-print { display: none } }
 </style>
 </head>
 <body>
 <main>
-  <h1>מבחן Portal 2: מפתח ומחוון למורה</h1>
-  <p class="lede">שני טורים עם אותה פרוצדורה. טור א: עכבר הכיס המדברי (PP) ועכבר הקציר המערבי (RM), פברואר מול ספטמבר. טור ב: עכבר הכיס של ביילי (PB) וחולדת הקנגורו של אורד (DO), ינואר מול ספטמבר. כל המספרים חושבו בקוד מ-<code>Portal_rodents_2016_2026.csv</code>.</p>
+  <header class="card" style="border:0;background:transparent;padding:0">
+    <h1>מבחן Portal 2: מפתח ומחוון למורה</h1>
+    <p class="lede">בוחרים טור, כותבים את שם התלמיד ולוחצים על כל רכיב שבוצע נכון. הציון מצטבר, והמשוב נכתב לבד: מה חסר, אילו טעויות סימנתם והערה חופשית. הבדיקות נשמרות רק בדפדפן הזה. המפתח המלא נמצא מתחת למחוון.</p>
+  </header>
 
-  <section>
-    <h2>הכנת הנתונים: זהה בשני הטורים</h2>
+  <section class="card no-print" aria-label="פרטי התלמיד">
+    <div class="controls">
+      <label>שם התלמיד<input type="text" id="stName" autocomplete="off" placeholder="Cohen_Noa"></label>
+      <div><p style="font-weight:700;font-size:15px;margin-bottom:4px">טור</p>
+        <div class="seg" role="group" aria-label="טור"><button type="button" data-f="A">טור א</button><button type="button" data-f="B">טור ב</button></div></div>
+      <button type="button" class="btn ghost" id="newSt">תלמיד חדש</button>
+    </div>
+  </section>
+
+  <div class="sticky" aria-live="polite"><span class="total" id="total">0 / 100</span><span class="parts" id="partSums"></span></div>
+
+  <div id="parts" style="display:grid;gap:16px"></div>
+
+  <section class="card" aria-label="משוב לתלמיד">
+    <h2>משוב לתלמיד</h2>
+    <div class="out" id="out"></div>
+    <div class="row no-print">
+      <button type="button" class="btn" id="copy">העתקת המשוב</button>
+      <button type="button" class="btn ghost" id="save">שמירה ברשימה</button>
+      <span class="status" id="status" role="status"></span>
+    </div>
+  </section>
+
+  <section class="card no-print" aria-label="תלמידים שנבדקו">
+    <div class="part-head"><h2>תלמידים שנבדקו</h2>
+      <div class="row"><button type="button" class="btn ghost small" id="csv">הורדה כ-CSV</button><button type="button" class="btn ghost small" id="clearAll">מחיקת הרשימה</button></div></div>
+    <div class="scroll"><table><thead><tr><th>שם</th><th>טור</th><th>בסיס</th><th>בונוס</th><th>ציון</th><th></th></tr></thead><tbody id="savedRows"></tbody></table></div>
+    <p class="small" id="savedNote"></p>
+  </section>
+
+  <section class="ref">
+    <h2>מפתח: הכנת הנתונים, זהה בשני הטורים</h2>
     <ul>
-      <li>15,120 שורות בקובץ. 99 שורות עם סבב שלילי, 541 בלי קוד מין, ו-12 מהן גם וגם. נשארות <b>14,492</b> שורות.</li>
-      <li>ארבע עמודות: <code>recordID</code>, <code>month</code>, <code>period</code>, <code>species</code>, בשמות מזהה לכידה, חודש, סבב, מין.</li>
-      <li>סוג הנתונים: ההנחיה אומרת רק "בדקו שסוג הנתונים מתאים לכל עמודה". מקבלים <code>month</code> כ-Text, וגם כמספר שלם אם בטבלה יש שורה לכל חודש (Don't summarize). תלמיד שהשאיר מספר ולא טיפל בזה יקבל Slicer של טווח וטבלה בשורה אחת, ויאבד נקודות בעמוד הדוח, לא בהכנה. <code>recordID</code> ו-<code>period</code> מספרים, <code>species</code> טקסט.</li>
-      <li>Replace Values רק לשני קודי המינים של הטור. אין קודים אחרים שמכילים את הצירופים האלה, כך שההחלפה לא פוגעת בקודים אחרים.</li>
+      <li>15,120 שורות בקובץ. 99 שורות עם סבב שלילי, 541 בלי קוד מין, ו-12 מהן גם וגם. נשארות <b>14,492</b> שורות. בדף המבחן לא כתוב המספר, רק "בדקו אם משהו השתנה בטבלה".</li>
+      <li>ארבע עמודות: <code>recordID</code>, <code>month</code>, <code>period</code>, <code>species</code>, בשמות מזהה לכידה, חודש, סבב, מין. השמות לא כתובים בהנחיה, והתלמיד לוקח אותם ממקרא העמודות.</li>
+      <li>סוג הנתונים: ההנחיה אומרת רק "בדקו שסוג הנתונים מתאים לכל עמודה". מקבלים <code>month</code> כ-Text, וגם כמספר שלם אם בטבלה יש שורה לכל חודש (Don't summarize). תלמיד שהשאיר מספר ולא טיפל בזה יקבל מסנן של טווח וטבלה בשורה אחת, ויאבד נקודות בעמוד הדוח, לא בהכנה. <code>recordID</code> ו-<code>period</code> מספרים, <code>species</code> טקסט.</li>
+      <li>Replace Values רק לשני קודי המינים של הטור. השמות לא כתובים בהנחיה, והתלמיד לוקח אותם ממקרא המינים. אין קודים אחרים שמכילים את הצירופים האלה, כך שההחלפה לא פוגעת בקודים אחרים.</li>
     </ul>
   </section>
 
-  <section>
-    <h2>המספרים בדוח</h2>
+  <section class="ref">
+    <h2>מפתח: המספרים בדוח</h2>
     <div class="cols">
       <div class="scroll">
-        <h3>טור א: פברואר (2) מול ספטמבר (9)</h3>
+        <h3><span class="tag A">טור א</span> פברואר (2) מול ספטמבר (9)</h3>
         <table>
           <thead><tr><th>נתון</th><th>פברואר</th><th>ספטמבר</th></tr></thead>
           <tbody>
@@ -59,7 +132,7 @@ code { font-family: 'IBM Plex Mono', monospace; font-size: .88em; background: va
         <p>כרטיס: 20 סבבי לכידה, 2,816 לכידות.</p>
       </div>
       <div class="scroll">
-        <h3>טור ב: ינואר (1) מול ספטמבר (9)</h3>
+        <h3><span class="tag B">טור ב</span> ינואר (1) מול ספטמבר (9)</h3>
         <table>
           <thead><tr><th>נתון</th><th>ינואר</th><th>ספטמבר</th></tr></thead>
           <tbody>
@@ -72,10 +145,36 @@ code { font-family: 'IBM Plex Mono', monospace; font-size: .88em; background: va
         <p>כרטיס: 20 סבבי לכידה, 2,816 לכידות. שהמספרים בינואר ובפברואר זהים (948) זה צירוף מקרים בנתונים.</p>
       </div>
     </div>
+    <p>כרטיס אחד עם שני ערכים הוא מה שנדרש. מי שבנה שני כרטיסים נפרדים עם הערכים והשמות הנכונים עשה את מה שהכרטיס צריך להראות.</p>
   </section>
 
-  <section>
-    <h2>שאלות 1 ו-2 (5 נקודות כל אחת)</h2>
+  <section class="ref">
+    <h2>מפתח: צילומי מסך 3 עד 6</h2>
+    <p>במסנן חודש אחד, ובגרף לוחצים על העמודה של המין. הטבלה מציגה שורה אחת: הלכידות של המין באותו חודש, ומספר הסבבים שבהם נלכד המין. זה לא מספר הסבבים שנערכו.</p>
+    <div class="cols">
+      <div class="scroll">
+        <h3><span class="tag A">טור א</span></h3>
+        <table><thead><tr><th>צילום</th><th>מין וחודש</th><th>לכידות</th><th>סבבים</th></tr></thead><tbody>
+          <tr><td>3</td><td>עכבר הכיס המדברי, פברואר</td><td class="n">96</td><td class="n">7</td></tr>
+          <tr><td>4</td><td>עכבר הכיס המדברי, ספטמבר</td><td class="n">1,164</td><td class="n">10</td></tr>
+          <tr><td>5</td><td>עכבר הקציר המערבי, פברואר</td><td class="n">88</td><td class="n">8</td></tr>
+          <tr><td>6</td><td>עכבר הקציר המערבי, ספטמבר</td><td class="n">5</td><td class="n">1</td></tr>
+        </tbody></table>
+      </div>
+      <div class="scroll">
+        <h3><span class="tag B">טור ב</span></h3>
+        <table><thead><tr><th>צילום</th><th>מין וחודש</th><th>לכידות</th><th>סבבים</th></tr></thead><tbody>
+          <tr><td>3</td><td>עכבר הכיס של ביילי, ינואר</td><td class="n">84</td><td class="n">9</td></tr>
+          <tr><td>4</td><td>עכבר הכיס של ביילי, ספטמבר</td><td class="n">193</td><td class="n">10</td></tr>
+          <tr><td>5</td><td>חולדת הקנגורו של אורד, ינואר</td><td class="n">91</td><td class="n">9</td></tr>
+          <tr><td>6</td><td>חולדת הקנגורו של אורד, ספטמבר</td><td class="n">55</td><td class="n">9</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <section class="ref">
+    <h2>מפתח: שאלות 1 ו-2 (5 נקודות כל אחת)</h2>
     <ul>
       <li>שאלה 1: <b>Count (Distinct)</b>. כל סבב מופיע בהרבה שורות. Count נותן את מספר השורות (948 בפברואר או בינואר), ו-Sum נותן מספר חסר משמעות.</li>
       <li>שאלה 2: <b>סופרים לכידות ומשווים ישירות</b>, כי בשני החודשים 10 סבבי לכידה. Sum של מזהה הלכידה ב-PP בפברואר נותן 6,987,041, וזו המלכודת שהשאלה בודקת.</li>
@@ -83,60 +182,250 @@ code { font-family: 'IBM Plex Mono', monospace; font-size: .88em; background: va
     <p>בדף המבחן סדר האפשרויות מעורבב לכל תלמיד. בודקים לפי הטקסט שבסיכום, לא לפי האות.</p>
   </section>
 
-  <section>
-    <h2>שאלה 3: תשובה לדוגמה (20 נקודות)</h2>
+  <section class="ref">
+    <h2>מפתח: שאלה 3, תשובה לדוגמה (20 נקודות)</h2>
+    <p>התשובה מתארת רק את הנתונים שבדוח, בלי סיבות, השערות או מסקנות. עוצמת ההשפעה היא היחס בין החודש שבו נלכדו יותר לחודש שבו נלכדו פחות, בלי קשר לכיוון.</p>
     <div class="cols">
-      <div class="box">
-        <h3>טור א</h3>
+      <div class="box2">
+        <h3><span class="tag A">טור א</span></h3>
         <p>העונה משפיעה על שני המינים, אבל בכיוונים הפוכים. עכבר הכיס המדברי נלכד 96 פעמים בפברואר ו-1,164 פעמים בספטמבר, בערך פי 12 יותר בקיץ. עכבר הקציר המערבי נלכד 88 פעמים בפברואר ורק 5 פעמים בספטמבר, בערך פי 18 יותר בחורף. ההשוואה הוגנת, כי בכל חודש נערכו 10 סבבי לכידה. אצל עכבר הקציר המערבי ההשפעה חזקה יותר, כי מספר הלכידות שלו השתנה פי יותר.</p>
       </div>
-      <div class="box">
-        <h3>טור ב</h3>
+      <div class="box2">
+        <h3><span class="tag B">טור ב</span></h3>
         <p>העונה משפיעה על שני המינים בכיוונים הפוכים. עכבר הכיס של ביילי נלכד 84 פעמים בינואר ו-193 פעמים בספטמבר, פי 2.3 יותר בקיץ. חולדת הקנגורו של אורד נלכדה 91 פעמים בינואר ו-55 בספטמבר, בערך פי 1.7 יותר בחורף. בשני החודשים נערכו 10 סבבי לכידה, ולכן אפשר להשוות ישירות. אצל עכבר הכיס של ביילי ההשפעה חזקה יותר, כי מספר הלכידות שלו השתנה פי יותר.</p>
       </div>
     </div>
-    <div class="scroll">
-      <table>
-        <thead><tr><th>רכיב</th><th>נקודות</th><th>מה מקבל ניקוד מלא</th></tr></thead>
-        <tbody>
-          <tr><td>כיוון לכל מין</td><td>6</td><td>לכל מין: באיזו עונה נלכד יותר (3 לכל מין).</td></tr>
-          <tr><td>מספרים מהדוח</td><td>6</td><td>ארבעת המספרים הנכונים, או לפחות מספר לכל מין בכל חודש. מספר שגוי בגלל Sum או Count של סבב: 0 על הרכיב.</td></tr>
-          <tr><td>השוואה בין המינים</td><td>4</td><td>פי כמה השתנה מספר הלכידות בכל אחד משני המינים, ובאיזה מין ההשפעה חזקה יותר. עוצמת ההשפעה היא היחס בין החודש שבו נלכדו יותר לחודש שבו נלכדו פחות, בלי קשר לכיוון. טור א: עכבר הקציר המערבי (88 מול 5, פי 17.6) חזק יותר מעכבר הכיס המדברי (1,164 מול 96, פי 12.1). טור ב: עכבר הכיס של ביילי (193 מול 84, פי 2.3) חזק יותר מחולדת הקנגורו של אורד (91 מול 55, פי 1.7). השוואה רק לפי הפרש ("כמה יותר") אינה עונה על הדרישה.</td></tr>
-          <tr><td>מאמץ הדגימה</td><td>2</td><td>10 סבבי לכידה בכל חודש, ולכן ההשוואה הוגנת.</td></tr>
-          <tr><td>רק מה שהדוח מראה</td><td>2</td><td>בלי הסבר ביולוגי (שינה חורפית, מזון) שמוצג כעובדה.</td></tr>
-        </tbody>
-      </table>
-    </div>
   </section>
 
-  <section>
-    <h2>הקובץ וצילומי המסך (70 נקודות, ובונוס 5)</h2>
-    <p>ניקוד הבסיס הוא 100 נקודות, ומהן 50 על עמוד הדוח: 35 על רכיבי הדוח ו-15 על הכותרות, השמות והצבעים. הבונוס מוסיף עד 5 נקודות, והציון המרבי הוא 100.</p>
-    <div class="scroll">
-      <table>
-        <thead><tr><th>רכיב</th><th>נקודות</th><th>מה בודקים בצילום או בקובץ</th></tr></thead>
-        <tbody>
-          <tr><td>הכנת הנתונים</td><td>15</td><td>4 עמודות (3); אין ערך שלילי בעמודה "סבב" (3); אין מין ריק (3); סוג נתונים מתאים (2); שמות בעברית (2); שמות המינים המלאים במקום שני הקודים, ושאר הקודים לא שונו (2).</td></tr>
-          <tr><td>עמוד הדוח</td><td>35</td><td>מסנן (Slicer) עם שני החודשים, משפיע על הגרף, הכרטיס והטבלה (6); גרף עמודות מקובץ: חודש בציר X, מספר לכידות בציר Y, מין במקרא, ושני מינים בלבד (12); כרטיס: 20 ו-2,816 (8); טבלה: שורה לכל חודש, 10 סבבי לכידה ו-948 או 1,868 לכידות (9).</td></tr>
-          <tr><td>כותרות, שמות וצבעים</td><td>15</td><td>כותרות רכיבי הדוח בדיוק לפי ההנחיה (5); צירים ומקרא (4); שמות בכרטיס ובטבלה (3); כל מין בצבע אחר, ושני הצבעים אינם ברירת המחדל (3).</td></tr>
-          <tr><td>צילומי מסך</td><td>5</td><td>שם קובץ אישי (2); צילום מלא של Power Query אחרי ההכנה, ובו כל Applied Steps, וצילום מלא של הדוח, ובשניהם שם הקובץ (3).</td></tr>
-          <tr><td>בונוס</td><td>5</td><td>קווי גבול (1); ערכים מעל העמודות (2); ערכים מוגדלים (2).</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section>
-    <h2>טעויות צפויות</h2>
+  <section class="ref">
+    <h2>מפתח: דברים שבסדר</h2>
     <ul>
-      <li><code>month</code> נשאר מספר: Slicer של טווח, וטבלה עם שורה אחת או עם <code>Sum of חודש</code>.</li>
-      <li>סינון המינים בכל העמוד ולא רק בגרף: הכרטיס והטבלה יראו פחות לכידות. גם מספר סבבי הלכידה בחודש החורף יורד מ-10 ל-9, כי באחד הסבבים לא נלכד אף אחד משני המינים. מי שקיבל 9 ו-10 סינן את כל העמוד.</li>
-      <li>בטור א רבים יקבעו שאצל עכבר הכיס המדברי ההשפעה חזקה יותר, כי ההפרש שלו גדול יותר (1,068 מול 83). השאלה מבקשת פי כמה, ולפיו השינוי אצל עכבר הקציר המערבי גדול יותר (פי 17.6 מול פי 12.1).</li>
       <li>בגרף, Power BI ממיין לפי ערך הלכידות. אם ספטמבר מופיע לפני פברואר או ינואר, זה בסדר.</li>
       <li>Count של <code>recordID</code> ו-Count (Distinct) של <code>recordID</code> נותנים אותו מספר. שניהם נכונים.</li>
       <li>אם תלמיד החליף את הקודים לפני שינוי השמות, או בסדר אחר, זה בסדר כל עוד כל הצעדים נמצאים.</li>
     </ul>
   </section>
 </main>
+
+<script>
+(function () {
+  "use strict";
+  var FORMS = {
+    A: { he: "א", c1: "PP", c2: "RM", n1: "עכבר הכיס המדברי", n2: "עכבר הקציר המערבי", m1: 2, m2: 9, w1: "פברואר", w2: "ספטמבר",
+         v1: ["96", "1,164"], v2: ["88", "5"], r1: "פי 12.1", r2: "פי 17.6", dir1: "ספטמבר", dir2: "פברואר", strong: "עכבר הקציר המערבי" },
+    B: { he: "ב", c1: "PB", c2: "DO", n1: "עכבר הכיס של ביילי", n2: "חולדת הקנגורו של אורד", m1: 1, m2: 9, w1: "ינואר", w2: "ספטמבר",
+         v1: ["84", "193"], v2: ["91", "55"], r1: "פי 2.3", r2: "פי 1.7", dir1: "ספטמבר", dir2: "ינואר", strong: "עכבר הכיס של ביילי" }
+  };
+  // Each part: small components worth points (label for the teacher, miss for the student) and common mistakes.
+  var PARTS = [
+    { id: "p1", title: "פרק 1: הכנת הנתונים", max: 15, comps: [
+      { id: "cols", pts: 3, label: "ארבע עמודות בלבד", miss: "בטבלה נשארו עמודות מעבר לארבע הנדרשות." },
+      { id: "neg", pts: 3, label: "אין ערכים שליליים בעמודה \"סבב\"", miss: "השורות עם סבב שלילי לא הוסרו." },
+      { id: "blank", pts: 3, label: "אין שורות בלי מין", miss: "השורות שבהן המין ריק לא הוסרו." },
+      { id: "types", pts: 2, label: "סוג נתונים מתאים לכל עמודה", miss: "סוג הנתונים לא מתאים בחלק מהעמודות." },
+      { id: "names", pts: 2, label: "שמות העמודות בעברית לפי המקרא", miss: "שמות העמודות לא שונו לשמות בעברית שבמקרא." },
+      { id: "species", pts: 2, label: function (f) { return f.c1 + " ו-" + f.c2 + " בשמות המלאים, ושאר הקודים לא שונו"; },
+        miss: function (f) { return "צריך להחליף רק את " + f.c1 + " ו-" + f.c2 + " בשמות המלאים בעברית, ולהשאיר את שאר הקודים."; } }
+    ], errs: [
+      "השורות עם סבב שלילי או בלי מין לא הוסרו: התא נוקה או הוחלף, והשורה נשארה.",
+      "הוחלפו גם קודים של מינים אחרים.",
+      "שמות העמודות לא כתובים כמו במקרא (שגיאת כתיב או שם אחר)."
+    ] },
+    { id: "p2", title: "פרק 2: עמוד הדוח", max: 35, comps: [
+      { id: "slMonths", pts: 3, label: function (f) { return "מסנן: מסומנים רק " + f.m1 + " ו-" + f.m2; }, miss: function (f) { return "במסנן צריכים להיות מסומנים רק " + f.m1 + " ו-" + f.m2 + "."; } },
+      { id: "slAll", pts: 3, label: "המסנן משפיע על הגרף, הכרטיס והטבלה", miss: "המסנן לא משפיע על כל הרכיבים בעמוד." },
+      { id: "chType", pts: 3, label: "גרף עמודות מקובץ", miss: "הגרף אינו גרף עמודות מקובץ." },
+      { id: "chAxes", pts: 3, label: "חודש בציר X, מספר לכידות בציר Y", miss: "השדות בצירי הגרף לא במקומם: חודש בציר X ומספר הלכידות בציר Y." },
+      { id: "chLegend", pts: 3, label: "מין במקרא", miss: "המין צריך להיות במקרא של הגרף." },
+      { id: "chTwo", pts: 3, label: "בגרף רק שני המינים", miss: "בגרף צריכים להופיע רק שני המינים של שאלת החקר." },
+      { id: "cdRounds", pts: 4, label: "כרטיס: 20 סבבי לכידה", miss: "בכרטיס מספר סבבי הלכידה שגוי (צריך 20)." },
+      { id: "cdCaps", pts: 4, label: "כרטיס: 2,816 לכידות", miss: "בכרטיס מספר הלכידות שגוי (צריך 2,816)." },
+      { id: "tbRows", pts: 3, label: "טבלה: שורה לכל חודש", miss: "בטבלה צריכה להיות שורה לכל אחד משני החודשים." },
+      { id: "tbRounds", pts: 3, label: "טבלה: 10 סבבי לכידה בכל חודש", miss: "בטבלה מספר סבבי הלכידה שגוי (צריך 10 בכל חודש)." },
+      { id: "tbCaps", pts: 3, label: function (f) { return "טבלה: 948 לכידות ב" + f.w1 + " ו-1,868 ב" + f.w2; }, miss: "בטבלה מספר הלכידות בחודשים שגוי." }
+    ], errs: [
+      "המינים סוננו בכל העמוד ולא רק בגרף, ולכן בכרטיס ובטבלה יש פחות לכידות ופחות סבבים.",
+      "מספר הסבבים חושב ב-Count ולא ב-Count (Distinct), ולכן הוא שווה למספר השורות.",
+      "מספר הסבבים חושב ב-Sum, וזה מספר חסר משמעות.",
+      "העמודה \"חודש\" נשארה מספר: המסנן הוא טווח, והטבלה מציגה שורה אחת או סכום של החודשים."
+    ] },
+    { id: "p3", title: "פרק 2: כותרות, שמות וצבעים", max: 15, comps: [
+      { id: "tTitles", pts: 5, label: "כותרת לכל רכיב בדוח ושאלת החקר בתיבת טקסט, בדיוק כמו בהנחיה", miss: "חלק מהכותרות או שאלת החקר בתיבת הטקסט לא כתובים בדיוק כמו בהנחיה." },
+      { id: "tAxes", pts: 4, label: "כותרות הצירים והמקרא", miss: "כותרות הצירים או המקרא לא כתובות כמו בהנחיה." },
+      { id: "tNames", pts: 3, label: "שמות הערכים בכרטיס והעמודות בטבלה", miss: "שמות הערכים בכרטיס או העמודות בטבלה לא כתובים כמו בהנחיה." },
+      { id: "tColors", pts: 3, label: "כל מין בצבע אחר, ושני הצבעים אינם ברירת המחדל", miss: "צריך לצבוע כל מין בצבע אחר, שונה מצבעי ברירת המחדל." }
+    ], errs: [
+      "נשאר שם אוטומטי של Power BI (Count of...).",
+      "בכותרת יש שגיאת כתיב או מילה חסרה.",
+      "הצבעים הם צבעי ברירת המחדל."
+    ] },
+    { id: "p4", title: "צילומי מסך ושמות הקבצים", max: 5, comps: [
+      { id: "sFile", pts: 1, label: "שמות הקבצים האישיים (pbix ו-docx)", miss: "שם הקובץ או שם המסמך אינו לפי התבנית האישית." },
+      { id: "s1", pts: 1, label: "צילום 1: כל חלון Power Query, עם Applied Steps ושם הקובץ", miss: "צילום מסך 1 צריך להראות את כל חלון Power Query, את כל Applied Steps ואת שם הקובץ." },
+      { id: "s2", pts: 1, label: "צילום 2: כל עמוד הדוח עם שם הקובץ", miss: "צילום מסך 2 צריך להראות את כל עמוד הדוח ואת שם הקובץ." },
+      { id: "s36", pts: 2, label: "צילומים 3 עד 6: הגרף והטבלה לכל מין בכל חודש", miss: "צילומי מסך 3 עד 6 חסרים או לא מסוננים לפי המין והחודש שנדרשו." }
+    ], errs: [
+      "צילום חלקי ולא של כל החלון.",
+      "שם הקובץ לא נראה בצילום.",
+      "הצילומים במסמך ה-Word לא מסודרים לפי המספרים."
+    ] },
+    { id: "p5", title: "פרק 3: שאלות 1 ו-2", max: 10, comps: [
+      { id: "q1", pts: 5, label: "שאלה 1: Count (Distinct)", miss: "שאלה 1: כל סבב מופיע בהרבה שורות, ולכן סופרים אותו ב-Count (Distinct)." },
+      { id: "q2", pts: 5, label: "שאלה 2: סופרים ומשווים ישירות", miss: "שאלה 2: מספר הסבבים בשני החודשים שווה, ולכן אפשר לספור את הלכידות ולהשוות ישירות." }
+    ], errs: [] },
+    { id: "p6", title: "פרק 3: שאלה 3", max: 20, comps: [
+      { id: "d1", pts: 3, label: function (f) { return "כיוון: " + f.n1 + " נלכד יותר ב" + f.dir1; }, miss: function (f) { return "לא צוין באיזו עונה " + f.n1 + " נלכד יותר."; } },
+      { id: "d2", pts: 3, label: function (f) { return "כיוון: " + f.n2 + " נלכד יותר ב" + f.dir2; }, miss: function (f) { return "לא צוין באיזו עונה " + f.n2 + " נלכד יותר."; } },
+      { id: "v1", pts: 3, label: function (f) { return "מספרים: " + f.n1 + ", " + f.v1[0] + " ו-" + f.v1[1]; }, miss: function (f) { return "מספרי הלכידות של " + f.n1 + " בשני החודשים חסרים או שגויים."; } },
+      { id: "v2", pts: 3, label: function (f) { return "מספרים: " + f.n2 + ", " + f.v2[0] + " ו-" + f.v2[1]; }, miss: function (f) { return "מספרי הלכידות של " + f.n2 + " בשני החודשים חסרים או שגויים."; } },
+      { id: "ratio", pts: 2, label: function (f) { return "פי כמה לכל מין (" + f.r1 + ", " + f.r2 + ")"; }, miss: "לא צוין פי כמה השתנה מספר הלכידות בכל מין." },
+      { id: "strong", pts: 2, label: function (f) { return "ההשפעה חזקה יותר אצל " + f.strong; }, miss: "לא צוין באיזה מין ההשפעה חזקה יותר, לפי פי כמה ולא לפי ההפרש." },
+      { id: "effort", pts: 2, label: "10 סבבי לכידה בכל חודש, ולכן ההשוואה הוגנת", miss: "לא הוסבר למה ההשוואה הוגנת: 10 סבבי לכידה בכל חודש." },
+      { id: "desc", pts: 2, label: "תיאור בלבד, בלי סיבות, השערות או מסקנות", miss: "התשובה צריכה לתאר רק את הנתונים שבדוח, בלי סיבות, השערות או מסקנות." }
+    ], errs: [
+      "ההשוואה בין המינים לפי הפרש (\"כמה יותר\") ולא לפי פי כמה.",
+      "מספר הסבבים נלקח מהטבלה המסוננת למין, ולא מעמוד הדוח המלא (10 בכל חודש).",
+      "המספרים שגויים, כנראה מ-Sum או מ-Count של סבב.",
+      "בתשובה יש הסבר ביולוגי, השערה או מסקנה שאינם בדוח.",
+      "נכתב שההשפעה זהה בשני המינים."
+    ] },
+    { id: "p7", title: "בונוס: עיצוב שמקל לקרוא", max: 5, bonus: true, comps: [
+      { id: "b1", pts: 1, label: "קו גבול סביב כל רכיב", miss: "קו גבול סביב כל רכיב בעמוד." },
+      { id: "b2", pts: 2, label: "ערכים מעל העמודות", miss: "הערך של כל עמודה מעליה." },
+      { id: "b3", pts: 2, label: "ערכים גדולים בכרטיס, בטבלה ומעל העמודות", miss: "ערכים גדולים מספיק כדי לקרוא בלי להתקרב." }
+    ], errs: [] }
+  ];
+  var KEY = "pbi-exam2-key-v1";
+  function blank(form) { return { name: "", form: form || "A", on: {}, err: {}, note: {} }; }
+  var store = load();
+  var S = store.cur;
+  function load() { try { var x = JSON.parse(localStorage.getItem(KEY)); if (x && x.cur) return x; } catch (e) {} return { cur: blank("A"), saved: [] }; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+  function T(x, f) { return typeof x === "function" ? x(f) : x; }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function partScore(p) { var s = 0; p.comps.forEach(function (c) { if (S.on[p.id + "." + c.id]) s += c.pts; }); return s; }
+  function totals() { var base = 0, bonus = 0; PARTS.forEach(function (p) { if (p.bonus) bonus += partScore(p); else base += partScore(p); }); return { base: base, bonus: bonus, total: Math.min(100, base + bonus) }; }
+
+  var fbHosts = {}, subHosts = {};
+  function render() {
+    var f = FORMS[S.form];
+    document.documentElement.dataset.form = S.form;
+    document.querySelectorAll(".seg button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.f === S.form)); });
+    document.getElementById("stName").value = S.name;
+    var host = document.getElementById("parts"); host.innerHTML = "";
+    PARTS.forEach(function (p) {
+      var card = el("section", "card"); card.setAttribute("aria-label", p.title);
+      var hd = el("div", "part-head"); hd.appendChild(el("h2", null, p.title));
+      var right = el("div", "row"); var sub = el("span", "sub"); subHosts[p.id] = sub; right.appendChild(sub);
+      var all = el("button", "btn ghost small no-print", "הכול תקין"); all.type = "button";
+      all.addEventListener("click", function () { p.comps.forEach(function (c) { S.on[p.id + "." + c.id] = true; }); save(); render(); });
+      var none = el("button", "btn ghost small no-print", "ניקוי"); none.type = "button";
+      none.addEventListener("click", function () { p.comps.forEach(function (c) { delete S.on[p.id + "." + c.id]; }); p.errs.forEach(function (x, i) { delete S.err[p.id + "." + i]; }); delete S.note[p.id]; save(); render(); });
+      right.appendChild(all); right.appendChild(none); hd.appendChild(right); card.appendChild(hd);
+      var list = el("div", "comps");
+      p.comps.forEach(function (c) {
+        var k = p.id + "." + c.id;
+        var b = el("button", "comp"); b.type = "button"; b.setAttribute("aria-pressed", String(!!S.on[k]));
+        b.appendChild(el("span", "box")); b.appendChild(el("span", null, T(c.label, f))); b.appendChild(el("span", "pts", c.pts === 1 ? "נקודה" : c.pts + " נק'"));
+        b.addEventListener("click", function () { S.on[k] = !S.on[k]; if (!S.on[k]) delete S.on[k]; b.setAttribute("aria-pressed", String(!!S.on[k])); save(); update(); });
+        list.appendChild(b);
+      });
+      card.appendChild(list);
+      if (p.errs.length) {
+        var er = el("div", "errs"); er.appendChild(el("p", null, "טעויות נפוצות"));
+        p.errs.forEach(function (t, i) {
+          var k = p.id + "." + i; var lab = el("label", "err"); var cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!S.err[k];
+          cb.addEventListener("change", function () { if (cb.checked) S.err[k] = true; else delete S.err[k]; save(); update(); });
+          lab.appendChild(cb); lab.appendChild(el("span", null, t)); er.appendChild(lab);
+        });
+        card.appendChild(er);
+      }
+      var ta = document.createElement("textarea"); ta.placeholder = "הערה חופשית לחלק הזה"; ta.value = S.note[p.id] || ""; ta.setAttribute("aria-label", "הערה חופשית: " + p.title);
+      ta.addEventListener("input", function () { if (ta.value.trim()) S.note[p.id] = ta.value; else delete S.note[p.id]; save(); update(); });
+      card.appendChild(ta);
+      var fb = el("div", "fb"); fbHosts[p.id] = fb; card.appendChild(fb);
+      host.appendChild(card);
+    });
+    update();
+  }
+  function partLines(p, f) {
+    var got = partScore(p), missing = p.comps.filter(function (c) { return !S.on[p.id + "." + c.id]; });
+    var errs = p.errs.filter(function (x, i) { return S.err[p.id + "." + i]; });
+    var lines = [];
+    if (p.bonus) {
+      var done = p.comps.filter(function (c) { return S.on[p.id + "." + c.id]; });
+      if (done.length) lines.push("ביצעת: " + done.map(function (c) { return T(c.miss, f).replace(/\.$/, ""); }).join("; ") + ".");
+    } else if (missing.length) lines.push("מה לתקן: " + missing.map(function (c) { return T(c.miss, f); }).join(" "));
+    if (errs.length) lines.push("טעויות: " + errs.join(" "));
+    if (S.note[p.id]) lines.push("הערה: " + S.note[p.id].trim());
+    return { got: got, lines: lines, full: !missing.length };
+  }
+  function feedbackText() {
+    var f = FORMS[S.form], t = totals(), out = [];
+    out.push("מבחן Portal 2, טור " + f.he + (S.name ? ", " + S.name : ""));
+    out.push("ציון: " + t.total + " מתוך 100" + (t.bonus ? " (בסיס " + t.base + ", בונוס " + t.bonus + ")" : "") + ".");
+    PARTS.forEach(function (p) {
+      var r = partLines(p, f);
+      if (p.bonus && !r.got && !r.lines.length) return;
+      out.push("");
+      out.push(p.title + ": " + r.got + " מתוך " + p.max + "." + (r.full && !p.bonus && !r.lines.length ? " מלא." : ""));
+      r.lines.forEach(function (l) { out.push(l); });
+    });
+    return out.join("\n");
+  }
+  function update() {
+    var f = FORMS[S.form], t = totals();
+    document.getElementById("total").textContent = t.total + " / 100" + (t.bonus ? "  (בונוס " + t.bonus + ")" : "");
+    var ps = document.getElementById("partSums"); ps.innerHTML = "";
+    PARTS.forEach(function (p) { ps.appendChild(el("span", null, p.title.replace(/^פרק \d: /, "") + " " + partScore(p) + "/" + p.max)); });
+    PARTS.forEach(function (p) {
+      var r = partLines(p, f); subHosts[p.id].textContent = r.got + " / " + p.max;
+      var fb = fbHosts[p.id]; fb.innerHTML = ""; fb.className = "fb" + (r.full ? " ok" : "");
+      var head = el("p"); head.appendChild(el("b", null, "משוב: ")); head.appendChild(document.createTextNode(r.got + " מתוך " + p.max + (r.full && !p.bonus ? ", מלא." : ".")));
+      fb.appendChild(head); r.lines.forEach(function (l) { fb.appendChild(el("p", null, l)); });
+    });
+    document.getElementById("out").textContent = feedbackText();
+  }
+  function renderSaved() {
+    var tb = document.getElementById("savedRows"); tb.innerHTML = "";
+    store.saved.forEach(function (r, i) {
+      var tr = document.createElement("tr");
+      [r.name || "(בלי שם)", "טור " + FORMS[r.form].he, r.base, r.bonus, r.total].forEach(function (v) { tr.appendChild(el("td", null, String(v))); });
+      var td = el("td", "no-print"); var ld = el("button", "btn ghost small", "פתיחה"); ld.type = "button";
+      ld.addEventListener("click", function () { store.cur = JSON.parse(JSON.stringify(r.state)); S = store.cur; save(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+      var dl = el("button", "btn ghost small", "מחיקה"); dl.type = "button";
+      dl.addEventListener("click", function () { if (confirm("למחוק את " + (r.name || "התלמיד") + " מהרשימה?")) { store.saved.splice(i, 1); save(); renderSaved(); } });
+      td.appendChild(ld); td.appendChild(document.createTextNode(" ")); td.appendChild(dl); tr.appendChild(td); tb.appendChild(tr);
+    });
+    var n = store.saved.length; document.getElementById("savedNote").textContent = n ? n + " תלמידים ברשימה. שמירה בשם שכבר קיים באותו טור מעדכנת אותו." : "עוד לא נשמרו תלמידים.";
+  }
+  function flash(t) { var s = document.getElementById("status"); s.textContent = t; setTimeout(function () { s.textContent = ""; }, 2500); }
+
+  document.querySelectorAll(".seg button").forEach(function (b) { b.addEventListener("click", function () { S.form = b.dataset.f; save(); render(); }); });
+  document.getElementById("stName").addEventListener("input", function (e) { S.name = e.target.value.trim(); save(); update(); });
+  document.getElementById("newSt").addEventListener("click", function () { store.cur = blank(S.form); S = store.cur; save(); render(); document.getElementById("stName").focus(); });
+  document.getElementById("copy").addEventListener("click", function () {
+    var t = feedbackText();
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { flash("המשוב הועתק."); }, function () {
+      var r = document.createRange(); r.selectNodeContents(document.getElementById("out")); var s = getSelection(); s.removeAllRanges(); s.addRange(r); flash("סמנתי את המשוב. העתיקו עם Ctrl+C.");
+    });
+  });
+  document.getElementById("save").addEventListener("click", function () {
+    var t = totals(), rec = { name: S.name, form: S.form, base: t.base, bonus: t.bonus, total: t.total, parts: PARTS.map(partScore), feedback: feedbackText(), state: JSON.parse(JSON.stringify(S)) };
+    var i = store.saved.findIndex(function (r) { return r.name && r.name === S.name && r.form === S.form; });
+    if (i >= 0) store.saved[i] = rec; else store.saved.push(rec);
+    save(); renderSaved(); flash(i >= 0 ? "עודכן ברשימה." : "נשמר ברשימה.");
+  });
+  document.getElementById("csv").addEventListener("click", function () {
+    var q = function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; };
+    var head = ["שם", "טור"].concat(PARTS.map(function (p) { return p.title; }), ["בסיס", "בונוס", "ציון", "משוב"]);
+    var rows = [head.map(q).join(",")].concat(store.saved.map(function (r) { return [r.name, FORMS[r.form].he].concat(r.parts, [r.base, r.bonus, r.total, r.feedback]).map(q).join(","); }));
+    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + rows.join("\r\n")], { type: "text/csv;charset=utf-8" }));
+    a.download = "ציוני מבחן Portal 2.csv"; document.body.appendChild(a); a.click(); a.remove();
+  });
+  document.getElementById("clearAll").addEventListener("click", function () { if (store.saved.length && confirm("למחוק את כל הרשימה?")) { store.saved = []; save(); renderSaved(); } });
+  render(); renderSaved();
+})();
+</script>
 </body>
 </html>
