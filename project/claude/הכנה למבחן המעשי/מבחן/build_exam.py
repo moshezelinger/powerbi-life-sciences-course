@@ -225,7 +225,8 @@ def config(form):
 
 PATCHES = [
     ("pairs.forEach(function (pair) {\n        var box", "pairs.forEach(function (pair) {\n        if (!pair[1] || !pair[1].length) return;\n        var box"),
-    ('body.appendChild(el("span", "t-num", "משימה " + (i + 1)));', 'body.appendChild(el("span", "t-num", (PRACTICE ? "משימה " : "הנחיה ") + (i + 1)));'),
+    ('body.appendChild(el("span", "t-num", "משימה " + (i + 1)));', 'if (PRACTICE) body.appendChild(el("span", "t-num", "משימה " + (i + 1)));'),
+    ('gb.appendChild(el("h3", null, "בכל הקובץ"));', 'gb.appendChild(el("h3", null, PRACTICE ? "בכל הקובץ" : "הנחיות הגשה"));'),
     ("איך נבדקים הקובץ וצילומי המסך בדף הזה (30 נקודות)", "שיטת הניקוד"),
     # the score split has two cells a row: part and points
     ('tbl.innerHTML = "<thead><tr><th>חלק</th><th>מה נבדק</th><th>נקודות</th></tr></thead>";',

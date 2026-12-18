@@ -490,7 +490,7 @@ var CONFIG = {"mode": "exam", "form": "A", "formHe": "א", "fileId": "exam-2-A-p
       cb.addEventListener("change", function () { state.done[t.id] = cb.checked; li.dataset.done = cb.checked ? "1" : "0"; save(); refreshSummary(); });
       li.appendChild(cb);
       var body = el("div", "task-body");
-      body.appendChild(el("span", "t-num", (PRACTICE ? "משימה " : "הנחיה ") + (i + 1)));
+      if (PRACTICE) body.appendChild(el("span", "t-num", "משימה " + (i + 1)));
       body.appendChild(para("t-goal", t.t));
       if (t.s) { var sl = el("ul", "t-sub"); t.s.forEach(function (x) { var li = el("li"); li.appendChild(rich(x)); sl.appendChild(li); }); body.appendChild(sl); }
       if (t.p) { var th = el("div", "think"); th.appendChild(el("span", "think-label", "שאלה לתכנון")); th.appendChild(para(null, t.p)); body.appendChild(th); }
@@ -594,7 +594,7 @@ var CONFIG = {"mode": "exam", "form": "A", "formHe": "א", "fileId": "exam-2-A-p
     var ol = el("ol", "plain-list");
     rqs.forEach(function (s) { var li = el("li"); var a = el("a"); a.href = "#" + s.id; a.appendChild(rich(s.rq.question)); li.appendChild(a); ol.appendChild(li); });
     ov.appendChild(ol); if (rqs.length > 1) p.appendChild(ov);
-    var gb = el("div", "deliver-page"); gb.appendChild(el("h3", null, "בכל הקובץ"));
+    var gb = el("div", "deliver-page"); gb.appendChild(el("h3", null, PRACTICE ? "בכל הקובץ" : "הנחיות הגשה"));
     gb.appendChild(renderTasks(C.brief.general.map(function (x, k) { return typeof x === "string" ? { id: "gen-" + (k + 1), t: x } : { id: "gen-" + (k + 1), t: x.t, s: x.s }; }))); p.appendChild(gb);
     return p;
   }
