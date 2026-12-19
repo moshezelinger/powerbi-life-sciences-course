@@ -45,6 +45,7 @@
   - [תרגול מתקדם BRFSS](https://moshezelinger.github.io/powerbi-life-sciences-course/practice/brfss-advanced.html): משימה מקדימה ומקרא בעברית, ושלוש שאלות חקר על קשר לפעילות גופנית: מדינה (מפה שמשווה שני מדדים), השכלה וגיל. כל השאלות סגורות, עם משוב מיד.
 - **משחק חקר נתונים — פורטל אריזונה: לכידות בירח מלא:** [פתיחת המשחק בדפדפן](https://moshezelinger.github.io/powerbi-life-sciences-course/practice/portal-game/). שמונה חידות על נתוני מחקר Portal: בניית גרפים, סינון וניקוי, הרכבת מסקנה והסתייגות מאריחי מילים, ובניית שאלת חקר והשערה לפני הגרף. [הסבר על המשחק](practice/portal-game/README.md).
 - **לפני הקליק, תרגול פעולות Power BI:** [מעבדה לשדות, אגרגציות ו־Slicers](https://moshezelinger.github.io/powerbi-life-sciences-course/practice/powerbi-lab/). כולל הסבר על Count לעומת Count (Distinct), נתונים חסרים וקבצי תרגול ליישום ב־Desktop.
+- **שיעור 8, קשרים בין טבלאות Portal:** [דוח התלמיד](https://moshezelinger.github.io/powerbi-life-sciences-course/week1/student.html#l8), [הכנת המורה](https://moshezelinger.github.io/powerbi-life-sciences-course/week1/teacher.html#s8) ו[מדריך השיעור](docs/teacher-work/lesson8.md). כולל צילומי Microsoft Learn ושתי טבלאות CSV להורדה, לתרגול קשר של אחד לרבים וסינון בין טבלאות.
 - **להתאמת האפליקציות:** [השבלונות למורה ולתלמיד](project/claude/מערכת/שבלונות/) ו[מדריך השימוש](docs/app-usage.md).
 
 ## הורדת נתוני Portal – שתי גרסאות ומקרא
