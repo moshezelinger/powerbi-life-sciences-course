@@ -19,11 +19,11 @@ MONTH_HE = {1: "ינואר", 2: "פברואר", 9: "ספטמבר"}
 # each form has its own colour, so the teacher can tell the forms apart at a glance
 FORMS = {
     "A": {"he": "א", "sp": ["PP", "RM"], "m": [2, 9],
-          "light": "--lead: #4f46b8; --lead-text: #3e3597; --lead-soft: rgba(79, 70, 184, 0.09); --on-lead: #ffffff; --focus: #3e3597;",
-          "dark": "--lead: #a5a0f0; --lead-text: #a5a0f0; --lead-soft: rgba(165, 160, 240, 0.16); --on-lead: #0e0e0f; --focus: #ffca08;"},
+          "light": "--lead: #9c452f; --lead-text: #9c452f; --lead-soft: rgba(156, 69, 47, 0.09); --on-lead: #ffffff; --focus: #236d75;",
+          "dark": "--lead: #e6a080; --lead-text: #e6a080; --lead-soft: rgba(230, 160, 128, 0.12); --on-lead: #241f1b; --focus: #e3b65b;"},
     "B": {"he": "ב", "sp": ["PB", "DO"], "m": [1, 9],
-          "light": "--lead: #b0275e; --lead-text: #8f1d4b; --lead-soft: rgba(176, 39, 94, 0.08); --on-lead: #ffffff; --focus: #8f1d4b;",
-          "dark": "--lead: #f29cbf; --lead-text: #f29cbf; --lead-soft: rgba(242, 156, 191, 0.16); --on-lead: #0e0e0f; --focus: #ffca08;"},
+          "light": "--lead: #236d75; --lead-text: #236d75; --lead-soft: rgba(35, 109, 117, 0.09); --on-lead: #ffffff; --focus: #236d75;",
+          "dark": "--lead: #8dc4c7; --lead-text: #8dc4c7; --lead-soft: rgba(141, 196, 199, 0.12); --on-lead: #241f1b; --focus: #e3b65b;"},
 }
 PRACTICE_LIGHT = "--lead: #0e7c72; --lead-text: #0a5c54; --lead-soft: rgba(14, 124, 114, 0.10); --on-lead: #ffffff; --focus: #0a5c54;"
 PRACTICE_DARK = "--lead: #3cc4b4; --lead-text: #3cc4b4; --lead-soft: rgba(60, 196, 180, 0.16); --on-lead: #0e0e0f; --focus: #ffca08;"
@@ -42,6 +42,37 @@ EXAM_CSS += ".exam-overview, .graph-routes { display: grid; grid-template-column
 
 
 EXAM_CSS += ".exam-progress { display:flex; align-items:center; gap:10px; margin:12px 0; font-size:.85rem; } .exam-progress progress { flex:1; width:100%; height:14px; accent-color:var(--lead); } .exam-progress span { min-width:3em; text-align:center; }\n"
+
+# Arizona palette; shared surfaces, with a distinct accent for each exam form.
+ARIZONA_LIGHT = """
+color-scheme: light;
+--paper: #f5ebdd; --paper-line: rgba(86, 62, 42, .035); --card: #fffbf5;
+--ink: #302820; --ink-2: #51463b; --ink-3: #665747;
+--rule: #d7c7b3; --chip: #ecdfcd;
+--tape: #e3b65b; --tape-ink: #70501c; --tape-soft: rgba(227,182,91,.18); --on-tape: #302820;
+--cactus: #47634c; --cactus-soft: rgba(71,99,76,.09); --turquoise: #236d75; --heading: #9c452f;
+--shadow: 0 1px 2px rgba(78,48,25,.05), 0 6px 18px rgba(78,48,25,.05);
+"""
+ARIZONA_DARK = """
+color-scheme: dark;
+--paper: #241f1b; --paper-line: rgba(245,235,221,.025); --card: #332b25;
+--ink: #f5ebdd; --ink-2: #e0cfbb; --ink-3: #c5b39f;
+--rule: #615143; --chip: #44382e;
+--tape: #e3b65b; --tape-ink: #e3b65b; --tape-soft: rgba(227,182,91,.13); --on-tape: #302820;
+--cactus: #a5c29b; --cactus-soft: rgba(165,194,155,.10); --turquoise: #8dc4c7; --heading: #e6a080;
+--shadow: none;
+"""
+EXAM_CSS += (":root {" + ARIZONA_LIGHT + "}\n"
+             '@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {' + ARIZONA_DARK + "} }\n"
+             ':root[data-theme="dark"] {' + ARIZONA_DARK + "}\n"
+             "h1, h2, h3 { color: var(--heading); }\n"
+             "a { color: var(--turquoise); }\n"
+             ".task input[type=checkbox], .checks input, .subm input { accent-color: var(--cactus); }\n"
+             '.task[data-done="1"] { background: var(--cactus-soft); }\n'
+             ".exam-progress progress { accent-color: var(--turquoise); border-radius: 999px; overflow: hidden; }\n"
+             ".exam-progress progress::-webkit-progress-bar { background: var(--chip); border-radius: 999px; }\n"
+             ".exam-progress progress::-webkit-progress-value { background: var(--turquoise); border-radius: 999px; }\n"
+             ".exam-progress progress::-moz-progress-bar { background: var(--turquoise); border-radius: 999px; }\n")
 
 
 def config(form):
