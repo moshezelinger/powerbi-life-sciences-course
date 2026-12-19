@@ -99,7 +99,7 @@ def config(form):
         "scoring": None,
         "brief": {
             "kicker": f"Portal: מכרסמים במדבר אריזונה, טור {he}",
-            "data": {"text": "מאגר הנתונים Portal_rodents_2016_2026.xlsx, להורדה", "href": "../Portal_rodents_2016_2026.xlsx", "file": "Portal_rodents_2016_2026.xlsx"},
+            "data": {"text": "מאגר הנתונים Portal_rodents_2016_2026.xlsx, להורדה", "href": "https://raw.githubusercontent.com/moshezelinger/powerbi-life-sciences-course/main/project/claude/%D7%94%D7%9B%D7%A0%D7%94%20%D7%9C%D7%9E%D7%91%D7%97%D7%9F%20%D7%94%D7%9E%D7%A2%D7%A9%D7%99/Portal_rodents_2016_2026.xlsx", "file": "Portal_rodents_2016_2026.xlsx"},
             "download": {"text": "המקרא המלא של הנתונים, להורדה (PDF)", "href": LEGEND_URL},
             "legend": [
                 {"id": "legend-cols", "title": "מקרא: ארבע העמודות שנשארות", "open": True,
