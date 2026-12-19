@@ -162,7 +162,7 @@ def config(form):
                   "s": ["הוסיפו את העמודה \"סבב\" ובחרו חישוב מתאים לספירת סבבים.",
                         "שם הערך: \"כמות סבבי דיגום כוללת\". כותרת: \"סבבי הדיגום בחודשים שנבחרו\".",
                         "בחרו כל חודש בנפרד ובדקו שהערך מתעדכן. החזירו את הבחירה לשני החודשים."]},
-                 {"id": "rq-5", "accordion": True, "optional": True, "t": "רשות: מטריצה לפי חודש ומין (5 נקודות בונוס)",
+                 {"id": "rq-5", "accordion": True, "optional": True, "t": "בונוס: מטריצה לפי חודש ומין (5 נקודות)",
                   "table": {"head": ["אזור", "מה מציגים"], "rows": [["Rows", "חודש"], ["Columns", "מין"], ["Values", "מספר לכידות"]]},
                   "s": [f"סננו במטריצה בלבד את {n1} ואת {n2}. בחרו חישוב מתאים לספירת הלכידות.",
                         "נדרש סינון נפרד לרכיבים: במטריצה שני מינים, בגרף המין המתאים, ובכרטיס אין סינון מין.",
@@ -188,7 +188,7 @@ def config(form):
                  {"id": "titles-1", "pts": 7, "t": "ודאו שכותרות הצירים ושם הערך בכרטיס תואמים להנחיות."},
                  {"id": "titles-3", "pts": 3, "t": "ודאו שכותרת הגרף מציינת את שם המין המוצג בו."},
              ]},
-            {"id": "bonus", "title": "עיצוב (רשות)",
+            {"id": "bonus", "title": "עיצוב (בונוס)",
              "tasks": [
                  {"id": "bonus-design", "accordion": True, "t": "עיצוב שמקל על הקריאה (5 נקודות)",
                   "s": ["הוסיפו קו גבול סביב כל רכיב בדוח (נקודה אחת).",
@@ -246,7 +246,7 @@ PATCHES = [
      '  function updateProgress() { var inputs = Array.prototype.filter.call(document.querySelectorAll(".task > input[type=checkbox]"), function (cb) { return cb.parentElement.dataset.optional !== "1" && !(cb.id === "cb-shot-3" && state.chartRoute === "double"); }); var done = inputs.filter(function (cb) { return cb.checked; }).length; var percent = inputs.length ? Math.round(100 * done / inputs.length) : 0; var bar = document.getElementById("examProgress"), label = document.getElementById("progressPct"); if (bar) bar.value = percent; if (label) label.textContent = percent + "%"; updateSectionProgress(); }\n  function sectionProgress(sec) { var wrap = el("div", "exam-progress section-progress"), bar = document.createElement("progress"), label = el("span", null, "0%"); wrap.id = "progress-" + sec.id; bar.max = 100; bar.value = 0; bar.setAttribute("aria-label", "התקדמות: " + sec.title); label.setAttribute("aria-live", "polite"); wrap.appendChild(bar); wrap.appendChild(label); return wrap; }\n  function updateSectionProgress() { C.sections.forEach(function (sec) { var host = document.getElementById(sec.id), wrap = document.getElementById("progress-" + sec.id); if (!host || !wrap) return; var inputs = Array.prototype.filter.call(host.querySelectorAll(".task > input[type=checkbox]"), function (cb) { return (sec.id === "bonus" || cb.parentElement.dataset.optional !== "1") && !(cb.id === "cb-shot-3" && state.chartRoute === "double"); }); var total = inputs.length, done = inputs.filter(function (cb) { return cb.checked; }).length; (sec.qs || []).forEach(function (q) { total++; if (String(state.ans[q.id] || "").trim()) done++; }); var value = total ? Math.round(100 * done / total) : 0; wrap.querySelector("progress").value = value; wrap.querySelector("span").textContent = value + "%"; }); }\n  function refreshSummary() { updateProgress();'),
     ('    h.appendChild(para("lede", C.lede));',
      '    h.appendChild(para("lede", C.lede));\n'
-     '    if (C.overview) { var ov = el("div", "exam-overview"); [["חובה", C.overview.required], ["רשות: 3 משימות × 5 נקודות = 15 נקודות בונוס", C.overview.optional]].forEach(function (group) { var col = el("div"); col.appendChild(el("h2", null, group[0])); var ul = el("ul"); group[1].forEach(function (t) { ul.appendChild(el("li", null, t)); }); col.appendChild(ul); ov.appendChild(col); }); h.appendChild(ov); }'),
+     '    if (C.overview) { var ov = el("div", "exam-overview"); [["חובה", C.overview.required], ["בונוס: 3 משימות × 5 נקודות = 15 נקודות", C.overview.optional]].forEach(function (group) { var col = el("div"); col.appendChild(el("h2", null, group[0])); var ul = el("ul"); group[1].forEach(function (t) { ul.appendChild(el("li", null, t)); }); col.appendChild(ul); ov.appendChild(col); }); h.appendChild(ov); }'),
     ("הסיכום הועתק. הדביקו אותו במטלה במודל.", "הסיכום הועתק. הדביקו אותו בסוף מסמך ה-Word."),
     ("pairs.forEach(function (pair) {\n        var box", "pairs.forEach(function (pair) {\n        if (!pair[1] || !pair[1].length) return;\n        var box"),
     ('body.appendChild(el("span", "t-num", "משימה " + (i + 1)));', 'if (PRACTICE) body.appendChild(el("span", "t-num", "משימה " + (i + 1)));'),
