@@ -66,6 +66,25 @@ td.n { font-weight: 700 }
 .box2 { background: var(--soft); border-radius: 10px; padding: 12px 14px; display: grid; gap: 6px }
 .small { font-size: 14.5px; color: var(--ink2) }
 @media print { .sticky { position: static } .no-print { display: none } }
+
+.mk-cols { display: grid; gap: 18px }
+.mk-wrap { display: grid; gap: 8px }
+.mk-page { background: light-dark(#eef0f3, #26262a); border: 1px solid var(--rule); border-radius: 10px; padding: 12px; display: grid; gap: 10px;
+  grid-template-columns: minmax(130px, 0.9fr) 1.4fr 2.2fr; grid-template-areas: "q q q" "sl card ch" "sl tb ch"; font-size: 14px }
+.mk-q { grid-area: q; background: var(--card); border-radius: 6px; padding: 8px 10px; font-weight: 700 }
+.mk-v { background: var(--card); border: 1.5px solid light-dark(#c9ccd3, #45454b); border-radius: 6px; padding: 8px 10px; display: grid; gap: 6px; align-content: start }
+.mk-t { font-weight: 700; font-size: 13.5px }
+.mk-sl { grid-area: sl } .mk-card { grid-area: card } .mk-tb { grid-area: tb } .mk-ch { grid-area: ch }
+.mk-sl ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; direction: ltr; text-align: left }
+.mk-sl li { display: flex; gap: 6px; align-items: center; color: var(--ink2) }
+.mk-cb { width: 13px; height: 13px; border: 1.5px solid var(--ink2); border-radius: 3px; display: inline-grid; place-items: center; font-size: 10px }
+.mk-sl li.on { color: var(--ink); font-weight: 700 } .mk-sl li.on .mk-cb { background: var(--ink); border-color: var(--ink) } .mk-sl li.on .mk-cb::after { content: "✓"; color: var(--card) }
+.mk-kpis { display: flex; gap: 18px; flex-wrap: wrap } .mk-kpis div { display: grid } .mk-kpis b { font-size: 28px; line-height: 1.1 } .mk-kpis span { font-size: 12.5px; color: var(--ink2) }
+.mk-tb table { font-size: 13px } .mk-tb th { font-size: 12.5px } .mk-tb td, .mk-tb th { padding: 3px 6px } .mk-tb tr.tot td { font-weight: 700 }
+.mk-leg { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; align-items: center } .mk-leg i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-inline-end: 4px } .mk-lt { font-weight: 700 }
+.mk-svg { width: 100%; height: auto; font-family: 'Assistant', Arial, sans-serif }
+.mk-grid { stroke: light-dark(#e2e4e8, #3a3a40) } .mk-ax { font-size: 12px; fill: var(--ink2) } .mk-at { font-size: 12.5px; fill: var(--ink) } .mk-lbl { font-size: 12px; font-weight: 700; fill: var(--ink) }
+@media (max-width: 760px) { .mk-page { grid-template-columns: 1fr 1fr; grid-template-areas: "q q" "sl card" "tb tb" "ch ch" } }
 </style>
 </head>
 <body>
@@ -124,7 +143,7 @@ td.n { font-weight: 700 }
           <thead><tr><th>נתון</th><th>פברואר</th><th>ספטמבר</th></tr></thead>
           <tbody>
             <tr><td>סבבי דיגום</td><td class="n">10</td><td class="n">10</td></tr>
-            <tr><td>לכידות, כל המינים</td><td class="n">948</td><td class="n">1,868</td></tr>
+            <tr><td>לכידות, כל המינים יחד</td><td class="n">948</td><td class="n">1,868</td></tr>
             <tr><td>עכבר הכיס המדברי (PP)</td><td class="n">96</td><td class="n">1,164</td></tr>
             <tr><td>עכבר הקציר המערבי (RM)</td><td class="n">88</td><td class="n">5</td></tr>
           </tbody>
@@ -137,7 +156,7 @@ td.n { font-weight: 700 }
           <thead><tr><th>נתון</th><th>ינואר</th><th>ספטמבר</th></tr></thead>
           <tbody>
             <tr><td>סבבי דיגום</td><td class="n">10</td><td class="n">10</td></tr>
-            <tr><td>לכידות, כל המינים</td><td class="n">948</td><td class="n">1,868</td></tr>
+            <tr><td>לכידות, כל המינים יחד</td><td class="n">948</td><td class="n">1,868</td></tr>
             <tr><td>עכבר הכיס של ביילי (PB)</td><td class="n">84</td><td class="n">193</td></tr>
             <tr><td>חולדת הקנגורו של אורד (DO)</td><td class="n">91</td><td class="n">55</td></tr>
           </tbody>
@@ -145,8 +164,37 @@ td.n { font-weight: 700 }
         <p>כרטיס: 20 סבבי דיגום, 2,816 לכידות. שהמספרים בינואר ובפברואר זהים (948) זה צירוף מקרים בנתונים.</p>
       </div>
     </div>
-    <p>עמודות הטבלה: "חודש" (בלי חישוב), "סבבי דיגום" (Count (Distinct) של "סבב") ו"לכידות, כל המינים" (Count של "מזהה לכידה"). כותרת הטבלה: "לכידות המינים לפי חודשים וסבבים". "מין" לא נכנס לטבלה, כי הטבלה מסכמת את כל המינים יחד.</p>
+    <p>עמודות הטבלה: "חודש" (בלי חישוב), "סבבי דיגום" (Count (Distinct) של "סבב") ו"לכידות, כל המינים יחד" (Count של "מזהה לכידה"). כותרת הטבלה: "כל הלכידות לפי חודשים וסבבים". "מין" לא נכנס לטבלה, כי הטבלה מסכמת את כל המינים יחד.</p>
     <p>כרטיס אחד עם שני ערכים הוא מה שנדרש. מי שבנה שני כרטיסים נפרדים עם הערכים והשמות הנכונים עשה את מה שהכרטיס צריך להראות.</p>
+  </section>
+
+  <section class="ref">
+    <h2>כך עמוד הדוח צריך להיראות</h2>
+    <p>דוגמה לעמוד גמור, אחרי הבחירה במסנן. המספרים הם המספרים הנכונים. המיקום והגודל של הרכיבים לא נבדקים, ובמסנן מופיעים החודשים בסדר של טקסט (1, 10, 11, 12, 2...). קווי הגבול והערכים מעל העמודות הם בונוס. בטבלה Power BI מוסיף שורת Total מעצמו, וזה בסדר.</p>
+    <div class="mk-cols"><div class="mk-wrap"><h3><span class="tag A">טור א</span> פברואר (2) מול ספטמבר (9)</h3>
+<div class="mk-page" dir="rtl">
+  <div class="mk-q">האם העונה משפיעה על מספר הלכידות של עכבר הכיס המדברי ושל עכבר הקציר המערבי?</div>
+  <div class="mk-v mk-sl"><p class="mk-t">בחירת חודשים</p><ul><li class=""><span class="mk-cb"></span>1</li><li class=""><span class="mk-cb"></span>10</li><li class=""><span class="mk-cb"></span>11</li><li class=""><span class="mk-cb"></span>12</li><li class="on"><span class="mk-cb"></span>2</li><li class=""><span class="mk-cb"></span>3</li><li class=""><span class="mk-cb"></span>4</li><li class=""><span class="mk-cb"></span>5</li><li class=""><span class="mk-cb"></span>6</li><li class=""><span class="mk-cb"></span>7</li><li class=""><span class="mk-cb"></span>8</li><li class="on"><span class="mk-cb"></span>9</li></ul></div>
+  <div class="mk-v mk-card"><p class="mk-t">מאמץ הדגימה בחודשים שנבחרו</p>
+    <div class="mk-kpis"><div><b>20</b><span>סבבי דיגום</span></div><div><b>2,816</b><span>לכידות, כל המינים יחד</span></div></div></div>
+  <div class="mk-v mk-tb"><p class="mk-t">כל הלכידות לפי חודשים וסבבים</p>
+    <table><thead><tr><th>חודש</th><th>סבבי דיגום</th><th>לכידות, כל המינים יחד</th></tr></thead>
+    <tbody><tr><td>2</td><td>10</td><td>948</td></tr><tr><td>9</td><td>10</td><td>1,868</td></tr><tr class="tot"><td>Total</td><td>20</td><td>2,816</td></tr></tbody></table></div>
+  <div class="mk-v mk-ch"><p class="mk-t">מספר הלכידות של עכבר הכיס המדברי ושל עכבר הקציר המערבי, פברואר מול ספטמבר, 2016 עד 2026</p>
+    <div class="mk-leg"><span class="mk-lt">מין</span><span><i style="background:#0e7c72"></i>עכבר הכיס המדברי</span><span><i style="background:#d9822b"></i>עכבר הקציר המערבי</span></div><svg viewBox="0 0 460 250" role="img" aria-label="גרף עמודות מקובץ" class="mk-svg"><line x1="54" x2="448" y1="198.0" y2="198.0" class="mk-grid"/><text x="48" y="202.0" text-anchor="end" class="mk-ax">0</text><line x1="54" x2="448" y1="167.3" y2="167.3" class="mk-grid"/><text x="48" y="171.3" text-anchor="end" class="mk-ax">200</text><line x1="54" x2="448" y1="136.7" y2="136.7" class="mk-grid"/><text x="48" y="140.7" text-anchor="end" class="mk-ax">400</text><line x1="54" x2="448" y1="106.0" y2="106.0" class="mk-grid"/><text x="48" y="110.0" text-anchor="end" class="mk-ax">600</text><line x1="54" x2="448" y1="75.3" y2="75.3" class="mk-grid"/><text x="48" y="79.3" text-anchor="end" class="mk-ax">800</text><line x1="54" x2="448" y1="44.7" y2="44.7" class="mk-grid"/><text x="48" y="48.7" text-anchor="end" class="mk-ax">1,000</text><line x1="54" x2="448" y1="14.0" y2="14.0" class="mk-grid"/><text x="48" y="18.0" text-anchor="end" class="mk-ax">1,200</text><rect x="116.5" y="183.3" width="34" height="14.7" fill="#0e7c72"/><text x="133.5" y="179.3" text-anchor="middle" class="mk-lbl">96</text><rect x="154.5" y="184.5" width="34" height="13.5" fill="#d9822b"/><text x="171.5" y="180.5" text-anchor="middle" class="mk-lbl">88</text><text x="152.5" y="214" text-anchor="middle" class="mk-ax">2</text><rect x="313.5" y="19.5" width="34" height="178.5" fill="#0e7c72"/><text x="330.5" y="15.5" text-anchor="middle" class="mk-lbl">1,164</text><rect x="351.5" y="197.2" width="34" height="0.8" fill="#d9822b"/><text x="368.5" y="193.2" text-anchor="middle" class="mk-lbl">5</text><text x="349.5" y="214" text-anchor="middle" class="mk-ax">9</text><text x="251.0" y="242" text-anchor="middle" class="mk-at">חודש (2 = פברואר, 9 = ספטמבר)</text><text transform="translate(13 106.0) rotate(-90)" text-anchor="middle" class="mk-at">מספר לכידות</text></svg></div>
+</div></div><div class="mk-wrap"><h3><span class="tag B">טור ב</span> ינואר (1) מול ספטמבר (9)</h3>
+<div class="mk-page" dir="rtl">
+  <div class="mk-q">האם העונה משפיעה על מספר הלכידות של עכבר הכיס של ביילי ושל חולדת הקנגורו של אורד?</div>
+  <div class="mk-v mk-sl"><p class="mk-t">בחירת חודשים</p><ul><li class="on"><span class="mk-cb"></span>1</li><li class=""><span class="mk-cb"></span>10</li><li class=""><span class="mk-cb"></span>11</li><li class=""><span class="mk-cb"></span>12</li><li class=""><span class="mk-cb"></span>2</li><li class=""><span class="mk-cb"></span>3</li><li class=""><span class="mk-cb"></span>4</li><li class=""><span class="mk-cb"></span>5</li><li class=""><span class="mk-cb"></span>6</li><li class=""><span class="mk-cb"></span>7</li><li class=""><span class="mk-cb"></span>8</li><li class="on"><span class="mk-cb"></span>9</li></ul></div>
+  <div class="mk-v mk-card"><p class="mk-t">מאמץ הדגימה בחודשים שנבחרו</p>
+    <div class="mk-kpis"><div><b>20</b><span>סבבי דיגום</span></div><div><b>2,816</b><span>לכידות, כל המינים יחד</span></div></div></div>
+  <div class="mk-v mk-tb"><p class="mk-t">כל הלכידות לפי חודשים וסבבים</p>
+    <table><thead><tr><th>חודש</th><th>סבבי דיגום</th><th>לכידות, כל המינים יחד</th></tr></thead>
+    <tbody><tr><td>1</td><td>10</td><td>948</td></tr><tr><td>9</td><td>10</td><td>1,868</td></tr><tr class="tot"><td>Total</td><td>20</td><td>2,816</td></tr></tbody></table></div>
+  <div class="mk-v mk-ch"><p class="mk-t">מספר הלכידות של עכבר הכיס של ביילי ושל חולדת הקנגורו של אורד, ינואר מול ספטמבר, 2016 עד 2026</p>
+    <div class="mk-leg"><span class="mk-lt">מין</span><span><i style="background:#0e7c72"></i>עכבר הכיס של ביילי</span><span><i style="background:#d9822b"></i>חולדת הקנגורו של אורד</span></div><svg viewBox="0 0 460 250" role="img" aria-label="גרף עמודות מקובץ" class="mk-svg"><line x1="54" x2="448" y1="198.0" y2="198.0" class="mk-grid"/><text x="48" y="202.0" text-anchor="end" class="mk-ax">0</text><line x1="54" x2="448" y1="152.0" y2="152.0" class="mk-grid"/><text x="48" y="156.0" text-anchor="end" class="mk-ax">50</text><line x1="54" x2="448" y1="106.0" y2="106.0" class="mk-grid"/><text x="48" y="110.0" text-anchor="end" class="mk-ax">100</text><line x1="54" x2="448" y1="60.0" y2="60.0" class="mk-grid"/><text x="48" y="64.0" text-anchor="end" class="mk-ax">150</text><line x1="54" x2="448" y1="14.0" y2="14.0" class="mk-grid"/><text x="48" y="18.0" text-anchor="end" class="mk-ax">200</text><rect x="116.5" y="120.7" width="34" height="77.3" fill="#0e7c72"/><text x="133.5" y="116.7" text-anchor="middle" class="mk-lbl">84</text><rect x="154.5" y="114.3" width="34" height="83.7" fill="#d9822b"/><text x="171.5" y="110.3" text-anchor="middle" class="mk-lbl">91</text><text x="152.5" y="214" text-anchor="middle" class="mk-ax">1</text><rect x="313.5" y="20.4" width="34" height="177.6" fill="#0e7c72"/><text x="330.5" y="16.4" text-anchor="middle" class="mk-lbl">193</text><rect x="351.5" y="147.4" width="34" height="50.6" fill="#d9822b"/><text x="368.5" y="143.4" text-anchor="middle" class="mk-lbl">55</text><text x="349.5" y="214" text-anchor="middle" class="mk-ax">9</text><text x="251.0" y="242" text-anchor="middle" class="mk-at">חודש (1 = ינואר, 9 = ספטמבר)</text><text transform="translate(13 106.0) rotate(-90)" text-anchor="middle" class="mk-at">מספר לכידות</text></svg></div>
+</div></div></div>
+    <p>מה לבדוק מול הדוגמה: בטבלה ובכרטיס אין חלוקה למינים, ובגרף יש רק שני מינים. אם בכרטיס יש פחות מ-20 סבבים או פחות מ-2,816 לכידות, כנראה שהמינים סוננו בכל העמוד ולא רק בגרף.</p>
   </section>
 
   <section class="ref">
