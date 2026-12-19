@@ -1,0 +1,51 @@
+﻿speciescode,scientificname,commonname,taxa
+AH,Ammospermophilus harrisi,Harris's antelope squirrel,Rodent
+BA,Baiomys taylori,Northern pygmy mouse,Rodent
+PB,Chaetodipus baileyi,Bailey's pocket mouse,Rodent
+PH,Chaetodipus hispidus,Hispid pocket mouse,Rodent
+PI,Chaetodipus intermedius,Rock pocket mouse,Rodent
+PP,Chaetodipus penicillatus,Desert pocket mouse,Rodent
+PX,Chaetodipus/Peromyscus sp.,Pocket mouse/White footed mouse,Rodent
+DM,Dipodomys merriami,Merriam's kangaroo rat,Rodent
+DO,Dipodomys ordii,Ord's kangaroo rat,Rodent
+DX,Dipodomys sp.,Kangaroo rat,Rodent
+DS,Dipodomys spectabilis,Banner-tailed kangaroo rat,Rodent
+NA,Neotoma albigula,White-throated woodrat,Rodent
+OL,Onychomys leucogaster,Northern Grasshopper Mouse,Rodent
+OX,Onychomys sp.,Grasshopper mouse,Rodent
+OT,Onychomys torridus,Southern grasshopper mouse,Rodent
+PF,Perognathus flavus,Silky pocket mouse,Rodent
+PE,Peromyscus eremicus,Cactus mouse,Rodent
+PL,Peromyscus leucopus,White-footed mouse,Rodent
+PM,Peromyscus maniculatus,Deer Mouse,Rodent
+RF,Reithrodontomys fulvescens,Fulvous harvest mouse,Rodent
+RM,Reithrodontomys megalotis,Western harvest mouse,Rodent
+RO,Reithrodontomys montanus,Plains harvest mouse,Rodent
+RX,Reithrodontomys sp.,Harvest mouse,Rodent
+UR,Rodent sp.,Unidentified rodent,Rodent
+SF,Sigmodon fulviventer,Tawny-bellied cotton rat,Rodent
+SH,Sigmodon hispidus,Hispid cotton rat,Rodent
+SO,Sigmodon ochrognathus,Yellow nosed cotton rat,Rodent
+SX,Sigmodon sp.,Cotton rat,Rodent
+SS,Spermophilus spilosoma,Spotted ground squirrel,Rodent
+ST,Xerospermophilus tereticaudus,Round-tailed Ground Squirrel,Rodent
+SA,Sylvilagus audubonii,Desert cottontail,Rabbit
+CS,Crotalus scutulatus,Mojave Rattlesnake,Reptile
+CV,Crotalus viridis,Prairie Rattlesnake,Reptile
+EO,Eumeces obsoletus,Great Plains skink,Reptile
+SC,Sceloporus sp,Spiny Lizard,Reptile
+SU,Sceloporus undulatus,Eastern Fence Lizard,Reptile
+UL,Unknown Lizard,Unknown Lizard,Reptile
+AS,Ammodramus savannarum,Grasshopper Sparrow,Bird
+AB,Amphispiza bilineata,Black-throated sparrow,Bird
+CM,Calamospiza melanocorys,Lark Bunting,Bird
+CQ,Callipepla squamata,Scaled quail,Bird
+CB,Campylorhynchus brunneicapillus,Cactus wren,Bird
+PC,Pipilo chlorurus,Green-tailed towhee,Bird
+PU,Pipilo fuscus,Brown towhee,Bird
+UP,Piplio sp,Towhee,Bird
+PG,Pooecetes gramineus,Vesper Sparrow,Bird
+US,Sparrow sp.,Unidentified sparrow,Bird
+SB,Spizella breweri,Brewer's sparrow,Bird
+ZL,Zonotrichia leucophrys,White Crowned Sparrow,Bird
+UB,Unknown Bird,Unidentified bird,Bird

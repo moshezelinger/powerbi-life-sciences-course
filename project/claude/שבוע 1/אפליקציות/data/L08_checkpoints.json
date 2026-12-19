@@ -1,0 +1,68 @@
+{
+  "source": "project/claude/שבוע 1/אפליקציות/data/Portal_rodents_2016_2026_update.csv",
+  "source_sha256": "4e17017549bdda22892e7e1aef1bbf4eef927d451f7877bac4465bbb359c7925",
+  "dimension_source": "project/claude/שבוע 1/אפליקציות/data/Portal_species.csv",
+  "dimension_source_sha256": "0496f3bba78cc347bc0ab1464303e9ddad5a4dc20914d3a6861ab844dd30dce1",
+  "rules": [
+    "period > 0",
+    "species is nonempty"
+  ],
+  "raw_rows": 15181,
+  "fact_rows": 14548,
+  "dimension_rows": 50,
+  "observed_codes": 36,
+  "unmatched_codes": [],
+  "capture_counts": {
+    "AB": 18,
+    "AH": 29,
+    "AS": 1,
+    "BA": 20,
+    "CB": 12,
+    "DM": 3715,
+    "DO": 708,
+    "DS": 23,
+    "DX": 10,
+    "EO": 5,
+    "NA": 114,
+    "OL": 57,
+    "OT": 787,
+    "OX": 1,
+    "PB": 1446,
+    "PC": 2,
+    "PE": 586,
+    "PF": 103,
+    "PH": 9,
+    "PL": 29,
+    "PM": 72,
+    "PP": 6270,
+    "PU": 1,
+    "RF": 6,
+    "RM": 389,
+    "RO": 37,
+    "RX": 4,
+    "SB": 2,
+    "SF": 14,
+    "SH": 43,
+    "SS": 24,
+    "UB": 1,
+    "UL": 1,
+    "UR": 5,
+    "US": 2,
+    "ZL": 2
+  },
+  "taxa_counts": {
+    "Bird": 41,
+    "Reptile": 6,
+    "Rodent": 14501
+  },
+  "source_min_date": [
+    2016,
+    1,
+    10
+  ],
+  "source_max_date": [
+    2026,
+    6,
+    7
+  ]
+}

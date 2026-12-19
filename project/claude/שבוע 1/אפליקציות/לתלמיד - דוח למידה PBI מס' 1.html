@@ -1,4 +1,21 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+/* Lesson 8 illustrations and download links inherit the course colors and text sizes. */
+.l8-overview { margin: 1.2rem 0; padding: 1rem; border: 1px solid var(--bar); border-radius: 14px; }
+.l8-overview p { margin: .7em 0; }
+.l8-hero { margin: 0 0 1rem; }
+.l8-hero img { display: block; width: 100%; max-height: 220px; object-fit: cover; border-radius: 10px; }
+.l8-overview figcaption, .l8-visual figcaption { font-size: .88em; margin-top: .5rem; }
+.l8-downloads { display: flex; flex-wrap: wrap; gap: .7rem; margin: 1rem 0; }
+.l8-downloads a { overflow-wrap: anywhere; max-width: 100%; }
+.l8-visual { margin-top: .8rem; grid-column: 1 / -1; min-width: 0; }
+.l8-visual summary { cursor: pointer; color: var(--bar); font-weight: 700; }
+.l8-visual figure { margin: .8rem 0 0; padding: .7rem; background: #fff; color: #242424; border-radius: 8px; }
+.l8-visual img { display: block; width: 100%; height: auto; border: 1px solid #b8c0c7; }
+.l8-visual a { color: #07587e; text-decoration: underline; }
+.l8-table { width: 100%; border-collapse: collapse; }
+.l8-table th, .l8-table td { padding: .6rem; border-bottom: 1px solid #9ba6ad; text-align: right; overflow-wrap: anywhere; }
+@media (max-width:620px) { .l8-downloads { flex-direction: column; } .l8-table th, .l8-table td { padding: .35rem; } }
+</style></head><body>
 <!-- עדכון 29.11.2026 (אתגר חובה): שתי לשוניות דוח חדשות; הסבר שורה בטבלת סקר; תכנון ותוצאות אתגר בבחירה מוגבלת בתוך הצעדים. JSON כולל scope, selected_filters ו-observed_results בלי מפתח פתרונות. חובת האתגר חלה על ההגשה בגרסה זו ואינה משנה ציונים להגשות קודמות. עדכון 29.11.2026 (שאלות): בשאלת ההתאמה נותרו רק שלוש עמודות הסינון; סעיף Replaced Value הוסר. שאלת הסינונים הישנים הוחלפה בקריאת תיעוד Filtered Rows וקיבלה מזהה חדש, כדי שתשובה ישנה לא תוצג עבור שאלה אחרת. עדכון 29.11.2026 (מסלול עמודות): שיעור 5 מתחיל ב-New Source ובונה שאילתה חדשה דרך חצי העמודות. Applied Steps משמש להתבוננות בלבד; אין עריכת סינונים או מחיקת צעדים בצד ימין. שאלת ההתאמה הותאמה למסלול החדש, עם אותם מזהי תשובות ויעד מספרי. עדכון 29.11.2026: שיעור 5 פוצל לפעולות קצרות לסימון, עם רציונל לסדר העבודה, זיהוי סינונים, בדיקת הצעד האחרון ורמז תיקון. המזהים הקיימים, השאלות ודרישות ההגשה נשמרו. עדכון 3.11.2026: שיעור 6, צעד l6-3: תוקן כיוון הזיגזג. בנתונים השנים האי-זוגיות גבוהות יותר (בוגרי קולג', US: 14.8 ב-2011, 12.2 ב-2012), כמו במדריך המורה ובמצגת. עדכון 3.11.2026: בשיעורים 5 עד 7 הוסרו בדיקת תשובה, משוב ומפתחות פתרון מקוד התלמיד כי אלה משימות הגשה עם ציון. עדכון 2.11.2026: שאלות סגורות על משמעות הפעולות ב-Power BI הותאמו לכל השיעורים על בסיס דוגמאות שיעורים 4 ו-5; דרישת צילום מסך מלא ושם קובץ אישי חלה בכולם. עדכון 1.11.2026: סדר אפשרויות אישי וקבוע בדפדפן, הרכבת הסבר מבלוקים, והבהרות למחוון הצילומים. עדכון שאלון שיעור 4, 31.10.2026: נוספו בחירה, התאמה, מנייני סינון, שאלה פתוחה וייצוא JSON עם מזהים קבועים; הנחיית הצילום דורשת מסך מלא. עדכון 31.10.2026: הובהרו משמעות האחוזים, יחידת השורה, בחירת עמודות הסינון ומנייני השורות בשיעור 4; נוסף רצף עריכת סינונים ובדיקת Q046 בשיעור 5. גרסת GitHub Pages היא הכתובת העדכנית לחומר זה. עותק של קוד האפליקציה "לתלמיד - דוח למידה PBI מס' 1" (גרסה 14, 28.10.2026: כשהעמוד פתוח מחוץ ל-Claude (למשל ב-GitHub Pages), כפתור ההורדה מוריד את הקובץ מהתיקייה data שליד העמוד. התוכן לא השתנה. גרסה 13, 26.10.2026: שיעור 4 מצעד 5 נכתב מחדש כמדריך: כל סינון בצעד משלו (נוספו l4-5b ו-l4-5c) עם הסבר למה, Replace Values מתחיל בבחירת העמודה, Don't summarize ל-yearstart בטבלה, Load more ושם הגיליון ברמזים. המזהים הקיימים ומפתחות השמירה לא השתנו. גרסה 12, 19.10.2026: מספר הצעד עבר לראש התיבה "קודם חושבים", ובצעד שיש בו גם שאלה וגם הסבר, ההסבר "למה עושים את זה?" מקופל עד אחרי הביצוע, כדי שלא יענה על השאלה מראש. גרסה 11: בשיעורים 3 עד 7 נוספה לצעדים תיבה "קודם חושבים" (שדה p), שמופיעה לפני הפעולה ושואלת מה קרה בשטח או בסקר. בשיעור 4 שאלה 1 מתחילה בניחוש. המזהים ומפתחות השמירה לא השתנו. גרסה 10, 9.10.2026: הוחזר הצהוב של מערכת העיצוב (כפתור העתקה ראשי, קו תחתון לכותרת, קצה למטרת השיעור ולשונית נבחרת). גרסה 9: נוסף אזור "קבצי הנתונים להורדה" בתוך "עזרה וכלים", באותו אופן כמו במסע ההכנה למורה. גרסה 8: תיבת סיכום אחת במקום שתיים, העתקה שעובדת גם כשהדפדפן חוסם את הלוח, והדבקה נקייה עם כותרות מודגשות בלי צבעי רקע וכתב; הסיכום קוצר. גרסה 7: הוסר כרטיס "השיעור הנוכחי" ותווית "כעת" בלשוניות, ונוספה שכבת תנועה וחומרים לפי apple-design. התוכן, המזהים ומפתחות השמירה לא השתנו). גרסת Claude הישנה: https://claude.ai/artifact/ANxBiCmMftYhVMPkdxsntd. עותק ב-GitHub: https://github.com/moshezelinger/powerbi-life-sciences-course, בתיקייה project/claude/שבוע 1/אפליקציות. -->
 <title>לתלמיד - מבוא ל-PBI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -98,7 +115,7 @@ code { font-family: var(--mono); font-size: 0.9em; direction: ltr; unicode-bidi:
 .help-body b { color: var(--ink); }
 
 /* Lesson tabs */
-.tabs { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
+.tabs { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px; }
 .rod-open { justify-self: start; }
 #h-species { scroll-margin-top: 12px; }
 #tab-8 .t-p { font-family: var(--body); }
@@ -406,7 +423,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
 
 <div class="app" dir="rtl" lang="he">
   <header class="top">
-    <p class="eyebrow"><span class="who">לתלמיד</span>קורס Power BI, 7 שיעורים</p>
+    <p class="eyebrow"><span class="who">לתלמיד</span>קורס Power BI, 8 שיעורים</p>
     <h1>מבוא ל-PBI</h1>
     <p class="lede">זה דוח הלמידה שלכם לנושא הראשון בקורס. בכל שיעור יש מטרה, צעדים לסימון, שאלות והגשה במודל.</p>
     <div class="top-tools">
@@ -1233,11 +1250,175 @@ details[open]::details-content { opacity: 1; block-size: auto; }
           { id: "visuals", text: "מציג תוצאות מהנתונים החדשים" }
         ] }
       ],
-      submit: "צילום מסך מלא של הכרטיס עם 14,548 ושם קובץ L07 האישי, ותשובות לשתי השאלות. את הבדיקה המעשית מגישים לפי הוראות המורה." }
+      submit: "צילום מסך מלא של הכרטיס עם 14,548 ושם קובץ L07 האישי, ותשובות לשתי השאלות. את הבדיקה המעשית מגישים לפי הוראות המורה." },
+{
+  n: 8,
+  data: "Portal",
+  title: "מחברים טבלאות ומפענחים את קודי המינים",
+  sub: "מחברים טבלת מינים לטבלת לכידות, ובודקים איך שמות וסיווגים מסננים את הנתונים",
+  goal: "היום תיצרו קשר של אחד לרבים בין שתי טבלאות. תשתמשו בשם המין מטבלה אחת ובספירת הלכידות מהאחרת, ותבדקו שהסינון עובד.",
+  intro: "בשיעורים הקודמים עבדתם עם קודי זיהוי כמו DM ו-PP. עכשיו נרצה להציג את שמות המינים ולברר כמה לכידות נרשמו מכל מין. אילו עמודות דרושות לכך, ובאיזו טבלה נמצא כל פרט? זהו תרגול מונחה ועצמאי של 45 דקות.",
+  lesson8: true,
+  steps: [
+    {
+      id: "l8-1",
+      t: "הורידו את שני קובצי שיעור 8 מהקישורים שמעל הצעדים ושמרו בתיקייה {{data}}. פתחו [[Blank report]] ושמרו ב-work בשם {{L08_Portal_Cohen_Noa.pbix}}, עם שמכם.",
+      e: "שני קובצי CSV וקובץ PBIX אישי חדש.",
+      w: "הקבצים הוכנו מתוך גרסת העדכון של שיעור 7. הוסרו שורות עם period שלילי או species ריקה, ונבחרו עמודות לתרגול. קובצי המקור נשמרו ללא שינוי."
+    },
+    {
+      id: "l8-2",
+      t: "לחצו על [[Get data]] ואז [[Text/CSV]]. בחרו {{L08_FactCaptures.csv}} ולחצו על [[Transform data]].",
+      e: "טבלת הלכידות נפתחת ב-Power Query.",
+      image: "get-data.png",
+      caption: "בתפריט Get data בוחרים Text/CSV. בתצוגה המקדימה בוחרים Transform data. צילום Microsoft.",
+      source: "https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-common-query-tasks"
+    },
+    {
+      id: "l8-3",
+      t: "בחלונית Query Settings שנו את שם השאילתה ל-{{FactCaptures}}. סמנו את species ובדקו שסוג הנתונים שלה הוא [[Text]].",
+      e: "שם השאילתה FactCaptures. ליד species מופיע ABC.",
+      h: "אם הסוג שונה, לחצו על סמל הסוג בכותרת העמודה ובחרו Text.",
+      w: "Fact היא טבלת עובדות, שבה מתועדים אירועים או מדידות. כאן כל שורה היא לכידה מתועדת. קוד המין חוזר בלכידות שונות. recordID מזהה כל רשומת לכידה בנפרד."
+    },
+    {
+      id: "l8-4",
+      t: "ב-Power Query לחצו על [[New Source]] ואז [[Text/CSV]]. בחרו {{L08_DimSpecies.csv}}. אם נפתחת תצוגה מקדימה, אשרו אותה. שנו את שם השאילתה ל-{{DimSpecies}}.",
+      e: "בחלונית Queries מופיעות שתי השאילתות.",
+      w: "Dim היא טבלת ממד, שבה נשמרים תיאורים. כאן speciescode הוא מפתח, קוד שמזהה שורה בטבלת המינים. commonname הוא השם הנפוץ באנגלית, scientificname הוא השם המדעי ו-taxa הוא הסיווג לקבוצה."
+    },
+    {
+      id: "l8-5",
+      p: "הקוד DM חוזר בלכידות רבות. האם זו בעיה גם ב-FactCaptures וגם ב-DimSpecies?",
+      t: "ב-DimSpecies בדקו ש-speciescode היא מסוג [[Text]]. סמנו אותה ובחרו [[Column distribution]]. בתחתית החלון החליפו את פרופיל העמודות לבדיקת כלל הנתונים.",
+      e: "ב-speciescode יש 50 ערכים שונים ו-50 ייחודיים. אין קוד ריק. ב-FactCaptures קודים חוזרים.",
+      h: "בלשונית View סמנו Column distribution. לחצו בתחתית החלון על Column profiling based on top 1000 rows ובחרו entire data set. ספירת Distinct שווה לספירת Unique כשהמפתח אינו חוזר.",
+      w: "בצד האחד של הקשר, המפתח צריך להופיע פעם אחת. עמודות תיאור אחרות עשויות לחזור. אם נמצאה כפילות במפתח, בודקים את השורות לפני הסרה. בשיעור הזה טבלת המינים כבר ייחודית. אל תסירו כפילויות מ-species בטבלת הלכידות."
+    },
+    {
+      id: "l8-6",
+      t: "לחצו על [[Close & Apply]]. עברו ל-[[Table view]] ובדקו את מספר השורות בכל טבלה.",
+      e: "ב-FactCaptures יש 14,548 רשומות וב-DimSpecies יש 50 שורות. מספר השורות מופיע בשורת המצב למטה.",
+      h: "אם שם הטבלה מתחיל ב-L08, שנו אותו ב-Power Query לשם המבוקש. אם המספרים שונים, ודאו שטענתם את קובצי L08.",
+      w: "טבלת המינים כוללת גם קודי זיהוי כלליים וקודים שלא מופיעים בתקופה הנוכחית. מספר השורות בה אינו מספר המינים שנלכדו. הקוד NA הוא קוד זיהוי תקף בקובץ הזה."
+    },
+    {
+      id: "l8-7",
+      t: "עברו ל-[[Model view]]. מצאו את speciescode ב-DimSpecies ואת species ב-FactCaptures. אם כבר יש קו ביניהן, לחצו עליו פעמיים ובדקו אותו בצעד הבא.",
+      e: "שתי טבלאות מוצגות כתיבות. ייתכן ש-Power BI כבר יצר קשר אוטומטי.",
+      image: "model-view.png",
+      caption: "סמל Model view נמצא בצד שמאל. הטבלאות בצילום הן דוגמה של Microsoft. אצלכם יופיעו DimSpecies ו-FactCaptures.",
+      source: "https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-modeling-view",
+      w: "ב-Power Query מכינים טבלאות. בתצוגת המודל מגדירים קשר, Relationship, בין עמודות בשתי טבלאות. כל טבלה נשארת נפרדת. Merge ב-Power Query משמש לצירוף עמודות בזמן הכנת הטבלה."
+    },
+    {
+      id: "l8-8",
+      t: "אם אין קשר, גררו את DimSpecies[speciescode] אל FactCaptures[species]. בחלון הקשר בדקו את שני שמות הטבלאות ושתי העמודות.",
+      e: "מופיע חלון יצירה או עריכה של הקשר בין שני הקודים.",
+      h: "אפשר גם לבחור Manage relationships ואז New בלשונית Modeling. העמודות יכולות להיות בעלות שמות שונים, כל עוד הקודים תואמים.",
+      image: "create-relationship.gif",
+      caption: "Microsoft מדגימה יצירת קשר דרך Manage relationships ואז New. אצלכם מחברים speciescode אל species.",
+      source: "https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-create-and-manage-relationships"
+    },
+    {
+      id: "l8-9",
+      t: "הגדירו DimSpecies בצד 1 ו-FactCaptures בצד *. ב-Cross filter direction בחרו Single. ודאו שהקשר פעיל ואשרו אותו.",
+      e: "קו רציף מחבר בין הטבלאות. הסימן 1 ליד DimSpecies, כוכבית ליד FactCaptures וחץ סינון מ-DimSpecies ל-FactCaptures.",
+      h: "Cardinality יכולה להופיע כ-One to many או כ-Many to one לפי סדר הטבלאות בחלון. אם מתקבל Many to many, חזרו לבדיקת המפתח וסוג הנתונים. אין ליצור קשר נוסף אם הקשר הנכון כבר קיים.",
+      w: "אחד לרבים מתאר את הקשר בין מפתח יחיד בטבלת המינים לרשומות לכידה רבות. Single מאפשר לבחירה בטבלת המינים לסנן את הלכידות המתאימות.",
+      image: "relationship-options.png",
+      caption: "בצילום של Microsoft רואים Cardinality, כיוון סינון וחיבור פעיל. שמות הטבלאות והמיקום בחלון עשויים להשתנות בין גרסאות.",
+      source: "https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-create-and-manage-relationships"
+    },
+    {
+      id: "l8-10",
+      t: "עברו ל-[[Report view]]. הוסיפו [[Table]] עם DimSpecies[commonname] ו-FactCaptures[recordID]. בשדה recordID בחרו [[Count]].",
+      e: "שם המין וספירת הלכידות מופיעים יחד. למשל, Merriam's kangaroo rat עם 3,715 לכידות ו-Desert pocket mouse עם 6,270.",
+      h: "אם אותה ספירה חוזרת בכל השמות, בדקו את הקשר הפעיל ואת כיוון הסינון. ודאו ש-commonname נלקח מ-DimSpecies ו-recordID מ-FactCaptures.",
+      w: "המפתח מקשר את השם לקודי הלכידות. recordID מלא וייחודי בקובץ הזה, ולכן Count שלו סופר את כל הלכידות. ספירה של speciescode בטבלת המינים תספור קודי זיהוי."
+    },
+    {
+      id: "l8-11",
+      t: "הוסיפו [[Card]] עם FactCaptures[recordID] ובחרו [[Count]]. הגדירו [[Display units]] כ-None. כתבו לכרטיס כותרת המתארת את הספירה.",
+      e: "ללא סינון, הכרטיס מציג 14,548. הסכום הכולל בטבלה מתאים לכרטיס.",
+      w: "הקשר מוסיף דרך לסנן ולקבץ. יצירתו כשלעצמה אינה מוסיפה רשומות לכידה."
+    },
+    {
+      id: "l8-12",
+      p: "אם תבחרו שם מתוך טבלת המינים, האם גם מספר הלכידות בכרטיס ישתנה?",
+      t: "הוסיפו [[Slicer]] עם DimSpecies[commonname]. בחרו Merriam's kangaroo rat, ואחר כך החליפו ל-Desert pocket mouse. בדקו את הטבלה והכרטיס בכל בחירה.",
+      e: "בבחירה הראשונה מופיעות 3,715 לכידות ובשנייה 6,270. הטבלה והכרטיס מתעדכנים יחד.",
+      h: "אם הבחירה אינה משפיעה, בדקו שה-Slicer משתמש ב-DimSpecies, שיש קשר פעיל, ושאינטראקציות התצוגות מאפשרות סינון.",
+      w: "הבחירה מתחילה בטבלת המינים ועוברת דרך הקשר לטבלת הלכידות. שינוי הסינון בדוח משאיר את נתוני המקור שלמים."
+    },
+    {
+      id: "l8-13",
+      t: "נקו את הבחירה ב-Slicer. הוסיפו [[Clustered column chart]] עם DimSpecies[commonname] בציר X ו-Count של FactCaptures[recordID] בציר Y. תנו לגרף כותרת וסדרו את התצוגות בצורה קריאה.",
+      e: "עמודה לכל שם עם לכידות בקובץ. המספרים בגרף תואמים לטבלה. ללא בחירה, הכרטיס שוב מציג 14,548.",
+      h: "אם השמות צפופים, הגדילו את הגרף או סובבו את התוויות. אפשר להשתמש בגרף פסים אופקי. השתמשו באותה ספירה כמו בטבלה.",
+      w: "עמודות מתאימות להשוואת מספר לכידות בין קבוצות. מספר לכידות אינו מספר חיות שונות, ואינו מוכיח שמין אחד נפוץ יותר בטבע."
+    },
+    {
+      id: "l8-14",
+      t: "בצעו באופן עצמאי סינון נוסף לפי DimSpecies[taxa], כך שיוצגו רק רשומות המסווגות Rodent. בדקו את הטבלה, הכרטיס והגרף.",
+      e: "שלוש התצוגות מתייחסות למכרסמים בלבד. ענו על שאלה 2 לפי הכרטיס המסונן.",
+      h: "הוסיפו Slicer שני עם taxa ובחרו Rodent. ודאו שהבחירה ב-Slicer של commonname נקייה.",
+      w: "taxa מוסיף הקשר מקובץ המינים. בקובץ המקור מתועדות גם לכידות עופות וזוחלים. הקשר מאפשר לסנן לפי תיאור שאינו מופיע בטבלת הלכידות."
+    },
+    {
+      id: "l8-15",
+      t: "שמרו את ה-PBIX. תעדו במסך מלא את תצוגת המודל ואת הדוח כשהסינון הוא Rodent. ודאו ששם הקובץ האישי גלוי לפחות באחד הצילומים.",
+      e: "שני צילומים נשמרו, ובדוח מופיעים טבלה, כרטיס, מסננים וגרף.",
+      h: "אפשר לצלם עם Win+PrtScn ולצרף את קובצי הצילום לסיכום התרגול."
+    },
+    {
+      id: "l8-16",
+      opt: true,
+      t: "אתגר העברה. הציעו שתי טבלאות למערכת השאלת ספרים. ציינו מה מייצגת שורה בכל טבלה ואיזו עמודה תשמש לקשר.",
+      e: "דוגמה לטבלת אירועים ולטבלת תיאורים, עם מפתח מוגדר בכל צד."
+    }
+  ],
+  qs: [
+    {
+      id: "l8-q1",
+      q: "מה חיברתם, ומדוע הקשר הוא אחד לרבים?",
+      parts: [
+        "א. לפי Model view, כתבו את שתי עמודות הקשר ואת הצד שמסומן 1.",
+        "ב. הסבירו מדוע קוד חוזר בטבלת הלכידות, ומה היינו מאבדים בהסרת החזרות שלו."
+      ],
+      ph: "א.\nב."
+    },
+    {
+      id: "l8-q2",
+      q: "מה השתנה כשסיננתם לפי taxa?",
+      parts: [
+        "א. לפי הכרטיס בצעד 14, כתבו כמה לכידות נשארו אחרי בחירת Rodent וכמה רשומות הוצאו מהתצוגה.",
+        "ב. כיצד שדה מ-DimSpecies שינה את הספירה של FactCaptures? האם מספר הרשומות בקובץ המקור השתנה?"
+      ],
+      ph: "א.\nב."
+    },
+    {
+      id: "l8-q3",
+      opt: true,
+      q: "איך תיישמו את אותו רעיון במערכת השאלת ספרים?",
+      parts: [
+        "א. מה מתועד בשורה בכל אחת משתי הטבלאות?",
+        "ב. מהו מפתח הקשר, ובאיזה צד הוא יכול לחזור?"
+      ],
+      ph: "א.\nב."
+    }
+  ],
+  submit: "לסיכום התרגול צרפו את קובץ L08 האישי, שני צילומי המסך המלאים ותשובות לשאלות 1 ו-2. שאלה 3 היא רשות. העתיקו את הסיכום שלכם באמצעות הכפתור שלמטה."
+}
   ];
 
   // Where each button is in Power BI (English interface). Shown in the copy message and in the lexicon.
   var LOC = {
+    "Model view": "בפס האנכי שבצד שמאל של חלון Power BI, בסמל הטבלאות המחוברות",
+    "Text": "ב-Power Query, בתפריט סמל סוג הנתונים שבכותרת העמודה",
+    "New Source": "ב-Power Query, בסרגל העליון בלשונית Home",
+    "Manage relationships": "בחלון Power BI, בסרגל העליון בלשונית Modeling",
+    "New": "בחלון Manage relationships, ליצירת קשר חדש",
     "Blank report": "במסך הפתיחה של Power BI",
     "Get data": "בסרגל העליון, בלשונית Home",
     "Text/CSV": "ברשימה שנפתחת מתחת ל-Get data",
@@ -1288,8 +1469,8 @@ details[open]::details-content { opacity: 1; block-size: auto; }
   // ---------- State (this browser only) ----------
   var KEY = "pbi-week1-student-v1";
   var ORDER_KEY = "pbi-week1-choice-order-v1";
-  var REPORT = 8;
-  var state = { done: {}, ans: {}, sub: {}, order: {}, lesson: 1 };
+  var REPORT = LESSONS.length + 1;
+  var state = { done: {}, ans: {}, sub: {}, order: {}, lesson: 1, lessonCount: LESSONS.length };
   try {
     var raw = localStorage.getItem(KEY);
     if (raw) {
@@ -1300,6 +1481,8 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         state.sub = s.sub || {};
         state.order = {};
         if (s.lesson >= 1 && s.lesson <= REPORT) state.lesson = s.lesson;
+        // Before lesson 8 existed, numeric tab 8 was the summary. Preserve that saved view.
+        if (!s.lessonCount && s.lesson === 8) state.lesson = REPORT;
       }
     }
   } catch (e) { /* storage blocked: the page still works */ }
@@ -1496,13 +1679,25 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     { name: "Portal_rodents_2016_2026.csv", path: "data/Portal_rodents_2016_2026.csv", when: "שיעור 1",
       meta: "לכידות מכרסמים מינואר 2016 עד מאי 2026. 15,120 שורות, 1.3MB." },
     { name: "Portal_species.csv", path: "data/Portal_species.csv", when: "שיעור 1",
-      meta: "קודי המינים ושמותיהם באנגלית. 49 שורות." },
+      meta: "קודי המינים ושמותיהם באנגלית. 50 שורות." },
     { name: "BRFSS_PA.csv", ext: BRFSS_URL, when: "שיעור 4",
       meta: "סקר הפעילות הגופנית של ה-CDC. 60,060 שורות.",
       note: "הקובץ הזה מגיע מאתר ה-CDC. אפשר לקבל אותו כאן או מהמודל. אם הדפדפן מציג טקסט במקום להוריד, שומרים עם Ctrl+S בשם BRFSS_PA.csv. בדיקה: ב-Excel השורה האחרונה היא 60,061, כולל שורת הכותרות." },
     { name: "Portal_rodents_2016_2026_update.csv", path: "data/Portal_rodents_2016_2026_update.csv", when: "רק בשיעור 7", late: true,
       meta: "גרסה מעודכנת: עוד 61 לכידות מיוני 2026. 15,181 שורות.",
-      note: "מורידים אותו רק כשמגיעים לשיעור 7. הוא נשמר ב-data ליד הקובץ הישן ולא במקומו." }
+      note: "מורידים אותו רק כשמגיעים לשיעור 7. הוא נשמר ב-data ליד הקובץ הישן ולא במקומו." },
+{
+  name: "L08_FactCaptures.csv",
+  path: "data/L08_FactCaptures.csv",
+  when: "שיעור 8",
+  meta: "14,548 רשומות לכידה, 9 עמודות. גרסה מצומצמת ומנוקה של קובץ העדכון."
+},
+{
+  name: "L08_DimSpecies.csv",
+  path: "data/L08_DimSpecies.csv",
+  when: "שיעור 8",
+  meta: "50 קודי זיהוי, 4 עמודות. קוד, שם מדעי, שם נפוץ באנגלית וסיווג."
+}
   ];
   var dlApi = null, dlChecked = false;
   function getDownloads() {
@@ -1808,8 +2003,8 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     r.setAttribute("aria-selected", state.lesson === REPORT ? "true" : "false");
     r.tabIndex = state.lesson === REPORT ? 0 : -1;
     r.dataset.done = subs === LESSONS.length ? "1" : "0";
-    r.querySelector(".t-p").textContent = subs + "/7 הוגשו";
-    r.setAttribute("aria-label", "סיכום כללי. " + subs + " מתוך 7 שיעורים הוגשו");
+    r.querySelector(".t-p").textContent = subs + "/" + LESSONS.length + " הוגשו";
+    r.setAttribute("aria-label", "סיכום כללי. " + subs + " מתוך " + LESSONS.length + " שיעורים הוגשו");
   }
 
   // ---------- Lesson panel ----------
@@ -1833,6 +2028,38 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     }
     return pg;
   }
+
+  function renderLesson8Overview() {
+    var box = el("section", "l8-overview");
+    box.setAttribute("aria-label", "הקבצים והמושגים של שיעור 8");
+    box.innerHTML = '<figure class="l8-hero"><img src="images/lesson8/portal-fieldwork.png" alt="איור של מכרסמים ליד ציוד מחקר במדבר" width="1672" height="941"><figcaption>איור שנוצר בבינה מלאכותית להמחשת ההקשר של מחקר השדה.</figcaption></figure>' +
+      '<h3>שתי טבלאות לשאלה אחת</h3>' +
+      '<p>טבלת העובדות, <bdi>Fact</bdi>, מתעדת אירועים. טבלת הממד, <bdi>Dim</bdi>, מתארת את הקבוצות שבעזרתן ננתח אותם.</p>' +
+      '<table class="l8-table"><thead><tr><th scope="col">טבלה</th><th scope="col">מה מייצגת שורה?</th><th scope="col">עמודת הקשר</th></tr></thead><tbody>' +
+      '<tr><th scope="row"><bdi>FactCaptures</bdi></th><td>לכידה מתועדת אחת</td><td><bdi>species</bdi></td></tr>' +
+      '<tr><th scope="row"><bdi>DimSpecies</bdi></th><td>קוד זיהוי אחד והתיאורים שלו</td><td><bdi>speciescode</bdi></td></tr></tbody></table>' +
+      '<p>שמות הקבצים מתחילים ב־<bdi>L08</bdi>. אחרי הייבוא תתנו לטבלאות את השמות שמופיעים כאן.</p>';
+    var downloads = el("div", "l8-downloads");
+    [["L08_FactCaptures.csv", "הורדת טבלת הלכידות"], ["L08_DimSpecies.csv", "הורדת טבלת המינים"]].forEach(function (f) {
+      var a = el("a", "btn ghost", f[1]); a.href = "data/" + f[0]; a.download = f[0]; downloads.appendChild(a);
+    });
+    box.appendChild(downloads);
+    box.appendChild(el("p", "", "בכיתה מתחילים בשאלה ובדוגמה עם המורה, ממשיכים בצעדים, ומסיימים בסינון עצמאי לפי סיווג. פעולות חדשות מפורטות. בפעולות מוכרות נסו קודם בכוחות עצמכם."));
+    return box;
+  }
+
+  function lesson8Visual(s) {
+    var detail = el("details", "l8-visual");
+    detail.appendChild(el("summary", "", "לראות את הפעולה בצילום של Microsoft"));
+    var fig = el("figure", "");
+    var img = document.createElement("img"); img.src = "images/lesson8/" + s.image; img.alt = s.caption; img.loading = "lazy";
+    fig.appendChild(img);
+    var cap = el("figcaption", "", s.caption + " ");
+    var a = el("a", "", "למדריך המקורי"); a.href = s.source; a.target = "_blank"; a.rel = "noopener";
+    cap.appendChild(a); fig.appendChild(cap); detail.appendChild(fig);
+    return detail;
+  }
+
   function renderLesson() {
     if (state.lesson === REPORT) { renderReport(); return; }
     var L = LESSONS[state.lesson - 1];
@@ -1840,7 +2067,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     panelEl.setAttribute("aria-labelledby", "tab-" + L.n);
 
     var head = el("div", "head");
-    head.appendChild(el("p", "kicker", "שיעור " + L.n + " מתוך 7, " + (L.data === "Portal" ? "נתוני Portal: מכרסמים במדבר" : "נתוני BRFSS: סקר פעילות גופנית")));
+    head.appendChild(el("p", "kicker", "שיעור " + L.n + " מתוך " + LESSONS.length + ", " + (L.data === "Portal" ? "נתוני Portal: מכרסמים במדבר" : "נתוני BRFSS: סקר פעילות גופנית")));
     head.appendChild(el("h2", "", L.title));
     if (L.sub) head.appendChild(el("p", "l-sub", L.sub));
     panelEl.appendChild(head);
@@ -1850,6 +2077,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     goal.appendChild(el("p", "", L.goal));
     panelEl.appendChild(goal);
     if (L.intro) panelEl.appendChild(el("p", "intro", L.intro));
+    if (L.lesson8) panelEl.appendChild(renderLesson8Overview());
     if (L.rod) {
       var rb = el("button", "btn ghost rod-open", "הכירו את המכרסמים במחקר"); rb.type = "button";
       rb.addEventListener("click", function () {
@@ -1921,6 +2149,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         d.appendChild(el("p", "", s.h));
         body.appendChild(d);
       }
+      if (s.image) body.appendChild(lesson8Visual(s));
       li.appendChild(cb); li.appendChild(body);
       function set(on) {
         if (on) state.done[s.id] = true; else delete state.done[s.id];
@@ -2038,7 +2267,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     sb.appendChild(sl);
     panelEl.appendChild(sb);
 
-    panelEl.appendChild(pager(L.n > 1 ? L.n - 1 : 0, "לשיעור " + (L.n - 1), L.n < 7 ? L.n + 1 : REPORT, L.n < 7 ? "לשיעור " + (L.n + 1) : "לסיכום כללי"));
+    panelEl.appendChild(pager(L.n > 1 ? L.n - 1 : 0, "לשיעור " + (L.n - 1), L.n < LESSONS.length ? L.n + 1 : REPORT, L.n < LESSONS.length ? "לשיעור " + (L.n + 1) : "לסיכום כללי"));
     updateCount();
   }
   function updateCount() {
@@ -2086,7 +2315,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     row.appendChild(cb); row.appendChild(stat); sec.appendChild(row);
     cb.addEventListener("click", function () { fillDoc(prev, weekGroups()); copyBox(prev, stat, "הסיכום הועתק. עכשיו הדביקו אותו במודל."); });
     panelEl.appendChild(sec);
-    panelEl.appendChild(pager(7, "לשיעור 7", 0, ""));
+    panelEl.appendChild(pager(LESSONS.length, "לשיעור " + LESSONS.length, 0, ""));
   }
 
   function openLesson(n, scroll) {
@@ -2181,7 +2410,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
   // ---------- Deep links: #l1 ... #l7, #report, #board ----------
   function fromHash() {
     var h = (location.hash || "").replace("#", "");
-    if (/^l[1-7]$/.test(h)) return Number(h.slice(1));
+    if (/^l\d+$/.test(h) && Number(h.slice(1)) >= 1 && Number(h.slice(1)) <= LESSONS.length) return Number(h.slice(1));
     if (h === "report") return REPORT;
     return 0;
   }

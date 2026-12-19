@@ -139,3 +139,9 @@
 - טבלת המדיניות: https://data.cdc.gov/d/k8w5-7ju6
 - HBN-EEG שחרור 10: https://openneuro.org/datasets/ds005515/versions/1.0.0 , קובץ המשתתפים של שחרור 1: https://s3.amazonaws.com/openneuro.org/ds005505/participants.tsv
 - INPA Observations: https://www.gbif.org/dataset/6c8d87be-829d-4364-b2bc-578258761cc2
+
+## בדיקה לקראת שיעור 8, 19.12.2026
+
+קובץ Portal_species.csv שבמאגר כולל 50 שורות נתונים עם מפתח ייחודי, אף שבתיעוד ההיסטורי נכתב 49. קובץ העדכון כולל 15,181 רשומות. לאחר period חיובי ו-species שאינה ריקה נשארות 14,548, עם 36 קודי זיהוי בעלי התאמה מלאה לטבלת המינים. לפי taxa, יש 14,501 רשומות מכרסמים, 41 רשומות עופות ו-6 רשומות זוחלים. חלק מהקודים מציינים זיהוי כללי, ולכן מספר הקודים אינו מספר המינים המדויק.
+
+לשיעור הוכנו L08_FactCaptures.csv ו-L08_DimSpecies.csv מתוך קובצי המקור המקומיים, ללא שינוי המקורות. [הסבר וספירות](../../docs/teacher-work/lesson8.md), [סקריפט השחזור](../../scripts/prepare_lesson8_data.py). הספירות נבדקו בקוד. הפעולות טרם נוסו ב-Power BI Desktop.

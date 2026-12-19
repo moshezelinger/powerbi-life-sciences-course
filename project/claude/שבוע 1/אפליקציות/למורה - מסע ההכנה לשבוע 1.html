@@ -457,7 +457,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
 <div class="app" dir="rtl" lang="he">
   <header class="top">
     <div class="intro">
-      <p class="eyebrow"><span class="who" data-w="t">למורה</span>קורס Power BI, שבוע 1, 7 שיעורים של 45 דקות</p>
+      <p class="eyebrow"><span class="who" data-w="t">למורה</span>קורס Power BI, שבוע 1, 8 שיעורים של 45 דקות</p>
       <h1>מסע ההכנה לשבוע 1</h1>
       <p class="lede">ההכנה שלך לשיעורי השבוע הראשון, שיעור אחרי שיעור. כל סעיף בעמוד נפתח בלחיצה על הכותרת שלו.</p>
     </div>
@@ -806,19 +806,38 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     { name: "Portal_rodents_2016_2026.csv", path: "data/Portal_rodents_2016_2026.csv", who: "s", when: "למודל לפני שיעור 1",
       meta: "לכידות מכרסמים מינואר 2016 עד מאי 2026. 15,120 שורות, 1.3MB." },
     { name: "Portal_species.csv", path: "data/Portal_species.csv", who: "s", when: "למודל לפני שיעור 1",
-      meta: "קודי המינים ושמותיהם באנגלית. 49 שורות." },
+      meta: "קודי המינים ושמותיהם באנגלית. 50 שורות." },
     { name: "BRFSS_PA.csv", ext: BRFSS_URL, who: "s", when: "למודל לפני שיעור 4",
       meta: "סקר הפעילות הגופנית של ה-CDC. 60,060 שורות.",
       note: "את הקובץ הזה מורידים ישר מאתר ה-CDC. הקישור מוריד רק את שאלות הפעילות הגופנית. אם הדפדפן מציג טקסט במקום להוריד, שומרים עם Ctrl+S בשם BRFSS_PA.csv. בדיקה: ב-Excel השורה האחרונה היא 60,061, כולל שורת הכותרות." },
     { name: "Portal_rodents_2016_2026_update.csv", path: "data/Portal_rodents_2016_2026_update.csv", who: "s", when: "למודל רק לפני שיעור 7", late: true,
       meta: "גרסה מעודכנת: עוד 61 לכידות מיוני 2026. 15,181 שורות." },
-    { name: "CP_L01.pbix עד CP_L07.pbix", who: "t", when: "לא מעלים למודל",
+    { name: "CP_L01.pbix עד CP_L08.pbix", who: "t", when: "לא מעלים למודל",
       meta: "קובצי הגיבוי, שנשמרים בסוף החזרה על כל שיעור",
-      note: "את הקבצים האלה יוצרים בזמן החזרה, ואין מה להוריד כאן. נותנים עותק רק לתלמיד שאיבד את הקובץ שלו." }
+      note: "את הקבצים האלה יוצרים בזמן החזרה, ואין מה להוריד כאן. נותנים עותק רק לתלמיד שאיבד את הקובץ שלו." },
+{
+  name: "L08_FactCaptures.csv",
+  path: "data/L08_FactCaptures.csv",
+  when: "לשיעור 8",
+  meta: "14,548 רשומות לכידה, 9 עמודות. גרסה מצומצמת ומנוקה של קובץ העדכון.",
+  who: "s"
+},
+{
+  name: "L08_DimSpecies.csv",
+  path: "data/L08_DimSpecies.csv",
+  when: "לשיעור 8",
+  meta: "50 קודי זיהוי, 4 עמודות. קוד, שם מדעי, שם נפוץ באנגלית וסיווג.",
+  who: "s"
+}
   ];
 
   // Where each button is in Power BI (English interface). Shown in the copy message and in the lexicon.
   var LOC = {
+    "Model view": "בפס האנכי שבצד שמאל של חלון Power BI, בסמל הטבלאות המחוברות",
+    "Text": "ב-Power Query, בתפריט סמל סוג הנתונים שבכותרת העמודה",
+    "New Source": "ב-Power Query, בסרגל העליון בלשונית Home",
+    "Manage relationships": "בחלון Power BI, בסרגל העליון בלשונית Modeling",
+    "New": "בחלון Manage relationships, ליצירת קשר חדש",
     "Blank report": "במסך הפתיחה של Power BI",
     "Get data": "בסרגל העליון, בלשונית Home",
     "Text/CSV": "ברשימה שנפתחת מתחת ל-Get data",
@@ -1263,7 +1282,139 @@ details[open]::details-content { opacity: 1; block-size: auto; }
           "3. נרמול: משווים בצורה הוגנת רק אחרי שמתחשבים במאמץ הדגימה.",
           "4. משמעות הריקים: מבחינים בין מידע חסר לבין תא שריק בגלל המבנה של הטבלה.",
           "הצצה לשבוע 2: מה עושים כשמגיעים 8 קבצים באותו מבנה?"] }
-      ] }
+      ] },
+{
+  n: 8,
+  tab: "שיעור 8",
+  title: "מחברים טבלאות ומפענחים את קודי המינים",
+  sub: "מחברים טבלת מינים לטבלת לכידות, ובודקים איך שמות וסיווגים מסננים את הנתונים",
+  data: "Portal",
+  gist: "קשר של אחד לרבים מאפשר לסנן לכידות לפי תיאורים מטבלת המינים.",
+  subShort: "קשר, ספירה וסינון",
+  idea: "טבלת הממד מתארת קודי זיהוי, וטבלת העובדות מתעדת לכידות. קוד אחד יכול להתאים ללכידות רבות. רק עמודת המפתח בצד האחד חייבת להיות ייחודית. שדות תיאור אחרים יכולים לחזור.",
+  goals: [
+    "ליצור קשר פעיל של אחד לרבים ולזהות את עמודותיו.",
+    "להציג שם מ-DimSpecies וספירה מ-FactCaptures באותה תצוגה.",
+    "להסביר כיצד בחירה ב-taxa מסננת רשומות בטבלת העובדות."
+  ],
+  times: [
+    [
+      "שאלה וחיזוי",
+      5,
+      "teach"
+    ],
+    [
+      "הדגמה קצרה",
+      10,
+      "teach"
+    ],
+    [
+      "תרגול מונחה ועצמאי",
+      25,
+      "practice"
+    ],
+    [
+      "כרטיס יציאה ושמירה",
+      5,
+      "wrap"
+    ]
+  ],
+  challenges: [
+    {
+      k: "הבנה",
+      p: "חזרת קוד המין בטבלת העובדות נתפסת ככפילות שגויה.",
+      f: "להצביע על שתי לכידות מאותו קוד עם recordID שונה. הן אירועים נפרדים."
+    },
+    {
+      k: "תוכנה",
+      p: "נוצר קשר אוטומטי או שהחלון מציג Many to one.",
+      f: "לבדוק את העמודות ואת הסימון בצדדים. DimSpecies בצד 1, FactCaptures בצד *, קשר פעיל ו-Single. לא ליצור קשר נוסף."
+    },
+    {
+      k: "תוכנה",
+      p: "אותו מספר מופיע ליד כל שם.",
+      f: "לבדוק קשר פעיל, עמודות נכונות, סוג Text וכיוון סינון."
+    },
+    {
+      k: "הבנה",
+      p: "סופרים את שורות טבלת המינים במקום לכידות.",
+      f: "לבחור Count של recordID מטבלת העובדות ולהסביר מה מייצגת כל שורה."
+    }
+  ],
+  steps: [
+    {
+      t: "להציג את שתי הטבלאות ולשאול היכן נמצאים קוד המין ושמו. להצביע על שתי שורות DM שונות בטבלת הלכידות.",
+      e: "הבחנה בין תיאור של קוד לאירוע לכידה."
+    },
+    {
+      t: "להדגים ייבוא שני קובצי L08, שינוי שמות ל-FactCaptures ו-DimSpecies ובדיקת Text בשתי עמודות הקשר.",
+      e: "14,548 רשומות לכידה ו-50 קודי זיהוי. הנתונים כבר עברו את שני מסנני הניקוי של שיעור 2."
+    },
+    {
+      t: "להראות את [[Model view]] ולגרור speciescode אל species, או לבדוק קשר שנוצר אוטומטית.",
+      e: "קשר פעיל של 1 לרבים עם Single מטבלת המינים ללכידות."
+    },
+    {
+      t: "להדגים Table עם commonname מה-Dim ו-Count של recordID מה-Fact. להוסיף Card ולחזות מה ישתנה בבחירת שם ב-Slicer.",
+      e: "DM עם 3,715 ו-PP עם 6,270. ללא סינון, 14,548. בחירה בשם מעדכנת את הטבלה והכרטיס."
+    },
+    {
+      t: "להפנות לצעדים 10 עד 15. להשאיר את הגרף ואת הסינון לפי taxa לתרגול. לסיים בשאלה על חזרת הקוד.",
+      e: "בבחירת Rodent מתקבלות 14,501 לכידות. 47 רשומות הוצאו מהתצוגה, ובהן 41 של עופות ו-6 של זוחלים."
+    }
+  ],
+  items: [
+    [
+      "s8-1",
+      "לייבא את שני קובצי L08 ולוודא את עמודות הקשר וספירת השורות",
+      10
+    ],
+    [
+      "s8-2",
+      "לתרגל יצירת קשר ובדיקת סינון לפי commonname ולפי taxa",
+      10
+    ],
+    [
+      "s8-3",
+      "להכין דוגמה לשתי לכידות מאותו מין ולשמור CP_L08.pbix",
+      5
+    ],
+    [
+      "s8-4",
+      "לבדוק את פתיחת צילומי ההדרכה, ההורדות והקישורים במחשבי הכיתה",
+      5
+    ]
+  ],
+  submit: "לסיכום התרגול צרפו את קובץ L08 האישי, שני צילומי המסך המלאים ותשובות לשאלות 1 ו-2. שאלה 3 היא רשות. העתיקו את הסיכום שלכם באמצעות הכפתור שלמטה.",
+  quiz: [],
+  more: [
+    {
+      h: "מה מדגימים ומה התלמידים מבצעים",
+      p: [
+        "בדקות 0 עד 5 מציגים את השאלה ואת חלוקת המידע בין הטבלאות. התלמידים חוזים מה יחבר ביניהן.",
+        "בדקות 5 עד 15 מדגימים ייבוא, בדיקת מפתח, קשר וטבלת ספירה. התלמידים צופים ורושמים את עמודות הקשר.",
+        "בדקות 15 עד 40 התלמידים מבצעים את הצעדים. בדקות האחרונות של התרגול בונים גרף ומסננים לפי taxa באופן עצמאי.",
+        "בדקות 40 עד 45 התלמידים שומרים ומסבירים מדוע קוד יכול לחזור בלכידות. להארכה לפי הצורך, אתגר הספרייה הוא רשות."
+      ]
+    },
+    {
+      h: "תשובות לבדיקה",
+      p: [
+        "בשאלה 1 מחברים DimSpecies[speciescode] בצד 1 אל FactCaptures[species] בצד *. חזרת קוד מציינת לכידות נפרדות. הסרתה מאבדת אירועים.",
+        "בשאלה 2 בחירת Rodent משאירה 14,501 ומוציאה 47 מהתצוגה. הסינון עובר דרך הקשר, וקובצי המקור נשארים ללא שינוי.",
+        "באתגר הספרייה אפשר לחבר Books[bookID] בצד 1 אל Loans[bookID] בצד *. כל שורת Loans מתעדת השאלה. יש להגדיר אם bookID מזהה כותר או עותק פיזי."
+      ]
+    },
+    {
+      h: "מקור הקבצים והבדיקה בתוכנה",
+      p: [
+        "הנתונים נגזרו מקובץ העדכון של שיעור 7. נשמרו period חיובי ו-species שאינה ריקה. קוד NA נשמר כטקסט. לכל קוד ב-Fact יש התאמה ב-Dim.",
+        "בטבלת העזר 50 קודים, וחלקם קבוצות שלא זוהו עד רמת המין. רק 36 קודים מופיעים בתקופה הנוכחית. הנתונים כוללים גם עופות וזוחלים.",
+        "הספירות נבדקו בקוד. הייבוא, חלון יצירת הקשר והסינון טרם נוסו ב-Power BI Desktop. יש לבצע חזרה בתוכנה לפני ההוראה. צילומי הממשק נלקחו מ-Microsoft Learn, עם ייחוס וקישור בכל צילום."
+      ]
+    }
+  ]
+}
   ];
 
   var ORDER = [];
@@ -1705,7 +1856,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     panelEl.setAttribute("aria-labelledby", "tab-" + st.n);
 
     var head = el("div", "st-head");
-    head.appendChild(el("p", "st-kicker", st.n === 0 ? "תחנה 0, לפני השבוע" : "תחנה " + st.n + ", שיעור " + st.n + " מתוך 7, " + (st.data === "Portal" ? "נתוני Portal" : "נתוני BRFSS")));
+    head.appendChild(el("p", "st-kicker", st.n === 0 ? "תחנה 0, לפני השבוע" : "תחנה " + st.n + ", שיעור " + st.n + " מתוך " + (STATIONS.length - 1) + ", " + (st.data === "Portal" ? "נתוני Portal" : "נתוני BRFSS")));
     head.appendChild(el("h2", "", st.title));
     if (st.sub) head.appendChild(el("p", "st-sub", st.sub));
     head.appendChild(el("p", "st-prep", "זמן הכנה משוער: " + stMin(st.n) + " דקות. מצטבר מתחילת ההכנה: " + hm(cumMin(st.n)) + " שעות."));
@@ -2107,8 +2258,8 @@ details[open]::details-content { opacity: 1; block-size: auto; }
   // ---------- Boot ----------
   loadLocal();
   var h = (location.hash || "").replace("#", "");
-  if (/^s[0-7]$/.test(h)) state.station = Number(h.slice(1));
-  if (!(state.station >= 0 && state.station <= 7)) state.station = 0;
+  if (/^s[0-8]$/.test(h)) state.station = Number(h.slice(1));
+  if (!(state.station >= 0 && state.station < STATIONS.length)) state.station = 0;
   renderFiles(); renderWeek(); renderAll(); renderSim();
   onViewChange = function () { renderSim(); };
   var simW = document.getElementById("chartWrap").clientWidth, simT = null;
@@ -2119,7 +2270,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
   if (h === "rodents") document.getElementById("rodents").open = true;
   setStatus("local");
   initRemote();
-  if (/^s[0-7]$/.test(h)) setTimeout(function () { document.getElementById("rail").scrollIntoView({ block: "start" }); }, 60);
+  if (/^s[0-8]$/.test(h)) setTimeout(function () { document.getElementById("rail").scrollIntoView({ block: "start" }); }, 60);
   else if (h && document.getElementById(h)) setTimeout(function () { document.getElementById(h).scrollIntoView({ block: "start" }); }, 60);
 })();
 </script>
