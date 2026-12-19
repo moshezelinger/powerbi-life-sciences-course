@@ -36,7 +36,7 @@ def export():
     text = text.replace('a.href = "data/" + f[0];', 'a.href = ' + json.dumps(downloads) + '[f[0]];')
     # Inline all lesson 8 images. Keep the original Microsoft attribution links.
     hero = APPS / "images/lesson8/portal-fieldwork.png"
-    text = text.replace('src="images/lesson8/portal-fieldwork.png"', 'src="' + uri(hero, "image/png") + '"')
+    text = text.replace('images/lesson8/portal-fieldwork.png', uri(hero, 'image/png'))
     images = {path.name: uri(path, "image/gif" if path.suffix == ".gif" else "image/png")
               for path in (APPS / "images/lesson8").iterdir()
               if path.suffix in (".png", ".gif") and path.name != hero.name}

@@ -11,3 +11,8 @@
 | portal-fieldwork.png | איור שנוצר באמצעות OpenAI Image Generation ב־19.12.2026. להמחשת הקשר מחקר השדה בלבד. |
 
 צילומי Microsoft הועתקו ללא שינוי ב־19.12.2026. הייחוס והזכויות נשארים של Microsoft. התצוגה בתוך שיעור לימודי אינה משנה את תנאי השימוש של המקור. קישורי קובצי המקור נמצאים במאמרים בטבלה.
+
+נוספו המחשות לבדיקת המפתח ולחלון הקשר.
+
+- column-distribution.png מתוך [Using the data profiling tools](https://learn.microsoft.com/en-us/power-query/data-profiling-tools).
+- relationship-dialog.png מתוך [Create and manage relationships](https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-create-and-manage-relationships).

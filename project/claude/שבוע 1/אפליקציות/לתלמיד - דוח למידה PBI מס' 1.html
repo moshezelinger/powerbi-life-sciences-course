@@ -3,13 +3,14 @@
 .l8-overview { margin: 1.2rem 0; padding: 1rem; border: 1px solid var(--bar); border-radius: 14px; }
 .l8-overview p { margin: .7em 0; }
 .l8-hero { margin: 0 0 1rem; }
-.l8-hero img { display: block; width: 100%; max-height: 220px; object-fit: cover; border-radius: 10px; }
+.l8-hero img { display: block; width: 100%; height: auto; max-height: none; object-fit: contain; border-radius: 10px; }
 .l8-overview figcaption, .l8-visual figcaption { font-size: .88em; margin-top: .5rem; }
 .l8-downloads { display: flex; flex-wrap: wrap; gap: .7rem; margin: 1rem 0; }
 .l8-downloads a { overflow-wrap: anywhere; max-width: 100%; }
 .l8-visual { margin-top: .8rem; grid-column: 1 / -1; min-width: 0; }
 .l8-visual summary { cursor: pointer; color: var(--bar); font-weight: 700; }
 .l8-visual figure { margin: .8rem 0 0; padding: .7rem; background: #fff; color: #242424; border-radius: 8px; }
+.l8-visual a:focus-visible { outline: 3px solid #0b6a97; outline-offset: 4px; }
 .l8-visual img { display: block; width: 100%; height: auto; border: 1px solid #b8c0c7; }
 .l8-visual a { color: #07587e; text-decoration: underline; }
 .l8-table { width: 100%; border-collapse: collapse; }
@@ -1283,16 +1284,19 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     },
     {
       id: "l8-4",
-      t: "ב-Power Query לחצו על [[New Source]] ואז [[Text/CSV]]. בחרו {{L08_DimSpecies.csv}}. אם נפתחת תצוגה מקדימה, אשרו אותה. שנו את שם השאילתה ל-{{DimSpecies}}.",
+      t: "ב-Power Query לחצו על [[New Source]] ואז [[Text/CSV]]. בחרו {{L08_DimSpecies.csv}}. בתצוגה המקדימה לחצו על OK. שנו את שם השאילתה ל-{{DimSpecies}}.",
       e: "בחלונית Queries מופיעות שתי השאילתות.",
       w: "Dim היא טבלת ממד, שבה נשמרים תיאורים. כאן speciescode הוא מפתח, קוד שמזהה שורה בטבלת המינים. commonname הוא השם הנפוץ באנגלית, scientificname הוא השם המדעי ו-taxa הוא הסיווג לקבוצה."
     },
     {
       id: "l8-5",
       p: "הקוד DM חוזר בלכידות רבות. האם זו בעיה גם ב-FactCaptures וגם ב-DimSpecies?",
-      t: "ב-DimSpecies בדקו ש-speciescode היא מסוג [[Text]]. סמנו אותה ובחרו [[Column distribution]]. בתחתית החלון החליפו את פרופיל העמודות לבדיקת כלל הנתונים.",
+      t: "ב-DimSpecies סמנו את speciescode ובדקו שסוג הנתונים הוא [[Text]]. בלשונית View סמנו [[Column distribution]]. העבירו את העכבר מעל התרשים שמתחת לכותרת העמודה.",
       e: "ב-speciescode יש 50 ערכים שונים ו-50 ייחודיים. אין קוד ריק. ב-FactCaptures קודים חוזרים.",
-      h: "בלשונית View סמנו Column distribution. לחצו בתחתית החלון על Column profiling based on top 1000 rows ובחרו entire data set. ספירת Distinct שווה לספירת Unique כשהמפתח אינו חוזר.",
+      h: "Distinct הוא מספר הערכים השונים. Unique הוא מספר הערכים שמופיעים פעם אחת בלבד. כאן אמור להופיע 50 בשניהם. בטבלה הזו יש פחות מ-1,000 שורות, ולכן הגדרת הפרופיל הרגילה מספיקה.",
+      image: "column-distribution.png",
+      caption: "בדוגמה של Microsoft מופיעים Distinct ו-Unique מתחת לעמודה. אצלכם בודקים את speciescode ואת המספר 50 בשניהם.",
+      source: "https://learn.microsoft.com/en-us/power-query/data-profiling-tools",
       w: "בצד האחד של הקשר, המפתח צריך להופיע פעם אחת. עמודות תיאור אחרות עשויות לחזור. אם נמצאה כפילות במפתח, בודקים את השורות לפני הסרה. בשיעור הזה טבלת המינים כבר ייחודית. אל תסירו כפילויות מ-species בטבלת הלכידות."
     },
     {
@@ -1304,7 +1308,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     },
     {
       id: "l8-7",
-      t: "עברו ל-[[Model view]]. מצאו את speciescode ב-DimSpecies ואת species ב-FactCaptures. אם כבר יש קו ביניהן, לחצו עליו פעמיים ובדקו אותו בצעד הבא.",
+      t: "עברו ל-[[Model view]]. מצאו את speciescode ב-DimSpecies ואת species ב-FactCaptures. אם כבר יש קו ביניהן, לחצו עליו פעמיים והמשיכו לצעד 9.",
       e: "שתי טבלאות מוצגות כתיבות. ייתכן ש-Power BI כבר יצר קשר אוטומטי.",
       image: "model-view.png",
       caption: "סמל Model view נמצא בצד שמאל. הטבלאות בצילום הן דוגמה של Microsoft. אצלכם יופיעו DimSpecies ו-FactCaptures.",
@@ -1322,12 +1326,12 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     },
     {
       id: "l8-9",
-      t: "הגדירו DimSpecies בצד 1 ו-FactCaptures בצד *. ב-Cross filter direction בחרו Single. ודאו שהקשר פעיל ואשרו אותו.",
+      t: "בחלון הקשר בדקו את ההגדרות לפי הרשימה שלמטה. בסיום לחצו על OK, או על Save אם זה הכפתור שמופיע אצלכם.",
       e: "קו רציף מחבר בין הטבלאות. הסימן 1 ליד DimSpecies, כוכבית ליד FactCaptures וחץ סינון מ-DimSpecies ל-FactCaptures.",
       h: "Cardinality יכולה להופיע כ-One to many או כ-Many to one לפי סדר הטבלאות בחלון. אם מתקבל Many to many, חזרו לבדיקת המפתח וסוג הנתונים. אין ליצור קשר נוסף אם הקשר הנכון כבר קיים.",
       w: "אחד לרבים מתאר את הקשר בין מפתח יחיד בטבלת המינים לרשומות לכידה רבות. Single מאפשר לבחירה בטבלת המינים לסנן את הלכידות המתאימות.",
-      image: "relationship-options.png",
-      caption: "בצילום של Microsoft רואים Cardinality, כיוון סינון וחיבור פעיל. שמות הטבלאות והמיקום בחלון עשויים להשתנות בין גרסאות.",
+      image: "relationship-dialog.png",
+      caption: "בחלון של Microsoft מסומנים Cardinality, כיוון הסינון והתיבה לקשר פעיל. שמות הטבלאות והמיקום בחלון עשויים להשתנות בין גרסאות.",
       source: "https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-create-and-manage-relationships"
     },
     {
@@ -2032,7 +2036,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
   function renderLesson8Overview() {
     var box = el("section", "l8-overview");
     box.setAttribute("aria-label", "הקבצים והמושגים של שיעור 8");
-    box.innerHTML = '<figure class="l8-hero"><img src="images/lesson8/portal-fieldwork.png" alt="איור של מכרסמים ליד ציוד מחקר במדבר" width="1672" height="941"><figcaption>איור שנוצר בבינה מלאכותית להמחשת ההקשר של מחקר השדה.</figcaption></figure>' +
+    box.innerHTML = '<figure class="l8-hero"><a href="images/lesson8/portal-fieldwork.png" target="_blank" rel="noopener" aria-label="פתיחת איור המחקר בגודל מלא בחלון חדש"><img src="images/lesson8/portal-fieldwork.png" alt="איור של מכרסמים ליד ציוד מחקר במדבר" width="1672" height="941"></a><figcaption>לחצו על התמונה לפתיחה בגודל מלא. איור שנוצר בבינה מלאכותית להמחשת ההקשר של מחקר השדה.</figcaption></figure>' +
       '<h3>שתי טבלאות לשאלה אחת</h3>' +
       '<p>טבלת העובדות, <bdi>Fact</bdi>, מתעדת אירועים. טבלת הממד, <bdi>Dim</bdi>, מתארת את הקבוצות שבעזרתן ננתח אותם.</p>' +
       '<table class="l8-table"><thead><tr><th scope="col">טבלה</th><th scope="col">מה מייצגת שורה?</th><th scope="col">עמודת הקשר</th></tr></thead><tbody>' +
@@ -2053,8 +2057,10 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     detail.appendChild(el("summary", "", "לראות את הפעולה בצילום של Microsoft"));
     var fig = el("figure", "");
     var img = document.createElement("img"); img.src = "images/lesson8/" + s.image; img.alt = s.caption; img.loading = "lazy";
-    fig.appendChild(img);
-    var cap = el("figcaption", "", s.caption + " ");
+    var full = el("a", ""); full.href = img.src; full.target = "_blank"; full.rel = "noopener";
+    full.setAttribute("aria-label", "פתיחת צילום Microsoft בגודל מלא בחלון חדש");
+    full.appendChild(img); fig.appendChild(full);
+    var cap = el("figcaption", "", s.caption + " לחצו על התמונה להגדלה בחלון חדש. ");
     var a = el("a", "", "למדריך המקורי"); a.href = s.source; a.target = "_blank"; a.rel = "noopener";
     cap.appendChild(a); fig.appendChild(cap); detail.appendChild(fig);
     return detail;
@@ -2148,6 +2154,16 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         d.appendChild(el("summary", "", "רמז"));
         d.appendChild(el("p", "", s.h));
         body.appendChild(d);
+      }
+      if (s.id === "l8-9") {
+        var settings = el("ul", "q-parts");
+        ["עמודות הקשר הן DimSpecies[speciescode] ו-FactCaptures[species].",
+         "ב-Cardinality בחרו One to many (1:*) כאשר DimSpecies מופיעה ראשונה. אם FactCaptures ראשונה, בחרו Many to one (*:1).",
+         "ב-Cross filter direction בחרו Single.",
+         "סמנו Make this relationship active, אם התיבה מופיעה. אם כבר מסומנת, השאירו אותה מסומנת."].forEach(function (line) {
+          var item = el("li", ""); item.appendChild(rich(line)); settings.appendChild(item);
+        });
+        body.appendChild(settings);
       }
       if (s.image) body.appendChild(lesson8Visual(s));
       li.appendChild(cb); li.appendChild(body);
