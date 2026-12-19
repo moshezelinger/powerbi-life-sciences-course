@@ -99,6 +99,7 @@ def config(form):
         "scoring": None,
         "brief": {
             "kicker": f"Portal: מכרסמים במדבר אריזונה, טור {he}",
+            "data": {"text": "מאגר הנתונים Portal_rodents_2016_2026.xlsx, להורדה", "href": "../Portal_rodents_2016_2026.xlsx", "file": "Portal_rodents_2016_2026.xlsx"},
             "download": {"text": "המקרא המלא של הנתונים, להורדה (PDF)", "href": LEGEND_URL},
             "legend": [
                 {"id": "legend-cols", "title": "מקרא: ארבע העמודות שנשארות", "open": True,
@@ -281,7 +282,7 @@ PATCHES = [
      'nb.appendChild(el("p", "small", PRACTICE ? "השם משמש בדוגמה לשם קובץ Power BI. לא צריך להעתיק סיכום תשובות." : "כתבו את השם, והוא יופיע בשם הקובץ ובסיכום שמגישים."));'),
     ('if (C.brief.intro) { var it = el("div", "intro"); C.brief.intro.forEach(function (t) { it.appendChild(para(null, t)); }); p.appendChild(it); }\n    if (C.brief.build)',
      'if (C.brief.intro) { var it = el("div", "intro"); C.brief.intro.forEach(function (t) { it.appendChild(para(null, t)); }); p.appendChild(it); }\n'
-     '    if (C.brief.download) { var dl = el("p", "dl"); var da = el("a", null, C.brief.download.text); da.href = C.brief.download.href; da.target = "_blank"; da.rel = "noopener"; dl.appendChild(da); p.appendChild(dl); }\n'
+     '    [C.brief.data, C.brief.download].forEach(function (d) { if (!d) return; var dl = el("p", "dl"); var da = el("a", null, d.text); da.href = d.href; if (d.file) { da.setAttribute("download", d.file); } else { da.target = "_blank"; da.rel = "noopener"; } dl.appendChild(da); p.appendChild(dl); });\n'
      '    if (C.brief.build)'),
     ('p.appendChild(el("h2", null, "בדיקה לסיום התרגול"));',
      'p.appendChild(el("h2", null, PRACTICE ? "בדיקה לסיום התרגול" : "בדיקה לפני הגשה"));'),
