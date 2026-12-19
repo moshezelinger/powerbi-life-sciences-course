@@ -50,7 +50,7 @@ Before publishing a graded task, use the feedback skill's rubric/report coherenc
 
 ## Exam writing rules: optional in a learning report
 
-`claude/מערכת/כללים לבניית מבחן מעשי.md` holds the rules for a practical exam and the four-level guidance ladder (guided, partial, goal, exam). An exam is written at level 4 by those rules.
+`claude/מערכת/כללים לבניית מבחן מעשי.md` holds the rules for a practical exam and the four-level guidance ladder (guided, partial, goal, exam). An exam is written at level 4 by those rules. To build or revise an exam itself (student pages, generator, teacher key), use the `pbi-practical-exam` skill instead of this one.
 
 While revising a learning report, worksheet or practice page, offer once, briefly and as an option (never as the default), to apply the exam file's wording rules. Name the level of each part first. Apply only what section 11 of that file lists as transferable: cut repeats and paragraphs with no action, one action per main line with details as sub-items, add a missing scope, consistent terms. Never remove the expected result, the "למה עושים את זה?" box, graded hints, feedback, predictions or button locations to make a step shorter, and never lower a part's level. Show the proposed edits before making them.
 
