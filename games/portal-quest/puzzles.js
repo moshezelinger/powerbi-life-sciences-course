@@ -22,12 +22,12 @@ function talk(who, text, off){
 }
 function puzzle(def){
   return new Promise(function(done){
-    busy++; var pz=$('pz'), body=$('pzBody'), hint=$('pzHint'), si=0, level=0, tStep=0, lastLevelAt=-99, fails=0, hintsUsed=0, solved=false, timer=null, ladder=def.ladder||LADDER;
+    busy++; var pz=$('pz'), body=$('pzBody'), hint=$('pzHint'), si=0, level=0, tStep=0, lastLevelAt=-99, fails=0, hintsUsed=0, solved=false, timer=null, ladder=def.ladder||LADDER, trk=TRACK.start(def);
     pz.hidden=false; $('pzTitle').textContent=def.title; $('pzWho').textContent=def.sub||'';
     $('pzSheet').className='sheet'+(def.wide?' wide':'');
     function pips(){ var p=$('pzPips'); p.innerHTML=def.steps.length>1? def.steps.map(function(s,i){ return '<i class="'+(i<si?'done':(i===si?'now':''))+'"></i>'; }).join('') : ''; }
     function bubble(who, text, off){ return talk(who, text, off); }
-    function showHint(){ var st=def.steps[si], h=st.hints&&st.hints[level-1]; if (!h) return; hintsUsed++; hint.innerHTML='';
+    function showHint(){ var st=def.steps[si], h=st.hints&&st.hints[level-1]; if (!h) return; hintsUsed++; TRACK.ev(trk,'hint',si,{level:level}); hint.innerHTML='';
       if (level<3) hint.appendChild(bubble(def.helper, h)); else { var b=document.createElement('div'); b.className='hintbox'; b.textContent='רמז: '+h; hint.appendChild(b); }
     }
     function setLevel(n){ if (n<=level || n>3) return; level=n; lastLevelAt=tStep; showHint(); }
@@ -37,13 +37,14 @@ function puzzle(def){
       helper: def.helper,
       lead: function(who, text){ var b=talk(who, text); b.classList.add('lead'); body.appendChild(b); return b; },
       say: function(who, text, off){ var b=bubble(who,text,off); $('pzTalk').innerHTML=''; $('pzTalk').appendChild(b); b.classList.add('in'); setTimeout(function(){ b.scrollIntoView({block:'nearest', behavior:'smooth'}); },30); },
-      fail: function(msg, who){ fails++; sfx('bad'); if (msg) api.say(who||def.helper, msg); body.classList.remove('shake'); void body.offsetWidth; body.classList.add('shake'); if (tStep-lastLevelAt>=5 || level===0) setLevel(level+1); },
-      ok: function(msg, who, btn){ solved=true; sfx('ok'); fxSparkPanel(); hint.innerHTML=''; if (msg) api.say(who||def.helper, msg); var b=document.createElement('button'); b.className='go'; b.textContent=btn||'המשך'; b.onclick=next; $('pzAct').innerHTML=''; $('pzAct').appendChild(b); b.focus({preventScroll:true}); b.scrollIntoView({block:'nearest', behavior:'smooth'}); },
-      next: function(){ next(); }
+      fail: function(msg, who){ fails++; TRACK.ev(trk,'fail',si,{err:msg? String(msg).slice(0,140) : ''}); sfx('bad'); if (msg) api.say(who||def.helper, msg); body.classList.remove('shake'); void body.offsetWidth; body.classList.add('shake'); if (tStep-lastLevelAt>=5 || level===0) setLevel(level+1); },
+      ok: function(msg, who, btn){ solved=true; TRACK.ev(trk,'ok',si); sfx('ok'); fxSparkPanel(); hint.innerHTML=''; if (msg) api.say(who||def.helper, msg); var b=document.createElement('button'); b.className='go'; b.textContent=btn||'המשך'; b.onclick=next; $('pzAct').innerHTML=''; $('pzAct').appendChild(b); b.focus({preventScroll:true}); b.scrollIntoView({block:'nearest', behavior:'smooth'}); },
+      next: function(){ next(); },
+      log: function(kind, extra){ TRACK.ev(trk, kind, si, extra); }
     };
     function next(){ si++; if (si>=def.steps.length) return finish(); run(); }
     function run(){ solved=false; level=0; tStep=0; lastLevelAt=-99; hint.innerHTML=''; $('pzTalk').innerHTML=''; $('pzAct').innerHTML=''; body.innerHTML=''; $('pzScroll').scrollTop=0; pips(); def.steps[si].render(api); var f=body.querySelector('button'); if (f) f.focus({preventScroll:true}); }
-    function finish(){ clearInterval(timer); var alone = fails===0 && hintsUsed===0, base = def.coins!=null? def.coins : 5;
+    function finish(){ clearInterval(timer); var alone = fails===0 && hintsUsed===0; TRACK.ev(trk,'done',def.steps.length-1,{fails:fails, hints:hintsUsed, alone:alone}); var base = def.coins!=null? def.coins : 5;
       body.innerHTML=''; hint.innerHTML=''; $('pzTalk').innerHTML=''; $('pzAct').innerHTML=''; si=def.steps.length; pips(); fxConfetti();
       if (alone && def.praise){ api.say(def.helper, def.praise); }
       var b=document.createElement('button'); b.className='go'; b.textContent='סגירה'; $('pzAct').appendChild(b); b.focus();

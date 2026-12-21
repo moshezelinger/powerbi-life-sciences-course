@@ -346,7 +346,7 @@ function checkNeed(st, need, msgs){
 /* ---------- puzzle steps built from the builder ---------- */
 // A build step: the builder, a check button, and the companion's hint ladder.
 function stepBuild(o){
-  return { hints:o.hints, render:function(api){
+  return { skill:'בניית גרף',  hints:o.hints, render:function(api){
     if (o.say) api.lead(o.who, o.say); if (o.intro) html(api, o.intro); if (o.more) html(api, more(o.moreT||'איך?', o.more));
     var ctx=api.ctx||{}, b=builder(api.body, {fields:o.fields, wells:o.wells, vis:o.vis, ds:o.ds, st:o.st, q:o.q, mark:o.mark});
     var go=document.createElement('button'); go.className='go chk'; go.textContent=o.btn||'בדיקה: הגרף עונה על השאלה?'; api.body.appendChild(go);
@@ -357,18 +357,18 @@ function stepBuild(o){
 }
 // A prediction: no wrong answer. It is saved and returned to after the chart.
 function stepPredict(o){
-  return { hints:[], render:function(api){
+  return { skill:'ניחוש',  hints:[], render:function(api){
     if (o.q) html(api, '<p class="bq"><span>שאלת החקר</span>'+esc(o.q)+'</p>');
     api.lead(api.helper, 'אין כאן תשובה נכונה. ניחוש עוזר לשים לב להפתעות.');
     html(api, '<p class="ask">'+esc(o.ask||'לפני שבונים: מה את מצפה לראות?')+'</p>');
     var w=document.createElement('div'); w.className='opts';
-    o.opts.forEach(function(t,i){ var b=document.createElement('button'); b.textContent=t; b.onclick=function(){ (api.ctx||{}).guess=i; w.querySelectorAll('button').forEach(function(x){ x.disabled=true; }); b.classList.add('pick'); tone(620,'triangle',.08,.05); api.ok(o.after||'רשמתי. עכשיו בונים ובודקים.'); }; w.appendChild(b); });
+    o.opts.forEach(function(t,i){ var b=document.createElement('button'); b.textContent=t; b.onclick=function(){ (api.ctx||{}).guess=i; if (api.log) api.log('guess',{pick:String(t).slice(0,80)}); w.querySelectorAll('button').forEach(function(x){ x.disabled=true; }); b.classList.add('pick'); tone(620,'triangle',.08,.05); api.ok(o.after||'רשמתי. עכשיו בונים ובודקים.'); }; w.appendChild(b); });
     api.body.appendChild(w);
   }};
 }
 // A conclusion: what the chart shows, and what it cannot.
 function stepConclude(o){
-  return { hints:o.hints||[], render:function(api){
+  return { skill:'קריאת גרף ומסקנה',  hints:o.hints||[], render:function(api){
     var ctx=api.ctx||{};
     if (ctx.built){ var d=document.createElement('div'); d.className='cbox mini'; api.body.appendChild(d); drawChart(d, ctx.built, query(ctx.built), {mark:o.mark}); }
     if (o.predict && ctx.guess!=null) html(api,'<p class="small">הניחוש שלך: "'+esc(o.predict[ctx.guess])+'"</p>');

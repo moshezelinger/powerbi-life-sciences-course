@@ -340,7 +340,9 @@ function menuTab(t){
   } else if (t==='lab'){
     h = labHTML();
   } else if (t==='opt'){
-    h = '<h3>הגדרות</h3><div class="arch"><button id="optMute" aria-pressed="'+!muted+'">'+(muted?'הפעלת צלילים':'השתקת צלילים')+'</button><button id="optMusic" aria-pressed="'+!musicOff+'">'+(musicOff?'הפעלת מוזיקה':'השתקת מוזיקה')+'</button><button id="optReset">התחלה מחדש</button></div><p class="small">צלילים: דיבור, מטבעות וגרירה. מוזיקה: מנגינה ביום, מנגינה שקטה בלילה ומנגינה רגועה כשבונים גרף. המשחק וההגדרות נשמרים בדפדפן הזה בלבד.</p>';
+    h = '<h3>הגדרות</h3><div class="arch"><button id="optMute" aria-pressed="'+!muted+'">'+(muted?'הפעלת צלילים':'השתקת צלילים')+'</button><button id="optMusic" aria-pressed="'+!musicOff+'">'+(musicOff?'הפעלת מוזיקה':'השתקת מוזיקה')+'</button><button id="optReset">התחלה מחדש</button></div><p class="small">צלילים: דיבור, מטבעות וגרירה. מוזיקה: מנגינה ביום, מנגינה שקטה בלילה ומנגינה רגועה כשבונים גרף. המשחק וההגדרות נשמרים בדפדפן הזה בלבד.</p>'+
+      '<h3>יומן ניסיונות למורה</h3><p class="small">המשחק רושם בדפדפן הזה רמזים, טעויות והצלחות בכל חידה. כדי למסור למורה: כתבו שם, הורידו את הקובץ והגישו אותו כפי שהמורה ביקש. בלי הורדה, שום דבר לא יוצא מהמחשב.</p>'+
+      '<label for="optName">שם להגשה</label> <input id="optName" maxlength="60" autocomplete="off"> <button id="optExport">הורדת קובץ למורה</button> <span id="optExported" class="small" role="status"></span>';
   }
   body.innerHTML=h;
   body.querySelectorAll('canvas[data-sp]').forEach(function(c){ var s=speciesBy(c.getAttribute('data-sp')), x=c.getContext('2d'); x.imageSmoothingEnabled=false; x.drawImage(rodentArt(s),0,0); });
@@ -348,7 +350,7 @@ function menuTab(t){
   if (t==='map') drawMini();
   if (t==='lab') bindLab(body);
   body.querySelectorAll('[data-spc]').forEach(function(d){ function go(){ speciesCard(d.getAttribute('data-spc')); } d.onclick=go; d.onkeydown=function(e){ if (e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } }; });
-  if (t==='opt'){ $('optMute').onclick=function(){ muted=!muted; audio(); saveAudio(); sfx('ok'); menuTab('opt'); }; $('optMusic').onclick=function(){ musicOff=!musicOff; audio(); saveAudio(); menuTab('opt'); }; $('optReset').onclick=function(){ $('optReset').textContent='בטוח? לחצי שוב'; $('optReset').onclick=function(){ try{localStorage.removeItem(SAVE_KEY);}catch(e){} location.reload(); }; }; }
+  if (t==='opt'){ $('optExport').onclick=function(){ var n=$('optName').value.trim(); if (!n){ $('optExported').textContent='כתבו קודם שם.'; $('optName').focus(); return; } $('optExported').textContent='הורד קובץ עם '+TRACK.exportFile(n)+' רשומות.'; }; $('optMute').onclick=function(){ muted=!muted; audio(); saveAudio(); sfx('ok'); menuTab('opt'); }; $('optMusic').onclick=function(){ musicOff=!musicOff; audio(); saveAudio(); menuTab('opt'); }; $('optReset').onclick=function(){ $('optReset').textContent='בטוח? לחצי שוב'; $('optReset').onclick=function(){ try{localStorage.removeItem(SAVE_KEY);}catch(e){} location.reload(); }; }; }
 }
 function drawMini(){
   var c=$('mini'), x=c.getContext('2d'), col={};

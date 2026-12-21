@@ -104,7 +104,7 @@ function runLab(id){
   steps.push(stepBuild({ who:r.who, q:r.q, fields:r.b.fields, wells:r.b.wells, vis:r.b.vis, ds:r.b.ds, st:r.b.st, need:r.b.need, msgs:r.b.msgs, hints:r.b.hints, okMsg:'זה הגרף. עכשיו לקרוא אותו.' }));
   steps.push(stepConclude({ predict:r.predict, ask:r.c.ask, opts:r.c.opts, ok:r.c.ok, fb:r.c.fb, okWho:r.who }));
   var ctx={};
-  return puzzle({ title:r.title, sub:NAMES[r.who]+' שואל'+(['rosa','tamar','neta'].indexOf(r.who)>=0?'ת':'')+'. מחברת החקר, '+LVL[r.lvl]+'.', helper:r.who, wide:1, ctx:ctx, coins: first? 3+r.lvl : 0, steps:steps })
+  return puzzle({ track:'lab:'+r.id, title:r.title, sub:NAMES[r.who]+' שואל'+(['rosa','tamar','neta'].indexOf(r.who)>=0?'ת':'')+'. מחברת החקר, '+LVL[r.lvl]+'.', helper:r.who, wide:1, ctx:ctx, coins: first? 3+r.lvl : 0, steps:steps })
     .then(function(res){ L.solved[id]=Math.max(L.solved[id]||0, res.alone?2:1);
       if (ctx.built){ L.built=L.built||{}; var b=ctx.built; L.built[id]={ds:b.ds, x:b.x, v:b.v, lg:b.lg, f:b.f, vis:b.vis}; }
       save(); if (first && ctx.built) return pbiCard(id); });
@@ -258,7 +258,7 @@ function stormRows(c){ return STORMS.filter(function(s){ return !(c.clean.late &
 var RELATE = {
   rain: function(r, first){
     var cfg={x:null, clean:{gauge:false, y2020:false}};
-    return puzzle({ title:r.title, sub:'אלי שואל. מחברת החקר, '+LVL[r.lvl]+'. הנתונים: מד הגשם של התחנה ולכידות לחלקה בסבב, 1990 עד 2025.', helper:'sahar', wide:1, ctx:{}, coins: first? 3+r.lvl : 0, steps:[
+    return puzzle({ track:'lab:'+r.id, title:r.title, sub:'אלי שואל. מחברת החקר, '+LVL[r.lvl]+'. הנתונים: מד הגשם של התחנה ולכידות לחלקה בסבב, 1990 עד 2025.', helper:'sahar', wide:1, ctx:{}, coins: first? 3+r.lvl : 0, steps:[
       introStep(r),
       stepPredict({ q:r.q, opts:r.predict }),
       { hints:['יש כאן שני מספרים לכל שנה. איזה גרף מראה אם הם הולכים יחד?','קו ועמודות מראים מדד אחד לאורך הזמן.','פיזור: כל שנה נקודה, ציר אחד לגשם וציר אחד ללכידות.'], render:function(api){
@@ -302,7 +302,7 @@ var RELATE = {
   },
   storm: function(r, first){
     var cfg={clean:{late:false, part:false}};
-    return puzzle({ title:r.title, sub:'דור שואל. מחברת החקר, '+LVL[r.lvl]+'. הנתונים: 18 הימים הגשומים ביותר מאז 1989, והסבבים שלפניהם ואחריהם.', helper:'dor', wide:1, ctx:{}, coins: first? 3+r.lvl : 0, steps:[
+    return puzzle({ track:'lab:'+r.id, title:r.title, sub:'דור שואל. מחברת החקר, '+LVL[r.lvl]+'. הנתונים: 18 הימים הגשומים ביותר מאז 1989, והסבבים שלפניהם ואחריהם.', helper:'dor', wide:1, ctx:{}, coins: first? 3+r.lvl : 0, steps:[
       introStep(r),
       stepPredict({ q:r.q, opts:r.predict }),
       { hints:['השוואה הוגנת: אותו מאמץ לפני ואחרי, וזמן קצר אחרי הסופה.','תסתכלי בטבלה על עמודת הימים ועל עמודות החלקות.','סמני את שני הניקויים: סופות שהסבב אחריהן היה אחרי יותר מחודשיים, וסבבים שלא נבדקו בהם כל 24 החלקות.'], render:function(api){
@@ -393,5 +393,5 @@ function pbiCard(id){
       function(){ var x=$('pzAct').querySelector('.skip'); if (x) x.remove(); api.ok(quiz.why[quiz.ok]+' רוצה לנסות? בנו את אותו גרף ב-Power BI לפי הטבלה.', null, 'סיום'); });
     var sk=document.createElement('button'); sk.className='go skip'; sk.textContent='דילוג, אפשר לחזור מהיומן'; sk.onclick=function(){ api.next(); }; $('pzAct').appendChild(sk);
   }};
-  return puzzle({ title:'אותה שאלה ב-Power BI', sub:r.title+' · כרטיס קצר, בלי מטבעות', helper:r.who, wide:1, coins:0, steps:[step] });
+  return puzzle({ track:'pbi:'+id, title:'אותה שאלה ב-Power BI', sub:r.title+' · כרטיס קצר, בלי מטבעות', helper:r.who, wide:1, coins:0, steps:[step] });
 }
