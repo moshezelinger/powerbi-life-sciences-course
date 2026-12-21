@@ -1308,7 +1308,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     },
     {
       id: "l8-7",
-      t: "עברו ל-[[Model view]]. מצאו את speciescode ב-DimSpecies ואת species ב-FactCaptures. אם כבר יש קו ביניהן, לחצו עליו פעמיים והמשיכו לצעד 9.",
+      t: "עברו ל-[[Model view]]. מצאו את speciescode ב-DimSpecies ואת species ב-FactCaptures. אם כבר יש קו ביניהן, לחצו עליו פעמיים ועברו לבדיקת הגדרות הקשר.",
       e: "שתי טבלאות מוצגות כתיבות. ייתכן ש-Power BI כבר יצר קשר אוטומטי.",
       image: "model-view.png",
       caption: "סמל Model view נמצא בצד שמאל. הטבלאות בצילום הן דוגמה של Microsoft. אצלכם יופיעו DimSpecies ו-FactCaptures.",
@@ -1396,7 +1396,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       id: "l8-q2",
       q: "מה השתנה כשסיננתם לפי taxa?",
       parts: [
-        "א. לפי הכרטיס בצעד 14, כתבו כמה לכידות נשארו אחרי בחירת Rodent וכמה רשומות הוצאו מהתצוגה.",
+        "א. לפי הכרטיס לאחר סינון Rodent, כתבו כמה לכידות נשארו אחרי בחירת Rodent וכמה רשומות הוצאו מהתצוגה.",
         "ב. כיצד שדה מ-DimSpecies שינה את הספירה של FactCaptures? האם מספר הרשומות בקובץ המקור השתנה?"
       ],
       ph: "א.\nב."
@@ -2100,7 +2100,13 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     goal.appendChild(el("p", "", L.goal));
     panelEl.appendChild(goal);
     if (L.intro) panelEl.appendChild(el("p", "intro", L.intro));
-    if (L.lesson8) panelEl.appendChild(renderLesson8Overview());
+    if (L.lesson8) {
+      var map = el("section", "goal");
+      map.appendChild(el("h3", "", "מפת הדרך — ארבע תחנות"));
+      ["טוענים שתי טבלאות — לכידות ומינים.", "מזהים מפתח משותף — קוד ייחודי במינים וקוד חוזר בלכידות.", "מחברים במודל — קשר פעיל 1:* וסינון חד-כיווני.", "בודקים בדוח — בחירת מין או סיווג משנה את ספירת הלכידות."].forEach(function(t,i){ map.appendChild(el("p","",""+(i+1)+". "+t)); });
+      panelEl.appendChild(map);
+      panelEl.appendChild(renderLesson8Overview());
+    }
     if (L.rod) {
       var rb = el("button", "btn ghost rod-open", "הכירו את המכרסמים במחקר"); rb.type = "button";
       rb.addEventListener("click", function () {
@@ -2119,7 +2125,22 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     st.appendChild(sub);
     stepsSec.appendChild(st);
     var ol = el("ol", "steps");
+    var station;
+    var stations = {0:["1. טעינת שתי טבלאות","שתי שאילתות בשם FactCaptures ו-DimSpecies."],4:["2. זיהוי המפתח","50 קודים ייחודיים במינים; 14,548 לכידות לאחר טעינה."],6:["3. יצירת קשר במודל","קו פעיל 1:* וכיוון סינון מטבלת המינים ללכידות."],9:["4. בדיקת הקשר בדוח","ספירת לכידות משתנה בבחירת מין או סיווג. שמרו ותעדו את התוצאה."]};
     L.steps.forEach(function (s, i) {
+      if (L.lesson8 && stations[i]) {
+        var group = el("li","step");
+        var content = el("div","step-body");
+        content.appendChild(el("h3","",stations[i][0]));
+        content.appendChild(el("p","expect",stations[i][1]));
+        var why = el("details","why");
+        why.appendChild(el("summary","","למה עושים את זה?"));
+        why.appendChild(el("p","",({0:"מפרידים בין אירועים לתיאורים.",4:"מפתח ייחודי מאפשר לזהות כל מין בלי למחוק לכידות חוזרות.",6:"הקשר מאפשר להעביר סינון בלי למזג את הטבלאות.",9:"בודקים שהמודל באמת עונה על השאלה האנליטית."})[i]));
+        content.appendChild(why);
+        var tech = el("details","hint");
+        tech.appendChild(el("summary","","הוראות טכניות ורמזים — פתחו לפי הצורך וסמנו פעולות שביצעתם"));
+        station = el("ol","steps"); tech.appendChild(station); content.appendChild(tech); group.appendChild(content); ol.appendChild(group);
+      }
       var li = el("li", "step");
       li.dataset.done = state.done[s.id] ? "1" : "0";
       li.dataset.opt = s.opt ? "1" : "0";
@@ -2153,8 +2174,8 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         wd.appendChild(ws); var wp2 = el("p", ""); wp2.appendChild(rich(s.w)); wd.appendChild(wp2);
         main.appendChild(wd);
       } else if (s.w) {
-        var wb = el("div", "why");
-        var wl = el("span", "why-label"); wl.innerHTML = BULB_ICON;
+        var wb = el(L.lesson8 ? "details" : "div", "why");
+        var wl = el(L.lesson8 ? "summary" : "span", "why-label"); wl.innerHTML = BULB_ICON;
         wl.appendChild(document.createTextNode("למה עושים את זה?"));
         wb.appendChild(wl); var wp = el("p", ""); wp.appendChild(rich(s.w)); wb.appendChild(wp);
         main.appendChild(wb);
@@ -2194,7 +2215,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         if (ev.target.closest("button, a, summary, details, input, textarea, select, code, .q, .why, .think")) return;
         set(!cb.checked);
       });
-      ol.appendChild(li);
+      (L.lesson8 ? station : ol).appendChild(li);
     });
     stepsSec.appendChild(ol);
     panelEl.appendChild(stepsSec);
