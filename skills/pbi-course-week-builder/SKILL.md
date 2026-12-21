@@ -66,6 +66,7 @@ While revising a learning report, worksheet or practice page, offer once, briefl
 - "לחצו על X". Button names in English, as in the UI. Every [[button]] has a LOC entry: "בסרגל העליון, בלשונית Home".
 - Slide text in short bullet points, up to 25 words per slide.
 - Teacher prep tasks in 5-minute blocks; station totals and the running total are computed from the tasks.
+- Semantic consistency: the research question, the meaning and grain of the source field, its cleaned name, the calculation, and the chart title, axes and units must say the same thing. Never show a Sum under an "average" title or change units without updating the display. Before publishing, check units, denominator, aggregation and filter context in every example and expected result.
 - Never state a conclusion the data does not support. Mark any demo outside Power BI as a prototype. List what was not tested in Power BI.
 - A change to something Moshe already approved is proposed, never made silently.
 
