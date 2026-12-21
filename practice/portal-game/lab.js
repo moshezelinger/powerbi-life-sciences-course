@@ -609,7 +609,9 @@ function labOpen(id){
       bench(api, P, state);
     }}].concat(P.reads.map(function(q){ return readStep(P, q, state); })));
   steps.push(conclusionTileStep(P, state));
-  return puzzle({ title:'חידה: '+P.title, sub:P.sub||'מחברת הקשרים של סהר. הנתונים: כל 15,120 השורות של קובץ הכיתה.', helper:P.helper, ladder:LAB_LADDER,
+  // Skills for the attempt log (#53): question, chart choice, reading, conclusion.
+  steps.forEach(function(st, i){ st.skill = st.skill || (id==='feet'&&i===0? 'ניסוח שאלת חקר' : i===steps.length-1? 'הסקת מסקנה' : (i===(id==='feet'?1:0)? 'בחירת גרף' : 'קריאת גרף')); });
+  return puzzle({ track:'lab:'+id, title:'חידה: '+P.title, sub:P.sub||'מחברת הקשרים של סהר. הנתונים: כל 15,120 השורות של קובץ הכיתה.', helper:P.helper, ladder:LAB_LADDER,
     praise:({kaf:'הופ! לבד, בלי רמז אחד. בונוס!', sahar:'לבד ובלי רמז. רשמתי לך בונוס ביומן.', dor:'בלי רמז. גם הקורא שלי מתרשם. בונוס.', eli:'בלי רמז. כמו צפרית ותיקה. בונוס.'})[P.helper]||'לבד, בלי רמז. בונוס.',
     steps:steps,
     reward:function(fails, hints, alone){

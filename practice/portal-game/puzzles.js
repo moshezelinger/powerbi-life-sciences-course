@@ -5,11 +5,11 @@
 var LADDER = [15, 30, 48];
 function puzzle(def){
   return new Promise(function(done){
-    busy++; var pz=$('pz'), body=$('pzBody'), hint=$('pzHint'), si=0, level=0, tStep=0, lastLevelAt=-99, fails=0, hintsUsed=0, solved=false, timer=null;
+    busy++; var pz=$('pz'), body=$('pzBody'), hint=$('pzHint'), si=0, level=0, tStep=0, lastLevelAt=-99, fails=0, hintsUsed=0, solved=false, timer=null, trk=TRACK.start(def);
     pz.hidden=false; $('pzTitle').textContent=def.title; $('pzWho').textContent=def.sub||'';
     function face(who){ var c=document.createElement('canvas'); c.width=32; c.height=32; var x=c.getContext('2d'); x.imageSmoothingEnabled=false; x.drawImage((who==='kaf'||who==='neta')?critter(who,'r',0):person(who,'d',0,false),0,0,16,16,0,0,32,32); return c; }
     function bubble(who, text, off){ var d=document.createElement('div'); d.className='bub'+(off?' off':''); d.appendChild(face(who)); var p=document.createElement('p'); p.innerHTML='<b>'+esc(NAMES[who])+(off?' · מחוץ לתמונה':'')+'</b>'+esc(text); d.appendChild(p); return d; }
-    function showHint(){ var st=def.steps[si], h=st.hints&&st.hints[level-1]; if (!h) return; hintsUsed++; hint.innerHTML='';
+    function showHint(){ var st=def.steps[si], h=st.hints&&st.hints[level-1]; if (!h) return; hintsUsed++; TRACK.ev(trk,'hint',si,{level:level}); hint.innerHTML='';
       if (level<3) hint.appendChild(bubble(def.helper, h)); else { var b=document.createElement('div'); b.className='hintbox'; b.textContent='רמז: '+h; hint.appendChild(b); }
       var v=VOICE[def.helper]; if (v) tone(v[0],v[1],.08); }
     function setLevel(n){ if (n<=level || n>3) return; level=n; lastLevelAt=tStep; showHint(); }
@@ -17,13 +17,13 @@ function puzzle(def){
     var api = {
       body: body,
       say: function(who, text, off){ var b=bubble(who,text,off); $('pzTalk').innerHTML=''; $('pzTalk').appendChild(b); var v=VOICE[who]; if (v&&v[0]) tone(v[0],v[1],.1); },
-      fail: function(msg, who){ fails++; sfx('bad'); if (msg) api.say(who||def.helper, msg); body.classList.remove('shake'); void body.offsetWidth; body.classList.add('shake'); if (tStep-lastLevelAt>=5 || level===0) setLevel(level+1); },
-      ok: function(msg, who, btn){ solved=true; sfx('ok'); if (msg) api.say(who||def.helper, msg); var b=document.createElement('button'); b.className='go'; b.textContent=btn||'המשך'; b.onclick=next; body.appendChild(b); b.focus(); },
+      fail: function(msg, who){ fails++; TRACK.ev(trk,'fail',si,{err:msg? String(msg).slice(0,140) : ''}); sfx('bad'); if (msg) api.say(who||def.helper, msg); body.classList.remove('shake'); void body.offsetWidth; body.classList.add('shake'); if (tStep-lastLevelAt>=5 || level===0) setLevel(level+1); },
+      ok: function(msg, who, btn){ solved=true; TRACK.ev(trk,'ok',si); sfx('ok'); if (msg) api.say(who||def.helper, msg); var b=document.createElement('button'); b.className='go'; b.textContent=btn||'המשך'; b.onclick=next; body.appendChild(b); b.focus(); },
       next: function(){ next(); }
     };
     function next(){ si++; if (si>=def.steps.length) return finish(); run(); }
     function run(){ solved=false; level=0; tStep=0; lastLevelAt=-99; hint.innerHTML=''; $('pzTalk').innerHTML=''; body.innerHTML=''; body.scrollTop=0; def.steps[si].render(api); var f=body.querySelector('button'); if (f) f.focus(); }
-    function finish(){ clearInterval(timer); var alone = fails===0 && hintsUsed===0;
+    function finish(){ clearInterval(timer); var alone = fails===0 && hintsUsed===0; TRACK.ev(trk,'done',def.steps.length-1,{fails:fails, hints:hintsUsed, alone:alone});
       body.innerHTML=''; hint.innerHTML=''; $('pzTalk').innerHTML='';
       if (alone && def.praise){ api.say(def.helper, def.praise); }
       var b=document.createElement('button'); b.className='go'; b.textContent='סגירה'; body.appendChild(b); b.focus();

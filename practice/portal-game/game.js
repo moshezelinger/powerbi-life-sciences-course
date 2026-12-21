@@ -570,14 +570,15 @@ function menuTab(t){
   } else if (t==='lab'){
     h = labTab();
   } else if (t==='opt'){
-    h = '<h3>הגדרות</h3><div class="arch"><button id="optMute">'+(muted?'הפעלת קולות':'השתקת קולות')+'</button><button id="optReset">התחלה מחדש</button></div><p class="small">המשחק נשמר בדפדפן הזה בלבד.</p>';
+    h = '<h3>הגדרות</h3><div class="arch"><button id="optMute">'+(muted?'הפעלת קולות':'השתקת קולות')+'</button><button id="optReset">התחלה מחדש</button></div><p class="small">המשחק נשמר בדפדפן הזה בלבד.</p>'+
+      '<h3>יומן ניסיונות למורה</h3><p class="small">המשחק רושם בדפדפן הזה כל רמז, טעות והצלחה. היומן לא נמחק בהתחלה מחדש. כדי להגיש, כתבו את שמכם והורידו קובץ.</p><label class="small" for="optName">שם להגשה</label> <input id="optName" autocomplete="name" maxlength="60"> <button id="optExport">הורדת היומן</button> <span id="optExported" class="small" aria-live="polite"></span>';
   }
   body.innerHTML=h;
   body.querySelectorAll('canvas[data-sp]').forEach(function(c){ var s=speciesBy(c.getAttribute('data-sp')), x=c.getContext('2d'); x.imageSmoothingEnabled=false; x.drawImage(rodentArt(s),0,0); });
   body.querySelectorAll('[data-a]').forEach(function(b){ b.onclick=function(){ readArchive(b.getAttribute('data-a')); }; });
   body.querySelectorAll('[data-lab]').forEach(function(b){ b.onclick=function(){ var id=b.getAttribute('data-lab'); closeMenu(); labOpen(id).then(function(){ openMenu('lab'); }); }; });
   if (t==='map') drawMini();
-  if (t==='opt'){ $('optMute').onclick=function(){ muted=!muted; menuTab('opt'); }; $('optReset').onclick=function(){ $('optReset').textContent='בטוח? לחצי שוב'; $('optReset').onclick=function(){ try{localStorage.removeItem(SAVE_KEY);}catch(e){} location.reload(); }; }; }
+  if (t==='opt'){ $('optExport').onclick=function(){ var n=$('optName').value.trim(); if (!n){ $('optExported').textContent='כתבו קודם שם.'; $('optName').focus(); return; } $('optExported').textContent='הורד קובץ עם '+TRACK.exportFile(n)+' רשומות.'; }; $('optMute').onclick=function(){ muted=!muted; menuTab('opt'); }; $('optReset').onclick=function(){ $('optReset').textContent='בטוח? לחצי שוב'; $('optReset').onclick=function(){ try{localStorage.removeItem(SAVE_KEY);}catch(e){} location.reload(); }; }; }
 }
 function drawMini(){
   var c=$('mini'), x=c.getContext('2d'), col={};

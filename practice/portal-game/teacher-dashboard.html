@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>פורטל אריזונה: דשבורד למורה</title>
+<link rel="stylesheet" href="../powerbi-lab/course-theme.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface);color:var(--ink);font:16px/1.55 var(--font-body)}
+main{max-width:1100px;margin:auto;padding:20px}
+h1,h2{font-family:var(--font-display)}h1{font-size:30px;margin:4px 0}h2{font-size:20px;margin:24px 0 8px}
+.muted{color:var(--ink-muted)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--surface-soft);border:1px solid var(--border);border-radius:var(--radius-md);padding:10px}
+button,label.file{font:inherit;cursor:pointer;border:1px solid var(--border-strong);background:var(--surface);border-radius:var(--radius-md);padding:8px 14px;min-height:44px;display:inline-flex;align-items:center}
+button:focus-visible,label.file:focus-within{outline:3px solid var(--focus-ring);outline-offset:2px}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}
+.kpi{background:var(--surface-soft);border:1px solid var(--border);border-radius:var(--radius-md);padding:10px}
+.kpi b{display:block;font-size:26px;font-family:var(--font-display)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border-bottom:1px solid var(--border);padding:6px 8px;text-align:start;vertical-align:top}
+th{background:var(--surface-soft)}
+.meter{display:inline-block;height:10px;background:var(--brand-blue);border-radius:5px;vertical-align:middle;margin-inline-start:6px}
+.demo{background:#fff4cc;border:1px solid var(--brand-yellow);border-radius:var(--radius-sm);padding:6px 10px}
+</style>
+</head>
+<body>
+<main>
+<h1>פורטל אריזונה: דשבורד למורה</h1>
+<p>התלמידים מורידים מהמשחק את "יומן הניסיונות" (יומן ← הגדרות ← הורדת היומן) ושולחים את הקובץ. כאן טוענים את הקבצים. הם נקראים רק בדפדפן הזה ולא נשלחים לשום מקום.</p>
+<div class="bar">
+  <label class="file">טעינת קובצי תלמידים<input type="file" id="files" accept=".json,application/json" multiple></label>
+  <button id="demo">נתוני דמה</button>
+  <button id="clear">ניקוי</button>
+  <span id="status" class="muted" aria-live="polite">עוד לא נטענו נתונים.</span>
+</div>
+<div id="out"></div>
+<p class="muted">מגבלות: הזהות היא השם שהתלמיד כתב, בלי אימות. אותו תלמיד בשני מכשירים מופיע כשתי רשומות עם אותו שם, והן מאוחדות לפי השם. "זמן פעילות" לא סופר הפסקות של יותר מדקה או לשונית מוסתרת, ולכן הוא אומדן.</p>
+</main>
+<script>
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let students=[], isDemo=false;
+const TASK_HE={'lab:fence':'הגדר והשכנים','lab:feet':'רגליים וגוף','lab:season':'הקיץ של מי?','lab:neighbors':'השכנים מהחורים הקטנים','lab:together':'עולים ויורדים יחד','lab:small':'קטן ושכיח?','lab:rain':'אחרי הגשם','lab:storm':'אחרי השיטפון'};
+const taskHe=t=>TASK_HE[t]||t.replace(/^חידה: /,'');
+
+function merge(list){ // one entry per name; events deduplicated by id
+  const by={}; list.forEach(s=>{const k=s.name.trim()||'(בלי שם)';by[k]=by[k]||{name:k,events:{}};s.events.forEach(e=>by[k].events[e.id]=e);});
+  return Object.values(by).map(s=>({name:s.name,events:Object.values(s.events).sort((a,b)=>a.t<b.t?-1:1)}));
+}
+function analyse(){
+  const tasks={}, rows=[];
+  students.forEach(s=>{
+    const st={name:s.name,solved:0,first:0,fails:0,hints:0,active:0};
+    const runs={}; s.events.forEach(e=>{st.active+=e.active||0;(runs[e.run]=runs[e.run]||[]).push(e);});
+    Object.values(runs).forEach(r=>{
+      const task=r[0].task, T=tasks[task]=tasks[task]||{task,students:new Set(),solvedBy:new Set(),firstBy:new Set(),runs:0,fails:0,hints:0,errs:{},skills:{},active:0};
+      T.students.add(s.name); T.runs++;
+      r.forEach(e=>{T.active+=e.active||0;
+        if(e.kind==='fail'){T.fails++;st.fails++;const k=e.err||'(בלי הודעה)';T.errs[k]=(T.errs[k]||0)+1;T.skills[e.skill]=(T.skills[e.skill]||0)+1;}
+        if(e.kind==='hint'){T.hints++;st.hints++;}
+        if(e.kind==='done'){T.solvedBy.add(s.name);if(e.alone)T.firstBy.add(s.name);}});
+    });
+    Object.values(tasks).forEach(T=>{if(T.solvedBy.has(s.name))st.solved++;if(T.firstBy.has(s.name))st.first++;});
+    rows.push(st);
+  });
+  return {tasks:Object.values(tasks),rows};
+}
+const pct=(a,b)=>b?Math.round(100*a/b)+'%':'-';
+const mins=s=>Math.round(s/60);
+function render(){
+  const out=document.getElementById('out');
+  if(!students.length){out.innerHTML='';return;}
+  const {tasks,rows}=analyse(), n=students.length;
+  const solvedRuns=tasks.reduce((a,T)=>a+T.solvedBy.size,0), firstRuns=tasks.reduce((a,T)=>a+T.firstBy.size,0);
+  let h=(isDemo?'<p class="demo">אלה נתוני דמה שנוצרו בדפדפן. הם לא תלמידים אמיתיים.</p>':'')+
+   `<div class="kpis"><div class="kpi"><b>${n}</b>תלמידים</div><div class="kpi"><b>${solvedRuns}</b>חידות שנפתרו</div><div class="kpi"><b>${pct(firstRuns,solvedRuns)}</b>מהפתרונות בניסיון ראשון, בלי רמז</div><div class="kpi"><b>${pct(solvedRuns-firstRuns,solvedRuns)}</b>מהפתרונות אחרי תיקון או רמז</div></div>`;
+  h+='<h2>לפי חידה</h2><div class="scroll"><table><tr><th>חידה</th><th>ניסו</th><th>פתרו</th><th>בניסיון ראשון</th><th>טעויות לתלמיד</th><th>רמזים לתלמיד</th><th>זמן ממוצע (דק׳)</th><th>איפה נתקעים</th></tr>'+
+   tasks.sort((a,b)=>b.fails/b.students.size-a.fails/a.students.size).map(T=>{const s=T.students.size, top=Object.entries(T.skills).sort((a,b)=>b[1]-a[1])[0];
+     return `<tr><td>${esc(taskHe(T.task))}</td><td>${s}</td><td>${T.solvedBy.size}</td><td>${pct(T.firstBy.size,T.solvedBy.size)}</td><td>${(T.fails/s).toFixed(1)}<span class="meter" style="width:${Math.min(80,8*T.fails/s)}px" aria-hidden="true"></span></td><td>${(T.hints/s).toFixed(1)}</td><td>${mins(T.active/s)}</td><td>${top?esc(top[0]):'-'}</td></tr>`;}).join('')+'</table></div>';
+  h+='<h2>טעויות נפוצות</h2><p class="muted">ההודעה שהתלמיד קיבל אחרי תשובה שגויה. הודעה שחוזרת אצל הרבה תלמידים מסמנת תפיסה שגויה משותפת.</p><div class="scroll"><table><tr><th>חידה</th><th>הודעה</th><th>פעמים</th></tr>'+
+   tasks.flatMap(T=>Object.entries(T.errs).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([m,c])=>`<tr><td>${esc(taskHe(T.task))}</td><td>${esc(m)}</td><td>${c}</td></tr>`)).join('')+'</table></div>';
+  h+='<h2>לפי תלמיד</h2><div class="scroll"><table><tr><th>שם</th><th>חידות שנפתרו</th><th>בניסיון ראשון</th><th>טעויות</th><th>רמזים</th><th>זמן פעילות (דק׳)</th></tr>'+
+   rows.sort((a,b)=>a.name.localeCompare(b.name,'he')).map(r=>`<tr><td>${esc(r.name)}</td><td>${r.solved}</td><td>${r.first}</td><td>${r.fails}</td><td>${r.hints}</td><td>${mins(r.active)}</td></tr>`).join('')+'</table></div>';
+  out.innerHTML=h;
+}
+function valid(d){return d&&d.schema==='portal-attempts/1'&&Array.isArray(d.events);}
+document.getElementById('files').onchange=async e=>{
+  const got=[],bad=[];for(const f of e.target.files){try{const d=JSON.parse(await f.text());if(valid(d))got.push({name:String(d.name||f.name),events:d.events});else bad.push(f.name);}catch(_){bad.push(f.name);}}
+  if(isDemo){students=[];isDemo=false;}
+  students=merge(students.concat(got));document.getElementById('status').textContent='נטענו '+got.length+' קבצים.'+(bad.length?' לא נקראו: '+bad.join(', ')+'.':'');render();e.target.value='';};
+document.getElementById('clear').onclick=()=>{students=[];isDemo=false;document.getElementById('status').textContent='עוד לא נטענו נתונים.';render();};
+document.getElementById('demo').onclick=()=>{
+  // Demo: 12 made-up students. Harder puzzles get more wrong answers.
+  const names=['תלמיד א','תלמיד ב','תלמיד ג','תלמיד ד','תלמיד ה','תלמיד ו','תלמיד ז','תלמיד ח','תלמיד ט','תלמיד י','תלמיד יא','תלמיד יב'];
+  const diff={'lab:storm':.3,'lab:fence':.6,'lab:season':.9,'lab:feet':1.4,'lab:together':1.8};
+  const errs={'lab:fence':['השאלה על סוגי חלקות. מה צריך להיות על הציר?','ספירה לבד לא הוגנת: בכל סוג יש מספר אחר של חלקות.'],'lab:feet':['משקל וכף רגל: שני מספרים לכל חיה. איזה גרף מראה קשר?','קשר לא אומר שאחד גורם לשני.'],'lab:season':['עונה היא חלק מהשנה. מה על הציר?'],'lab:together':['ב-2020 היו 2 סבבים. מה ישווה חיפוש לחיפוש?','שני קווים שעולים יחד לא מוכיחים שאחד רודף אחרי השני.'],'lab:storm':['מה קרה לפני השיטפון ומה אחריו?']};
+  let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+  students=names.map((nm,si)=>{const ev=[];let t=Date.parse('2026-12-01T08:00:00Z');
+    Object.keys(diff).forEach((task,ti)=>{if(rnd()<.1*ti)return;const run=nm+ti;const skills=['בחירת גרף','קריאת גרף','הסקת מסקנה'];
+      const push=(kind,step,x)=>{t+=20000+rnd()*60000;ev.push(Object.assign({id:run+ev.length,run,task,step,skill:skills[step],kind,t:new Date(t).toISOString(),active:Math.round(15+rnd()*45)},x||{}));};
+      push('start',0);let fails=0,hints=0;
+      for(let s=0;s<3;s++){const f=Math.floor(rnd()*diff[task]*(s===2?1.5:1)*2);for(let k=0;k<f;k++){fails++;push('fail',s,{err:errs[task][k%errs[task].length]});if(k>0){hints++;push('hint',s,{level:k});}}push('ok',s);}
+      push('done',2,{fails,hints,alone:!fails&&!hints});});
+    return {name:nm,events:ev};});
+  isDemo=true;document.getElementById('status').textContent='נטענו נתוני דמה של 12 תלמידים.';render();};
+</script>
+</body>
+</html>
