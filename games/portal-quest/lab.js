@@ -94,10 +94,12 @@ function labState(){ if (!G.lab) G.lab={solved:{}, mine:[], rev:0}; return G.lab
 function labOpen(r){ return !!G.f[r.need]; }
 
 function runLab(id){
-  var r=LAB.filter(function(q){ return q.id===id; })[0], L=labState(), first=!L.solved[id];
+  var r=LAB.filter(function(q){ return q.id===id; })[0];
+  if (r.br && !window.BRFSS) return brLoad().then(function(){ return runLab(id); }, function(){ toast('לא הצלחתי לטעון את נתוני BRFSS. נסו שוב.'); });
+  var L=labState(), first=!L.solved[id];
   if (r.run) return RELATE[r.run](r, first).then(function(res){ L.solved[id]=Math.max(L.solved[id]||0, res.alone?2:1); save(); });
   var steps=[];
-  steps.push({ hints:[], render:function(api){ html(api,'<p class="bq big"><span>שאלת החקר · '+LVL[r.lvl]+'</span>'+esc(r.q)+'</p>'+more('איך ניגשים?','מה מודדים, לפי מה מחלקים, ועל מי מסתכלים. ואחרי הגרף: מה הוא מראה, ומה לא.')); api.ok(null,null,'מתחילים'); } });
+  steps.push({ hints:[], render:function(api){ html(api,'<p class="bq big"><span>שאלת החקר · '+LVL[r.lvl]+'</span>'+esc(r.q)+'</p>'+(r.intro? '<p>'+esc(r.intro)+'</p>' : '')+more('איך ניגשים?','מה מודדים, לפי מה מחלקים, ועל מי מסתכלים. ואחרי הגרף: מה הוא מראה, ומה לא.')); api.ok(null,null,'מתחילים'); } });
   if (r.predict) steps.push(stepPredict({ q:r.q, opts:r.predict }));
   steps.push(stepBuild({ who:r.who, q:r.q, fields:r.b.fields, wells:r.b.wells, vis:r.b.vis, ds:r.b.ds, st:r.b.st, need:r.b.need, msgs:r.b.msgs, hints:r.b.hints, okMsg:'זה הגרף. עכשיו לקרוא אותו.' }));
   steps.push(stepConclude({ predict:r.predict, ask:r.c.ask, opts:r.c.opts, ok:r.c.ok, fb:r.c.fb, okWho:r.who }));
@@ -353,14 +355,18 @@ function pbiCard(id){
   rows.push(['מה מודדים', FIELDS[st.v].he, PBI_WELL.v, PBI_MEASURE[st.v].col]);
   if (st.x) rows.push(['לפי מה מחלקים', FIELDS[st.x].he, PBI_WELL.x, PBI_DIM[st.x]]);
   if (st.lg) rows.push(['מה משווים בצבעים', FIELDS[st.lg].he, PBI_WELL.lg, PBI_DIM[st.lg]]);
-  fl.forEach(function(d){ var v=st.f[d].map(function(c){ return d==='species'? spName(c)+' ('+c+')' : d==='treatment'? TREAT_HE[c] : d==='month'? MONTHS_HE[c-1] : c; }).join(', ');
+  fl.forEach(function(d){ var v=st.f[d].map(function(c){ return d==='species'? spName(c)+' ('+c+')' : d==='treatment'? TREAT_HE[c] : d==='month'? MONTHS_HE[c-1] : st.ds==='brfss'? dimLabel(d,c) : c; }).join(', ');
     rows.push(['על מי מסתכלים', FIELDS[d].he+': '+v, PBI_WELL.f, PBI_DIM[d]]); });
   var notes=[];
   if (st.ds==='long') notes.push('הגרף שבנית משתמש בסדרה הארוכה מ-1977. בקובץ הכיתה יש רק את השנים מ-2016, ולכן ב-Power BI הגרף יתחיל ב-2016 ויראה רק את החלק האחרון של הסיפור.');
-  if (st.x==='year' && st.ds!=='long') notes.push('2026 היא שנה חלקית בקובץ הכיתה: יש בה רק החודשים הראשונים. עמודה נמוכה של 2026 לא אומרת שנלכדו פחות.');
+  if (st.ds==='brfss') notes.push('זה קובץ אחר: BRFSS. בקובץ שמורידים מ-CDC השנה נקראת YearStart, וכל שורה היא אומדן ולא אדם. מסננים StratificationCategory1 לקבוצה אחת, אחרת אותה מדינה נספרת כמה פעמים.');
+  if (st.x==='year' && st.ds!=='long' && st.ds!=='brfss') notes.push('2026 היא שנה חלקית בקובץ הכיתה: יש בה רק החודשים הראשונים. עמודה נמוכה של 2026 לא אומרת שנלכדו פחות.');
   if (st.v==='rate') notes.push('המדד "לכידות לחלקה בסבב" דורש הכנה מראש. ההסבר ב"איך מחשבים" למעלה.');
   var quiz;
-  if (st.v==='rate') quiz={ q:'מה יקרה אם ב-Power BI נשים ספירת לכידות במקום לכידות לחלקה בסבב?',
+  if (st.ds==='brfss') quiz={ q:'גררת את Data_Value לערכים ב-Power BI. מה צריך לבדוק?',
+    o:['שהחישוב הוא Median ולא Sum, כי סכום של אחוזים ממדינות שונות לא אומר כלום','שום דבר, Power BI יודע שאלה אחוזים','שהמספרים עגולים'], ok:0,
+    why:['נכון. ברירת המחדל היא Sum. כאן כל שורה כבר אחוז מחושב.','לא. Power BI רואה מספרים ומחבר אותם, אלא אם משנים.','העיגול לא משנה את המשמעות. החישוב כן.'] };
+  else if (st.v==='rate') quiz={ q:'מה יקרה אם ב-Power BI נשים ספירת לכידות במקום לכידות לחלקה בסבב?',
     o:['המספרים יגדלו איפה שבדקו יותר חלקות, וההשוואה כבר לא הוגנת','שום דבר, אלה אותם מספרים','Power BI יחשב לבד את מספר הבדיקות'], ok:0,
     why:['נכון. ספירה גדלה כשבודקים יותר. חלוקה במספר הבדיקות היא מה שמאפשר להשוות בין שנים וחלקות.','לא. הספירה תלויה בכמה חלקות נבדקו, והמדד מחלק בדיוק בזה.','לא. Power BI לא יודע מה זו "בדיקת חלקה" עד שמגדירים לו.'] };
   else if (st.x==='year') quiz={ q:'רוצים להשוות את 2025 ל-2026 בקובץ הכיתה. מה עושים?',
