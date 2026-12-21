@@ -145,6 +145,11 @@ code { font-family: var(--mono); font-size: 0.9em; direction: ltr; unicode-bidi:
 .step[data-done="1"] { background: var(--sage-soft); border-color: transparent; }
 .step[data-done="1"] .s-text { color: var(--ink-2); }
 .step-body { display: grid; gap: 6px; min-width: 0; }
+/* Station headers have no checkbox: give their content the full card width. */
+.step.l8-station { grid-template-columns: minmax(0, 1fr); cursor: default; }
+.l8-station > .step-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.l8-station .hint > .steps { margin-top: 12px; }
+@media (min-width: 900px) { html[data-layout="desktop"] .l8-station > .step-body { grid-template-columns: minmax(0, 1fr); } }
 .s-num { font-family: var(--mono); font-size: 0.875rem; color: var(--ink-3); }
 .s-text { min-width: 0; }
 .s-badge { display: inline-block; font-size: 0.875rem; font-weight: 700; color: var(--tape-ink); background: var(--tape-soft); border-radius: 4px; padding: 0 8px; margin-inline-end: 6px; }
@@ -1365,7 +1370,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     {
       id: "l8-14",
       t: "בצעו באופן עצמאי סינון נוסף לפי DimSpecies[taxa], כך שיוצגו רק רשומות המסווגות Rodent. בדקו את הטבלה, הכרטיס והגרף.",
-      e: "שלוש התצוגות מתייחסות למכרסמים בלבד. ענו על שאלה 2 לפי הכרטיס המסונן.",
+      e: "שלוש התצוגות מתייחסות למכרסמים בלבד. ענו על שאלה 3 לפי הכרטיס המסונן.",
       h: "הוסיפו Slicer שני עם taxa ובחרו Rodent. ודאו שהבחירה ב-Slicer של commonname נקייה.",
       w: "taxa מוסיף הקשר מקובץ המינים. בקובץ המקור מתועדות גם לכידות עופות וזוחלים. הקשר מאפשר לסנן לפי תיאור שאינו מופיע בטבלת הלכידות."
     },
@@ -1378,41 +1383,48 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     {
       id: "l8-16",
       opt: true,
-      t: "אתגר העברה. הציעו שתי טבלאות למערכת השאלת ספרים. ציינו מה מייצגת שורה בכל טבלה ואיזו עמודה תשמש לקשר.",
+      t: "אתגר העברה. חשבו איך הקשר שלמדתם יכול לשמש במערכת השאלת ספרים, וענו על שאלת הרשות שבהמשך.",
       e: "דוגמה לטבלת אירועים ולטבלת תיאורים, עם מפתח מוגדר בכל צד."
     }
   ],
   qs: [
-    {
-      id: "l8-q1",
-      q: "מה חיברתם, ומדוע הקשר הוא אחד לרבים?",
-      parts: [
-        "א. לפי Model view, כתבו את שתי עמודות הקשר ואת הצד שמסומן 1.",
-        "ב. הסבירו מדוע קוד חוזר בטבלת הלכידות, ומה היינו מאבדים בהסרת החזרות שלו."
-      ],
-      ph: "א.\nב."
-    },
-    {
-      id: "l8-q2",
-      q: "מה השתנה כשסיננתם לפי taxa?",
-      parts: [
-        "א. לפי הכרטיס לאחר סינון Rodent, כתבו כמה לכידות נשארו אחרי בחירת Rodent וכמה רשומות הוצאו מהתצוגה.",
-        "ב. כיצד שדה מ-DimSpecies שינה את הספירה של FactCaptures? האם מספר הרשומות בקובץ המקור השתנה?"
-      ],
-      ph: "א.\nב."
-    },
-    {
-      id: "l8-q3",
-      opt: true,
-      q: "איך תיישמו את אותו רעיון במערכת השאלת ספרים?",
-      parts: [
-        "א. מה מתועד בשורה בכל אחת משתי הטבלאות?",
-        "ב. מהו מפתח הקשר, ובאיזה צד הוא יכול לחזור?"
-      ],
-      ph: "א.\nב."
-    }
+    { id: "l8-q1", type: "choice", q: "לפי Model view, אילו עמודות מחוברות ובאיזו טבלה נמצא הצד 1?",
+      options: [
+        { id: "a", text: "speciescode במינים מחוברת ל-species בלכידות; הצד 1 נמצא במינים." },
+        { id: "b", text: "speciescode במינים מחוברת ל-species בלכידות; הצד 1 נמצא בלכידות." },
+        { id: "c", text: "commonname במינים מחוברת ל-recordID בלכידות; הצד 1 נמצא במינים." },
+        { id: "d", text: "commonname במינים מחוברת ל-recordID בלכידות; הצד 1 נמצא בלכידות." }
+      ] },
+    { id: "l8-q1b", type: "choice", q: "קוד מין חוזר בטבלת הלכידות. מה המשמעות של הסרת החזרות?",
+      options: [
+        { id: "a", text: "רשומות של לכידות שונות יימחקו, וספירת הלכידות תקטן." },
+        { id: "b", text: "שמות המינים יימחקו מטבלת המינים, וספירת הלכידות תישמר." },
+        { id: "c", text: "הקשר בין הטבלאות יתבטל, וכל רשומות הלכידה יישמרו." },
+        { id: "d", text: "רשומות זהות של מינים יוסרו, ומספר הלכידות לא ישתנה." }
+      ] },
+    { id: "l8-q2", type: "choice", q: "לפי הכרטיס, כמה לכידות נשארו לאחר בחירת Rodent וכמה הוצאו מהתצוגה?",
+      options: [
+        { id: "a", text: "נשארו 14,501 לכידות, ו-47 הוצאו מהתצוגה." },
+        { id: "b", text: "נשארו 14,548 לכידות, ו-47 הוצאו מהתצוגה." },
+        { id: "c", text: "נשארו 14,501 לכידות, ו-41 הוצאו מהתצוגה." },
+        { id: "d", text: "נשארו 47 לכידות, ו-14,501 הוצאו מהתצוגה." }
+      ] },
+    { id: "l8-q2b", type: "choice", q: "כיצד הבחירה ב-taxa משפיעה על ספירת הלכידות?",
+      options: [
+        { id: "a", text: "הסינון עובר מטבלת המינים ללכידות; קובץ המקור נשאר ללא שינוי." },
+        { id: "b", text: "הסינון עובר מטבלת המינים ללכידות; שאר הרשומות נמחקות מהמקור." },
+        { id: "c", text: "הסינון חל רק על טבלת המינים; ספירת הלכידות נשארת ללא שינוי." },
+        { id: "d", text: "הסינון מעתיק את רשומות הלכידות למינים; קובץ המקור מתעדכן." }
+      ] },
+    { id: "l8-q3", type: "choice", opt: true, q: "אתגר: איזו אפשרות מתארת קשר מתאים למערכת השאלת ספרים?",
+      options: [
+        { id: "a", text: "ספר בכל שורת Books והשאלה בכל שורת Loans; מזהה הספר חוזר בהשאלות." },
+        { id: "b", text: "ספר בכל שורת Books והשאלה בכל שורת Loans; מזהה הספר חוזר בספרים בלבד." },
+        { id: "c", text: "השאלה בכל שורת Books וספר בכל שורת Loans; מזהה ההשאלה חוזר בספרים." },
+        { id: "d", text: "השאלה בכל שורת Books וספר בכל שורת Loans; אין צורך במזהה משותף." }
+      ] }
   ],
-  submit: "לסיכום התרגול צרפו את קובץ L08 האישי, שני צילומי המסך המלאים ותשובות לשאלות 1 ו-2. שאלה 3 היא רשות. העתיקו את הסיכום שלכם באמצעות הכפתור שלמטה."
+  submit: "לסיכום התרגול צרפו את קובץ L08 האישי, שני צילומי המסך המלאים ותשובות לשאלות 1 עד 4. שאלה 5 היא רשות. העתיקו את הסיכום שלכם באמצעות הכפתור שלמטה."
 }
   ];
 
@@ -1475,7 +1487,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
   var ORDER_KEY = "pbi-week1-choice-order-v1";
   var REPORT = LESSONS.length + 1;
   var CHARTS = REPORT + 1;
-  var state = { done: {}, ans: {}, sub: {}, order: {}, lesson: 1, lessonCount: LESSONS.length };
+  var state = { done: {}, ans: {}, sub: {}, order: {}, legacyAnswers: {}, lesson: 1, lessonCount: LESSONS.length };
   try {
     var raw = localStorage.getItem(KEY);
     if (raw) {
@@ -1483,6 +1495,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       if (s && typeof s === "object") {
         state.done = s.done || {};
         state.ans = s.ans || {};
+        state.legacyAnswers = s.legacyAnswers || {};
         state.sub = s.sub || {};
         state.order = {};
         if (s.lesson >= 1 && s.lesson <= CHARTS) state.lesson = s.lesson;
@@ -1491,6 +1504,16 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       }
     }
   } catch (e) { /* storage blocked: the page still works */ }
+  // Preserve earlier open responses when those questions become multiple choice.
+  LESSONS.forEach(function (lesson) {
+    if (!lesson.lesson8) return;
+    lesson.qs.forEach(function (q) {
+      var old = state.ans[q.id];
+      if (typeof old === "string" && old.trim() && !q.options.some(function (o) { return o.id === old; })) {
+        state.legacyAnswers[q.id] = old; delete state.ans[q.id];
+      }
+    });
+  });
   try { state.order = JSON.parse(sessionStorage.getItem(ORDER_KEY) || "{}"); } catch (e) { state.order = {}; }
   var saveTimer = null;
   function save() {
@@ -1902,6 +1925,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
   };
   function answerComplete(q) {
     var a = state.ans[q.id];
+    if (q.type === "choice") return q.options.some(function (o) { return o.id === a; });
     if (q.type === "match" || q.type === "counts") return !!(a && q.rows.every(function (r) { return String(a[r.id] || "").trim(); }));
     if (q.type === "assemble") return Array.isArray(a) && a.length === q.max && new Set(a).size === q.max;
     return !!String(a || "").trim();
@@ -2102,8 +2126,8 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     if (L.intro) panelEl.appendChild(el("p", "intro", L.intro));
     if (L.lesson8) {
       var map = el("section", "goal");
-      map.appendChild(el("h3", "", "מפת הדרך — ארבע תחנות"));
-      ["טוענים שתי טבלאות — לכידות ומינים.", "מזהים מפתח משותף — קוד ייחודי במינים וקוד חוזר בלכידות.", "מחברים במודל — קשר פעיל 1:* וסינון חד-כיווני.", "בודקים בדוח — בחירת מין או סיווג משנה את ספירת הלכידות."].forEach(function(t,i){ map.appendChild(el("p","",""+(i+1)+". "+t)); });
+      map.appendChild(el("h3", "", "מפת הדרך: ארבע תחנות"));
+      ["טוענים שתי טבלאות: לכידות ומינים.", "מזהים מפתח משותף: קוד ייחודי במינים וקוד חוזר בלכידות.", "מחברים במודל: קשר פעיל 1:* וסינון חד-כיווני.", "בודקים בדוח: בחירת מין או סיווג משנה את ספירת הלכידות."].forEach(function(t,i){ map.appendChild(el("p","",""+(i+1)+". "+t)); });
       panelEl.appendChild(map);
       panelEl.appendChild(renderLesson8Overview());
     }
@@ -2129,7 +2153,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     var stations = {0:["1. טעינת שתי טבלאות","שתי שאילתות בשם FactCaptures ו-DimSpecies."],4:["2. זיהוי המפתח","50 קודים ייחודיים במינים; 14,548 לכידות לאחר טעינה."],6:["3. יצירת קשר במודל","קו פעיל 1:* וכיוון סינון מטבלת המינים ללכידות."],9:["4. בדיקת הקשר בדוח","ספירת לכידות משתנה בבחירת מין או סיווג. שמרו ותעדו את התוצאה."]};
     L.steps.forEach(function (s, i) {
       if (L.lesson8 && stations[i]) {
-        var group = el("li","step");
+        var group = el("li","step l8-station");
         var content = el("div","step-body");
         content.appendChild(el("h3","",stations[i][0]));
         content.appendChild(el("p","expect",stations[i][1]));
@@ -2138,7 +2162,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         why.appendChild(el("p","",({0:"מפרידים בין אירועים לתיאורים.",4:"מפתח ייחודי מאפשר לזהות כל מין בלי למחוק לכידות חוזרות.",6:"הקשר מאפשר להעביר סינון בלי למזג את הטבלאות.",9:"בודקים שהמודל באמת עונה על השאלה האנליטית."})[i]));
         content.appendChild(why);
         var tech = el("details","hint");
-        tech.appendChild(el("summary","","הוראות טכניות ורמזים — פתחו לפי הצורך וסמנו פעולות שביצעתם"));
+        tech.appendChild(el("summary","","הוראות טכניות ורמזים: פתחו לפי הצורך וסמנו פעולות שביצעתם"));
         station = el("ol","steps"); tech.appendChild(station); content.appendChild(tech); group.appendChild(content); ol.appendChild(group);
       }
       var li = el("li", "step");
@@ -2228,6 +2252,12 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       var feedback = el("p", "q-feedback", ""); feedback.setAttribute("role", "status");
       if (q.type === "choice") {
         box.appendChild(el("p", "q-title", label));
+        if (L.lesson8 && state.legacyAnswers[q.id]) {
+          var oldAnswer = el("details", "hint");
+          oldAnswer.appendChild(el("summary", "", "התשובה הפתוחה ששמרתם בעבר"));
+          oldAnswer.appendChild(el("p", "", state.legacyAnswers[q.id]));
+          box.appendChild(oldAnswer);
+        }
         var options = el("div", "q-options");
         orderedOptions(q).forEach(function (o) {
           var row = el("label", "q-option"), input = document.createElement("input");
@@ -2483,3 +2513,4 @@ details[open]::details-content { opacity: 1; block-size: auto; }
 </script>
 
 </body></html>
+
