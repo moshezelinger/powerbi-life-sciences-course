@@ -101,8 +101,11 @@ function runLab(id){
   if (r.predict) steps.push(stepPredict({ q:r.q, opts:r.predict }));
   steps.push(stepBuild({ who:r.who, q:r.q, fields:r.b.fields, wells:r.b.wells, vis:r.b.vis, ds:r.b.ds, st:r.b.st, need:r.b.need, msgs:r.b.msgs, hints:r.b.hints, okMsg:'זה הגרף. עכשיו לקרוא אותו.' }));
   steps.push(stepConclude({ predict:r.predict, ask:r.c.ask, opts:r.c.opts, ok:r.c.ok, fb:r.c.fb, okWho:r.who }));
-  return puzzle({ title:r.title, sub:NAMES[r.who]+' שואל'+(['rosa','tamar','neta'].indexOf(r.who)>=0?'ת':'')+'. מחברת החקר, '+LVL[r.lvl]+'.', helper:r.who, wide:1, ctx:{}, coins: first? 3+r.lvl : 0, steps:steps })
-    .then(function(res){ L.solved[id]=Math.max(L.solved[id]||0, res.alone?2:1); save(); });
+  var ctx={};
+  return puzzle({ title:r.title, sub:NAMES[r.who]+' שואל'+(['rosa','tamar','neta'].indexOf(r.who)>=0?'ת':'')+'. מחברת החקר, '+LVL[r.lvl]+'.', helper:r.who, wide:1, ctx:ctx, coins: first? 3+r.lvl : 0, steps:steps })
+    .then(function(res){ L.solved[id]=Math.max(L.solved[id]||0, res.alone?2:1);
+      if (ctx.built){ L.built=L.built||{}; var b=ctx.built; L.built[id]={ds:b.ds, x:b.x, v:b.v, lg:b.lg, f:b.f, vis:b.vis}; }
+      save(); if (first && ctx.built) return pbiCard(id); });
 }
 
 /* ---------- reverse: which question does this chart answer? ---------- */
@@ -162,6 +165,8 @@ function labHTML(){
   h+='</div><h3>אימון</h3><div class="lab">'+
     (G.f.ch3done? '<button data-lab="rev"><span class="kind">משחק</span><b>מה הגרף שואל?</b><span>שלושה גרפים בלי כותרת'+(L.rev? ' · שוחק '+L.rev+' פעמים':'')+'</span></button>' : '<button disabled><span class="kind">משחק</span><b>מה הגרף שואל?</b><span>נפתח אחרי פרק 3</span></button>')+
     (G.f.ch4done? '<button data-lab="free"><span class="kind">חופשי</span><b>שאלה משלך</b><span>כל השדות, כל הוויזואלים</span></button>' : '<button disabled><span class="kind">חופשי</span><b>שאלה משלך</b><span>נפתח אחרי פרק 4</span></button>')+'</div>';
+  var pb=LAB.filter(function(r){ return L.built && L.built[r.id]; });
+  if (pb.length) h+='<h3>אותה שאלה ב-Power BI</h3><p class="small">הגרף שבנית, ואיפה כל בחירה נמצאת בתוכנה.</p><div class="lab">'+pb.map(function(r){ return '<button data-pbi="'+r.id+'"><span class="kind">Power BI</span><b>'+esc(r.title)+'</b></button>'; }).join('')+'</div>';
   if (L.mine.length) h+='<h3>השאלות שלך</h3><ul class="mine">'+L.mine.map(function(q){ return '<li>'+esc(q)+'</li>'; }).join('')+'</ul>';
   h+='<details class="teach"><summary>סיכום להגשה למורה</summary><p class="small">מעתיקים ומדביקים במודל או שולחים למורה. הסיכום נבנה מהדפדפן הזה בלבד, ואין בו שם. כתבו את שמכם מעליו.</p>'+
     '<textarea id="labSum" readonly rows="9" aria-label="סיכום מחברת החקר">'+esc(labSummary())+'</textarea><button class="go" id="labCopy">העתקה</button> <span id="labCopied" class="small" aria-live="polite"></span></details>';
@@ -183,6 +188,7 @@ function labSummary(){
 function bindLab(body){
   body.querySelectorAll('[data-lab]').forEach(function(b){ b.onclick=function(){ var id=b.getAttribute('data-lab'); closeMenu();
     if (id==='rev') runReverse(); else if (id==='free') runFree(); else runLab(id); }; });
+  body.querySelectorAll('[data-pbi]').forEach(function(b){ b.onclick=function(){ closeMenu(); pbiCard(b.getAttribute('data-pbi')); }; });
   var cp=body.querySelector('#labCopy'); if (cp) cp.onclick=function(){ var t=body.querySelector('#labSum'), m=body.querySelector('#labCopied');
     function ok(){ m.textContent='הועתק.'; }
     if (navigator.clipboard) navigator.clipboard.writeText(t.value).then(ok, function(){ t.select(); m.textContent='סמנו והעתיקו ידנית (Ctrl+C).'; });
@@ -327,3 +333,59 @@ var RELATE = {
     ]});
   }
 };
+
+/* ---------- the same question in Power BI (issue #13) ---------- */
+// Built from the chart the student actually made. Each choice is mapped to its place in
+// Power BI Desktop, with one transfer question chosen to fit the chart. Skippable, no coins.
+var PBI_WELL = { v:'ערכים (Y-axis / Values)', x:'ציר X (X-axis)', lg:'מקרא (Legend)', f:'חלונית המסננים (Filters on this visual)' };
+var PBI_VIS = { col:'Clustered column chart', bar:'Clustered bar chart', line:'Line chart', card:'Card', table:'Table' };
+var PBI_DIM = { year:'year', month:'month', species:'species', treatment:'treatment (אחרי Merge עם Portal_plots)' };
+var PBI_MEASURE = {
+  caps:{col:'species', how:'גוררים את species לערכים ובוחרים Count. כל שורה עם מין היא לכידה אחת.'},
+  animals:{col:'id', how:'גוררים את id לערכים ובוחרים Count (Distinct). חיה שנלכדה כמה פעמים נספרת פעם אחת.'},
+  wgt:{col:'wgt', how:'גוררים את wgt לערכים ובוחרים Average. ברירת המחדל היא Sum, וסכום משקלים לא עונה על "כמה כבד".'},
+  rate:{col:'species, period, plot', how:'זה לא מדד שנוצר בגרירה אחת. צריך שני חלקים: מספר הלכידות (Count של species) ומספר בדיקות החלקה (צירופים שונים של period ו-plot). את המדד המוכן מקבלים מהמורה. בלעדיו אפשר להציג רק ספירת לכידות, וצריך לזכור שהיא לא מתחשבת בכמה חלקות נבדקו.'}
+};
+function pbiCard(id){
+  var r=LAB.filter(function(q){ return q.id===id; })[0], L=labState(), st=L.built && L.built[id];
+  if (!r || !st) return Promise.resolve();
+  var rows=[], fl=Object.keys(st.f||{}).filter(function(d){ return st.f[d] && st.f[d].length; });
+  rows.push(['מה מודדים', FIELDS[st.v].he, PBI_WELL.v, PBI_MEASURE[st.v].col]);
+  if (st.x) rows.push(['לפי מה מחלקים', FIELDS[st.x].he, PBI_WELL.x, PBI_DIM[st.x]]);
+  if (st.lg) rows.push(['מה משווים בצבעים', FIELDS[st.lg].he, PBI_WELL.lg, PBI_DIM[st.lg]]);
+  fl.forEach(function(d){ var v=st.f[d].map(function(c){ return d==='species'? spName(c)+' ('+c+')' : d==='treatment'? TREAT_HE[c] : d==='month'? MONTHS_HE[c-1] : c; }).join(', ');
+    rows.push(['על מי מסתכלים', FIELDS[d].he+': '+v, PBI_WELL.f, PBI_DIM[d]]); });
+  var notes=[];
+  if (st.ds==='long') notes.push('הגרף שבנית משתמש בסדרה הארוכה מ-1977. בקובץ הכיתה יש רק את השנים מ-2016, ולכן ב-Power BI הגרף יתחיל ב-2016 ויראה רק את החלק האחרון של הסיפור.');
+  if (st.x==='year' && st.ds!=='long') notes.push('2026 היא שנה חלקית בקובץ הכיתה: יש בה רק החודשים הראשונים. עמודה נמוכה של 2026 לא אומרת שנלכדו פחות.');
+  if (st.v==='rate') notes.push('המדד "לכידות לחלקה בסבב" דורש הכנה מראש. ההסבר ב"איך מחשבים" למעלה.');
+  var quiz;
+  if (st.v==='rate') quiz={ q:'מה יקרה אם ב-Power BI נשים ספירת לכידות במקום לכידות לחלקה בסבב?',
+    o:['המספרים יגדלו איפה שבדקו יותר חלקות, וההשוואה כבר לא הוגנת','שום דבר, אלה אותם מספרים','Power BI יחשב לבד את מספר הבדיקות'], ok:0,
+    why:['נכון. ספירה גדלה כשבודקים יותר. חלוקה במספר הבדיקות היא מה שמאפשר להשוות בין שנים וחלקות.','לא. הספירה תלויה בכמה חלקות נבדקו, והמדד מחלק בדיוק בזה.','לא. Power BI לא יודע מה זו "בדיקת חלקה" עד שמגדירים לו.'] };
+  else if (st.x==='year') quiz={ q:'רוצים להשוות את 2025 ל-2026 בקובץ הכיתה. מה עושים?',
+    o:['מסננים את שתי השנים לאותם חודשים','משווים את כל השנה, זה מה שיש','מוחקים את 2026 מהקובץ'], ok:0,
+    why:['נכון. ב-2026 נמדדו רק החודשים הראשונים, ולכן משווים חודשים זהים.','השוואה כזו תראה ירידה שנובעת רק מחודשים חסרים.','מחיקה מאבדת מידע. מספיק לסנן בדוח.'] };
+  else if (st.v==='wgt') quiz={ q:'גררת את wgt לערכים ב-Power BI והופיעו מספרים ענקיים. למה?',
+    o:['ברירת המחדל היא Sum, וצריך להחליף ל-Average','יש טעות בקובץ','צריך להוסיף מסנן'], ok:0,
+    why:['נכון. סכום כל המשקלים גדל עם מספר הלכידות. השאלה היא כמה כבדה חיה בממוצע.','הקובץ תקין. הבעיה היא החישוב שנבחר.','מסנן משנה על מי מסתכלים, לא איך מחשבים.'] };
+  else quiz={ q:'בגרף שלך יש '+(fl.length? 'מסנן' : 'ציר')+'. איפה שמים ב-Power BI את "על מי מסתכלים"?',
+    o:['בחלונית המסננים','בציר X','במקרא'], ok:0,
+    why:['נכון. מסנן מצמצם את השורות שהגרף רואה, בלי לחלק את הגרף לקבוצות.','ציר X מחלק את הגרף לעמודות. הוא לא מסתיר שורות.','מקרא צובע קבוצות שונות. הוא לא מסתיר שורות.'] };
+  var step={ hints:[], render:function(api){
+    html(api,'<p class="bq"><span>שאלת החקר</span>'+esc(r.q)+'</p>'+
+      '<div class="scroll"><table class="row1 pbimap"><tr><th>בשאלה</th><th>מה בחרת</th><th>איפה ב-Power BI</th><th>עמודה בקובץ</th></tr>'+
+      rows.map(function(x){ return '<tr><td>'+esc(x[0])+'</td><td>'+esc(x[1])+'</td><td><bdi dir="ltr">'+esc(x[2])+'</bdi></td><td><bdi dir="ltr">'+esc(x[3])+'</bdi></td></tr>'; }).join('')+
+      '</table></div><p class="small">ויזואל: '+esc(VIS[st.vis]||'')+' (<bdi dir="ltr">'+esc(PBI_VIS[st.vis]||'')+'</bdi>).</p>'+
+      more('איך מחשבים את "'+FIELDS[st.v].he+'"?', esc(PBI_MEASURE[st.v].how))+
+      more('איפה זה בתוכנה?', 'בצד ימין של Power BI Desktop פותחים את חלונית Visualizations ובוחרים ויזואל. מתחת לאייקונים יש שדות: ציר X, ערכים (Y-axis) ומקרא. גוררים אליהם עמודות מחלונית Data. המסננים נמצאים בחלונית Filters, תחת "Filters on this visual".')+
+      notes.map(function(n){ return '<p class="small">⚠ '+esc(n)+'</p>'; }).join('')+
+      '<p class="ask">'+esc(quiz.q)+'</p>');
+    var order=[0,1,2].sort(function(){ return Math.random()-.5; });
+    opts(api, order.map(function(i){ return quiz.o[i]; }), order.indexOf(quiz.ok),
+      function(k){ api.fail(quiz.why[order[k]]); },
+      function(){ var x=$('pzAct').querySelector('.skip'); if (x) x.remove(); api.ok(quiz.why[quiz.ok]+' רוצה לנסות? בנו את אותו גרף ב-Power BI לפי הטבלה.', null, 'סיום'); });
+    var sk=document.createElement('button'); sk.className='go skip'; sk.textContent='דילוג, אפשר לחזור מהיומן'; sk.onclick=function(){ api.next(); }; $('pzAct').appendChild(sk);
+  }};
+  return puzzle({ title:'אותה שאלה ב-Power BI', sub:r.title+' · כרטיס קצר, בלי מטבעות', helper:r.who, wide:1, coins:0, steps:[step] });
+}
