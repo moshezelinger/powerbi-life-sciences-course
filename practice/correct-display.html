@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>תצוגה נכונה ב-Power BI</title>
+<link rel="stylesheet" href="powerbi-lab/course-theme.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Rubik:wght@500;700&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface);color:var(--ink);font:17px/1.6 var(--font-body)}
+main{max-width:860px;margin:auto;padding:var(--space-5,24px)}
+header{border-top:6px solid transparent;border-image:linear-gradient(to right,var(--brand-blue) 0 33.33%,var(--brand-gray) 33.33% 66.66%,var(--brand-yellow) 66.66%) 1;padding:16px 0}
+h1,h2,h3{font-family:var(--font-display)}
+h1{font-size:clamp(26px,5vw,36px);margin:4px 0;border-bottom:4px solid var(--brand-yellow);display:inline-block;padding-bottom:4px}
+h2{font-size:22px;margin:28px 0 8px}h3{font-size:18px;margin:0 0 6px}
+header small,footer,.muted{color:var(--ink-muted)}
+a{color:var(--blue-text)}
+.card{background:var(--surface-soft);border:1px solid var(--border);border-radius:var(--radius-md);padding:14px;margin:12px 0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.pair figure{margin:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:6px}
+.pair figcaption{font-size:14px;font-weight:700;margin-bottom:2px}
+.pair figure.bad figcaption{color:var(--status-down)}.pair figure.good figcaption{color:var(--blue-text)}
+svg{width:100%;height:auto;display:block}
+.path{font-size:15px;background:var(--surface);border-inline-start:4px solid var(--brand-blue);padding:6px 10px;margin:6px 0}
+.path code{font-family:Consolas,monospace;font-size:14px;background:var(--surface-soft);border-radius:4px;padding:0 4px}.path p{margin:3px 0}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--border-strong);background:var(--surface);border-radius:var(--radius-md);padding:8px 14px;min-height:44px}
+button:focus-visible,summary:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--focus-ring);outline-offset:2px}
+.primary{background:var(--brand-yellow);color:var(--on-yellow);font-weight:700;border-color:var(--brand-yellow)}
+.checks{display:grid;gap:6px;margin:8px 0}
+.checks label{display:flex;gap:8px;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px;min-height:44px}
+.checks label.ok{border-color:var(--status-up);background:var(--surface-tint)}.checks label.no{border-color:var(--status-down)}
+.fb{font-size:15px;margin:6px 0}
+.fb p{margin:4px 0}
+progress{width:100%;accent-color:var(--brand-blue)}
+details{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px;margin:6px 0}
+summary{cursor:pointer;font-weight:700}
+ol li,ul li{margin:4px 0}
+.done-badge{display:inline-block;background:var(--surface-tint);color:var(--blue-text);border-radius:var(--radius-pill);padding:2px 10px;font-size:14px;font-weight:700}
+@media(max-width:560px){main{padding:12px}.pair{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <a href="../week1/student.html">חזרה לדוחות הלמידה</a><br>
+  <small>Power BI | שיעור קצר, 10 עד 15 דקות</small>
+  <h1>תצוגה נכונה ב-Power BI</h1>
+  <p>גרף יכול לעבוד ועדיין להטעות. כאן בודקים שהמספרים, הכותרות והציר אומרים בדיוק מה שהנתונים אומרים. זה לא שיעור על קישוט: לא צבעים, לא רקעים.</p>
+  <p class="muted">כל הגרפים בדף מצוירים מנתוני דמה על מכרסמים, ברוח מאגר Portal. הם לא תוצאות אמיתיות.</p>
+</header>
+
+<h2>שישה דברים לבדוק בכל גרף</h2>
+<p>לכל עיקרון: מה הבעיה, גרף לפני ואחרי, ואיפה מתקנים בחלונית <bdi dir="ltr">Format visual</bdi> (אייקון המכחול בחלונית <bdi dir="ltr">Visualizations</bdi>). שמות התפריטים לפי הממשק באנגלית. בגרסאות שונות של Power BI Desktop הסדר יכול להשתנות מעט.</p>
+<div id="principles"></div>
+
+<h2>תרגול: שלושה גרפים לתיקון</h2>
+<p>בכל גרף סמנו את כל הבעיות שאתם מוצאים ולחצו "בדיקה". אפשר לתקן ולבדוק שוב עד שהכול נכון.</p>
+<progress id="prog" max="3" value="0" aria-label="התקדמות בתרגול"></progress>
+<p id="progText" aria-live="polite">0 מתוך 3 גרפים תוקנו.</p>
+<div id="practice"></div>
+
+<h2>עכשיו ב-Power BI</h2>
+<div class="card">
+  <ol>
+    <li>פתחו את הדוח שלכם ובחרו שלושה גרפים. בכל אחד חפשו לפחות בעיה אחת מהרשימה למעלה.</li>
+    <li>צלמו כל גרף לפני התיקון.</li>
+    <li>תקנו בחלונית <bdi dir="ltr">Format visual</bdi> או בעיצוב המדד, וצלמו שוב.</li>
+    <li>כתבו ליד כל זוג צילומים משפט אחד: מה שיניתם ולמה הגרף מובן יותר עכשיו.</li>
+  </ol>
+  <p>מגישים במודל, לפי ההנחיות שהמורה נותן בשיעור.</p>
+</div>
+
+<h2>לקריאה נוספת</h2>
+<ul>
+  <li><a href="https://learn.microsoft.com/power-bi/visuals/power-bi-visualization-customize-x-and-y-axis" lang="en" dir="ltr">Customize X-axis and Y-axis properties</a> (Microsoft Learn): טווח הציר, כותרות הצירים ויחידות התצוגה.</li>
+  <li><a href="https://learn.microsoft.com/power-bi/visuals/power-bi-visualization-customize-title-background-and-legend" lang="en" dir="ltr">Customize visualization titles, legends, and backgrounds</a> (Microsoft Learn): כותרת הגרף והמקרא.</li>
+  <li><a href="https://learn.microsoft.com/power-bi/create-reports/desktop-custom-format-strings" lang="en" dir="ltr">Use custom format strings</a> (Microsoft Learn): מספרים, עשרוניים ואחוזים.</li>
+</ul>
+<footer><p>דף תרגול של קורס Power BI. ההמחשות מקוריות ונוצרו לדף הזה.</p></footer>
+</main>
+
+<script>
+// Small SVG column/line charts drawn from options, so each "before" differs from its "after" in one thing.
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function chart(o){
+  const W=320,H=200,pl=48,pr=10,pt=o.title?30:12,pb=o.xTitle?46:30,pw=W-pl-pr,ph=H-pt-pb;
+  const vals=o.data.map(d=>d[1]), raw=Math.max(...vals)*1.08/4, mag=Math.pow(10,Math.floor(Math.log10(raw))), max=o.yMax||[1,1.2,1.5,2,2.5,3,4,5,6,8,10].find(k=>k*mag>=raw)*mag*4, min=o.yMin||0;
+  const y=v=>pt+ph-(v-min)/(max-min)*ph, n=o.data.length, bw=pw/n;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.alt)}">`;
+  if(o.title) s+=`<text x="${W-6}" y="18" font-size="13" font-weight="700" text-anchor="start" direction="rtl">${esc(o.title)}</text>`;
+  for(let i=0;i<=4;i++){const v=min+(max-min)*i/4,gy=y(v);s+=`<line x1="${pl}" x2="${W-pr}" y1="${gy}" y2="${gy}" stroke="#e1e4e7"/><text x="${pl-5}" y="${gy+4}" font-size="10" text-anchor="end" fill="#5a5758">${(o.tick||o.fmt)(Math.round(v*1000)/1000)}</text>`;}
+  if(o.line){let p=o.data.map((d,i)=>`${pl+bw*i+bw/2},${y(d[1])}`).join(' ');s+=`<polyline points="${p}" fill="none" stroke="#0b6a97" stroke-width="2.5"/>`;}
+  o.data.forEach((d,i)=>{const x=pl+bw*i;
+    if(!o.line) s+=`<rect x="${x+bw*.18}" y="${y(d[1])}" width="${bw*.64}" height="${pt+ph-y(d[1])}" fill="#25aae2"/>`;
+    else s+=`<circle cx="${x+bw/2}" cy="${y(d[1])}" r="3" fill="#0b6a97"/>`;
+    if(o.labels) s+=`<text x="${x+bw/2}" y="${y(d[1])-4}" font-size="10" text-anchor="middle">${o.fmt(d[1])}</text>`;
+    s+=`<text x="${x+bw/2}" y="${pt+ph+14}" font-size="10" text-anchor="middle" direction="rtl">${esc(d[0])}</text>`;});
+  if(o.xTitle) s+=`<text x="${pl+pw/2}" y="${H-8}" font-size="11" text-anchor="middle" direction="rtl" fill="#5a5758">${esc(o.xTitle)}</text>`;
+  if(o.yTitle) s+=`<text transform="translate(12 ${pt+ph/2}) rotate(-90)" font-size="11" text-anchor="middle" direction="rtl" fill="#5a5758">${esc(o.yTitle)}</text>`;
+  return s+'</svg>';
+}
+const SP=[['DM',4820],['PP',3615],['PB',1290],['OT',890],['DO',640]];
+const SPH=[['חולדת קנגורו',4820],['עכבר כיס',3615],['עכבר כיס משיי',1290],['עכבר חגבים',890],['חולדת אורד',640]];
+const K=v=>v>=1000?(v/1000).toFixed(0)+'K':v.toFixed(0), INT=v=>Math.round(v).toLocaleString('en-US');
+const WGT=[['DM',43.27],['PP',17.81],['PB',31.54],['OT',24.06]];
+const D3=v=>v.toFixed(3), D1=v=>v.toFixed(1);
+const MON=[['ינו',2.1],['פבר',2.4],['מרץ',3.0],['אפר',3.6],['מאי',3.9],['יוני',3.2]];
+const MONX=[['אפר',3.6],['פבר',2.4],['יוני',3.2],['ינו',2.1],['מאי',3.9],['מרץ',3.0]];
+const TRT=[['ביקורת',12.8],['ניסוי',12.1]];
+
+const P=[
+ {t:'1. יחידות תצוגה: K ו-M מסתירים את המספר',
+  why:'Power BI מקצר מספרים גדולים לאלפים (K) ולמיליונים (M). זה נוח בלוח מחוונים, אבל כשרוצים לדעת כמה בדיוק נלכדו, 5K יכול להיות 4,820 או 5,400. יחידת המדידה (לכידות) לא משתנה. רק התצוגה משתנה.',
+  before:chart({data:SP,fmt:K,labels:1,title:'לכידות לפי מין',alt:'לפני: תוויות מקוצרות כמו 5K ו-4K'}),
+  after:chart({data:SP,fmt:INT,labels:1,title:'לכידות לפי מין',alt:'אחרי: תוויות מדויקות כמו 4,820'}),
+  path:[['','Format visual','Visual','Data labels','Values','Display units: None'],['ובציר:','Y-axis','Values','Display units: None']]},
+ {t:'2. ספרות אחרי הנקודה: ספירה שלמה, ממוצע בדיוק סביר',
+  why:'ספירה של אירועים היא מספר שלם: אין 3.5 לכידות. ממוצע משקל צריך ספרה אחת אחרי הנקודה, כי המשקל נמדד בדיוק של גרם. שלוש ספרות אחרי הנקודה נראות מדויקות, אבל הן רק רעש.',
+  before:chart({data:WGT,fmt:D3,labels:1,title:'משקל ממוצע לפי מין',alt:'לפני: ממוצעים עם שלוש ספרות אחרי הנקודה'}),
+  after:chart({data:WGT,fmt:D1,labels:1,title:'משקל ממוצע לפי מין (גרם)',alt:'אחרי: ממוצעים עם ספרה אחת אחרי הנקודה'}),
+  path:[['בוחרים את המדד בחלונית Data, ואז:','Measure tools','Decimal places'],['או בגרף:','Data labels','Values','Value decimal places']]},
+ {t:'3. אחוזים: עיצוב לא מחליף חישוב',
+  why:'עיצוב כאחוז רק מכפיל ב-100 ומוסיף סימן %. אם החישוב הוא כבר 23 (ולא 0.23), העיצוב יציג 2300%. וההפך: ספירה שעוצבה כאחוז לא הופכת לחלק מהשלם. קודם מחשבים חלק (למשל Show value as ← Percent of grand total, או מדד שמחלק), ורק אחר כך מעצבים.',
+  before:chart({data:[['ביקורת',52],['ניסוי',31],['בלי מכרסמים',17]],fmt:v=>(v*100).toFixed(0)+'%',labels:1,title:'חלק הלכידות לפי טיפול',alt:'לפני: ערכים כמו 5200% כי עיצבו כאחוז מספר שכבר היה באחוזים'}),
+  after:chart({data:[['ביקורת',52],['ניסוי',31],['בלי מכרסמים',17]],fmt:v=>v.toFixed(0)+'%',labels:1,title:'חלק הלכידות לפי טיפול',alt:'אחרי: 52%, 31% ו-17%, יחד 100%'}),
+  path:[['חישוב: החץ הקטן ליד השדה בתוך Values, ואז:','Show value as','Percent of grand total'],['עיצוב:','Measure tools','Format','Percentage']]},
+ {t:'4. כותרת ושמות צירים: מה רואים ובאיזו יחידה',
+  why:'"Average of wgt by species" היא כותרת ש-Power BI כותב לבד. היא אומרת איך חישבו, לא מה רואים. כותרת טובה עונה על שאלת החקר, ושמות הצירים אומרים את היחידה.',
+  before:chart({data:WGT,fmt:D1,title:'Average of wgt by species',alt:'לפני: כותרת אוטומטית באנגלית ובלי שמות צירים'}),
+  after:chart({data:WGT,fmt:D1,title:'משקל גוף ממוצע לפי מין',xTitle:'מין',yTitle:'משקל (גרם)',alt:'אחרי: כותרת בעברית ושמות צירים עם יחידה'}),
+  path:[['כותרת:','Format visual','General','Title','Text'],['שמות צירים:','Visual','X-axis','Title'],['וגם:','Visual','Y-axis','Title','Title text']]},
+ {t:'5. מיון: סדר שיש לו משמעות',
+  why:'קטגוריות בלי סדר טבעי (מינים) ממיינים לפי הערך, מהגדול לקטן. חודשים ממיינים לפי סדר השנה. כשחודש הוא טקסט, Power BI ממיין לפי א-ב, ואז אפריל בא לפני פברואר.',
+  before:chart({data:MONX,fmt:D1,line:1,title:'לכידות לחלקה בסבב לפי חודש',alt:'לפני: חודשים בסדר לא כרונולוגי, והקו קופץ'}),
+  after:chart({data:MON,fmt:D1,line:1,title:'לכידות לחלקה בסבב לפי חודש',alt:'אחרי: חודשים לפי סדר השנה'}),
+  path:[['בגרף: שלוש הנקודות, ואז:','More options','Sort axis'],['לחודשים: בוחרים את עמודת שם החודש, ואז:','Column tools','Sort by column','month']]},
+ {t:'6. ציר שמתחיל באפס, והקשר הסינון',
+  why:'בגרף עמודות גובה העמודה הוא הערך. אם הציר מתחיל ב-12, הבדל של 0.7 נראה כמו פי שלושה. ועוד דבר: אם הגרף מסונן (למשל רק 2025), כתבו את זה בכותרת או בכותרת המשנה. מי שרואה את הגרף לא רואה את חלונית המסננים.',
+  before:chart({data:TRT,fmt:D1,yMin:11.9,yMax:12.9,title:'לכידות לחלקה בסבב לפי טיפול',alt:'לפני: ציר שמתחיל ב-11.9, וההבדל נראה ענק'}),
+  after:chart({data:TRT,fmt:D1,yMax:16,title:'לכידות לחלקה בסבב לפי טיפול, 2025',alt:'אחרי: ציר מאפס, וההבדל נראה קטן כמו שהוא'}),
+  path:[['ציר:','Visual','Y-axis','Range','Minimum: 0'],['כותרת משנה:','General','Title','Subtitle']]}
+];
+document.getElementById('principles').innerHTML=P.map(p=>`<section class="card"><h3>${esc(p.t)}</h3><p>${esc(p.why)}</p>
+ <div class="pair"><figure class="bad"><figcaption>לפני</figcaption>${p.before}</figure><figure class="good"><figcaption>אחרי</figcaption>${p.after}</figure></div>
+ <div class="path"><b>איפה מתקנים:</b>${p.path.map(r=>`<p>${esc(r[0])} ${r.slice(1).map(x=>`<bdi dir="ltr"><code>${esc(x)}</code></bdi>`).join(' ← ')}</p>`).join('')}</div></section>`).join('');
+
+// Practice: each flawed chart has a set of true problems among the options.
+const OPTS=['יחידות תצוגה (K) מסתירות את המספר','יותר מדי ספרות אחרי הנקודה','כותרת אוטומטית או בלי יחידה','סדר לא משמעותי','הציר לא מתחיל באפס','אין בעיה בגרף'];
+const WHY={0:'5K לא אומר כמה נלכדו בדיוק. מבטלים את יחידות התצוגה.',1:'ממוצע משקל צריך ספרה אחת אחרי הנקודה.',2:'הכותרת צריכה לענות על השאלה ולציין יחידה.',3:'מינים ממיינים לפי הערך, וחודשים לפי סדר השנה.',4:'בגרף עמודות הגובה הוא הערך, ולכן הציר מתחיל באפס.',5:'יש לפחות בעיה אחת. הסתכלו על המספרים, על הכותרת ועל הציר.'};
+const EX=[
+ {svg:chart({data:[['עכבר חגבים',890],['חולדת קנגורו',4820],['חולדת אורד',640],['עכבר כיס',3615]],fmt:K,labels:1,title:'Count of species by species',alt:'גרף לתיקון 1: לכידות לפי מין עם תוויות K, כותרת אוטומטית ובלי מיון'}),ok:[0,2,3]},
+ {svg:chart({data:WGT,fmt:v=>v.toFixed(4),labels:1,yMin:15,yMax:45,title:'משקל לפי מין',alt:'גרף לתיקון 2: משקל ממוצע עם ארבע ספרות אחרי הנקודה, ציר שמתחיל ב-15 וכותרת בלי יחידה'}),ok:[1,2,4]},
+ {svg:chart({data:SPH,fmt:INT,labels:1,title:'לכידות לפי מין, 2016 עד 2025',xTitle:'מין',yTitle:'מספר לכידות',alt:'גרף לתיקון 3: לכידות לפי מין, ממוין, עם כותרת ושמות צירים'}),ok:[5]}
+];
+const KEY='pbi-correct-display-v1';let done={};try{done=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const box=document.getElementById('practice');
+EX.forEach((ex,i)=>{
+  const c=document.createElement('section');c.className='card';
+  c.innerHTML=`<h3>גרף ${i+1} <span class="done-badge" hidden>תוקן</span></h3>${ex.svg}<fieldset style="border:0;padding:0;margin:0"><legend>מה צריך לתקן? סמנו את כל מה שנכון.</legend><div class="checks">${OPTS.map((o,j)=>`<label><input type="checkbox" value="${j}"> ${esc(o)}</label>`).join('')}</div></fieldset><button class="primary">בדיקה</button><div class="fb" aria-live="polite"></div>`;
+  box.appendChild(c);
+  const fb=c.querySelector('.fb'),labels=[...c.querySelectorAll('label')];
+  c.querySelector('button').onclick=()=>{
+    const pick=labels.map((l,j)=>l.querySelector('input').checked?j:-1).filter(j=>j>=0);
+    labels.forEach(l=>l.classList.remove('ok','no'));
+    const missed=ex.ok.filter(j=>!pick.includes(j)), extra=pick.filter(j=>!ex.ok.includes(j));
+    pick.forEach(j=>labels[j].classList.add(ex.ok.includes(j)?'ok':'no'));
+    if(!missed.length&&!extra.length){done[i]=1;fb.innerHTML='<p><b>נכון.</b> '+ex.ok.map(j=>esc(WHY[j])).join(' ')+'</p>';}
+    else fb.innerHTML=(extra.length?'<p>'+(extra.includes(5)?'בגרף הזה יש בעיות. ':'')+(extra.filter(j=>j!==5).length?'סימנתם בעיה שלא מופיעה בגרף הזה: '+extra.filter(j=>j!==5).map(j=>esc(OPTS[j])).join(', ')+'.':'')+'</p>':'')+(missed.length?'<p>חסרות עוד '+missed.length+' בעיות. רמז: '+esc(WHY[missed[0]])+'</p>':'')+'<p>אפשר לתקן ולבדוק שוב.</p>';
+    update();};
+});
+function update(){const n=Object.keys(done).length;document.getElementById('prog').value=n;document.getElementById('progText').textContent=n+' מתוך 3 גרפים תוקנו.'+(n===3?' כל הכבוד. עכשיו ב-Power BI.':'');
+  box.querySelectorAll('.done-badge').forEach((b,i)=>b.hidden=!done[i]);try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}}
+update();
+</script>
+</body>
+</html>
