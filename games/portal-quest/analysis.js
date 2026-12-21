@@ -9,7 +9,29 @@ var TREAT_HE = { control:'ביקורת', exclosure:'ניסוי', removal:'בלי
 var TREAT_IN = { control:'בחלקות הביקורת', exclosure:'בחלקות הניסוי', removal:'בחלקות בלי מכרסמים' };
 // Column headers: Hebrew first, the name in the file small underneath (the name students meet in Power BI).
 var COLS_HE = { recordID:'מספר רשומה', date:'תאריך', period:'סבב', plot:'חלקה', species:'מין', sex:'זוויג', wgt:'משקל (גרם)', note1:'הערה', year:'שנה', month:'חודש', treatment:'טיפול' };
-function thead(cols){ return '<tr>'+cols.map(function(c){ return '<th>'+COLS_HE[c]+'</th>'; }).join('')+'</tr>'; }
+// One line per column (issue #16): what it measures, in what unit, and when it is empty.
+var COLS_TIP = {
+  recordID:'מספר שמזהה את השורה בקובץ. לא מודדים איתו כלום.',
+  date:'היום שבו נבדקה המלכודת.',
+  period:'מספר הסבב: כל הלילות של חודש אחד. מספר שלילי הוא סבב שלא היה חלק מהדגימה הרגילה.',
+  plot:'מספר החלקה, מ-1 עד 24.',
+  species:'קוד של שתי אותיות למין שנלכד. ריק כשהמלכודת נבדקה ולא נלכד בה כלום.',
+  sex:'זכר (M) או נקבה (F). ריק כשלא קבעו.',
+  wgt:'משקל החיה בגרמים. ריק כשהחיה לא נשקלה או כשלא נלכדה חיה.',
+  note1:'הערה של צוות השטח.',
+  year:'השנה של הסבב.',
+  month:'החודש של הסבב, מ-1 עד 12.',
+  treatment:'מה עשו בחלקה: ביקורת, ניסוי (גדר נגד מכרסמים גדולים) או בלי מכרסמים.'
+};
+function thead(cols){ return '<tr>'+cols.map(function(c){ var t=COLS_TIP[c]||''; return '<th tabindex="0" data-tip="'+t+'" aria-label="'+COLS_HE[c]+'. '+t+'">'+COLS_HE[c]+'<small>'+c+'</small></th>'; }).join('')+'</tr>'; }
+// Hover, keyboard focus or a tap on a header writes its line under the table.
+function colTip(e){
+  var th=e.target.closest && e.target.closest('th[data-tip]'); if (!th) return;
+  var box=th.closest('.scroll')||th.closest('table'), p=box.nextElementSibling;
+  if (!p || !p.classList.contains('coltip')){ p=document.createElement('p'); p.className='coltip'; p.setAttribute('aria-live','polite'); box.parentNode.insertBefore(p, box.nextSibling); }
+  p.innerHTML='<b>'+th.firstChild.textContent+'</b> <bdi dir="ltr">'+th.querySelector('small').textContent+'</bdi>: '+th.getAttribute('data-tip');
+}
+['mouseover','focusin','click'].forEach(function(ev){ document.addEventListener(ev, colTip); });
 function spName(c){ if (c==='OTH') return 'מינים אחרים'; var s=speciesBy(c); return s? s.he : c; }
 // A small picture of the species next to its name (issue #12). Cached as a data URL.
 var THUMB = {};
