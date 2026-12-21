@@ -163,11 +163,30 @@ function labHTML(){
     (G.f.ch3done? '<button data-lab="rev"><span class="kind">משחק</span><b>מה הגרף שואל?</b><span>שלושה גרפים בלי כותרת'+(L.rev? ' · שוחק '+L.rev+' פעמים':'')+'</span></button>' : '<button disabled><span class="kind">משחק</span><b>מה הגרף שואל?</b><span>נפתח אחרי פרק 3</span></button>')+
     (G.f.ch4done? '<button data-lab="free"><span class="kind">חופשי</span><b>שאלה משלך</b><span>כל השדות, כל הוויזואלים</span></button>' : '<button disabled><span class="kind">חופשי</span><b>שאלה משלך</b><span>נפתח אחרי פרק 4</span></button>')+'</div>';
   if (L.mine.length) h+='<h3>השאלות שלך</h3><ul class="mine">'+L.mine.map(function(q){ return '<li>'+esc(q)+'</li>'; }).join('')+'</ul>';
+  h+='<details class="teach"><summary>סיכום להגשה למורה</summary><p class="small">מעתיקים ומדביקים במודל או שולחים למורה. הסיכום נבנה מהדפדפן הזה בלבד, ואין בו שם. כתבו את שמכם מעליו.</p>'+
+    '<textarea id="labSum" readonly rows="9" aria-label="סיכום מחברת החקר">'+esc(labSummary())+'</textarea><button class="go" id="labCopy">העתקה</button> <span id="labCopied" class="small" aria-live="polite"></span></details>';
   return h;
+}
+// A short readable export of the notebook for the teacher (issue #15): no server, no names.
+// solved 2 = first try without hints, 1 = solved after a hint or a correction.
+function labSummary(){
+  var L=labState(), open=LAB.filter(labOpen), solved=LAB.filter(function(r){ return L.solved[r.id]; }), alone=LAB.filter(function(r){ return L.solved[r.id]===2; });
+  var d=new Date(), lines=['מחברת החקר, לילות מלכודת · '+d.getDate()+'.'+(d.getMonth()+1)+'.'+d.getFullYear(),
+    'שאלות שנפתרו: '+solved.length+' מתוך '+LAB.length+' ('+open.length+' פתוחות כרגע). מהן בניסיון ראשון ובלי רמזים: '+alone.length+'.', ''];
+  LAB.forEach(function(r){ var s=L.solved[r.id];
+    lines.push((s===2? '✓✓ ' : s? '✓ ' : labOpen(r)? '○ ' : '🔒 ')+r.title+' ('+LVL[r.lvl]+'): '+(s===2? 'בניסיון ראשון, בלי רמזים' : s? 'נפתרה אחרי רמז או תיקון' : labOpen(r)? 'עוד לא נפתרה' : 'נעולה')); });
+  lines.push('', 'מה הגרף שואל: '+(L.rev? 'שוחק '+L.rev+' פעמים' : 'עוד לא שוחק')+'.');
+  lines.push(L.mine.length? 'השאלות שלי:' : 'השאלות שלי: עוד אין.');
+  L.mine.forEach(function(q){ lines.push('• '+q); });
+  return lines.join('\n');
 }
 function bindLab(body){
   body.querySelectorAll('[data-lab]').forEach(function(b){ b.onclick=function(){ var id=b.getAttribute('data-lab'); closeMenu();
     if (id==='rev') runReverse(); else if (id==='free') runFree(); else runLab(id); }; });
+  var cp=body.querySelector('#labCopy'); if (cp) cp.onclick=function(){ var t=body.querySelector('#labSum'), m=body.querySelector('#labCopied');
+    function ok(){ m.textContent='הועתק.'; }
+    if (navigator.clipboard) navigator.clipboard.writeText(t.value).then(ok, function(){ t.select(); m.textContent='סמנו והעתיקו ידנית (Ctrl+C).'; });
+    else { t.select(); try { document.execCommand('copy'); ok(); } catch(e){ m.textContent='סמנו והעתיקו ידנית (Ctrl+C).'; } } };
 }
 
 /* ---------- relationships between phenomena: rain and captures (data outside the cube) ---------- */
