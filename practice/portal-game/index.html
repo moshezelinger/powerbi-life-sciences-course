@@ -108,6 +108,16 @@ td.hot{background:#f6d6cc;font-weight:700}.blank{opacity:.45;font-style:italic}
 .chart .row{display:grid;grid-template-columns:5.5em minmax(0,1fr) 4.2em;gap:8px;align-items:center;font-size:14px;margin:3px 0}
 .chart .row div{background:#f3e8d2;height:14px;border-radius:3px;position:relative;display:flex;flex-direction:column;justify-content:center;gap:2px;height:auto;min-height:14px}
 .chart .row i{display:block;height:12px;background:var(--red);border-radius:2px}
+/* #54: box plot, 100% stack */
+.chart.box .row{grid-template-columns:8em minmax(0,1fr) 4.5em}.chart.stack .row{grid-template-columns:6.5em minmax(0,1fr) 0}
+.chart .bx{display:block!important;position:relative;height:22px!important;background:#f7efdf}
+.bx s{position:absolute;top:10px;height:2px;background:#5a4630}
+.bx u{position:absolute;top:3px;height:16px;background:#e9b48f;border:2px solid #7a3b1d;box-sizing:border-box;text-decoration:none}
+.bx q{position:absolute;top:1px;width:3px;height:20px;background:#2a1d14;margin-inline-start:-1px}
+.bx q::before,.bx q::after{content:none}
+.bx em{position:absolute;top:8px;width:6px;height:6px;border-radius:50%;background:#3e6fa8;margin-inline-start:-3px}
+.chart .st{flex-direction:row!important;gap:0!important;height:16px!important;overflow:hidden}
+.chart .st i{height:16px;border-radius:0}
 .chart .row i.b,.chart .row i.b2{background:#3e6fa8}
 .chart .row i.b2{height:8px}
 .chart .row i.hi{background:var(--teal)}
