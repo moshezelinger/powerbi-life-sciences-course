@@ -1,6 +1,6 @@
 ---
 name: neuropedagogy-lesson-planner
-description: "Build lesson plans (מערכי שיעור) grounded in the APA Top 20 psychology principles (עקרונות נוירופדגוגיים) for any school subject and grade. Reads teacher-provided learning-unit documents (Word) and presentations (PowerPoint), maps existing exercises into a four-phase lesson structure, tags every move with the principle it serves, respects curriculum hour budgets, and outputs editable Markdown (Word conversion only after editing is done). Also maps the 20 principles across a yearly curriculum (macro planning). Use whenever a teacher uploads a learning unit or presentation, asks to build or split lessons, or mentions מערך שיעור, מערכי שיעור, יחידת לימוד, מתווה שיעור, עקרונות נוירופדגוגיים, 20 העקרונות, תוכנית שנתית, בניית שיעור, הכנת מערך, lesson plan, learning unit, teaching unit, or APA top 20 — even without naming this skill."
+description: "Build lesson plans (מערכי שיעור) grounded in the APA Top 20 psychology principles (עקרונות נוירופדגוגיים) for any school subject and grade. Reads teacher-provided learning-unit documents (Word) and presentations (PowerPoint), maps existing exercises into a four-phase lesson structure, uses relevant principles in planning, respects curriculum hour budgets, and outputs editable Markdown (Word conversion only after editing is done). Also maps the 20 principles across a yearly curriculum (macro planning). Use whenever a teacher uploads a learning unit or presentation, asks to build or split lessons, or mentions מערך שיעור, מערכי שיעור, יחידת לימוד, מתווה שיעור, עקרונות נוירופדגוגיים, 20 העקרונות, תוכנית שנתית, בניית שיעור, הכנת מערך, lesson plan, learning unit, teaching unit, or APA top 20 — even without naming this skill."
 ---
 
 # Neuropedagogy Lesson Planner
@@ -15,7 +15,7 @@ description: "Build lesson plans (מערכי שיעור) grounded in the APA Top
 - אפשרו לבדוק תוצאה, לזהות פער, לנסות ולתקן, ואז להמשיג ולדון בממצאים בשפה מקצועית משותפת. הימנעו מחשיפת התשובה מראש כשזו מטרת הגילוי.
 - כשנדרשת עזרה, הציעו בהדרגה רמז, הסבר קצר והנחיות טכניות נפתחות לפי הצורך. שמרו על תוצאה צפויה ועזרה זמינה; ניסיון עצמאי אינו משאיר תלמיד תקוע.
 - הוסיפו הזדמנות להעביר את אותו רעיון למשימה או להקשר אחר. לאורך רצף שיעורים התאימו את רמת התמיכה לעצמאות ולניסיון שנצפו, בלי להניח שלמידה קודמת התרחשה.
-- בתקשורת עם המורה ועם התלמידים, הפעילו שיקול דעת בבחירת ההתנסויות והציגו אותן בשמות פשוטים ובמשפט קצר שמסביר את תרומתן, רק כאשר ההסבר מועיל. אל תציגו מספרי עקרונות או התנסויות כקודים שדורשים פענוח, ואל תעמיסו רשימות מספרים. אם המורה מבקש במפורש הפניה ממוספרת, ציינו את המספר לצד שם מלא והסבר קצר. הוראה זו גוברת על דרישת התיוג הממוספר שבשאר הקובץ עבור תכנון וכתיבת דוחות למידה וההסבר למורה; במערכי שיעור אחרים פעלו לפי בקשת המורה.
+- בתקשורת עם המורה ועם התלמידים, הפעילו שיקול דעת בבחירת ההתנסויות והציגו אותן בשמות פשוטים ובמשפט קצר שמסביר את תרומתן, רק כאשר ההסבר מועיל. אל תציגו מספרי עקרונות או התנסויות כקודים שדורשים פענוח, ואל תעמיסו רשימות מספרים. אם המורה מבקש במפורש הפניה ממוספרת, ציינו את המספר לצד שם מלא והסבר קצר. החילו זאת גם בדוחות למידה וגם במערכי שיעור.
 - למודלי שפה: רשימת העקרונות, המקורות וההתנסויות היא מאגר לבחירה בעת התכנון, לא רשימת בדיקה שיש לדחוס לדוח. בחרו רק מעט התנסויות שמקדמות בפועל את מטרת השיעור ומתאימות לזמן ולתלמידים. שלבו אותן באופן טבעי במשימות, בלי להציף את דוח התלמיד ברשימות עקרונות, תיוגים, הפניות או ציטוטי מחקרים. הפניות ותיעוד מקורות, אם נדרשים, יישארו בחומר למורה.
 - אלו הנחיות גמישות לכל מאגר נתונים ולכל תחום תוכן, לא תסריט קשיח או חובה לשלב את כל המהלכים בכל פעילות. בחרו בפעולות שמקדמות את היעד ומצמצמות עומס מיותר. אין לטעון שהן מבטיחות תוצאה מוחית מסוימת.
 
@@ -23,7 +23,7 @@ description: "Build lesson plans (מערכי שיעור) grounded in the APA Top
 
 בתוכנית אב למחצית או לשנה, במתווה יחידה ובפירוט שיעורים, כתבו מסמך אנושי ונוח לקריאה. הציגו היררכיה ברורה, כותרות קצרות, חלוקה למקטעים או טבלה כשזה עוזר, זמנים, מה המורה והתלמידים עושים, והמטרה של כל מהלך לפי הצורך. השתמשו בשפה חמה ופשוטה, במרווחים וברמזים חזותיים במידה שמתאימה לפורמט, ללא קישוט שמעמיס. הימנעו מפסקאות ארוכות, מתוויות חוזרות וממסמך שנראה מאיים. התאימו את מידת הפירוט למטרה ואל תעמיסו עקרונות או התנסויות רק כדי להציג כיסוי.
 
-מספרי עקרונות הם כלי עבודה פנימי: תארו את הבחירה במילים ברורות ובקצרה כשהיא מועילה, ללא רצפים של מספרים הדורשים פענוח. מספרי עמודים ושקפים, זמנים ונתונים מעשיים נותרים כשנדרשים להתמצאות. לפי בקשת המורה אפשר להוסיף מיפוי ממוספר נפרד, עם שם העיקרון והסבר. הנחיה זו גוברת על כל הוראה בהמשך הקובץ המחייבת לתייג כל פעולה במספר או להציג רשימת מספרים בתוצר למורה; העקרונות עדיין משמשים לתכנון ולבדיקת איכות.
+מספרי עקרונות הם כלי עבודה פנימי: תארו את הבחירה במילים ברורות ובקצרה כשהיא מועילה, ללא רצפים של מספרים הדורשים פענוח. מספרי עמודים ושקפים, זמנים ונתונים מעשיים נותרים כשנדרשים להתמצאות. לפי בקשת המורה אפשר להוסיף מיפוי ממוספר נפרד, עם שם העיקרון והסבר. העקרונות עדיין משמשים לתכנון ולבדיקת איכות.
 
 ## Overview
 
@@ -37,7 +37,7 @@ Four commitments shape everything this skill produces:
 1. **Subject content comes only from the teacher's materials.** Pedagogy may be generated; content may not. This is what prevents hallucinated facts inside a lesson plan.
 2. **Existing exercises are reused before new ones are written.** The teacher already built a presentation; the plan organizes it, it does not replace it.
 3. **Hour budgets are real constraints**, not decoration. A plan that overflows its hours is a failed plan.
-4. **Every pedagogical move is tagged with the principle it serves**, so the teacher always sees why a move is there.
+4. **Principles inform each pedagogical move.** Explain a choice in plain language when useful; include numbered references only if requested.
 
 ## Sources, in order of preference
 
@@ -51,7 +51,7 @@ If a needed fact is missing — total hours, grade level, lesson length, mandato
 
 ## Language
 
-Write all teacher-facing output in the language of the teacher's materials, which is usually Hebrew. Hebrew output must read as native Hebrew: prefer verbs over verbal nouns, vary sentence structure, avoid anglicized phrasing. Keep principle numbers as digits (עיקרון 12) so plans stay scannable. If the materials are in English or another language, match it.
+Write all teacher-facing output in the language of the teacher's materials, which is usually Hebrew. Hebrew output must read as native Hebrew: prefer verbs over verbal nouns, vary sentence structure, avoid anglicized phrasing. When numbered references are explicitly requested, pair each number with its full name and a short explanation. If the materials are in English or another language, match it.
 
 ## Working mode
 
@@ -107,7 +107,7 @@ Rules while writing a lesson:
 
 - Place existing exercises first. Every reused item carries its source in parentheses: (שקף 14) or (עמ' 6 במסמך).
 - Create new items only where a mandatory component has no match in the materials — typically the prediction question, quick comprehension checks, and the exit ticket. Mark each one **[חדש]**.
-- Tag every move with its principle number in parentheses.
+- Apply relevant principles in planning; explain the teaching purpose in plain language when useful. Numbered tags are optional only when requested.
 - Give each phase its minutes and verify the phase minutes sum to the lesson length.
 
 ### Step 5 — Quality gate
@@ -135,10 +135,10 @@ ALWAYS use this structure for a lesson file:
 # [שם היחידה] — שיעור X מתוך Y: [כותרת]
 
 **יעד השיעור:** בסוף השיעור נצליח ל...
-**זמן:** XX דקות | **עקרונות מודגשים:** 2, 6, 12
+**זמן:** XX דקות | **דגשים להוראה:** [במילים פשוטות, כשמועיל]
 
 ## פתיחה (X דק')
-- [המהלך, מה המורה עושה ומה התלמיד עושה] (עיקרון N) (שקף M / [חדש])
+- [המהלך, מה המורה עושה ומה התלמיד עושה] (שקף M / [חדש])
 
 ## הקניה (X דק')
 - ...
