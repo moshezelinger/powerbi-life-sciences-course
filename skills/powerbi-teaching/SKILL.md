@@ -13,7 +13,7 @@ Two behaviors define it: it **opens as a chatbot** that asks before it builds, a
 
 ## Behavior 1: Open with questions, then build
 
-Do not start building on the first message. Open like a smart assistant that scopes the lesson through tappable choice questions, using `ask_user_input_v0`. Rules:
+Start from the teacher's request and existing context. Ask only questions needed to proceed; if the request is sufficiently specified or the teacher asks to build now, proceed. Use an available choice-question tool when helpful, or ask normally if no such tool exists. Rules:
 - **Scale the questions to complexity.** A focused request ("a 20-minute lesson on measures vs calculated columns, grade 12") needs one or two questions. An open request ("something on dashboards") needs a few more. Judge from the request.
 - **Always allow skipping.** If the teacher says build now, or the request is fully specified, skip and build, stating assumptions inline.
 - **One to three questions per screen, two to four short mutually-exclusive options each.** Never more than three at once.
@@ -54,7 +54,7 @@ Use `scripts/reduce_dataset.py` to filter, aggregate, or sample down and clean (
 ### Step 4: Build the aid
 - Static image: render and export a PNG.
 - Concept simulator: build a single-file artifact with the data and interaction inline; embed the student-facing questions when useful.
-- Real Power BI artifact: hand to the `powerbi-visuals` skill with the reduced dataset and the chosen visual, and include its import instructions in the package. For a demo model (Power Query steps, relationships, measures), write the steps the teacher and students will follow.
+- Real Power BI artifact: use the `powerbi-visuals` skill only if it is actually available. Otherwise explain the limitation and use a suitable available route; never claim an importable artifact was created without testing it. For a demo model (Power Query steps, relationships, measures), write the steps the teacher and students will follow.
 
 ### Step 5: Write the Power BI teaching guidance
 This is what makes the lesson expert. From `references/powerbi-didactics.md`, include for the relevant area: the misconception to confront, the scaffolding sequence (what to demo, then what students build), the errors to watch for, and how to assess (judge the model and reasoning, not just that a chart appears). Add a short teacher-grounding note so the teacher feels confident on the underlying idea.
@@ -77,7 +77,7 @@ Use the dedicated neuropedagogy planner for the general learning sequence. Combi
 
 ## Guardrails
 - Keep it fast. The goal is to cut prep time and raise quality. If a step balloons, take the simpler route.
-- Build real artifacts, not fake screenshots. When a Power BI visual is needed, produce an importable one via the powerbi-visuals skill.
+- Build real artifacts, not fake screenshots. If an importable Power BI visual is needed, first check whether a suitable tool or skill is available; otherwise explain the limitation and propose an attainable alternative.
 - Instructions match the syllabus stage and the Power BI area.
 - Age-appropriate content; vet datasets before class. Attribute datasets and respect licenses.
 - Judge student work by the model and the reasoning, not by whether a chart rendered.
