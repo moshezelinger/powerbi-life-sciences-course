@@ -11,7 +11,7 @@ All deliverables are in Hebrew. Follow Moshe's writing preferences: native Hebre
 
 ## Coordinating the teaching skills
 
-For a student learning report, use the neuropedagogy planner for the learning sequence and readable teacher-facing presentation. Consult `skills/powerbi-teaching/references/powerbi-didactics.md` only for the relevant Power BI concept, misconceptions and scaffolding. Read other sections of `skills/powerbi-teaching/SKILL.md` or its references only if they address a specific unresolved need. Its `references/pedagogy.md` repeats the APA principles; do not reread that list when the neuropedagogy planner has already supplied the relevant guidance. Do not run both complete workflows, duplicate questions, or require numbered principle labels in reports. Integrate useful guidance once; the teacher's current request and development guide take priority.
+For a student learning report, use the neuropedagogy planner for the learning sequence and readable teacher-facing presentation. Consult `skills/powerbi-teaching/references/powerbi-didactics.md` only for the relevant Power BI concept, misconceptions and scaffolding. Read other sections of `skills/powerbi-teaching/SKILL.md` or its references only if they address a specific unresolved need. Its `references/pedagogy.md` contains optional teaching methods and data-visualization guidance; read only what the task needs. Do not run both complete workflows, duplicate questions, or require numbered principle labels in reports. Integrate useful guidance once; the teacher's current request and development guide take priority.
 
 ## Learning report pedagogy
 
