@@ -1,4 +1,7 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>
+#panel details:not([open]) > :not(summary) { display: none !important; }
+#panel .l8-en { direction: ltr; unicode-bidi: isolate; }
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!-- עדכון 29.11.2026: תחנה 5 הותאמה למסלול New Source וסינון בכותרות העמודות. Applied Steps משמש להתבוננות, בלי עריכת סינונים. עדכון 1.11.2026: מחוון להרכבת משפט, סדר אפשרויות אקראי ובדיקת צילומים. עדכון שאלון שיעור 4, 31.10.2026: נוספו מפתח תשובות, כללי נרמול ומחוון לשאלה פתוחה, בהתאם ל-JSON של דוח התלמיד; צילום מלא. עדכון 31.10.2026: הובהרו משמעות האחוזים, יחידת השורה, בחירת עמודות הסינון ומנייני השורות בשיעור 4; נוסף רצף עריכת סינונים ובדיקת Q046 בשיעור 5. גרסת GitHub Pages היא הכתובת העדכנית לחומר זה. עותק של קוד האפליקציה "למורה - מסע ההכנה לשבוע 1" (גרסה 9, 28.10.2026: כשהעמוד פתוח מחוץ ל-Claude (למשל ב-GitHub Pages), כפתור ההורדה מוריד את הקובץ מהתיקייה data שליד העמוד. התוכן לא השתנה. גרסה 8, 26.10.2026: תחנה 4 נכתבה מחדש: הדגמה בשמונה צעדים, עם הנימוק לכל סינון, אתגרים חדשים (Load more, שם הגיליון, Replace בלי בחירת עמודה, סכום של שנים, "מחיקה נותנת אותה תוצאה") ושאלת בדיקה עצמית שנייה. המזהים ומפתחות השמירה לא השתנו. גרסה 7, 9.10.2026: מפת המסע מצומצמת גם במכשירים שבהם התכונה hidden לא מוסתרת, ונוספה שכבת תנועה וחומרים לפי apple-design; התוכן, המזהים ומפתחות השמירה לא השתנו). גרסת Claude הישנה: https://claude.ai/artifact/RmK5pMVfsmc2q2gFxG9ebR. עותק ב-GitHub: https://github.com/moshezelinger/powerbi-life-sciences-course, בתיקייה project/claude/שבוע 1/אפליקציות. -->
 <title>למורה - מסע ההכנה לשבוע 1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1359,7 +1362,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       e: "DM עם 3,715 ו-PP עם 6,270. ללא סינון, 14,548. בחירה בשם מעדכנת את הטבלה והכרטיס."
     },
     {
-      t: "ללוות את עצירות ההחלטה אחרי כל שניים או שלושה צעדים. לאפשר תיקון בעקבות המשוב. לבדוק את בחירת הכותרות לפני בניית הגרף ואת שני צילומי המסך בסיום.",
+      t: "לעצור אחרי כל שניים או שלושה צעדים. לבקש לבחור פעולה והצדקה לפני בדיקת שתי התשובות יחד. לאפשר תיקון חוזר ולהדגים סגירה של מקטע כדי לראות את רצף השיעור.",
       e: "בבחירת Rodent מתקבלות 14,501 לכידות. 47 רשומות הוצאו מהתצוגה, ובהן 41 של עופות ו-6 של זוחלים."
     }
   ],
@@ -1391,9 +1394,9 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     {
       h: "עצירות החלטה ופתיחת ההמשך",
       p: [
-        "אחרי הצעדים 3, 6, 9, 12 ו-14 מופיע זוג שאלות: פעולה והצדקה. המשוב מופיע מיד בבחירה. ההוראות ושדות המענה של המקטע הבא נעולים עד למענה נכון על שתי השאלות.",
+        "אחרי הצעדים 3, 6, 9, 12 ו-14 מופיע זוג שאלות: פעולה והצדקה. בוחרים תשובה בשתיהן לפני הפעלת הבדיקה. לחיצה על בדיקת התשובות מציגה משוב לשתיהן יחד; שתי תשובות נכונות מאפשרות לפתוח את המקטע הבא.",
         "השאלות משולבות ברצף בתוך תיבות נפתחות. בחירת כותרות לגרף ולצירים נעשית לפני בניית הגרף. בדיקת הספירה ושאלת ההעברה נשארות בסוף.",
-        "התשובות שהצליחו ושאר הנתונים נשמרים בדפדפן. תשובות ישנות מוצגות כפי שנשמרו, אך נדרש לעבור את עצירות הביניים החדשות כדי לפתוח את ההמשך. שינוי לתשובה שגויה נועל מחדש את המקטעים הבאים.",
+        "בחירות והצלחות שנבדקו נשמרות בדפדפן. שינוי בחירה מסתיר את המשוב הקודם בזוג ונועל את ההמשך עד לבדיקה חוזרת של שתי התשובות. ניתן לתקן ולבדוק שוב ללא הגבלה.",
         "אזור ההגשה נפתח לאחר בדיקה נכונה של כל 11 שאלות החובה. שאלת הספרייה היא רשות. אין תוספת ניקוד או מחוון חדש.",
         "הבדיקה בדף מאמתת את הבחירות בלבד. יש לבדוק בנפרד את צילום המודל ואת הדוח שהתלמידים בנו."
       ]
@@ -1426,6 +1429,14 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         "הספירות נבדקו בקוד. הייבוא, חלון יצירת הקשר והסינון טרם נוסו ב-Power BI Desktop. יש לבצע חזרה בתוכנה לפני ההוראה. צילומי הממשק נלקחו מ-Microsoft Learn, עם ייחוס וקישור בכל צילום."
       ]
     }
+  ],
+  quickStart: [
+    "פותחים את דוח התלמיד בשיעור 8 ומדגימים טעינת שתי טבלאות ומעבר לתצוגת המודל.",
+    "אחרי כל מקטע התלמידים בוחרים תשובה בשתי שאלות: איזו פעולה מתאימה ולמה.",
+    "כפתור בדיקת התשובות נעשה פעיל רק אחרי שתי בחירות. לוחצים עליו כדי לקבל משוב לשתיהן יחד.",
+    "אם יש טעות, קוראים את המשוב, מתקנים ובודקים שוב. אפשר לנסות ללא הגבלה. שתי תשובות נכונות פותחות את המקטע הבא.",
+    "לוחצים שוב על כותרת המקטע כדי לסגור אותו. כך רואים את השלבים העיקריים בלי לגלול בתוך כל ההוראות.",
+    "בסיום מגישים קובץ אישי, צילום המודל עם הקשר וצילום הדוח בסינון מכרסמים."
   ]
 }
   ];
@@ -1863,6 +1874,24 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     d.appendChild(body);
     return d;
   }
+  function normalizeLesson8Bidi(root) {
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    var nodes = [], node;
+    while ((node = walker.nextNode())) {
+      if (/[A-Za-z]/.test(node.data) && !node.parentElement.closest("bdi, code, script, style")) nodes.push(node);
+    }
+    nodes.forEach(function(textNode) {
+      var fragment = document.createDocumentFragment();
+      textNode.data.split(/([A-Za-z][A-Za-z0-9_']*(?:[ .-][A-Za-z0-9][A-Za-z0-9_']*)*)/g).forEach(function(part, index) {
+        if (index % 2) {
+          var english = el("bdi", "l8-en", part); english.dir = "ltr"; fragment.appendChild(english);
+        } else fragment.appendChild(document.createTextNode(part));
+      });
+      textNode.replaceWith(fragment);
+    });
+    root.querySelectorAll("bdi").forEach(function(english) { english.dir = "ltr"; });
+  }
+
   function renderStation(focusId) {
     var st = STATIONS[state.station];
     panelEl.innerHTML = "";
@@ -1876,6 +1905,13 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     var tag = el("span", "done-tag", "התחנה הושלמה"); tag.id = "doneTag";
     head.appendChild(tag);
     panelEl.appendChild(head);
+    if (st.quickStart) {
+      var quick = el("section", "goals");
+      quick.appendChild(el("h3", "", "הפעלה מהירה בכיתה"));
+      var quickList = el("ol", "");
+      st.quickStart.forEach(function(line) { quickList.appendChild(el("li", "", line)); });
+      quick.appendChild(quickList); panelEl.appendChild(quick);
+    }
 
     var goals = el("div", "goals");
     goals.appendChild(el("span", "goals-label", st.goalsLabel || "מטרות השיעור"));
@@ -2016,6 +2052,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     panelEl.appendChild(stack);
 
     renderDone();
+    if (st.n === 8) normalizeLesson8Bidi(panelEl);
     if (focusId) {
       var lb = document.getElementById("lbl-" + focusId);
       if (lb) {

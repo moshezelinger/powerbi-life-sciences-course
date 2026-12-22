@@ -199,6 +199,22 @@ code { font-family: var(--mono); font-size: 0.9em; direction: ltr; unicode-bidi:
 .chip svg { width: 13px; height: 13px; flex: none; opacity: 0.7; }
 .chip[data-copied="1"] { border-color: var(--sage); background: var(--sage-soft); }
 
+/* Reversible accordions use native details behavior. */
+#panel details:not([open]) > :not(summary) { display: none !important; }
+#panel details.why { display: block; }
+#panel details.why[open] > p { margin-block-start: 6px; }
+#panel .l8-stage { display: block; min-width: 0; grid-column: 1 / -1; }
+#panel .l8-stage > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; list-style: none; cursor: pointer; }
+#panel .l8-stage > summary::-webkit-details-marker { display: none; }
+#panel .l8-stage > summary::after { content: "+"; color: var(--bar); font-weight: 700; flex: none; }
+#panel .l8-stage[open] > summary::after { content: "−"; }
+#panel .l8-stage[open] > summary { margin-block-end: 12px; }
+#panel .l8-stage > summary:focus-visible { outline: 2px solid var(--bar); outline-offset: 4px; border-radius: 4px; }
+#panel .l8-stage > summary[aria-disabled="true"] { cursor: default; color: var(--ink-3); }
+#panel .l8-stage::details-content { transition: none; }
+.l8-batch-check:disabled { opacity: .55; cursor: default; }
+.l8-batch-check { justify-self: start; }
+
 /* Lesson 8 checkpoints and bilingual instructions */
 .l8-gate-content { display: grid; gap: 12px; min-width: 0; grid-column: 1 / -1; }
 .l8-checkpoint { display: grid; gap: 10px; border-block-start: 2px solid var(--rule); padding-block-start: 12px; min-width: 0; }
@@ -2208,7 +2224,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       } else if (p.indexOf("{{") === 0) {
         frag.appendChild(el("code", "", p.slice(2, -2)));
       } else if (state && state.lesson === 8) {
-        p.split(/([A-Za-z][A-Za-z0-9_'.]*(?:[ -][A-Za-z][A-Za-z0-9_'.]*)*)/g).forEach(function (part, index) {
+        p.split(/([A-Za-z][A-Za-z0-9_']*(?:[ .-][A-Za-z0-9][A-Za-z0-9_']*)*)/g).forEach(function (part, index) {
           frag.appendChild(index % 2 ? el("bdi", "l8-en", part) : document.createTextNode(part));
         });
       } else {
@@ -2422,7 +2438,10 @@ details[open]::details-content { opacity: 1; block-size: auto; }
   function updatePreview() {
     if (state.lesson === REPORT) return;
     var p = document.getElementById("prev-" + state.lesson);
-    if (p) fillDoc(p, summaryGroups(LESSONS[state.lesson - 1]));
+    if (p) {
+      fillDoc(p, summaryGroups(LESSONS[state.lesson - 1]));
+      if (state.lesson === 8) normalizeLesson8Bidi(p);
+    }
   }
   function pager(prevN, prevLabel, nextN, nextLabel) {
     var pg = el("div", "pager");
@@ -2491,6 +2510,24 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     return detail;
   }
 
+  function normalizeLesson8Bidi(root) {
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    var nodes = [], node;
+    while ((node = walker.nextNode())) {
+      if (/[A-Za-z]/.test(node.data) && !node.parentElement.closest("bdi, code, script, style")) nodes.push(node);
+    }
+    nodes.forEach(function(textNode) {
+      var fragment = document.createDocumentFragment();
+      textNode.data.split(/([A-Za-z][A-Za-z0-9_']*(?:[ .-][A-Za-z0-9][A-Za-z0-9_']*)*)/g).forEach(function(part, index) {
+        if (index % 2) {
+          var english = el("bdi", "l8-en", part); english.dir = "ltr"; fragment.appendChild(english);
+        } else fragment.appendChild(document.createTextNode(part));
+      });
+      textNode.replaceWith(fragment);
+    });
+    root.querySelectorAll("bdi").forEach(function(english) { english.dir = "ltr"; });
+  }
+
   var L8_CHECKPOINTS = [3, 6, 9, 12, 14];
   function lesson8CheckpointComplete(L, after) {
     var questions = L.qs.filter(function(q) { return q.checkpointAfter === after; });
@@ -2507,17 +2544,33 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       var body = group.querySelector(".l8-gate-content");
       body.hidden = !available;
       group.querySelector(".l8-lock").hidden = available;
+      var accordion = group.querySelector(".l8-stage");
+      if (accordion) {
+        accordion.querySelector("summary").setAttribute("aria-disabled", available ? "false" : "true");
+        if (!available) accordion.open = false;
+      }
       body.querySelectorAll("input, button, select, textarea").forEach(function(control) { control.disabled = !available; });
+      var batchCheck = group.querySelector(".l8-batch-check");
+      if (batchCheck) {
+        var questions = L.qs.filter(function(q) { return q.checkpointAfter === L8_CHECKPOINTS[index]; });
+        batchCheck.disabled = !available || !questions.every(answerComplete);
+      }
       var status = group.querySelector(".l8-checkpoint-status");
       if (status) {
         var complete = lesson8CheckpointComplete(L, L8_CHECKPOINTS[index]);
-        status.textContent = complete ? "שתי התשובות נכונות. המקטע הבא נפתח." : "המקטע הבא ייפתח אחרי שתי תשובות נכונות.";
+        var answered = L.qs.filter(function(q) { return q.checkpointAfter === L8_CHECKPOINTS[index]; }).every(answerComplete);
+        var reviewed = group.querySelector(".l8-checkpoint").dataset.reviewed === "1";
+        status.textContent = complete ? "שתי התשובות נכונות. המקטע הבא זמין לפתיחה." : reviewed ? "קראו את המשוב, תקנו את התשובה ובדקו שוב. אפשר לנסות ללא הגבלה." : answered ? "התשובות נבחרו. לחצו על בדיקת התשובות להצגת המשוב." : "בחרו תשובה לכל שאלה כדי להפעיל את כפתור הבדיקה.";
       }
     });
     var finalQuestions = panelEl.querySelector('[data-lesson8-final="1"]');
     if (finalQuestions) {
       finalQuestions.hidden = !available;
       finalQuestions.querySelectorAll("input, button").forEach(function(control) { control.disabled = !available; });
+      finalQuestions.querySelectorAll(".q-choice").forEach(function(box) {
+        var q = L.qs.find(function(item) { return item.id === box.dataset.questionId; });
+        if (box._checkButton) box._checkButton.disabled = !available || !answerComplete(q);
+      });
     }
     var canSubmit = available && L.qs.filter(function(q) { return !q.opt; }).every(function(q) {
       return state.ans[q.id] === q.correct && state.l8mastery[q.id] === q.correct;
@@ -2698,8 +2751,16 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         var group = el("li","step l8-station");
         group.dataset.stationIndex = stationIndex++;
         var content = el("div","step-body");
-        content.appendChild(el("h3","",stations[i][0]));
-        var description = el("p","expect"); description.appendChild(rich(stations[i][1])); content.appendChild(description);
+        var stageAccordion = el("details", "l8-stage");
+        stageAccordion.open = i === 0;
+        var stageSummary = el("summary", "");
+        stageSummary.appendChild(el("h3", "", stations[i][0]));
+        stageSummary.addEventListener("click", function(ev) {
+          if (stageSummary.getAttribute("aria-disabled") === "true") ev.preventDefault();
+        });
+        stageAccordion.appendChild(stageSummary);
+        content.appendChild(stageAccordion);
+        var description = el("p","expect"); description.appendChild(rich(stations[i][1])); stageAccordion.appendChild(description);
         var locked = el("p", "l8-lock", "כדי לפתוח מקטע זה, ענו נכון על שתי שאלות הביניים במקטע הקודם.");
         locked.hidden = true; content.appendChild(locked);
         var unlocked = el("div", "l8-gate-content");
@@ -2713,12 +2774,23 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         if (i < 14) {
           var checkpoint = el("section", "l8-checkpoint");
           checkpoint.appendChild(el("h4", "", "עוצרים להחלטה: הפעולה והסיבה"));
-          checkpoint.appendChild(el("p", "", "פתחו כל שאלה ובחרו תשובה. המשוב יופיע מיד; שתי תשובות נכונות יפתחו את המקטע הבא."));
+          checkpoint.appendChild(el("p", "", "בחרו תשובה בשתי השאלות, ואז לחצו על בדיקת התשובות. אפשר לתקן ולבדוק שוב ללא הגבלה."));
           var checkpointStatus = el("p", "l8-checkpoint-status");
-          checkpointStatus.setAttribute("role", "status"); checkpoint.appendChild(checkpointStatus);
+          checkpointStatus.setAttribute("role", "status");
+          var batchCheck = el("button", "btn ghost l8-batch-check", "בדיקת התשובות");
+          batchCheck.type = "button"; batchCheck.disabled = true;
+          batchCheck.addEventListener("click", function(ev) {
+            if (ev.currentTarget.disabled) return;
+            var checkpoint = ev.currentTarget.closest(".l8-checkpoint");
+            checkpoint.dataset.reviewed = "1";
+            checkpoint.querySelectorAll(".q-choice").forEach(function(question) {
+              if (question._checkAnswer) question._checkAnswer();
+            });
+          });
+          checkpoint.appendChild(batchCheck); checkpoint.appendChild(checkpointStatus);
           unlocked.appendChild(checkpoint);
         }
-        content.appendChild(unlocked); group.appendChild(content); ol.appendChild(group);
+        stageAccordion.appendChild(unlocked); group.appendChild(content); ol.appendChild(group);
       }
       var li = el("li", "step");
       li.dataset.done = state.done[s.id] ? "1" : "0";
@@ -2789,6 +2861,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         if (on) state.done[s.id] = true; else delete state.done[s.id];
         cb.checked = on; li.dataset.done = on ? "1" : "0";
         save(); renderTabs(); updateCount(); updatePreview(); updateBuildBoard(L);
+        if (L.lesson8) normalizeLesson8Bidi(panelEl);
         var added = buildMilestones(L).filter(function (m) { return m[0] === s.id; });
         if (on && buildEarned(L).length > before && added.length) {
           toast("נוספה נקודת הבנה: " + added[added.length - 1][3]);
@@ -2809,6 +2882,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     if (L.lesson8) qSec.appendChild(el("p", "", "תשובה נכונה בבדיקת הספירה תפתח את אזור ההגשה. אפשר לתקן ולנסות שוב; שאלת הספרייה היא רשות."));
     L.qs.forEach(function (q, i) {
       var box = el(q.type === "choice" ? "details" : "div", q.type === "choice" ? "q q-choice" : "q");
+      box.dataset.questionId = q.id;
       var label = (i + 1) + ". " + q.q + (q.opt && q.type ? " (רשות)" : "");
       var feedback = el("p", "q-feedback", ""); feedback.setAttribute("role", "status");
       var checkAnswer = null;
@@ -2832,7 +2906,17 @@ details[open]::details-content { opacity: 1; block-size: auto; }
           input.addEventListener("change", function () {
             if (input.disabled) return;
             state.ans[q.id] = o.id; feedback.textContent = "";
-            if (L.lesson8 && checkAnswer) checkAnswer();
+            if (L.lesson8) {
+              var peers = q.checkpointAfter ? L.qs.filter(function(item) { return item.checkpointAfter === q.checkpointAfter; }) : [q];
+              peers.forEach(function(item) {
+                delete state.l8mastery[item.id];
+                var title = document.getElementById("qt-" + item.id);
+                if (title) title.closest(".q").querySelector(".q-feedback").textContent = "";
+              });
+              var checkpoint = box.closest(".l8-checkpoint");
+              if (checkpoint) checkpoint.dataset.reviewed = "0";
+              updateLesson8Gates(L);
+            }
             save(); updatePreview(); renderTabs();
           });
           var optionText = el("span", ""); optionText.appendChild(rich(o.text));
@@ -2893,18 +2977,21 @@ details[open]::details-content { opacity: 1; block-size: auto; }
           var right = q.type === "choice" ? a === q.correct : q.rows.every(function (r) { return String(a[r.id]).trim() === q.correct[r.id]; });
           feedback.textContent = right ? "נכון. " + q.why : (L.lesson8 ? "עדיין לא מדויק. " : "") + ((q.feedbackByOption && q.feedbackByOption[a]) || q.retry || RETRY_HINTS[q.id] || "בדקו את התוצאה ב-Power BI ונסו שנית.");
           if (L.lesson8) {
+            normalizeLesson8Bidi(feedback);
             if (right) state.l8mastery[q.id] = a; else delete state.l8mastery[q.id];
             updateLesson8Gates(L); save();
           }
         };
         check.addEventListener("click", checkAnswer);
-        box.appendChild(check); box.appendChild(feedback);
+        box._checkAnswer = checkAnswer; box._checkButton = check;
+        if (!(L.lesson8 && q.checkpointAfter)) box.appendChild(check);
+        box.appendChild(feedback);
         if (L.lesson8 && state.l8mastery[q.id] === q.correct && state.ans[q.id] === q.correct) feedback.textContent = "נכון. " + q.why;
       }
       if (L.lesson8 && q.checkpointAfter) {
         var anchor = document.getElementById("tx-l8-" + q.checkpointAfter);
         var checkpointHost = anchor.closest(".l8-station").querySelector(".l8-checkpoint");
-        checkpointHost.insertBefore(box, checkpointHost.querySelector(".l8-checkpoint-status"));
+        checkpointHost.insertBefore(box, checkpointHost.querySelector(".l8-batch-check"));
         return;
       }
       var inlineStep = q.atStep && document.getElementById("tx-" + q.atStep);
@@ -2939,7 +3026,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
 
     panelEl.appendChild(pager(L.n > 1 ? L.n - 1 : 0, "לשיעור " + (L.n - 1), L.n < LESSONS.length ? L.n + 1 : REPORT, L.n < LESSONS.length ? "לשיעור " + (L.n + 1) : "לסיכום כללי"));
     updateCount();
-    if (L.lesson8) updateLesson8Gates(L);
+    if (L.lesson8) { normalizeLesson8Bidi(panelEl); updateLesson8Gates(L); }
   }
   function updateCount() {
     if (state.lesson === REPORT) return;
