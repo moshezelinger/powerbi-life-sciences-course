@@ -1,8 +1,8 @@
 # Pedagogy: Bloom, teaching methods, gamification, neuropedagogy
 
-The general pedagogy layer for Power BI lessons. Use it together with powerbi-didactics.md (the tool-specific teaching knowledge). This file covers: choosing a representation for a dashboard, the "demands interpretation" principle, age calibration, Bloom's taxonomy for graded questioning, a teaching-method menu, a gamification menu, and the twenty neuropedagogy principles applied to data lessons.
+The general pedagogy layer for Power BI lessons. Use it together with powerbi-didactics.md (the tool-specific teaching knowledge). This file covers: choosing a representation for a dashboard, the "demands interpretation" principle, age calibration, Bloom's taxonomy for graded questioning, a teaching-method menu, a gamification menu,; consult the dedicated neuropedagogy planner for the general principles.
 
-Choosing how to show data and how to question students are pedagogical decisions. This file covers: matching the representation to the goal, the "demands interpretation" principle, age calibration, Bloom's taxonomy for graded questioning, a teaching-method menu for variety, a gamification menu, and the twenty neuropedagogy principles with how they apply here.
+Choosing how to show data and how to question students are pedagogical decisions. This file covers: matching the representation to the goal, the "demands interpretation" principle, age calibration, Bloom's taxonomy for graded questioning, a teaching-method menu for variety, a gamification menu,; consult the dedicated neuropedagogy planner for the general principles.
 
 ## Match the representation to the goal
 
@@ -59,36 +59,6 @@ Vary the format so lessons do not blur together. Pick per the teacher's B3 choic
 - **Dashboard critique gallery**: students score each other's dashboards against the unit-8 design principles.
 Keep it in service of the goal; drop it if it adds noise.
 
-## The twenty neuropedagogy principles (APA Top 20) in a data lesson
+## General neuropedagogy
 
-These are the same principles a dedicated neuropedagogy lesson-planner skill uses. When that skill is present, hand it the data core and let it tag the full lesson. When it is not, apply the most relevant few here. How they land in this track:
-
-Cognition and learning:
-1. Growth mindset: frame data skills as learnable; praise process (a clean query, a careful check), not talent.
-2. Prior knowledge: connect a new technique to what students already did (a JOIN builds on the key relationships from unit 1).
-3. Move beyond memorization to application and transfer: prefer "use it on new data" over "recite the syntax."
-4. Practice with feedback: short query/EDA reps with immediate check-your-answer.
-5. Distributed practice and retrieval: revisit JOINs or distributions across lessons, not once.
-6. Clear, explained goals: state the understanding goal aloud; it is Step 0.
-7. Support self-regulation and metacognition: ask students to explain their steps and what they would check next.
-
-Motivation:
-8. Intrinsic motivation via authentic, relevant data: real datasets (data.gov.il, OWID) beat toy numbers.
-9. Mastery goals over performance goals: reward getting it right eventually, not being first.
-10. Realistic, informative expectations and feedback.
-11. Set challenging but attainable tasks: reduce data to human scale so the task is reachable.
-
-Social and emotional:
-12. Learning is social: pairs, jigsaw, peer critique.
-13. Emotional wellbeing affects learning: keep the tool from overwhelming; scaffold Power BI.
-14. A positive, low-threat climate for making and fixing mistakes (messy data is normal).
-
-Context and assessment:
-15. Manage attention and cognitive load: reduce visual noise (unit-8 principles), few categories, one idea at a time.
-16. Clear expectations and rubrics: use the project rubric language early.
-17. Formative assessment guides teaching: notice-and-wonder and quick checks reveal misconceptions.
-18. Summative assessment fairness and clarity.
-19. Reliability and validity of assessment: judge the reasoning, not just the chart.
-20. Interpreting assessment sensibly: read student work for the thinking behind it.
-
-Apply the subset that fits the lesson; do not force all twenty.
+For general learning principles and lesson design, read the relevant sections of [`neuropedagogy-lesson-planner/SKILL.md`](../../neuropedagogy-lesson-planner/SKILL.md). Use `powerbi-didactics.md` for topic-specific instruction and misconceptions. Avoid repeating principle lists or requiring numerical labels in teacher or student materials.
