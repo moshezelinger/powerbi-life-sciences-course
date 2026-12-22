@@ -67,7 +67,7 @@ Fill in `assets/lesson-package-template.md` (Hebrew): syllabus stage and grade, 
 
 ## Coordinating with the neuropedagogy planner
 
-When working alongside `skills/neuropedagogy-lesson-planner/SKILL.md`, use this skill's Power BI didactics for the relevant topic and the planner for the overall learning sequence and teacher-facing presentation. The twenty principles in `references/pedagogy.md` overlap with the planner: consult only sections needed for a specific unresolved question, rather than rereading the same principles. Do not execute two complete workflows or repeat intake questions. In this joint workflow, apply the planner's readable presentation guidance: do not require numbered principle tags in teacher or student materials. Use Bloom labels only when useful or requested; the current teacher request takes priority.
+When working alongside `skills/neuropedagogy-lesson-planner/SKILL.md`, use this skill's Power BI didactics for the relevant topic and the planner for the overall learning sequence and teacher-facing presentation. The general principles are maintained in the planner; consult the other references only for a specific need. Do not execute two complete workflows or repeat intake questions. In this joint workflow, apply the planner's readable presentation guidance: do not require numbered principle tags in teacher or student materials. Use Bloom labels only when useful or requested; the current teacher request takes priority.
 
 ## The layers this skill carries
 - `references/powerbi-didactics.md`: how to teach each Power BI area (the differentiator).
