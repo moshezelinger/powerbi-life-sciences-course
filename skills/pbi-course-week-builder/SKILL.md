@@ -31,6 +31,10 @@ If a required source cannot be accessed through the available repository, filesy
 
 The teacher has authorized use of the neuropedagogy planner for learning reports. Follow current user instructions for any additional skills.
 
+## חוויית משתמש משותפת
+
+בתכנון או בשינוי ממשק, קראו את [עקרונות חוויית המשתמש](../../docs/learning-assessment-ux.md). השתמשו בו להתמצאות, בדיקה עצמית, הרחבות, חלון צר וערכות צבע, תוך שמירת רמת ההכוונה של התוצר לפי מקורותיו. זהו מקור משלים למורה ולבינה; אין לשכפל את תוכנו כאן או ליצור סקיל UX נוסף כברירת מחדל. בדקו את הפלט מול מקור הבנייה, והבחינו בין תצפיות לבין השערות על יעילות.
+
 ## Procedure for a new week
 
 1. **Status snapshot.** In three to five lines: where the course stands, what was taught (only what Moshe reported), what is open. Do not assume planned lessons were taught.
