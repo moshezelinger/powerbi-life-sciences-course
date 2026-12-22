@@ -16,3 +16,5 @@
 
 - column-distribution.png מתוך [Using the data profiling tools](https://learn.microsoft.com/en-us/power-query/data-profiling-tools).
 - relationship-dialog.png מתוך [Create and manage relationships](https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-create-and-manage-relationships).
+
+- model-view-tables.png מתוך [Use Model view](https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-modeling-view), [קובץ הצילום המקורי](https://learn.microsoft.com/en-us/power-bi/transform-model/media/desktop-modeling-view/modeling-view-05.png). נשמר ללא שינוי ב־22.12.2026. מוצג בפתיחה כדוגמה גלויה לתיבות טבלאות ולקווים במודל מכירות של Microsoft.

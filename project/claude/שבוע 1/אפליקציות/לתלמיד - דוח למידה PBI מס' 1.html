@@ -1283,24 +1283,29 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     },
     {
       id: "l8-2",
-      t: "לחצו על [[Get data]] ואז [[Text/CSV]]. בחרו {{L08_FactCaptures.csv}} ולחצו על [[Transform data]].",
-      e: "טבלת הלכידות נפתחת ב-Power Query.",
+      t: "לחצו על [[Get data]] ואז [[Text/CSV]]. בחרו {{L08_FactCaptures.csv}} ולחצו על [[Load]]. חזרו על הפעולה עם {{L08_DimSpecies.csv}}.",
+      e: "שתי הטבלאות נטענו ומופיעות בחלונית Data.",
       image: "get-data.png",
-      caption: "בתפריט Get data בוחרים Text/CSV. בתצוגה המקדימה בוחרים Transform data. צילום Microsoft.",
-      source: "https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-common-query-tasks"
+      caption: "בתפריט Get data בוחרים Text/CSV. בתצוגה המקדימה בוחרים הפעם Load. צילום Microsoft.",
+      source: "https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-common-query-tasks",
+      w: "טוענים תחילה כדי להכיר את שתי הטבלאות בתצוגת המודל. הקבצים כבר עברו ניקוי בסיסי; בהמשך נבדוק את העמודות שעליהן יתבסס הקשר."
     },
     {
       id: "l8-3",
-      t: "בחלונית Query Settings שנו את שם השאילתה ל-{{FactCaptures}}. סמנו את species ובדקו שסוג הנתונים שלה הוא [[Text]].",
-      e: "שם השאילתה FactCaptures. ליד species מופיע ABC.",
-      h: "אם הסוג שונה, לחצו על סמל הסוג בכותרת העמודה ובחרו Text.",
-      w: "Fact היא טבלת עובדות, שבה מתועדים אירועים או מדידות. כאן כל שורה היא לכידה מתועדת. קוד המין חוזר בלכידות שונות. recordID מזהה כל רשומת לכידה בנפרד."
+      t: "עברו ל-[[Model view]] באמצעות סמל הטבלאות המחוברות בצד שמאל. מצאו את שתי הטבלאות ופתחו את רשימות העמודות שלהן. מצאו species בטבלת הלכידות ו-speciescode בטבלת המינים.",
+      e: "כל טבלה מופיעה כתיבה עם רשימת עמודות. ייתכן שכבר מופיע ביניהן קו קשר אוטומטי.",
+      h: "בשלב הזה שמות הטבלאות עשויים להתחיל ב-L08. אם קשה לראות את שתיהן, גררו את התיבות זו לצד זו או הקטינו את התצוגה.",
+      w: "תצוגת המודל מציגה את מבנה הטבלאות והקשרים ביניהן. הקודים הם מועמדים לקשר; לפני הגדרתו נבדוק את הערכים שלהם ב-Power Query.",
+      image: "model-view.png",
+      caption: "סמל Model view נמצא בפס שמשמאל. בצילום המלא שמעל הצעדים אפשר לראות טבלאות וקווים המחברים ביניהן.",
+      source: "https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-modeling-view"
     },
     {
       id: "l8-4",
-      t: "ב-Power Query לחצו על [[New Source]] ואז [[Text/CSV]]. בחרו {{L08_DimSpecies.csv}}. בתצוגה המקדימה לחצו על OK. שנו את שם השאילתה ל-{{DimSpecies}}.",
-      e: "בחלונית Queries מופיעות שתי השאילתות.",
-      w: "Dim היא טבלת ממד, שבה נשמרים תיאורים. כאן speciescode הוא מפתח, קוד שמזהה שורה בטבלת המינים. commonname הוא השם הנפוץ באנגלית, scientificname הוא השם המדעי ו-taxa הוא הסיווג לקבוצה."
+      t: "לחצו על [[Transform data]] כדי לפתוח את Power Query. בחרו את טבלת הלכידות בחלונית Queries ושנו את שמה ב-Query Settings ל-{{FactCaptures}}. בדקו שסוג species הוא [[Text]].\nבחרו את טבלת המינים ושנו את שמה ל-{{DimSpecies}}.",
+      e: "בחלונית Queries מופיעות FactCaptures ו-DimSpecies. ליד species בטבלת הלכידות מופיע ABC.",
+      h: "אם סוג species שונה, לחצו על סמל הסוג בכותרת העמודה ובחרו Text.",
+      w: "עוברים ל-Power Query כדי לחקור את הנתונים שעליהם ייבנה הקשר: אילו ערכים מופיעים בעמודות, האם יש ריקים או חזרות ומה סוג הנתונים. כך אפשר לבדוק אם קוד בטבלת המינים מזהה שורה אחת ואם אותו סוג קוד מופיע בלכידות."
     },
     {
       id: "l8-5",
@@ -2086,6 +2091,24 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       var a = el("a", "btn ghost", f[1]); a.href = "data/" + f[0]; a.download = f[0]; downloads.appendChild(a);
     });
     box.appendChild(downloads);
+    var modelExample = el("section", "l8-visual");
+    modelExample.setAttribute("aria-label", "היכרות עם Model view");
+    modelExample.appendChild(el("h3", "", "מתחילים ב-Model view: רואים את הטבלאות"));
+    modelExample.appendChild(el("p", "", "אחרי טעינת הקבצים, לחצו על סמל הטבלאות המחוברות בפס שמשמאל. כל תיבה מייצגת טבלה, ובתוכה רשימת העמודות שלה. קו בין תיבות מייצג קשר בין טבלאות."));
+    var modelFigure = el("figure", "");
+    var modelImage = document.createElement("img");
+    modelImage.src = "images/lesson8/model-view-tables.png";
+    modelImage.alt = "צילום Microsoft של Model view: סמל התצוגה משמאל, טבלאות כתיבות ורשת קווי קשר ביניהן";
+    modelImage.width = 1531; modelImage.height = 780; modelImage.loading = "lazy";
+    var modelFull = el("a", ""); modelFull.href = modelImage.src; modelFull.target = "_blank"; modelFull.rel = "noopener";
+    modelFull.setAttribute("aria-label", "פתיחת צילום Model view בגודל מלא");
+    modelFull.appendChild(modelImage); modelFigure.appendChild(modelFull);
+    var modelCaption = el("figcaption", "", "דוגמה מתוך Microsoft Learn. בצילום מופיעות טבלאות מכירות; אצלכם יהיו שתי טבלאות Portal. הקווים והסימונים מתארים קשרים קיימים בדוגמה. לחצו על הצילום להגדלה. ");
+    var modelSource = el("a", "", "למדריך Model view של Microsoft");
+    modelSource.href = "https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-modeling-view"; modelSource.target = "_blank"; modelSource.rel = "noopener";
+    modelCaption.appendChild(modelSource); modelFigure.appendChild(modelCaption); modelExample.appendChild(modelFigure);
+    modelExample.appendChild(el("p", "", "למה עוברים אחר כך ל-Power Query? בתצוגת המודל מתכננים את הקשר; ב-Power Query חוקרים את הנתונים שבטבלאות. נבדוק את סוגי הנתונים ואת ערכי הקודים, ואז נחזור למודל כדי ליצור את הקשר או לבדוק קשר שנוצר אוטומטית."));
+    box.appendChild(modelExample);
     box.appendChild(el("p", "", "בכיתה מתחילים בשאלה ובדוגמה עם המורה, ממשיכים בצעדים, ומסיימים בסינון עצמאי לפי סיווג. פעולות חדשות מפורטות. בפעולות מוכרות נסו קודם בכוחות עצמכם."));
     return box;
   }
@@ -2135,7 +2158,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     if (L.lesson8) {
       var map = el("section", "goal");
       map.appendChild(el("h3", "", "מפת הדרך: ארבע תחנות"));
-      ["טוענים שתי טבלאות: לכידות ומינים.", "מזהים מפתח משותף: קוד ייחודי במינים וקוד חוזר בלכידות.", "מחברים במודל: קשר פעיל 1:* וסינון חד-כיווני.", "בודקים בדוח: בחירת מין או סיווג משנה את ספירת הלכידות."].forEach(function(t,i){ map.appendChild(el("p","",""+(i+1)+". "+t)); });
+      ["טוענים שתי טבלאות ומכירים אותן ב-Model view.", "בודקים ב-Power Query את סוגי הנתונים ואת הקודים המשותפים.", "מחברים במודל: קשר פעיל 1:* וסינון חד-כיווני.", "בודקים בדוח: בחירת מין או סיווג משנה את ספירת הלכידות."].forEach(function(t,i){ map.appendChild(el("p","",""+(i+1)+". "+t)); });
       panelEl.appendChild(map);
       panelEl.appendChild(renderLesson8Overview());
     }
@@ -2158,7 +2181,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     stepsSec.appendChild(st);
     var ol = el("ol", "steps");
     var station;
-    var stations = {0:["1. טעינת שתי טבלאות","שתי שאילתות בשם FactCaptures ו-DimSpecies."],4:["2. זיהוי המפתח","50 קודים ייחודיים במינים; 14,548 לכידות לאחר טעינה."],6:["3. יצירת קשר במודל","קו פעיל 1:* וכיוון סינון מטבלת המינים ללכידות."],9:["4. בדיקת הקשר בדוח","ספירת לכידות משתנה בבחירת מין או סיווג. שמרו ותעדו את התוצאה."]};
+    var stations = {0:["1. טעינה והיכרות עם Model view","טענו את שתי הטבלאות ומצאו בתצוגת המודל את עמודות הקוד שלהן."],3:["2. בדיקת הנתונים ב-Power Query","בדקו את סוגי הנתונים ואת ייחודיות הקודים לפני יצירת הקשר."],6:["3. יצירת קשר במודל","קו פעיל 1:* וכיוון סינון מטבלת המינים ללכידות."],9:["4. בדיקת הקשר בדוח","ספירת לכידות משתנה בבחירת מין או סיווג. שמרו ותעדו את התוצאה."]};
     L.steps.forEach(function (s, i) {
       if (L.lesson8 && stations[i]) {
         var group = el("li","step l8-station");
@@ -2167,7 +2190,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         content.appendChild(el("p","expect",stations[i][1]));
         var why = el("details","why");
         why.appendChild(el("summary","","למה עושים את זה?"));
-        why.appendChild(el("p","",({0:"מפרידים בין אירועים לתיאורים.",4:"מפתח ייחודי מאפשר לזהות כל מין בלי למחוק לכידות חוזרות.",6:"הקשר מאפשר להעביר סינון בלי למזג את הטבלאות.",9:"בודקים שהמודל באמת עונה על השאלה האנליטית."})[i]));
+        why.appendChild(el("p","",({0:"בתצוגת המודל רואים אילו טבלאות זמינות ואילו עמודות עשויות לקשר ביניהן.",3:"ב-Power Query בודקים את תוכן העמודות. הבדיקה מסייעת לבחור עמודות קשר מתאימות.",6:"הקשר מאפשר להעביר סינון בלי למזג את הטבלאות.",9:"בודקים שהמודל באמת עונה על השאלה האנליטית."})[i]));
         content.appendChild(why);
         var tech = el("details","hint");
         tech.appendChild(el("summary","","הוראות טכניות ורמזים: פתחו לפי הצורך וסמנו פעולות שביצעתם"));
