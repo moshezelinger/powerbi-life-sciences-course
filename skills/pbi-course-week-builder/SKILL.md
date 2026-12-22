@@ -19,7 +19,7 @@ When building or revising a student learning report, read `skills/neuropedagogy-
 
 ## Sources of truth (read before writing anything)
 
-Read with the Projects tool (`project_read`), not from local disk:
+Read the current branch's repository files using available repository or filesystem tools. The historical `claude/` paths below correspond to `project/claude/` in this repository; use the current branch's actual paths. If working inside a Claude Project instead, its project tools may also provide the sources:
 
 1. `claude/מערכת/מדריך פיתוח שבוע חדש.md`: the authoritative guide. Template anatomy of both apps and the three docs, the fixed glossary, before/after examples, pedagogy, process, pre-delivery checklist, decision log. If it conflicts with this skill, the guide wins. If Moshe says something different in the chat, Moshe wins.
 2. `claude/מערכת/check_week.py`: the style and structure checker.
@@ -27,7 +27,7 @@ Read with the Projects tool (`project_read`), not from local disk:
 4. `claude/שבוע 1/אפליקציות/*.html`: the app code that serves as the template for a new week.
 5. `claude/נתונים/`: the class data files. Every number comes from these.
 
-If the Projects tool is not available, ask Moshe to attach the guide and the checker, and say which rules you are working from until he does.
+If a required source cannot be accessed through the available repository, filesystem or project tools, identify the missing source and ask for it only if needed. Do not claim a source was read when it was not.
 
 The teacher has authorized use of the neuropedagogy planner for learning reports. Follow current user instructions for any additional skills.
 
@@ -45,6 +45,10 @@ The teacher has authorized use of the neuropedagogy planner for learning reports
 7. **Publish.** Republish to the same artifact URL. Never change step, question or task ids, storage keys or capabilities. On a redeploy omit `capabilities` and `files`, so the stored ones are kept.
 8. **Docs and copies.** Update the slide outline, teacher guide and print checklist (Claude Docs, find-and-replace edits, then export and scan). Replace the copies in the project and update the conversation summary.
 9. **After a class.** Collect only the missing facts with a short form: what they finished, where they got stuck, what they understood and the evidence, what to change. Keep observation, interpretation and decision separate, then update the next lesson.
+
+## Editorial review for student clarity
+
+Before delivery or publication, review the complete student-facing sequence as a student: remove repeated instructions or explanations only when they add no useful function; group related actions; clarify the purpose, scope and expected result where needed. Keep essential explanations, examples, hints and professional terms; define terms naturally and use accessible, correct Hebrew without slang, formulaic filler or forced brevity. Check whether optional help remains easy to find. Review a representative report or changed sections in context and distinguish issues found from general recommendations. Do not silently change previously approved content or released assessment requirements.
 
 ## Concept and action questions inside the report
 
