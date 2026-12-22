@@ -9,6 +9,10 @@ This skill runs the method that produced week 1, version 4 of Moshe's course (cl
 
 All deliverables are in Hebrew. Follow Moshe's writing preferences: native Hebrew, verbs over nouns, one idea per sentence, no em or en dashes, no middle dot.
 
+## Coordinating the teaching skills
+
+For a student learning report, use the neuropedagogy planner for the learning sequence and readable teacher-facing presentation. Consult `skills/powerbi-teaching/references/powerbi-didactics.md` only for the relevant Power BI concept, misconceptions and scaffolding. Read other sections of `skills/powerbi-teaching/SKILL.md` or its references only if they address a specific unresolved need. Its `references/pedagogy.md` contains optional teaching methods and data-visualization guidance; read only what the task needs. Do not run both complete workflows, duplicate questions, or require numbered principle labels in reports. Integrate useful guidance once; the teacher's current request and development guide take priority.
+
 ## Learning report pedagogy
 
 When building or revising a student learning report, read `skills/neuropedagogy-lesson-planner/SKILL.md`, especially its learning-report adaptation, alongside the development guide. Apply relevant principles to the lesson goal, prior knowledge and teaching sequence. Use the skill as a planning reference; do not automatically run its full lesson-planning workflow or add principle tags to the student report. The teacher has requested this integration.
@@ -41,6 +45,10 @@ The teacher has authorized use of the neuropedagogy planner for learning reports
 7. **Publish.** Republish to the same artifact URL. Never change step, question or task ids, storage keys or capabilities. On a redeploy omit `capabilities` and `files`, so the stored ones are kept.
 8. **Docs and copies.** Update the slide outline, teacher guide and print checklist (Claude Docs, find-and-replace edits, then export and scan). Replace the copies in the project and update the conversation summary.
 9. **After a class.** Collect only the missing facts with a short form: what they finished, where they got stuck, what they understood and the evidence, what to change. Keep observation, interpretation and decision separate, then update the next lesson.
+
+## Concept and action questions inside the report
+
+After a short shared introduction or demonstration when appropriate, invite a bounded independent attempt based on what students know; make technical instructions, hints and a way to check the result available when needed. In the relevant instructions, place a small number of concise multiple-choice questions after meaningful attempts or actions. Select questions that reveal understanding of the Power BI concept, the effect of an action, or the reason for choosing a button, field or operation. Tie each question to what students actually did; use plausible misconceptions as distractors and provide brief informative feedback when the report supports it. Avoid a question after every click or revealing discoveries prematurely. Adapt to the lesson, prior knowledge and time; follow the guide's answer-option quality requirements.
 
 ## Fields built for automatic checking
 

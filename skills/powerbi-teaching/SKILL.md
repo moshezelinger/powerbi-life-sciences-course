@@ -65,11 +65,15 @@ From `references/pedagogy.md`, build prompts that climb Bloom's levels and tag e
 ### Step 7: Assemble the package and connect to the lesson
 Fill in `assets/lesson-package-template.md` (Hebrew): syllabus stage and grade, understanding goal and Power BI misconception, the teaching aid (plus import or demo steps), the Bloom-tagged prompts, teaching method and gamification, the Power BI teaching guidance, teacher notes, and the time budget. Then hand the package to the neuropedagogy lesson-planner for full structure, or slot it into the teacher's unit format.
 
+## Coordinating with the neuropedagogy planner
+
+When working alongside `skills/neuropedagogy-lesson-planner/SKILL.md`, use this skill's Power BI didactics for the relevant topic and the planner for the overall learning sequence and teacher-facing presentation. The general principles are maintained in the planner; consult the other references only for a specific need. Do not execute two complete workflows or repeat intake questions. In this joint workflow, apply the planner's readable presentation guidance: do not require numbered principle tags in teacher or student materials. Use Bloom labels only when useful or requested; the current teacher request takes priority.
+
 ## The layers this skill carries
 - `references/powerbi-didactics.md`: how to teach each Power BI area (the differentiator).
-- `references/pedagogy.md`: Bloom's taxonomy, teaching-method menu, gamification menu, and the twenty neuropedagogy principles for data lessons.
+- `references/pedagogy.md`: Bloom's taxonomy, teaching-method menu, and gamification menu; general neuropedagogy lives in the dedicated planner.
 - `references/syllabus-map.md`, `references/finding-data.md`: where Power BI sits in the track, and how to source datasets.
-The pedagogy is built in. When a dedicated neuropedagogy lesson-planner is available, produce the Power BI teaching core here and hand off for full lesson structure and principle tagging.
+Use the dedicated neuropedagogy planner for the general learning sequence. Combine its relevant guidance with the Power BI teaching core without requiring principle tags.
 
 ## Guardrails
 - Keep it fast. The goal is to cut prep time and raise quality. If a step balloons, take the simpler route.
