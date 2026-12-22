@@ -9,6 +9,10 @@ This skill runs the method that produced week 1, version 4 of Moshe's course (cl
 
 All deliverables are in Hebrew. Follow Moshe's writing preferences: native Hebrew, verbs over nouns, one idea per sentence, no em or en dashes, no middle dot.
 
+## Coordinating the teaching skills
+
+For a student learning report, use the neuropedagogy planner for the learning sequence and readable teacher-facing presentation. Consult `skills/powerbi-teaching/references/powerbi-didactics.md` only for the relevant Power BI concept, misconceptions and scaffolding. Read other sections of `skills/powerbi-teaching/SKILL.md` or its references only if they address a specific unresolved need. Its `references/pedagogy.md` repeats the APA principles; do not reread that list when the neuropedagogy planner has already supplied the relevant guidance. Do not run both complete workflows, duplicate questions, or require numbered principle labels in reports. Integrate useful guidance once; the teacher's current request and development guide take priority.
+
 ## Learning report pedagogy
 
 When building or revising a student learning report, read `skills/neuropedagogy-lesson-planner/SKILL.md`, especially its learning-report adaptation, alongside the development guide. Apply relevant principles to the lesson goal, prior knowledge and teaching sequence. Use the skill as a planning reference; do not automatically run its full lesson-planning workflow or add principle tags to the student report. The teacher has requested this integration.
