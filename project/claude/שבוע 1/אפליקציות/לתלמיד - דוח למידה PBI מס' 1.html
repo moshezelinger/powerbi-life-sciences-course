@@ -165,6 +165,18 @@ code { font-family: var(--mono); font-size: 0.9em; direction: ltr; unicode-bidi:
 .chip svg { width: 13px; height: 13px; flex: none; opacity: 0.7; }
 .chip[data-copied="1"] { border-color: var(--sage); background: var(--sage-soft); }
 
+/* Lesson 8 checkpoints and bilingual instructions */
+.l8-gate-content { display: grid; gap: 12px; min-width: 0; grid-column: 1 / -1; }
+.l8-checkpoint { display: grid; gap: 10px; border-block-start: 2px solid var(--rule); padding-block-start: 12px; min-width: 0; }
+.l8-checkpoint h4 { margin: 0; font-size: 1.125rem; }
+.l8-checkpoint-status, .l8-lock { font-size: 1rem; color: var(--bar); margin: 0; }
+.l8-station[data-locked="1"] { border-style: dashed; }
+.l8-station .s-text { white-space: pre-line; line-height: 1.85; }
+.l8-station .q-parts { gap: 12px; }
+.l8-en { direction: ltr; unicode-bidi: isolate; display: inline; }
+.l8-station code { direction: ltr; unicode-bidi: isolate; display: inline-block; white-space: normal; margin-inline: 3px; }
+.l8-gate-content[hidden], .l8-lock[hidden] { display: none !important; }
+
 /* Questions */
 .qs { display: grid; gap: 14px; }
 .q { display: grid; gap: 6px; }
@@ -1272,7 +1284,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
   title: "מחברים טבלאות ומפענחים את קודי המינים",
   sub: "מחברים טבלת מינים לטבלת לכידות, ובודקים איך שמות וסיווגים מסננים את הנתונים",
   goal: "היום תיצרו קשר של אחד לרבים בין שתי טבלאות. תשתמשו בשם המין מטבלה אחת ובספירת הלכידות מהאחרת, ותבדקו שהסינון עובד.",
-  intro: "בשיעורים הקודמים עבדתם עם קודי זיהוי כמו DM ו-PP. עכשיו נרצה להציג את שמות המינים ולברר כמה לכידות נרשמו מכל מין. אילו עמודות דרושות לכך, ובאיזו טבלה נמצא כל פרט? זהו תרגול מונחה ועצמאי של 45 דקות.",
+  intro: "בשיעורים הקודמים עבדתם עם קודי זיהוי כמו DM ו-PP. עכשיו נרצה להציג את שמות המינים ולברר כמה לכידות נרשמו מכל מין. אילו עמודות דרושות לכך, ובאיזו טבלה נמצא כל פרט? אחרי כל שניים או שלושה צעדים תבחרו איזו פעולה מתאימה ותסבירו למה. תשובה נכונה לשתי שאלות הביניים תפתח את המקטע הבא.",
   lesson8: true,
   steps: [
     {
@@ -1315,7 +1327,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       h: "Distinct הוא מספר הערכים השונים. Unique הוא מספר הערכים שמופיעים פעם אחת בלבד. כאן אמור להופיע 50 בשניהם. בטבלה הזו יש פחות מ-1,000 שורות, ולכן הגדרת הפרופיל הרגילה מספיקה.",
       image: "column-distribution.png",
       caption: "בדוגמה של Microsoft מופיעים Distinct ו-Unique מתחת לעמודה. אצלכם בודקים את speciescode ואת המספר 50 בשניהם.",
-      source: "https://learn.microsoft.com/en-us/power-query/data-profiling-tools",
+      source: "https://learn.microsoft.com/en-us/power-query/data-profiling-tools"
     },
     {
       id: "l8-6",
@@ -1326,7 +1338,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     },
     {
       id: "l8-7",
-      t: "עברו ל-[[Model view]]. מצאו את speciescode ב-DimSpecies ואת species ב-FactCaptures. אם כבר יש קו ביניהן, לחצו עליו פעמיים ועברו לבדיקת הגדרות הקשר.",
+      t: "עברו לתצוגת המודל, [[Model view]].\nבטבלת המינים, {{DimSpecies}}, מצאו את עמודת הקוד {{speciescode}}.\nבטבלת הלכידות, {{FactCaptures}}, מצאו את עמודת הקוד {{species}}.\nאם כבר יש קו בין הטבלאות, לחצו עליו פעמיים כדי לבדוק את הגדרות הקשר.",
       e: "שתי טבלאות מוצגות כתיבות. ייתכן ש-Power BI כבר יצר קשר אוטומטי.",
       image: "model-view.png",
       caption: "סמל Model view נמצא בצד שמאל. הטבלאות בצילום הן דוגמה של Microsoft. אצלכם יופיעו DimSpecies ו-FactCaptures.",
@@ -1335,7 +1347,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     },
     {
       id: "l8-8",
-      t: "אם אין קשר, גררו את DimSpecies[speciescode] אל FactCaptures[species]. בחלון הקשר בדקו את שני שמות הטבלאות ושתי העמודות.",
+      t: "אם אין קשר, גררו את העמודה {{speciescode}} מטבלת המינים אל העמודה {{species}} בטבלת הלכידות.\nבחלון שנפתח בדקו את שמות שתי הטבלאות ואת העמודות שבחרתם.",
       e: "מופיע חלון יצירה או עריכה של הקשר בין שני הקודים.",
       h: "אפשר גם לבחור Manage relationships ואז New בלשונית Modeling. העמודות יכולות להיות בעלות שמות שונים, כל עוד הקודים תואמים.",
       image: "create-relationship.gif",
@@ -1344,9 +1356,9 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     },
     {
       id: "l8-9",
-      t: "בחלון הקשר בדקו את ההגדרות לפי הרשימה שלמטה. בסיום לחצו על OK, או על Save אם זה הכפתור שמופיע אצלכם.",
+      t: "בדקו את שלוש הגדרות הקשר ברשימה שלמטה: סוג הקשר, כיוון הסינון וקשר פעיל.\nבסיום לחצו על OK, או על Save אם זה הכפתור שמופיע אצלכם.",
       e: "קו רציף מחבר בין הטבלאות. הסימן 1 ליד DimSpecies, כוכבית ליד FactCaptures וחץ סינון מ-DimSpecies ל-FactCaptures.",
-      h: "Cardinality יכולה להופיע כ-One to many או כ-Many to one לפי סדר הטבלאות בחלון. אם מתקבל Many to many, חזרו לבדיקת המפתח וסוג הנתונים. אין ליצור קשר נוסף אם הקשר הנכון כבר קיים.",
+      h: "אחד לרבים נקרא One to many. אם טבלת הלכידות מופיעה ראשונה בחלון, אותו קשר יוצג כרבים לאחד, Many to one.\nאם מוצג רבים לרבים, Many to many, חזרו לבדיקת המפתח וסוגי הנתונים. אל תצרו קשר נוסף אם קיים קשר נכון.",
       w: "אחד לרבים מתאר את הקשר בין מפתח יחיד בטבלת המינים לרשומות לכידה רבות. Single מאפשר לבחירה בטבלת המינים לסנן את הלכידות המתאימות.",
       image: "relationship-dialog.png",
       caption: "בחלון של Microsoft מסומנים Cardinality, כיוון הסינון והתיבה לקשר פעיל. שמות הטבלאות והמיקום בחלון עשויים להשתנות בין גרסאות.",
@@ -1354,36 +1366,36 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     },
     {
       id: "l8-10",
-      t: "עברו ל-[[Report view]]. הוסיפו [[Table]] עם DimSpecies[commonname] ו-FactCaptures[recordID]. בשדה recordID בחרו [[Count]].",
+      t: "עברו לתצוגת הדוח, [[Report view]], והוסיפו טבלה, [[Table]].\nמטבלת המינים גררו את {{commonname}}, שם המין.\nמטבלת הלכידות גררו את {{recordID}}, מזהה רשומת הלכידה, ובחרו בספירה, [[Count]].",
       e: "שם המין וספירת הלכידות מופיעים יחד. למשל, Merriam's kangaroo rat עם 3,715 לכידות ו-Desert pocket mouse עם 6,270.",
       h: "אם אותה ספירה חוזרת בכל השמות, בדקו את הקשר הפעיל ואת כיוון הסינון. ודאו ש-commonname נלקח מ-DimSpecies ו-recordID מ-FactCaptures.",
       w: "המפתח מקשר את השם לקודי הלכידות. recordID מלא וייחודי בקובץ הזה, ולכן Count שלו סופר את כל הלכידות. ספירה של speciescode בטבלת המינים תספור קודי זיהוי."
     },
     {
       id: "l8-11",
-      t: "הוסיפו [[Card]] עם FactCaptures[recordID] ובחרו [[Count]]. הגדירו [[Display units]] כ-None. כתבו לכרטיס כותרת המתארת את הספירה.",
+      t: "הוסיפו כרטיס, [[Card]].\nמטבלת הלכידות גררו את {{recordID}} ובחרו [[Count]].\nהגדירו [[Display units]] כ-None וכתבו כותרת שמתארת מה הכרטיס סופר.",
       e: "ללא סינון, הכרטיס מציג 14,548. הסכום הכולל בטבלה מתאים לכרטיס.",
       w: "הקשר מוסיף דרך לסנן ולקבץ. יצירתו כשלעצמה אינה מוסיפה רשומות לכידה."
     },
     {
       id: "l8-12",
       p: "אם תבחרו שם מתוך טבלת המינים, האם גם מספר הלכידות בכרטיס ישתנה?",
-      t: "הוסיפו [[Slicer]] עם DimSpecies[commonname]. בחרו Merriam's kangaroo rat, ואחר כך החליפו ל-Desert pocket mouse. בדקו את הטבלה והכרטיס בכל בחירה.",
+      t: "הוסיפו מסנן, [[Slicer]], עם {{commonname}} מטבלת המינים.\nבחרו Merriam's kangaroo rat, ואחר כך החליפו ל-Desert pocket mouse.\nבדקו את הטבלה והכרטיס בכל בחירה.",
       e: "בבחירה הראשונה מופיעות 3,715 לכידות ובשנייה 6,270. הטבלה והכרטיס מתעדכנים יחד.",
       h: "אם הבחירה אינה משפיעה, בדקו שה-Slicer משתמש ב-DimSpecies, שיש קשר פעיל, ושאינטראקציות התצוגות מאפשרות סינון.",
       w: "הבחירה מתחילה בטבלת המינים ועוברת דרך הקשר לטבלת הלכידות. שינוי הסינון בדוח משאיר את נתוני המקור שלמים."
     },
     {
       id: "l8-13",
-      t: "נקו את הבחירה ב-Slicer. הוסיפו [[Clustered column chart]] עם DimSpecies[commonname] בציר X ו-Count של FactCaptures[recordID] בציר Y. תנו לגרף כותרת וסדרו את התצוגות בצורה קריאה.",
+      t: "נקו את הבחירה במסנן והוסיפו גרף עמודות, [[Clustered column chart]].\nבציר X הציבו את {{commonname}} מטבלת המינים.\nבציר Y הציבו ספירה, [[Count]], של {{recordID}} מטבלת הלכידות.\nכתבו לגרף ולצירים כותרות בהתאם להחלטה שקיבלתם בשאלות הביניים. סדרו את התצוגות בצורה קריאה.",
       e: "עמודה לכל שם עם לכידות בקובץ. המספרים בגרף תואמים לטבלה. ללא בחירה, הכרטיס שוב מציג 14,548.",
       h: "אם השמות צפופים, הגדילו את הגרף או סובבו את התוויות. אפשר להשתמש בגרף פסים אופקי. השתמשו באותה ספירה כמו בטבלה.",
       w: "עמודות מתאימות להשוואת מספר לכידות בין קבוצות. מספר לכידות אינו מספר חיות שונות, ואינו מוכיח שמין אחד נפוץ יותר בטבע."
     },
     {
       id: "l8-14",
-      t: "בצעו באופן עצמאי סינון נוסף לפי DimSpecies[taxa], כך שיוצגו רק רשומות המסווגות Rodent. בדקו את הטבלה, הכרטיס והגרף.",
-      e: "שלוש התצוגות מתייחסות למכרסמים בלבד. ענו על שאלה 3 לפי הכרטיס המסונן.",
+      t: "סננו באופן עצמאי לפי העמודה {{taxa}}, הסיווג, מטבלת המינים, כך שיוצגו רק רשומות המסווגות Rodent.\nבדקו את הטבלה, הכרטיס והגרף, והתאימו את כותרת הגרף לסינון שבחרתם.",
+      e: "שלוש התצוגות מתייחסות למכרסמים בלבד. בדקו בכרטיס כמה לכידות נשארו.",
       h: "הוסיפו Slicer שני עם taxa ובחרו Rodent. ודאו שהבחירה ב-Slicer של commonname נקייה.",
       w: "taxa מוסיף הקשר מקובץ המינים. בקובץ המקור מתועדות גם לכידות עופות וזוחלים. הקשר מאפשר לסנן לפי תיאור שאינו מופיע בטבלת הלכידות."
     },
@@ -1401,43 +1413,356 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     }
   ],
   qs: [
-    { id: "l8-q1", type: "choice", q: "לפי Model view, אילו עמודות מחוברות ובאיזו טבלה נמצא הצד 1?",
+    {
+      id: "l8-next-tool",
+      type: "choice",
+      q: "איזו פעולה תאפשר לבדוק את ערכי הקודים?",
       options: [
-        { id: "a", text: "speciescode במינים מחוברת ל-species בלכידות; הצד 1 נמצא במינים." },
-        { id: "b", text: "speciescode במינים מחוברת ל-species בלכידות; הצד 1 נמצא בלכידות." },
-        { id: "c", text: "commonname במינים מחוברת ל-recordID בלכידות; הצד 1 נמצא במינים." },
-        { id: "d", text: "commonname במינים מחוברת ל-recordID בלכידות; הצד 1 נמצא בלכידות." }
-      ], correct: "a", why: "עמודת speciescode מזהה קוד אחד ב-DimSpecies. אותו קוד עשוי להופיע בלכידות רבות ב-FactCaptures, ולכן DimSpecies נמצאת בצד 1.", retry: "חזרו ל-Model view, לחצו על קו הקשר ובדקו אילו עמודות הוא מחבר וליד איזו טבלה מופיע 1.", feedbackByOption: {"b":"עמודות הקשר נכונות. בדקו שוב באיזו טבלה כל קוד מופיע פעם אחת: זה הצד של 1.","c":"זיהיתם את הצד של 1. עכשיו בדקו את העמודות המחוברות: שם מין ומזהה לכידה אינם אותו סוג מידע.","d":"בדקו בנפרד את עמודות הקשר ואת הצד של 1. הקשר צריך להתבסס על קוד המין המשותף לשתי הטבלאות."} },
-    { id: "l8-q1b", type: "choice", q: "קוד מין חוזר בטבלת הלכידות. מה המשמעות של הסרת החזרות?",
+        {
+          id: "a",
+          text: "לפתוח את Power Query באמצעות Transform data."
+        },
+        {
+          id: "b",
+          text: "לפתוח גרף עמודות באמצעות Clustered column chart."
+        },
+        {
+          id: "c",
+          text: "לפתוח כרטיס ספירה באמצעות Card."
+        },
+        {
+          id: "d",
+          text: "לפתוח טבלת תוצאות באמצעות Table."
+        }
+      ],
+      correct: "a",
+      why: "ב-Power Query אפשר לבדוק את הערכים וסוגי הנתונים בעמודות לפני יצירת הקשר.",
+      retry: "חשבו באיזה חלון אפשר לבדוק ערכים ריקים, חזרות וסוגי נתונים.",
+      checkpointAfter: 3
+    },
+    {
+      id: "l8-why-profile",
+      type: "choice",
+      q: "למה בודקים את הקודים לפני יצירת הקשר?",
       options: [
-        { id: "a", text: "רשומות של לכידות שונות יימחקו, וספירת הלכידות תקטן." },
-        { id: "b", text: "שמות המינים יימחקו מטבלת המינים, וספירת הלכידות תישמר." },
-        { id: "c", text: "הקשר בין הטבלאות יתבטל, וכל רשומות הלכידה יישמרו." },
-        { id: "d", text: "רשומות זהות של מינים יוסרו, ומספר הלכידות לא ישתנה." }
-      ], correct: "a", why: "כל שורה ב-FactCaptures מתעדת לכידה. חזרת קוד המין אינה הופכת את הלכידות לאותו אירוע; recordID שונה מזהה רשומות שונות.", retry: "מצאו שתי רשומות עם אותו species והשוו את recordID שלהן. מה יאבד אם תשאירו רק שורה אחת לכל מין?", feedbackByOption: {"b":"הפעולה בשאלה מתבצעת בטבלת הלכידות. בדקו אילו שורות יוסרו ממנה, ולא מה יקרה לשמות בטבלת המינים.","c":"הסרת חזרות משנה את שורות הטבלה. בדקו מה נשאר ממספר הלכידות כשמשאירים רק שורה אחת לכל קוד.","d":"אותו קוד מין יכול להופיע באירועי לכידה שונים. השוו את recordID לפני שמחליטים שהשורות זהות."} },
-    { id: "l8-q2", type: "choice", q: "לפי הכרטיס, כמה לכידות נשארו לאחר בחירת Rodent וכמה הוצאו מהתצוגה?",
+        {
+          id: "a",
+          text: "כדי לוודא שהערכים וסוגי הנתונים מתאימים לקישור."
+        },
+        {
+          id: "b",
+          text: "כדי לוודא שצבעי שתי הטבלאות מתאימים להצגה."
+        },
+        {
+          id: "c",
+          text: "כדי לוודא שלשתי הטבלאות יש אותו מספר שורות."
+        },
+        {
+          id: "d",
+          text: "כדי לוודא שלשתי עמודות הקוד יש אותו שם."
+        }
+      ],
+      correct: "a",
+      why: "העמודות יכולות להיקרא בשמות שונים ולהכיל מספר שונה של שורות. חשוב שהקודים יתאימו ושאפשר יהיה לזהות את צד האחד.",
+      retry: "שמות וצבעים לא קובעים אילו שורות מתאימות זו לזו. בדקו מה צריך לדעת על הקודים עצמם.",
+      checkpointAfter: 3
+    },
+    {
+      id: "l8-next-repeats",
+      type: "choice",
+      q: "קוד מין חוזר בלכידות. איזו פעולה מתאימה?",
       options: [
-        { id: "a", text: "נשארו 14,501 לכידות, ו-47 הוצאו מהתצוגה." },
-        { id: "b", text: "נשארו 14,548 לכידות, ו-47 הוצאו מהתצוגה." },
-        { id: "c", text: "נשארו 14,501 לכידות, ו-41 הוצאו מהתצוגה." },
-        { id: "d", text: "נשארו 47 לכידות, ו-14,501 הוצאו מהתצוגה." }
-      ], correct: "a", why: "ללא סינון יש 14,548 לכידות. לאחר בחירת Rodent נשארות 14,501, ולכן 47 אינן מוצגות: 41 של עופות ו-6 של זוחלים.", retry: "נקו את commonname, בחרו Rodent ב-taxa וקראו את הכרטיס. חשבו: המספר לפני הסינון פחות המספר אחריו.", feedbackByOption: {"b":"14,548 הוא המספר לפני הסינון. ודאו שהבחירה Rodent משפיעה על הכרטיס, ואז קראו את הערך החדש.","c":"מספר הלכידות שנשארו מתאים. לחישוב מה שהוצא מהתצוגה הפחיתו אותו מ-14,548; יש בקובץ גם עופות וגם זוחלים.","d":"נראה שהתחלפו המספר שנשאר והמספר שהוצא. הכרטיס לאחר בחירת Rodent מציג את הלכידות שנשארו בתצוגה."} },
-    { id: "l8-q2b", type: "choice", q: "כיצד הבחירה ב-taxa משפיעה על ספירת הלכידות?",
+        {
+          id: "a",
+          text: "להשאיר את הלכידות ולבדוק שהקוד ייחודי בטבלת המינים."
+        },
+        {
+          id: "b",
+          text: "להשאיר לכידה אחת מכל מין ולמחוק את שאר הלכידות."
+        },
+        {
+          id: "c",
+          text: "להחליף כל קוד שחוזר במספר חדש בטבלת הלכידות."
+        },
+        {
+          id: "d",
+          text: "להסיר את עמודת הקוד החוזר משתי הטבלאות."
+        }
+      ],
+      correct: "a",
+      why: "משאירים את אירועי הלכידה. בטבלת המינים בודקים שכל קוד מזהה שורה אחת, כדי להשתמש בה כצד האחד בקשר.",
+      retry: "הבחינו בין קוד מין שחוזר באירועים שונים ובין מפתח שאמור לזהות שורה אחת בטבלת המינים.",
+      checkpointAfter: 6
+    },
+    {
+      id: "l8-q1b",
+      type: "choice",
+      q: "למה משאירים את קוד המין החוזר בטבלת הלכידות?",
       options: [
-        { id: "a", text: "הסינון עובר מטבלת המינים ללכידות; קובץ המקור נשאר ללא שינוי." },
-        { id: "b", text: "הסינון עובר מטבלת המינים ללכידות; שאר הרשומות נמחקות מהמקור." },
-        { id: "c", text: "הסינון חל רק על טבלת המינים; ספירת הלכידות נשארת ללא שינוי." },
-        { id: "d", text: "הסינון מעתיק את רשומות הלכידות למינים; קובץ המקור מתעדכן." }
-      ], correct: "a", why: "הבחירה ב-taxa מסננת את DimSpecies. הקשר הפעיל מעביר את הסינון ל-FactCaptures, ולכן ספירת הלכידות משתנה בלי לשנות את קובץ המקור.", retry: "השוו את הכרטיס לפני הבחירה ואחריה. אחר כך נקו את הבחירה: האם הלכידות חוזרות לתצוגה?", feedbackByOption: {"b":"כיוון מעבר הסינון נכון. בדקו מה קורה כשמנקים את הבחירה: הסתרה בדוח אינה מחיקה מקובץ המקור.","c":"בדקו את הכרטיס שסופר שורות מ-FactCaptures. אם הוא משתנה, הסינון הגיע גם לטבלת הלכידות דרך הקשר.","d":"קשר בין טבלאות מאפשר להעביר סינון. הוא אינו מעתיק את שורות הלכידות לטבלת המינים ואינו כותב לקובץ המקור."} },
-    { id: "l8-q3", type: "choice", opt: true, q: "אתגר: איזו אפשרות מתארת קשר מתאים למערכת השאלת ספרים?",
+        {
+          id: "a",
+          text: "כי הסרת החזרות תמחק לכידות שונות ותקטין את ספירת הלכידות."
+        },
+        {
+          id: "b",
+          text: "כי הסרת החזרות תמחק שמות מינים ותשאיר את ספירת הלכידות."
+        },
+        {
+          id: "c",
+          text: "כי הסרת החזרות תבטל את הקשר ותשאיר את כל רשומות הלכידה."
+        },
+        {
+          id: "d",
+          text: "כי הסרת החזרות תמחק מינים זהים ותשאיר את ספירת הלכידות."
+        }
+      ],
+      correct: "a",
+      why: "כל שורה ב-FactCaptures מתעדת לכידה. חזרת קוד המין אינה הופכת את הלכידות לאותו אירוע; recordID שונה מזהה רשומות שונות.",
+      retry: "מצאו שתי רשומות עם אותו species והשוו את recordID שלהן. מה יאבד אם תשאירו רק שורה אחת לכל מין?",
+      feedbackByOption: {
+        b: "הפעולה בשאלה מתבצעת בטבלת הלכידות. בדקו אילו שורות יוסרו ממנה, ולא מה יקרה לשמות בטבלת המינים.",
+        c: "הסרת חזרות משנה את שורות הטבלה. בדקו מה נשאר ממספר הלכידות כשמשאירים רק שורה אחת לכל קוד.",
+        d: "אותו קוד מין יכול להופיע באירועי לכידה שונים. השוו את recordID לפני שמחליטים שהשורות זהות."
+      },
+      checkpointAfter: 6
+    },
+    {
+      id: "l8-q1",
+      type: "choice",
+      q: "אילו עמודות צריכות להיות מחוברות, ובאיזה צד מסמנים 1?",
       options: [
-        { id: "a", text: "ספר בכל שורת Books והשאלה בכל שורת Loans; מזהה הספר חוזר בהשאלות." },
-        { id: "b", text: "ספר בכל שורת Books והשאלה בכל שורת Loans; מזהה הספר חוזר בספרים בלבד." },
-        { id: "c", text: "השאלה בכל שורת Books וספר בכל שורת Loans; מזהה ההשאלה חוזר בספרים." },
-        { id: "d", text: "השאלה בכל שורת Books וספר בכל שורת Loans; אין צורך במזהה משותף." }
-      ], correct: "a", why: "Books מתארת ספרים ו-Loans מתעדת אירועי השאלה. אותו ספר יכול להיות מושאל פעמים רבות, ולכן מזהה הספר חוזר בטבלת ההשאלות.", retry: "שאלו מה מייצגת שורה בכל טבלה ואיזה מזהה יכול לחבר ספר אחד לאירועי ההשאלה שלו.", feedbackByOption: {"b":"תפקידי הטבלאות מתאימים. בדקו היכן צריך לחזור מזהה הספר אם אותו ספר הושאל כמה פעמים.","c":"בדקו את משמעות השמות: Books מתארת ספרים, ו-Loans מתעדת השאלות. איזה מזהה משותף דרוש ביניהן?","d":"כדי להתאים השאלה לספר מסוים נדרש מזהה משותף. בדקו גם מה אמורה לייצג שורה בכל אחת מהטבלאות."} }
+        {
+          id: "a",
+          text: "speciescode במינים מחוברת ל-species בלכידות; הצד 1 נמצא במינים."
+        },
+        {
+          id: "b",
+          text: "speciescode במינים מחוברת ל-species בלכידות; הצד 1 נמצא בלכידות."
+        },
+        {
+          id: "c",
+          text: "commonname במינים מחוברת ל-recordID בלכידות; הצד 1 נמצא במינים."
+        },
+        {
+          id: "d",
+          text: "commonname במינים מחוברת ל-recordID בלכידות; הצד 1 נמצא בלכידות."
+        }
+      ],
+      correct: "a",
+      why: "עמודת speciescode מזהה קוד אחד ב-DimSpecies. אותו קוד עשוי להופיע בלכידות רבות ב-FactCaptures, ולכן DimSpecies נמצאת בצד 1.",
+      retry: "חזרו ל-Model view, לחצו על קו הקשר ובדקו אילו עמודות הוא מחבר וליד איזו טבלה מופיע 1.",
+      feedbackByOption: {
+        b: "עמודות הקשר נכונות. בדקו שוב באיזו טבלה כל קוד מופיע פעם אחת: זה הצד של 1.",
+        c: "זיהיתם את הצד של 1. עכשיו בדקו את העמודות המחוברות: שם מין ומזהה לכידה אינם אותו סוג מידע.",
+        d: "בדקו בנפרד את עמודות הקשר ואת הצד של 1. הקשר צריך להתבסס על קוד המין המשותף לשתי הטבלאות."
+      },
+      checkpointAfter: 9
+    },
+    {
+      id: "l8-why-single",
+      type: "choice",
+      q: "למה לבחור בסינון חד־כיווני מהמינים ללכידות?",
+      options: [
+        {
+          id: "a",
+          text: "כדי שבחירת תיאור של מין תסנן את הלכידות המתאימות."
+        },
+        {
+          id: "b",
+          text: "כדי שבחירת תיאור של מין תמחק את הלכידות האחרות."
+        },
+        {
+          id: "c",
+          text: "כדי שהטבלאות יתאחדו לטבלה אחת לאחר כל בחירה."
+        },
+        {
+          id: "d",
+          text: "כדי שספירת הלכידות תישאר קבועה לאחר כל בחירה."
+        }
+      ],
+      correct: "a",
+      why: "הבחירה בטבלת המינים עוברת דרך הקשר אל טבלת הלכידות. כך השם והסיווג יכולים לסנן את הספירה.",
+      retry: "חשבו מה צריך לקרות לכרטיס הלכידות כשבוחרים שם מין במסנן.",
+      checkpointAfter: 9
+    },
+    {
+      id: "l8-chart-titles",
+      type: "choice",
+      q: "אילו כותרות מתאימות לגרף ולשני הצירים?",
+      options: [
+        {
+          id: "a",
+          text: "גרף: מספר לכידות לפי מין; ציר X: מין; ציר Y: מספר לכידות."
+        },
+        {
+          id: "b",
+          text: "גרף: מספר חיות שונות לפי מין; ציר X: מין; ציר Y: מספר חיות."
+        },
+        {
+          id: "c",
+          text: "גרף: משקל ממוצע לפי מין; ציר X: מין; ציר Y: משקל בגרמים."
+        },
+        {
+          id: "d",
+          text: "גרף: מספר לכידות לפי שנה; ציר X: שנה; ציר Y: מספר לכידות."
+        }
+      ],
+      correct: "a",
+      why: "הגרף יקבץ לפי שם המין ויספור רשומות לכידה. אחרי סינון Rodent אפשר לדייק את הכותרת ל׳מספר לכידות מכרסמים לפי מין׳.",
+      retry: "התאימו כל כותרת למה שיופיע בפועל: קיבוץ לפי commonname וספירה של recordID.",
+      checkpointAfter: 12
+    },
+    {
+      id: "l8-chart-why",
+      type: "choice",
+      q: "למה הכותרת צריכה לומר ׳לכידות׳?",
+      options: [
+        {
+          id: "a",
+          text: "כי כל רשומה שנספרת מתעדת לכידה, ואותה חיה עשויה להילכד שוב."
+        },
+        {
+          id: "b",
+          text: "כי כל רשומה שנספרת מתעדת חיה אחרת שלא נלכדה בשום יום נוסף."
+        },
+        {
+          id: "c",
+          text: "כי כל רשומה שנספרת מתארת מין אחד בלי קשר למספר הלכידות שלו."
+        },
+        {
+          id: "d",
+          text: "כי כל רשומה שנספרת מתארת סבב אחד בלי קשר למספר הלכידות בו."
+        }
+      ],
+      correct: "a",
+      why: "ספירת recordID סופרת אירועים מתועדים. היא אינה ספירה של בעלי חיים ייחודיים, מינים או סבבים.",
+      retry: "חזרו למשמעות של שורה בטבלת הלכידות. האם recordID הוא מזהה של חיה או של רשומת לכידה?",
+      checkpointAfter: 12
+    },
+    {
+      id: "l8-taxa-action",
+      type: "choice",
+      q: "איזו פעולה תשאיר בתצוגות רק מכרסמים?",
+      options: [
+        {
+          id: "a",
+          text: "לסנן את taxa מטבלת המינים לערך Rodent."
+        },
+        {
+          id: "b",
+          text: "לסנן את commonname מטבלת המינים לערך DM."
+        },
+        {
+          id: "c",
+          text: "לסנן את recordID מטבלת הלכידות לערך Rodent."
+        },
+        {
+          id: "d",
+          text: "לסנן את species מטבלת הלכידות לערך Bird."
+        }
+      ],
+      correct: "a",
+      why: "taxa מתארת את הסיווג של קוד המין. בחירת Rodent מסננת דרך הקשר את הלכידות המתאימות.",
+      retry: "מצאו איזו עמודה מכילה סיווגים כמו Rodent, Bird ו-Reptile.",
+      checkpointAfter: 14
+    },
+    {
+      id: "l8-q2b",
+      type: "choice",
+      q: "למה הסינון בטבלת המינים משנה את ספירת הלכידות?",
+      options: [
+        {
+          id: "a",
+          text: "הסינון עובר מטבלת המינים ללכידות; קובץ המקור נשאר ללא שינוי."
+        },
+        {
+          id: "b",
+          text: "הסינון עובר מטבלת המינים ללכידות; שאר הרשומות נמחקות מהמקור."
+        },
+        {
+          id: "c",
+          text: "הסינון חל רק על טבלת המינים; ספירת הלכידות נשארת ללא שינוי."
+        },
+        {
+          id: "d",
+          text: "הסינון מעתיק את רשומות הלכידות למינים; קובץ המקור מתעדכן."
+        }
+      ],
+      correct: "a",
+      why: "הבחירה ב-taxa מסננת את DimSpecies. הקשר הפעיל מעביר את הסינון ל-FactCaptures, ולכן ספירת הלכידות משתנה בלי לשנות את קובץ המקור.",
+      retry: "השוו את הכרטיס לפני הבחירה ואחריה. אחר כך נקו את הבחירה: האם הלכידות חוזרות לתצוגה?",
+      feedbackByOption: {
+        b: "כיוון מעבר הסינון נכון. בדקו מה קורה כשמנקים את הבחירה: הסתרה בדוח אינה מחיקה מקובץ המקור.",
+        c: "בדקו את הכרטיס שסופר שורות מ-FactCaptures. אם הוא משתנה, הסינון הגיע גם לטבלת הלכידות דרך הקשר.",
+        d: "קשר בין טבלאות מאפשר להעביר סינון. הוא אינו מעתיק את שורות הלכידות לטבלת המינים ואינו כותב לקובץ המקור."
+      },
+      checkpointAfter: 14
+    },
+    {
+      id: "l8-q2",
+      type: "choice",
+      q: "לפי הכרטיס, כמה לכידות נשארו לאחר בחירת Rodent וכמה הוצאו מהתצוגה?",
+      options: [
+        {
+          id: "a",
+          text: "נשארו 14,501 לכידות, ו-47 הוצאו מהתצוגה."
+        },
+        {
+          id: "b",
+          text: "נשארו 14,548 לכידות, ו-47 הוצאו מהתצוגה."
+        },
+        {
+          id: "c",
+          text: "נשארו 14,501 לכידות, ו-41 הוצאו מהתצוגה."
+        },
+        {
+          id: "d",
+          text: "נשארו 47 לכידות, ו-14,501 הוצאו מהתצוגה."
+        }
+      ],
+      correct: "a",
+      why: "ללא סינון יש 14,548 לכידות. לאחר בחירת Rodent נשארות 14,501, ולכן 47 אינן מוצגות: 41 של עופות ו-6 של זוחלים.",
+      retry: "נקו את commonname, בחרו Rodent ב-taxa וקראו את הכרטיס. חשבו: המספר לפני הסינון פחות המספר אחריו.",
+      feedbackByOption: {
+        b: "14,548 הוא המספר לפני הסינון. ודאו שהבחירה Rodent משפיעה על הכרטיס, ואז קראו את הערך החדש.",
+        c: "מספר הלכידות שנשארו מתאים. לחישוב מה שהוצא מהתצוגה הפחיתו אותו מ-14,548; יש בקובץ גם עופות וגם זוחלים.",
+        d: "נראה שהתחלפו המספר שנשאר והמספר שהוצא. הכרטיס לאחר בחירת Rodent מציג את הלכידות שנשארו בתצוגה."
+      }
+    },
+    {
+      id: "l8-q3",
+      type: "choice",
+      opt: true,
+      q: "אתגר: איזו אפשרות מתארת קשר מתאים למערכת השאלת ספרים?",
+      options: [
+        {
+          id: "a",
+          text: "ספר בכל שורת Books והשאלה בכל שורת Loans; מזהה הספר חוזר בהשאלות."
+        },
+        {
+          id: "b",
+          text: "ספר בכל שורת Books והשאלה בכל שורת Loans; מזהה הספר חוזר בספרים בלבד."
+        },
+        {
+          id: "c",
+          text: "השאלה בכל שורת Books וספר בכל שורת Loans; מזהה ההשאלה חוזר בספרים."
+        },
+        {
+          id: "d",
+          text: "השאלה בכל שורת Books וספר בכל שורת Loans; אין צורך במזהה משותף."
+        }
+      ],
+      correct: "a",
+      why: "Books מתארת ספרים ו-Loans מתעדת אירועי השאלה. אותו ספר יכול להיות מושאל פעמים רבות, ולכן מזהה הספר חוזר בטבלת ההשאלות.",
+      retry: "שאלו מה מייצגת שורה בכל טבלה ואיזה מזהה יכול לחבר ספר אחד לאירועי ההשאלה שלו.",
+      feedbackByOption: {
+        b: "תפקידי הטבלאות מתאימים. בדקו היכן צריך לחזור מזהה הספר אם אותו ספר הושאל כמה פעמים.",
+        c: "בדקו את משמעות השמות: Books מתארת ספרים, ו-Loans מתעדת השאלות. איזה מזהה משותף דרוש ביניהן?",
+        d: "כדי להתאים השאלה לספר מסוים נדרש מזהה משותף. בדקו גם מה אמורה לייצג שורה בכל אחת מהטבלאות."
+      }
+    }
   ],
-  submit: "בדקו את תשובותיכם וקראו את המשוב לפני ההגשה. צרפו את קובץ L08 האישי, צילום מסך מלא של המודל שבניתם וצילום מסך מלא של הדוח בסינון Rodent. בסיכום יופיעו תשובותיכם לשאלות 1 עד 4; שאלה 5 היא רשות. העתיקו את הסיכום שלכם באמצעות הכפתור שלמטה."
+  submit: "סיימו את שאלות הביניים ואת בדיקת הספירה שבסוף, וקראו את המשוב. צרפו את קובץ L08 האישי, צילום מסך מלא של המודל שבניתם וצילום מסך מלא של הדוח בסינון Rodent. העתיקו את הסיכום באמצעות הכפתור שלמטה. שאלת הספרייה היא רשות."
 }
   ];
 
@@ -1500,7 +1825,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
   var ORDER_KEY = "pbi-week1-choice-order-v1";
   var REPORT = LESSONS.length + 1;
   var CHARTS = REPORT + 1;
-  var state = { done: {}, ans: {}, sub: {}, order: {}, legacyAnswers: {}, lesson: 1, lessonCount: LESSONS.length };
+  var state = { done: {}, ans: {}, sub: {}, order: {}, legacyAnswers: {}, l8mastery: {}, lesson: 1, lessonCount: LESSONS.length };
   try {
     var raw = localStorage.getItem(KEY);
     if (raw) {
@@ -1509,6 +1834,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         state.done = s.done || {};
         state.ans = s.ans || {};
         state.legacyAnswers = s.legacyAnswers || {};
+        state.l8mastery = s.l8mastery || {};
         state.sub = s.sub || {};
         state.order = {};
         if (s.lesson >= 1 && s.lesson <= CHARTS) state.lesson = s.lesson;
@@ -1848,6 +2174,10 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         frag.appendChild(el("bdi", "term-en", term));
       } else if (p.indexOf("{{") === 0) {
         frag.appendChild(el("code", "", p.slice(2, -2)));
+      } else if (state && state.lesson === 8) {
+        p.split(/([A-Za-z][A-Za-z0-9_'.]*(?:[ -][A-Za-z][A-Za-z0-9_'.]*)*)/g).forEach(function (part, index) {
+          frag.appendChild(index % 2 ? el("bdi", "l8-en", part) : document.createTextNode(part));
+        });
       } else {
         frag.appendChild(document.createTextNode(p));
       }
@@ -2091,6 +2421,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       var a = el("a", "btn ghost", f[1]); a.href = "data/" + f[0]; a.download = f[0]; downloads.appendChild(a);
     });
     box.appendChild(downloads);
+    box.appendChild(el("p", "", "בסוף מגישים קובץ אישי ושני צילומים מלאים: צילום המודל עם הטבלאות והקשר, וצילום הדוח בסינון מכרסמים. שאלות הביניים יפתחו בהדרגה את המשך הצעדים ואת אזור ההגשה."));
     var modelExample = el("section", "l8-visual");
     modelExample.setAttribute("aria-label", "היכרות עם Model view");
     modelExample.appendChild(el("h3", "", "מתחילים ב-Model view: רואים את הטבלאות"));
@@ -2127,6 +2458,44 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     return detail;
   }
 
+  var L8_CHECKPOINTS = [3, 6, 9, 12, 14];
+  function lesson8CheckpointComplete(L, after) {
+    var questions = L.qs.filter(function(q) { return q.checkpointAfter === after; });
+    return questions.length === 2 && questions.every(function(q) {
+      return state.ans[q.id] === q.correct && state.l8mastery[q.id] === q.correct;
+    });
+  }
+  function updateLesson8Gates(L) {
+    if (!L.lesson8) return;
+    var available = true;
+    panelEl.querySelectorAll(".l8-station").forEach(function(group, index) {
+      if (index > 0) available = available && lesson8CheckpointComplete(L, L8_CHECKPOINTS[index - 1]);
+      group.dataset.locked = available ? "0" : "1";
+      var body = group.querySelector(".l8-gate-content");
+      body.hidden = !available;
+      group.querySelector(".l8-lock").hidden = available;
+      body.querySelectorAll("input, button, select, textarea").forEach(function(control) { control.disabled = !available; });
+      var status = group.querySelector(".l8-checkpoint-status");
+      if (status) {
+        var complete = lesson8CheckpointComplete(L, L8_CHECKPOINTS[index]);
+        status.textContent = complete ? "שתי התשובות נכונות. המקטע הבא נפתח." : "המקטע הבא ייפתח אחרי שתי תשובות נכונות.";
+      }
+    });
+    var finalQuestions = panelEl.querySelector('[data-lesson8-final="1"]');
+    if (finalQuestions) {
+      finalQuestions.hidden = !available;
+      finalQuestions.querySelectorAll("input, button").forEach(function(control) { control.disabled = !available; });
+    }
+    var canSubmit = available && L.qs.filter(function(q) { return !q.opt; }).every(function(q) {
+      return state.ans[q.id] === q.correct && state.l8mastery[q.id] === q.correct;
+    });
+    var submission = panelEl.querySelector(".submit");
+    if (submission) {
+      submission.hidden = !canSubmit;
+      submission.querySelectorAll("input, button").forEach(function(control) { control.disabled = !canSubmit; });
+    }
+  }
+
   function renderLesson() {
     if (state.lesson === CHARTS) {
       panelEl.innerHTML = "";
@@ -2157,7 +2526,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     if (L.intro) panelEl.appendChild(el("p", "intro", L.intro));
     if (L.lesson8) {
       var map = el("section", "goal");
-      map.appendChild(el("h3", "", "מפת הדרך: ארבע תחנות"));
+      map.appendChild(el("h3", "", "מפת הדרך: מתקדמים ובודקים החלטות"));
       ["טוענים שתי טבלאות ומכירים אותן ב-Model view.", "בודקים ב-Power Query את סוגי הנתונים ואת הקודים המשותפים.", "מחברים במודל: קשר פעיל 1:* וסינון חד-כיווני.", "בודקים בדוח: בחירת מין או סיווג משנה את ספירת הלכידות."].forEach(function(t,i){ map.appendChild(el("p","",""+(i+1)+". "+t)); });
       panelEl.appendChild(map);
       panelEl.appendChild(renderLesson8Overview());
@@ -2181,20 +2550,41 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     stepsSec.appendChild(st);
     var ol = el("ol", "steps");
     var station;
-    var stations = {0:["1. טעינה והיכרות עם Model view","טענו את שתי הטבלאות ומצאו בתצוגת המודל את עמודות הקוד שלהן."],3:["2. בדיקת הנתונים ב-Power Query","בדקו את סוגי הנתונים ואת ייחודיות הקודים לפני יצירת הקשר."],6:["3. יצירת קשר במודל","קו פעיל 1:* וכיוון סינון מטבלת המינים ללכידות."],9:["4. בדיקת הקשר בדוח","ספירת לכידות משתנה בבחירת מין או סיווג. שמרו ותעדו את התוצאה."]};
+    var stationIndex = 0;
+    var stations = {
+      0: ["1. מכירים את תצוגת המודל", "טענו שתי טבלאות ומצאו את עמודות הקוד שלהן."],
+      3: ["2. בודקים את הקודים", "בדקו את סוגי הנתונים ואת החזרות ב-Power Query."],
+      6: ["3. מגדירים קשר במודל", "בדקו את עמודות הקשר, הצד של 1 וכיוון הסינון."],
+      9: ["4. בודקים ספירה וסינון", "בנו טבלה וכרטיס ובדקו מה משתנה בבחירת מין."],
+      12: ["5. בונים גרף ומסננים מכרסמים", "יישמו את הכותרות שבחרתם וסננו לפי הסיווג."],
+      14: ["6. מתעדים ומגישים", "צלמו את המודל והדוח ובדקו את הספירה לפני ההגשה."]
+    };
     L.steps.forEach(function (s, i) {
       if (L.lesson8 && stations[i]) {
         var group = el("li","step l8-station");
+        group.dataset.stationIndex = stationIndex++;
         var content = el("div","step-body");
         content.appendChild(el("h3","",stations[i][0]));
-        content.appendChild(el("p","expect",stations[i][1]));
+        var description = el("p","expect"); description.appendChild(rich(stations[i][1])); content.appendChild(description);
+        var locked = el("p", "l8-lock", "כדי לפתוח מקטע זה, ענו נכון על שתי שאלות הביניים במקטע הקודם.");
+        locked.hidden = true; content.appendChild(locked);
+        var unlocked = el("div", "l8-gate-content");
         var why = el("details","why");
         why.appendChild(el("summary","","למה עושים את זה?"));
-        why.appendChild(el("p","",({0:"בתצוגת המודל רואים אילו טבלאות זמינות ואילו עמודות עשויות לקשר ביניהן.",3:"ב-Power Query בודקים את תוכן העמודות. הבדיקה מסייעת לבחור עמודות קשר מתאימות.",6:"הקשר מאפשר להעביר סינון בלי למזג את הטבלאות.",9:"בודקים שהמודל באמת עונה על השאלה האנליטית."})[i]));
-        content.appendChild(why);
+        why.appendChild(el("p","",({0:"מזהים אילו טבלאות ועמודות יש לפני שמגדירים קשר.",3:"בודקים אם הקודים מתאימים לקישור בין הטבלאות.",6:"הקשר מאפשר להעביר סינון בין טבלאות נפרדות.",9:"בודקים שהספירה משתנה בהתאם לבחירה.",12:"מתאימים תצוגה וכותרות למה שהנתונים מודדים.",14:"מתעדים את הקשר ואת התוצאה שבניתם בפועל."})[i]));
+        unlocked.appendChild(why);
         var tech = el("details","hint");
         tech.appendChild(el("summary","","הוראות טכניות ורמזים: פתחו לפי הצורך וסמנו פעולות שביצעתם"));
-        station = el("ol","steps"); tech.appendChild(station); content.appendChild(tech); group.appendChild(content); ol.appendChild(group);
+        station = el("ol","steps"); tech.appendChild(station); unlocked.appendChild(tech);
+        if (i < 14) {
+          var checkpoint = el("section", "l8-checkpoint");
+          checkpoint.appendChild(el("h4", "", "עוצרים להחלטה: הפעולה והסיבה"));
+          checkpoint.appendChild(el("p", "", "פתחו כל שאלה ובחרו תשובה. המשוב יופיע מיד; שתי תשובות נכונות יפתחו את המקטע הבא."));
+          var checkpointStatus = el("p", "l8-checkpoint-status");
+          checkpointStatus.setAttribute("role", "status"); checkpoint.appendChild(checkpointStatus);
+          unlocked.appendChild(checkpoint);
+        }
+        content.appendChild(unlocked); group.appendChild(content); ol.appendChild(group);
       }
       var li = el("li", "step");
       li.dataset.done = state.done[s.id] ? "1" : "0";
@@ -2250,10 +2640,10 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       }
       if (s.id === "l8-9") {
         var settings = el("ul", "q-parts");
-        ["עמודות הקשר הן DimSpecies[speciescode] ו-FactCaptures[species].",
-         "ב-Cardinality בחרו One to many (1:*) כאשר DimSpecies מופיעה ראשונה. אם FactCaptures ראשונה, בחרו Many to one (*:1).",
-         "ב-Cross filter direction בחרו Single.",
-         "סמנו Make this relationship active, אם התיבה מופיעה. אם כבר מסומנת, השאירו אותה מסומנת."].forEach(function (line) {
+        ["עמודת הקוד בטבלת המינים: {{speciescode}}. עמודת הקוד בטבלת הלכידות: {{species}}.",
+         "סוג הקשר, Cardinality: אחד לרבים, One to many, כשהמינים מופיעה ראשונה. אם הלכידות ראשונה, בחרו רבים לאחד, Many to one.",
+         "כיוון הסינון, Cross filter direction: בחרו Single, סינון חד־כיווני.",
+         "קשר פעיל: סמנו Make this relationship active. אם התיבה כבר מסומנת, השאירו אותה מסומנת."].forEach(function (line) {
           var item = el("li", ""); item.appendChild(rich(line)); settings.appendChild(item);
         });
         body.appendChild(settings);
@@ -2276,14 +2666,15 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     panelEl.appendChild(stepsSec);
 
     var qSec = el("section", "qs");
-    qSec.appendChild(el("h3", "sec-title", L.n === 4 ? "בדיקת נתונים והסבר" : L.n === 5 ? "בדיקת הבנה ב-Power BI" : "בדיקת הבנה"));
-    if (L.lesson8) qSec.appendChild(el("p", "", "בחרו תשובה ולחצו על בדיקת תשובה. קראו את המשוב, חזרו לנתונים לפי הצורך ונסו שוב לפני ההגשה."));
+    qSec.appendChild(el("h3", "sec-title", L.lesson8 ? "בדיקה לסיום ואתגר רשות" : L.n === 4 ? "בדיקת נתונים והסבר" : L.n === 5 ? "בדיקת הבנה ב-Power BI" : "בדיקת הבנה"));
+    if (L.lesson8) qSec.appendChild(el("p", "", "תשובה נכונה בבדיקת הספירה תפתח את אזור ההגשה. אפשר לתקן ולנסות שוב; שאלת הספרייה היא רשות."));
     L.qs.forEach(function (q, i) {
       var box = el(q.type === "choice" ? "details" : "div", q.type === "choice" ? "q q-choice" : "q");
       var label = (i + 1) + ". " + q.q + (q.opt && q.type ? " (רשות)" : "");
       var feedback = el("p", "q-feedback", ""); feedback.setAttribute("role", "status");
+      var checkAnswer = null;
       if (q.type === "choice") {
-        var questionTitle = el("summary", "q-title", label);
+        var questionTitle = el("summary", "q-title"); questionTitle.appendChild(rich(label));
         questionTitle.id = "qt-" + q.id;
         box.appendChild(questionTitle);
         if (L.lesson8 && state.legacyAnswers[q.id]) {
@@ -2299,8 +2690,14 @@ details[open]::details-content { opacity: 1; block-size: auto; }
           var row = el("label", "q-option"), input = document.createElement("input");
           input.type = "radio"; input.name = "choice-" + q.id; input.value = o.id;
           input.checked = state.ans[q.id] === o.id;
-          input.addEventListener("change", function () { state.ans[q.id] = o.id; feedback.textContent = ""; save(); updatePreview(); renderTabs(); });
-          row.appendChild(input); row.appendChild(el("span", "", o.text)); options.appendChild(row);
+          input.addEventListener("change", function () {
+            if (input.disabled) return;
+            state.ans[q.id] = o.id; feedback.textContent = "";
+            if (L.lesson8 && checkAnswer) checkAnswer();
+            save(); updatePreview(); renderTabs();
+          });
+          var optionText = el("span", ""); optionText.appendChild(rich(o.text));
+          row.appendChild(input); row.appendChild(optionText); options.appendChild(row);
         });
         box.appendChild(options);
       } else if (q.type === "match" || q.type === "counts") {
@@ -2350,19 +2747,33 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       }
       if ((L.n <= 4 || L.lesson8) && q.correct) {
         var check = el("button", "btn ghost", "בדיקת תשובה"); check.type = "button";
-        check.addEventListener("click", function () {
+        checkAnswer = function () {
+          if (box.closest('[data-locked="1"]')) return;
           if (!answerComplete(q)) { feedback.textContent = "מלאו את כל חלקי השאלה לפני הבדיקה."; return; }
           var a = state.ans[q.id];
           var right = q.type === "choice" ? a === q.correct : q.rows.every(function (r) { return String(a[r.id]).trim() === q.correct[r.id]; });
           feedback.textContent = right ? "נכון. " + q.why : (L.lesson8 ? "עדיין לא מדויק. " : "") + ((q.feedbackByOption && q.feedbackByOption[a]) || q.retry || RETRY_HINTS[q.id] || "בדקו את התוצאה ב-Power BI ונסו שנית.");
-        });
+          if (L.lesson8) {
+            if (right) state.l8mastery[q.id] = a; else delete state.l8mastery[q.id];
+            updateLesson8Gates(L); save();
+          }
+        };
+        check.addEventListener("click", checkAnswer);
         box.appendChild(check); box.appendChild(feedback);
+        if (L.lesson8 && state.l8mastery[q.id] === q.correct && state.ans[q.id] === q.correct) feedback.textContent = "נכון. " + q.why;
+      }
+      if (L.lesson8 && q.checkpointAfter) {
+        var anchor = document.getElementById("tx-l8-" + q.checkpointAfter);
+        var checkpointHost = anchor.closest(".l8-station").querySelector(".l8-checkpoint");
+        checkpointHost.insertBefore(box, checkpointHost.querySelector(".l8-checkpoint-status"));
+        return;
       }
       var inlineStep = q.atStep && document.getElementById("tx-" + q.atStep);
       if (inlineStep) inlineStep.closest(".s-main").appendChild(box);
       else qSec.appendChild(box);
     });
     panelEl.appendChild(qSec);
+    if (L.lesson8) qSec.dataset.lesson8Final = "1";
 
     var sb = el("section", "submit");
     sb.appendChild(el("span", "submit-label", "מה מגישים במודל"));
@@ -2389,6 +2800,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
 
     panelEl.appendChild(pager(L.n > 1 ? L.n - 1 : 0, "לשיעור " + (L.n - 1), L.n < LESSONS.length ? L.n + 1 : REPORT, L.n < LESSONS.length ? "לשיעור " + (L.n + 1) : "לסיכום כללי"));
     updateCount();
+    if (L.lesson8) updateLesson8Gates(L);
   }
   function updateCount() {
     if (state.lesson === REPORT) return;
