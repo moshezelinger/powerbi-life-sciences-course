@@ -71,9 +71,9 @@ When working alongside `skills/neuropedagogy-lesson-planner/SKILL.md`, use this 
 
 ## The layers this skill carries
 - `references/powerbi-didactics.md`: how to teach each Power BI area (the differentiator).
-- `references/pedagogy.md`: Bloom's taxonomy, teaching-method menu, gamification menu, and the twenty neuropedagogy principles for data lessons.
+- `references/pedagogy.md`: Bloom's taxonomy, teaching-method menu, and gamification menu; general neuropedagogy lives in the dedicated planner.
 - `references/syllabus-map.md`, `references/finding-data.md`: where Power BI sits in the track, and how to source datasets.
-The pedagogy is built in. When a dedicated neuropedagogy lesson-planner is available, produce the Power BI teaching core here and hand off for full lesson structure and principle tagging.
+Use the dedicated neuropedagogy planner for the general learning sequence. Combine its relevant guidance with the Power BI teaching core without requiring principle tags.
 
 ## Guardrails
 - Keep it fast. The goal is to cut prep time and raise quality. If a step balloons, take the simpler route.
