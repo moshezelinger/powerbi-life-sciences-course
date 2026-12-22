@@ -65,6 +65,10 @@ From `references/pedagogy.md`, build prompts that climb Bloom's levels and tag e
 ### Step 7: Assemble the package and connect to the lesson
 Fill in `assets/lesson-package-template.md` (Hebrew): syllabus stage and grade, understanding goal and Power BI misconception, the teaching aid (plus import or demo steps), the Bloom-tagged prompts, teaching method and gamification, the Power BI teaching guidance, teacher notes, and the time budget. Then hand the package to the neuropedagogy lesson-planner for full structure, or slot it into the teacher's unit format.
 
+## Coordinating with the neuropedagogy planner
+
+When working alongside `skills/neuropedagogy-lesson-planner/SKILL.md`, use this skill's Power BI didactics for the relevant topic and the planner for the overall learning sequence and teacher-facing presentation. The twenty principles in `references/pedagogy.md` overlap with the planner: consult only sections needed for a specific unresolved question, rather than rereading the same principles. Do not execute two complete workflows or repeat intake questions. In this joint workflow, apply the planner's readable presentation guidance: do not require numbered principle tags in teacher or student materials. Use Bloom labels only when useful or requested; the current teacher request takes priority.
+
 ## The layers this skill carries
 - `references/powerbi-didactics.md`: how to teach each Power BI area (the differentiator).
 - `references/pedagogy.md`: Bloom's taxonomy, teaching-method menu, gamification menu, and the twenty neuropedagogy principles for data lessons.
