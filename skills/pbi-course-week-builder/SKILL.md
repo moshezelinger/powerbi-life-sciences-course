@@ -9,6 +9,10 @@ This skill runs the method that produced week 1, version 4 of Moshe's course (cl
 
 All deliverables are in Hebrew. Follow Moshe's writing preferences: native Hebrew, verbs over nouns, one idea per sentence, no em or en dashes, no middle dot.
 
+## Learning report pedagogy
+
+When building or revising a student learning report, read `skills/neuropedagogy-lesson-planner/SKILL.md`, especially its learning-report adaptation, alongside the development guide. Apply relevant principles to the lesson goal, prior knowledge and teaching sequence. Use the skill as a planning reference; do not automatically run its full lesson-planning workflow or add principle tags to the student report. The teacher has requested this integration.
+
 ## Sources of truth (read before writing anything)
 
 Read with the Projects tool (`project_read`), not from local disk:
@@ -21,7 +25,7 @@ Read with the Projects tool (`project_read`), not from local disk:
 
 If the Projects tool is not available, ask Moshe to attach the guide and the checker, and say which rules you are working from until he does.
 
-The project instructions require asking Moshe before activating another skill (for example the humanizer or powerbi-teaching). Ask once for the set you need.
+The teacher has authorized use of the neuropedagogy planner for learning reports. Follow current user instructions for any additional skills.
 
 ## Procedure for a new week
 
