@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>סיור בקורס Power BI | משה זלינגר</title>
+<meta name="description" content="איך בונים קורס עם בינה מלאכותית? סיור למורים בין תכנון פדגוגי, דוחות למידה אינטראקטיביים, משחקי חקר והערכה.">
+<meta name="theme-color" content="#fffbf5">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Secular+One&display=swap">
+<style>
+*{box-sizing:border-box}
+:root{--rust:#9c452f;--sea:#185c61;--line:#dfd3c2;--sand:#f5ebdd;--ink:#302820;--white:#fffbf5;scroll-padding-top:18px}
+body{margin:0;background:#faf6ee;color:var(--ink);font:18px/1.5 Assistant,Arial,sans-serif}
+a,button{color:inherit;text-decoration:none;cursor:pointer}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:0;padding:0}
+:focus-visible{outline:3px solid #236d75;outline-offset:4px}
+.wrap{width:min(1140px,90%);margin:auto}
+header{background:var(--white);border-bottom:1px solid var(--line)}
+nav,.row,.brand,.btn,.link,.option,footer .wrap{display:flex;align-items:center;gap:12px}
+nav,footer .wrap{justify-content:space-between;min-height:74px}
+nav .row{gap:30px;font-weight:700;font-size:17px}
+.brand{font-size:21px;font-weight:800;direction:ltr}
+.brand svg{width:38px;height:38px}
+nav a:hover,footer a:hover,.next:hover{text-decoration:underline;text-underline-offset:5px}
+.gh{border:1px solid #c7b6a0;border-radius:30px;padding:6px 18px;direction:ltr}
+.hero{position:relative;background:linear-gradient(110deg,#f8ddb3,#f5ebdd 65%);overflow:hidden;border-bottom:1px solid #dbc8b0}
+.hero .wrap{position:relative;padding:58px 0 63px}
+.scene{position:absolute;bottom:0;left:0;height:auto;width:60%;max-height:100%;pointer-events:none}
+.copy{width:50%}
+.kicker{font-size:16px;font-weight:800;color:var(--rust);display:flex;align-items:center;gap:10px}
+.kicker:before{content:"";height:2px;width:30px;background:currentColor}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.13;font-family:"Secular One",Arial,sans-serif;font-weight:400}
+h1{font-size:clamp(38px,4.45vw,66px);margin:14px 0 19px;letter-spacing:-1.8px}
+h1 bdi{color:var(--rust);display:inline-block;direction:ltr;text-align:right;font:bold 1em/1.05 Arial;letter-spacing:-3px}
+.copy p{font-size:21px;max-width:455px;color:#51463b}
+.copy .row{margin-top:28px;flex-wrap:wrap}
+.btn{border-radius:10px;padding:12px 23px;background:var(--rust);color:white;font-weight:700;justify-content:center}
+.btn:hover{background:#7e331f}
+.outline{background:#fffbf57a;color:var(--ink);border:1px solid #bda990}
+.outline:hover{background:var(--white)}
+section.wrap{padding:52px 0}
+h2{font-size:37px}
+.intro{margin:9px 0 23px;color:#605448}
+.layout{display:grid;grid-template-columns:31% 1fr;gap:26px}
+#steps{display:grid;gap:9px;align-content:start}
+.option{width:100%;border:1px solid var(--line);border-radius:14px;padding:17px 18px;text-align:right;background:var(--white);font-weight:700;font-size:19px}
+.option:after{content:'‹';margin-right:auto;font:26px Arial}
+.option span{font:600 15px monospace;color:var(--rust);border-left:1px solid var(--line);padding-left:14px}
+.option:hover,.link:hover{border-color:var(--sea);background:#f0f6f3}
+.option[aria-current]{color:white;background:var(--sea);border-color:var(--sea)}
+.option[aria-current] span{color:#ffdda3;border-color:#ffffff66}
+article{border:1px solid var(--line);background:var(--white);padding:28px 32px;border-radius:19px;box-shadow:0 6px 26px #54391708;min-width:0}
+h3{font-size:29px;margin:9px 0}
+article p{max-width:66ch}
+.flow{display:flex;align-items:center;gap:10px;margin:20px 0;justify-content:center;background:var(--sand);padding:14px;border-radius:12px;color:var(--rust)}
+.flow strong{flex:1;text-align:center;color:var(--ink);font-size:17px}
+.links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.link{padding:14px;border:1px solid var(--line);background:var(--white);border-radius:12px;justify-content:space-between;line-height:1.35}
+.link b{color:var(--sea);display:block}
+.link small{display:block;color:#605448;font-size:16px;margin-top:5px}
+.link:after{content:'↗';color:var(--sea);font-size:20px}
+.controls{display:flex;justify-content:space-between;margin-top:20px;font-weight:700;color:var(--rust)}
+button:disabled{opacity:.4;cursor:default}
+.library{border-top:1px solid var(--line);background:var(--sand)}
+#all{grid-template-columns:repeat(3,minmax(0,1fr))}
+input,select{padding:10px 14px;border-radius:10px;border:1px solid #bfae98;background:var(--white);min-width:0}
+input{flex:1}
+.filters{margin:20px 0}
+footer{background:#173f41;color:white;font-size:16px}
+@media(max-width:900px){
+.layout{grid-template-columns:1fr}
+#steps{grid-template-columns:repeat(5,1fr)}
+.option{font-size:16px;display:block;text-align:center;padding:10px 3px}
+.option span{display:block;border:0;padding:0;margin-bottom:5px}
+.option:after{display:none}
+#all{grid-template-columns:repeat(2,minmax(0,1fr))}
+.copy{width:55%}.scene{width:55%}}
+@media(max-width:680px){
+nav .row a:not(.gh){display:none}
+nav{min-height:62px}.brand{font-size:18px}
+.copy{width:100%}.hero .wrap{padding:30px 0 51vw}.scene{width:106%;left:-3%;bottom:-5vw}
+h1{font-size:clamp(30px,9.4vw,48px)}.gh,.brand{white-space:nowrap}.gh{padding:5px 10px}.brand{gap:6px;font-size:16px}.brand svg{width:30px}.brand span{display:none}.scene g[mask]{mask:none}.copy p{font-size:19px}.copy .row{margin-top:18px;gap:8px}
+.btn{font-size:16px;padding:11px 14px}
+section.wrap{padding:32px 0}h2{font-size:30px}
+#steps{gap:5px}.option{font-size:14px;line-height:1.18;border-radius:9px}.option span{font-size:13px}
+.layout{gap:12px}article{padding:18px 15px}h3{font-size:25px}
+.flow{padding:12px 4px;gap:3px}.flow strong{font-size:15px}
+.links,#all{grid-template-columns:1fr}.filters{flex-wrap:wrap}input{flex-basis:100%}select{width:100%}
+footer .wrap{flex-wrap:wrap;padding:20px 0}}
+</style>
+</head>
+<body>
+<header><nav class="wrap" aria-label="ניווט ראשי">
+<a href="#top" class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#185c61"/><path d="M8 30V20h6v10z" fill="#fffbf5"/><path d="M17 30V14h6v16z" fill="#e3b65b"/><path d="M26 30V8h6v22z" fill="#ef9e76"/></svg>Power BI <span lang="he">| מידע ונתונים</span></a>
+<div class="row"><a href="#tour">סיור בקורס</a><a href="#resources">ספריית חומרים</a><a class="gh" href="https://github.com/moshezelinger/powerbi-life-sciences-course" target="_blank" rel="noopener">GitHub ↗</a></div></nav></header>
+<main id="top">
+<div class="hero">
+<svg class="scene" viewBox="0 0 850 490" aria-hidden="true" preserveAspectRatio="xMinYMax meet">
+<defs>
+<linearGradient id="sun" x2="0" y2="1"><stop stop-color="#efad49"/><stop offset="1" stop-color="#f2884a"/></linearGradient>
+<linearGradient id="fade"><stop offset=".68" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+<mask id="edge"><rect width="850" height="490" fill="url(#fade)"/></mask>
+<g id="cactus" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M0 0V-132" stroke-width="17"/><path d="M0-56Q-30-56-30-80V-97M0-38Q26-38 26-60V-76" stroke-width="12"/></g>
+<path id="bush" d="M0 0q-4-15-20-23 12 1 20 14l-5-26 10 25 16-18L10-6l19-9L14 0" fill="currentColor"/>
+</defs>
+<g mask="url(#edge)">
+<circle cx="370" cy="198" r="121" fill="url(#sun)"/>
+<path d="M128 119h120l-35-5-22-8-25 8zM399 155h208l-65-9-47-11-30 12zM280 200h88l-39-7z" fill="#fff1d6"/>
+<path d="M500 90q10-5 20 4 4-11 17-11M547 113q8-5 14 2 6-9 13-8M479 68q6-3 11 2 4-8 10-7" fill="none" stroke="#754333" stroke-width="3"/>
+<path fill="#e9ac76" d="M0 230l120-20 80 22 82-5 63 17 50-15 48-2 80-30 125 28 50-21 152 82v204H0Z"/>
+<path fill="#cf7650" d="M0 133l101 5 7 34 17 8 6 40 96 53 113-11 99 12 45-22 16-42 16-7 5-44 62-1 6 22 37 1 9 45 31 11 61 53 123 8v192H0Z"/>
+<path fill="#a74f39" d="M519 160l38 1-2 75 8 13-50 21-88 12 58-32 14-42 16-6zM588 182h23l-3 44 21 26-45-12z"/>
+<path fill="#bd5937" d="M0 158l77-5 15-36 10-3 7-37 77 2 7 25 28 3 11 87 17 17 12 31 87 50H0Z"/>
+<path fill="#793a32" d="M0 184l87-21 15-41 16-1-8 66 24-7 17-97 35-4-6 109 19 55 51 28-153 31L0 282Z"/>
+<path fill="#ee9152" d="M109 77l77 2-47 7-9 48-10 18 2-56-16 21zM195 108l25 1 10 83-13-21-7-56zM154 163l-4 47-14 16 5-37z"/>
+<path fill="#e59859" d="M0 303l155-46 107 32 107-14 111 13 135-33 235 57v178H0Z"/>
+<path fill="#f7c57e" d="M0 318l187-14 264-9 197-22 202 61v156H0Z"/>
+<path fill="#378283" d="M431 295q-177 22-47 28c249 10 91 55-124 65Q94 407 516 490H235Q-69 396 247 373c207-13 294-35 125-45q-132-14 59-33"/>
+<path d="M250 382q109-5 171-22M206 404q18 21 144 58M375 318l-39-1" stroke="#f9deb0" stroke-width="4" fill="none"/>
+<path fill="#99452f" d="M0 299l64-5 48 22 135 22-131 17L0 400zm850 20l-217-16-160 92-134 17 236 78h275z"/>
+<path fill="#673432" d="M850 359l-135-15-89 23-31 34-134 39 144 50h245zM0 353l80 12 83 67 91 58H0Z"/>
+<path fill="#20494b" d="M0 405l102 9 101 44 122 32H0zm850-2l-201 16-123 71h324z"/>
+<g color="#20494b"><use href="#cactus" transform="translate(69 424) scale(1.35)"/><use href="#cactus" transform="translate(145 447) scale(.41)"/><use href="#cactus" transform="translate(623 436) scale(.83)"/><use href="#bush" transform="translate(195 468)"/><use href="#bush" transform="translate(548 483) scale(1.4)"/></g>
+<g color="#783b30"><use href="#cactus" transform="translate(537 359) scale(.24)"/><use href="#bush" transform="translate(215 340) scale(.47)"/></g>
+<g color="#e69855"><use href="#bush" transform="translate(95 485) scale(1.25)"/><use href="#bush" transform="translate(52 464) scale(.56)"/><use href="#bush" transform="translate(653 461)"/></g>
+</g></svg>
+<div class="wrap"><div class="copy">
+<div class="kicker">סיור למורים במגמת מידע ונתונים</div>
+<h1>מאחורי הקלעים של<br>קורס <bdi>Power BI</bdi></h1>
+<p>איך שאלה שעולה בכיתה הופכת למשימת חקר? בואו לראות איך אני משלב בינה מלאכותית בתכנון שיעורים, בפיתוח דוחות למידה ובבדיקת עבודות.</p>
+<div class="row"><a class="btn" href="#tour">מתחילים בסיור <span>←</span></a><a class="btn outline" href="#resources">לספריית החומרים</a></div>
+</div></div></div>
+<section class="wrap" id="tour">
+<h2>איך הקורס בנוי?</h2>
+<p class="intro">חמש תחנות מחברות בין ההחלטות של המורה, ההנחיות לבינה ומה שהתלמידים עושים בכיתה. אפשר להתחיל בכל תחנה.</p>
+<div class="layout">
+<div id="steps" role="group" aria-label="תחנות הסיור"></div>
+<article id="panel" tabindex="-1"><div id="detail" aria-live="polite"></div>
+<div class="controls"><button id="prev" class="next">→ הקודם</button><button id="next" class="next"></button></div></article>
+</div></section>
+<div class="library"><section class="wrap" id="resources">
+<h2>ספריית החומרים</h2>
+<p class="intro">אפשר להתנסות בפעילויות בדפדפן או לפתוח את ההנחיות ב־GitHub ולראות איך נבנו. הקישורים נפתחים בלשונית חדשה.</p>
+<div class="row filters"><input type="search" id="search" aria-label="חיפוש בספרייה" placeholder="חיפוש לפי נושא, למשל סינון או מחוון"><select id="type" aria-label="סוג חומר"><option value="">כל סוגי החומרים</option></select></div>
+<div id="all" class="links"></div><p id="empty" role="status"></p>
+</section></div>
+</main>
+<footer><div class="wrap"><span>משה זלינגר · מגמת מידע ונתונים</span><a href="#top">חזרה למעלה ↑</a></div></footer>
+<script>
+const repo='https://github.com/moshezelinger/powerbi-life-sciences-course/';
+const pages='https://moshezelinger.github.io/powerbi-life-sciences-course/';
+const types=['מדריכים ותבניות','סקילים לבינה מלאכותית','פעילויות וחומרי הוראה'];
+const materials=[
+['מדריך למורה','איך מתחילים עם שאלה מהכיתה ומנחים את הבינה להשתמש בחומר קיים.',0,'docs/TEACHER_GUIDANCE.md'],
+['מפת הארכיטקטורה','מבט על הקשרים בין המורה, הבינה, המאגר והתוצרים.',2,'presentations/harness-map.html'],
+['תכנון נוירופדגוגי','בחירת התנסויות לפי המטרה, הידע הקודם והזמן שעומד לרשות הכיתה.',1,'neuropedagogy-lesson-planner'],
+['הוראת Power BI','זיהוי קשיים אופייניים בסינון, בניקוי נתונים ובבניית מודלים.',1,'powerbi-teaching'],
+['דוח הלמידה לתלמיד','שיעור 8 על קשרים בין טבלאות, עם בדיקות הבנה ומעקב התקדמות.',2,'week1/student.html#l8'],
+['מסע ההכנה למורה','התנסות מקדימה בשיעור 8 ובדיקת המודל לפני השיעור.',2,'week1/teacher.html#s8'],
+['לפני הקליק','מעבדה לתרגול בחירת שדות, סינון וההבדל בין ספירה לספירה ייחודית.',2,'practice/powerbi-lab/'],
+['פורטל אריזונה','משחק חקר שבו פותרים חידות ומרכיבים מסקנות על סמך נתוני מכרסמים.',2,'practice/portal-game/'],
+['בניית מבחן מעשי','תכנון משימות וטורים מקבילים ובדיקת ההתאמה בין המבחן למחוון.',1,'pbi-exam-builder'],
+['משוב בקובצי Word','הוספת הערות וציונים לעבודות לפי מחוון והכרעות המורה.',1,'rubric-feedback-docx'],
+['בניית יחידת לימוד','חיבור תכנון השיעור לדוח לתלמיד, להכנה למורה ולבדיקות איכות.',1,'pbi-course-week-builder'],
+['מערכת העיצוב','כללי צבע, טיפוגרפיה, ריווח ונגישות לאתרים ולדוחות בעברית.',0,'design-system/README.md'],
+['שאלות חקר ובחירת גרפים','איך מתאימים את הגרף לשאלה ולסוגי המשתנים.',0,'docs/research-questions-and-visualization.md'],
+['מניקוי נתונים לדשבורד','שאלות ליווי לפרויקט אישי ובדיקות לפני ההגשה.',0,'docs/student-project-dashboard-guidelines.md'],
+['תבנית לקורס משלכם','מסגרת לחלוקת אחריות, פיתוח ובקרה שאפשר להתאים גם לתחומי דעת אחרים.',0,'course-building-template/README.md'],
+['תרגול Portal','השוואת לכידות בין חלקות תוך הפחתה הדרגתית של ההכוונה.',2,'practice/portal.html'],
+['תרגול BRFSS','בדיקת הקשר בין הכנסה לפעילות גופנית בנתוני בריאות מארצות הברית.',2,'practice/brfss.html'],
+['מבחן Portal 2','טור א של המבחן המעשי. דוגמה להפרדה בין משימות חובה לבונוסים.',2,'project/claude/הכנה למבחן המעשי/מבחן/מבחן Portal 2 - טור א.html'],
+['מדריך לשיעור 8','מה מדגימים, מה התלמידים בודקים ואיך מזהים קשר שגוי במודל.',0,'docs/teacher-work/lesson8.md']
+];
+const stations=[
+['planning','תכנון','מה התלמידים צריכים להבין?','תלמידים הצליחו להוסיף מסנן, אבל התקשו להסביר למה הגרף השתנה. מכאן אפשר להתחיל לתכנן שיעור. המורה מגדיר מה חשוב להבין, הבינה מציעה משימות והמורה בוחן אותן מול הנתונים. ב־GitHub נשמרות ההנחיות וההחלטות כדי שאפשר יהיה להמשיך מהן בשיעור הבא.',['קושי בכיתה','הצעות מהבינה','בחירת המורה'],[0,1]],
+['pedagogy','פדגוגיה','מה יקרה לגרף אם נבחר מין אחד?','לפני שמפעילים מסנן, מבקשים מהתלמידים לחזות מה ישתנה ולנמק. אחרי הדגמה קצרה הם מנסים בעצמם ובודקים את התחזית. בתכנון נעזרים בשני סקילים, קובצי הנחיות לבינה. הסקיל הנוירופדגוגי עוזר לבחור מתי לתת רמז, וסקיל ההוראה עוזר לזהות מה עלול לבלבל בסינון בין טבלאות.',['תחזית','ניסיון עצמאי','הסבר התוצאה'],[2,3]],
+['reports','דוחות למידה','אותו שיעור משני צדי הכיתה','בשיעור 8 המורה מתנסה בחיבור טבלאות מראש. התלמידים מתחילים בתצוגת המודל ומבררים מה צריך לבדוק ב־Power Query. דוח הלמידה בנוי כאתר עם כותרות קבועות, שלבים שאפשר לפתוח ולסגור ותצוגת התקדמות. בכל תחנת בדיקה בוחרים פעולה ונימוק, מקבלים משוב יחד ויכולים לתקן לפני שממשיכים.',['הכנת המורה','עבודה בדוח','בדיקת הבנה'],[4,5,10,11]],
+['practice','חקר ותרגול','האם עשר לכידות הן עשרה מכרסמים?','אותו מכרסם יכול להילכד שוב. במעבדה בודקים מתי לספור שורות ומתי לספור מזהים ייחודיים. במשחק פורטל מיישמים את ההבחנה כדי לפרש תוצאות מהשטח. בתרגול הבא עוברים לנתוני בריאות ושואלים שוב מה מייצגת שורה, הפעם בטבלה שמסכמת קבוצות אוכלוסייה.',['תרגול מושג','חידה במשחק','מאגר חדש'],[6,7,15,16]],
+['feedback','הערכה','מה אפשר ללמוד מההגשות?','בתכנון המבחן מצמידים לכל משימה ראיה שאפשר לראות בהגשה וקריטריון במחוון. למשל, צילום הגרף מציג את התוצאה וההסבר של התלמיד מראה איך פירש אותה. הבינה מסייעת בניסוח המשוב והמורה מכריע בציון. אם טעות חוזרת בכיתה, חוזרים לתכנון ובוחרים מה להדגים שוב.',['הגשה','משוב לפי מחוון','תכנון חוזר'],[8,9,17,13]]
+];
+const el=id=>document.getElementById(id);
+function link(i){
+ const [name,description,kind,path]=materials[i];
+ const url=[repo+'blob/main/'+path,repo+'blob/main/skills/'+path+'/SKILL.md',pages+path][kind];
+ return '<a class="link" target="_blank" rel="noopener" href="'+encodeURI(url)+'"><span><b>'+name+'</b><small>'+description+'</small></span></a>';
+}
+let index=0;
+stations.forEach(([id,label],i)=>{
+ const button=document.createElement('button');
+ button.className='option';
+ button.innerHTML='<span>0'+(i+1)+'</span>'+label;
+ button.setAttribute('aria-controls','panel');
+ button.onclick=()=>show(i,true);
+ el('steps').append(button);
+});
+function show(i,navigate){
+ index=i;
+ const [id,label,title,body,flow,ids]=stations[i];
+ Array.from(el('steps').children).forEach((b,j)=>i===j?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
+ el('detail').innerHTML='<div class="kicker">תחנה '+(i+1)+' מתוך 5 · '+label+'</div><h3>'+title+'</h3><p>'+body+'</p><div class="flow"><strong>'+flow.join('</strong> ← <strong>')+'</strong></div><div class="links">'+ids.map(link).join('')+'</div>';
+ el('prev').disabled=!i;
+ el('next').textContent=i===4?'לספריית החומרים ←':stations[i+1][1]+' ←';
+ if(navigate){
+ history.replaceState(null,'','#'+id);
+ el('panel').focus({preventScroll:true});
+ el('tour').scrollIntoView();
+ }
+}
+el('prev').onclick=()=>show(index-1,true);
+el('next').onclick=()=>index===4?location.hash='resources':show(index+1,true);
+function route(){
+ const i=stations.findIndex(s=>'#'+s[0]===location.hash);
+ if(i>=0){show(i,false);el('tour').scrollIntoView()}
+ else if(location.hash==='#tour')show(0,false);
+}
+show(0,false);route();window.addEventListener('hashchange',route);
+types.forEach((name,i)=>el('type').add(new Option(name,i)));
+function filter(){
+ const query=el('search').value.trim().toLowerCase();
+ const kind=el('type').value;
+ el('all').innerHTML=materials.map(([name,description,k],i)=>(kind===''||Number(kind)===k)&&[name,description,types[k]].join(' ').toLowerCase().includes(query)?link(i):'').join('');
+ el('empty').textContent=el('all').children.length?'':'לא נמצאו חומרים. נסו מילה אחרת או בחרו בכל סוגי החומרים.';
+}
+el('search').oninput=el('type').onchange=filter;filter();
+</script>
+</body></html>

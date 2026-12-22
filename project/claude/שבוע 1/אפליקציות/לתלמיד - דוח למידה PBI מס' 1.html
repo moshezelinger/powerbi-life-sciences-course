@@ -154,8 +154,23 @@ html[data-board="1"] .build-jump { visibility: hidden; }
 @media(max-width:620px) { .build-canvas { grid-template-columns: minmax(0,1fr); } .build-jump { font-size: .9375rem; } }
 @media(prefers-reduced-motion:reduce) { .build-bar { animation: none; } }
 @media print { .build-jump { display: none; } }
+.build-score { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.build-sections { display: flex; gap: 6px; padding: 0; margin: 0; list-style: none; }
+.build-sections li { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--bar); display: grid; place-items: center; font-size: .875rem; font-weight: 700; color: var(--bar); }
+.build-sections li[data-earned="1"] { background: var(--bar); color: var(--card); }
+:root[data-theme="dark"] .build-sections li[data-earned="1"] { color: #101112; }
+.l8-reward { border: 2px solid var(--bar); border-radius: 18px; background: var(--card); color: var(--ink); padding: 22px; width: min(520px, calc(100% - 32px)); max-height: calc(100dvh - 48px); overflow: auto; box-shadow: var(--shadow); }
+.l8-reward::backdrop { background: rgba(16, 17, 18, .45); }
+.l8-reward h2 { margin: 0 0 6px; font-size: 1.375rem; }
+.l8-reward-points { margin: 0 0 14px; color: var(--bar); font-weight: 700; font-size: 1.25rem; }
+.l8-reward-label { margin: 0 0 4px; font-weight: 700; }
+.l8-reward-insight { margin: 0 0 16px; padding: 12px 14px; border-inline-start: 4px solid var(--bar); background: var(--bar-soft); border-radius: 8px; line-height: 1.6; }
+.l8-reward ol { padding-inline-start: 22px; margin: 0 0 16px; display: grid; gap: 10px; line-height: 1.6; }
+.l8-reward-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (prefers-reduced-motion: no-preference) { .l8-reward[open] { animation: l8-pop 260ms ease-out; } }
+@keyframes l8-pop { from { transform: scale(.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 </style></head><body>
-<!-- עדכון 29.11.2026 (אתגר חובה): שתי לשוניות דוח חדשות; הסבר שורה בטבלת סקר; תכנון ותוצאות אתגר בבחירה מוגבלת בתוך הצעדים. JSON כולל scope, selected_filters ו-observed_results בלי מפתח פתרונות. חובת האתגר חלה על ההגשה בגרסה זו ואינה משנה ציונים להגשות קודמות. עדכון 29.11.2026 (שאלות): בשאלת ההתאמה נותרו רק שלוש עמודות הסינון; סעיף Replaced Value הוסר. שאלת הסינונים הישנים הוחלפה בקריאת תיעוד Filtered Rows וקיבלה מזהה חדש, כדי שתשובה ישנה לא תוצג עבור שאלה אחרת. עדכון 29.11.2026 (מסלול עמודות): שיעור 5 מתחיל ב-New Source ובונה שאילתה חדשה דרך חצי העמודות. Applied Steps משמש להתבוננות בלבד; אין עריכת סינונים או מחיקת צעדים בצד ימין. שאלת ההתאמה הותאמה למסלול החדש, עם אותם מזהי תשובות ויעד מספרי. עדכון 29.11.2026: שיעור 5 פוצל לפעולות קצרות לסימון, עם רציונל לסדר העבודה, זיהוי סינונים, בדיקת הצעד האחרון ורמז תיקון. המזהים הקיימים, השאלות ודרישות ההגשה נשמרו. עדכון 3.11.2026: שיעור 6, צעד l6-3: תוקן כיוון הזיגזג. בנתונים השנים האי-זוגיות גבוהות יותר (בוגרי קולג', US: 14.8 ב-2011, 12.2 ב-2012), כמו במדריך המורה ובמצגת. עדכון 3.11.2026: בשיעורים 5 עד 7 הוסרו בדיקת תשובה, משוב ומפתחות פתרון מקוד התלמיד כי אלה משימות הגשה עם ציון. עדכון 2.11.2026: שאלות סגורות על משמעות הפעולות ב-Power BI הותאמו לכל השיעורים על בסיס דוגמאות שיעורים 4 ו-5; דרישת צילום מסך מלא ושם קובץ אישי חלה בכולם. עדכון 1.11.2026: סדר אפשרויות אישי וקבוע בדפדפן, הרכבת הסבר מבלוקים, והבהרות למחוון הצילומים. עדכון שאלון שיעור 4, 31.10.2026: נוספו בחירה, התאמה, מנייני סינון, שאלה פתוחה וייצוא JSON עם מזהים קבועים; הנחיית הצילום דורשת מסך מלא. עדכון 31.10.2026: הובהרו משמעות האחוזים, יחידת השורה, בחירת עמודות הסינון ומנייני השורות בשיעור 4; נוסף רצף עריכת סינונים ובדיקת Q046 בשיעור 5. גרסת GitHub Pages היא הכתובת העדכנית לחומר זה. עותק של קוד האפליקציה "לתלמיד - דוח למידה PBI מס' 1" (גרסה 14, 28.10.2026: כשהעמוד פתוח מחוץ ל-Claude (למשל ב-GitHub Pages), כפתור ההורדה מוריד את הקובץ מהתיקייה data שליד העמוד. התוכן לא השתנה. גרסה 13, 26.10.2026: שיעור 4 מצעד 5 נכתב מחדש כמדריך: כל סינון בצעד משלו (נוספו l4-5b ו-l4-5c) עם הסבר למה, Replace Values מתחיל בבחירת העמודה, Don't summarize ל-yearstart בטבלה, Load more ושם הגיליון ברמזים. המזהים הקיימים ומפתחות השמירה לא השתנו. גרסה 12, 19.10.2026: מספר הצעד עבר לראש התיבה "קודם חושבים", ובצעד שיש בו גם שאלה וגם הסבר, ההסבר "למה עושים את זה?" מקופל עד אחרי הביצוע, כדי שלא יענה על השאלה מראש. גרסה 11: בשיעורים 3 עד 7 נוספה לצעדים תיבה "קודם חושבים" (שדה p), שמופיעה לפני הפעולה ושואלת מה קרה בשטח או בסקר. בשיעור 4 שאלה 1 מתחילה בניחוש. המזהים ומפתחות השמירה לא השתנו. גרסה 10, 9.10.2026: הוחזר הצהוב של מערכת העיצוב (כפתור העתקה ראשי, קו תחתון לכותרת, קצה למטרת השיעור ולשונית נבחרת). גרסה 9: נוסף אזור "קבצי הנתונים להורדה" בתוך "עזרה וכלים", באותו אופן כמו במסע ההכנה למורה. גרסה 8: תיבת סיכום אחת במקום שתיים, העתקה שעובדת גם כשהדפדפן חוסם את הלוח, והדבקה נקייה עם כותרות מודגשות בלי צבעי רקע וכתב; הסיכום קוצר. גרסה 7: הוסר כרטיס "השיעור הנוכחי" ותווית "כעת" בלשוניות, ונוספה שכבת תנועה וחומרים לפי apple-design. התוכן, המזהים ומפתחות השמירה לא השתנו). גרסת Claude הישנה: https://claude.ai/artifact/ANxBiCmMftYhVMPkdxsntd. עותק ב-GitHub: https://github.com/moshezelinger/powerbi-life-sciences-course, בתיקייה project/claude/שבוע 1/אפליקציות. -->
+<!-- עדכון 22.12.2026 (כפתור משוב אחד): בשיעור 8 גם קבוצת השאלות האחרונה, שפותחת את אזור ההגשה, נבדקת בכפתור אחד בסוף הקבוצה במקום כפתור לכל שאלה. שינוי תשובה בקבוצה מסתיר את המשוב של כל הקבוצה ומחייב בדיקה חוזרת, כמו בעצירות הביניים. השאלות, המזהים ותנאי ההגשה לא השתנו. עדכון 29.11.2026 (אתגר חובה): שתי לשוניות דוח חדשות; הסבר שורה בטבלת סקר; תכנון ותוצאות אתגר בבחירה מוגבלת בתוך הצעדים. JSON כולל scope, selected_filters ו-observed_results בלי מפתח פתרונות. חובת האתגר חלה על ההגשה בגרסה זו ואינה משנה ציונים להגשות קודמות. עדכון 29.11.2026 (שאלות): בשאלת ההתאמה נותרו רק שלוש עמודות הסינון; סעיף Replaced Value הוסר. שאלת הסינונים הישנים הוחלפה בקריאת תיעוד Filtered Rows וקיבלה מזהה חדש, כדי שתשובה ישנה לא תוצג עבור שאלה אחרת. עדכון 29.11.2026 (מסלול עמודות): שיעור 5 מתחיל ב-New Source ובונה שאילתה חדשה דרך חצי העמודות. Applied Steps משמש להתבוננות בלבד; אין עריכת סינונים או מחיקת צעדים בצד ימין. שאלת ההתאמה הותאמה למסלול החדש, עם אותם מזהי תשובות ויעד מספרי. עדכון 29.11.2026: שיעור 5 פוצל לפעולות קצרות לסימון, עם רציונל לסדר העבודה, זיהוי סינונים, בדיקת הצעד האחרון ורמז תיקון. המזהים הקיימים, השאלות ודרישות ההגשה נשמרו. עדכון 3.11.2026: שיעור 6, צעד l6-3: תוקן כיוון הזיגזג. בנתונים השנים האי-זוגיות גבוהות יותר (בוגרי קולג', US: 14.8 ב-2011, 12.2 ב-2012), כמו במדריך המורה ובמצגת. עדכון 3.11.2026: בשיעורים 5 עד 7 הוסרו בדיקת תשובה, משוב ומפתחות פתרון מקוד התלמיד כי אלה משימות הגשה עם ציון. עדכון 2.11.2026: שאלות סגורות על משמעות הפעולות ב-Power BI הותאמו לכל השיעורים על בסיס דוגמאות שיעורים 4 ו-5; דרישת צילום מסך מלא ושם קובץ אישי חלה בכולם. עדכון 1.11.2026: סדר אפשרויות אישי וקבוע בדפדפן, הרכבת הסבר מבלוקים, והבהרות למחוון הצילומים. עדכון שאלון שיעור 4, 31.10.2026: נוספו בחירה, התאמה, מנייני סינון, שאלה פתוחה וייצוא JSON עם מזהים קבועים; הנחיית הצילום דורשת מסך מלא. עדכון 31.10.2026: הובהרו משמעות האחוזים, יחידת השורה, בחירת עמודות הסינון ומנייני השורות בשיעור 4; נוסף רצף עריכת סינונים ובדיקת Q046 בשיעור 5. גרסת GitHub Pages היא הכתובת העדכנית לחומר זה. עותק של קוד האפליקציה "לתלמיד - דוח למידה PBI מס' 1" (גרסה 14, 28.10.2026: כשהעמוד פתוח מחוץ ל-Claude (למשל ב-GitHub Pages), כפתור ההורדה מוריד את הקובץ מהתיקייה data שליד העמוד. התוכן לא השתנה. גרסה 13, 26.10.2026: שיעור 4 מצעד 5 נכתב מחדש כמדריך: כל סינון בצעד משלו (נוספו l4-5b ו-l4-5c) עם הסבר למה, Replace Values מתחיל בבחירת העמודה, Don't summarize ל-yearstart בטבלה, Load more ושם הגיליון ברמזים. המזהים הקיימים ומפתחות השמירה לא השתנו. גרסה 12, 19.10.2026: מספר הצעד עבר לראש התיבה "קודם חושבים", ובצעד שיש בו גם שאלה וגם הסבר, ההסבר "למה עושים את זה?" מקופל עד אחרי הביצוע, כדי שלא יענה על השאלה מראש. גרסה 11: בשיעורים 3 עד 7 נוספה לצעדים תיבה "קודם חושבים" (שדה p), שמופיעה לפני הפעולה ושואלת מה קרה בשטח או בסקר. בשיעור 4 שאלה 1 מתחילה בניחוש. המזהים ומפתחות השמירה לא השתנו. גרסה 10, 9.10.2026: הוחזר הצהוב של מערכת העיצוב (כפתור העתקה ראשי, קו תחתון לכותרת, קצה למטרת השיעור ולשונית נבחרת). גרסה 9: נוסף אזור "קבצי הנתונים להורדה" בתוך "עזרה וכלים", באותו אופן כמו במסע ההכנה למורה. גרסה 8: תיבת סיכום אחת במקום שתיים, העתקה שעובדת גם כשהדפדפן חוסם את הלוח, והדבקה נקייה עם כותרות מודגשות בלי צבעי רקע וכתב; הסיכום קוצר. גרסה 7: הוסר כרטיס "השיעור הנוכחי" ותווית "כעת" בלשוניות, ונוספה שכבת תנועה וחומרים לפי apple-design. התוכן, המזהים ומפתחות השמירה לא השתנו). גרסת Claude הישנה: https://claude.ai/artifact/ANxBiCmMftYhVMPkdxsntd. עותק ב-GitHub: https://github.com/moshezelinger/powerbi-life-sciences-course, בתיקייה project/claude/שבוע 1/אפליקציות. -->
 <title>לתלמיד - מבוא ל-PBI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1991,7 +2006,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
   var ORDER_KEY = "pbi-week1-choice-order-v1";
   var REPORT = LESSONS.length + 1;
   var CHARTS = REPORT + 1;
-  var state = { done: {}, ans: {}, sub: {}, order: {}, legacyAnswers: {}, l8mastery: {}, lesson: 1, lessonCount: LESSONS.length };
+  var state = { done: {}, ans: {}, sub: {}, order: {}, legacyAnswers: {}, l8mastery: {}, l8points: {}, lesson: 1, lessonCount: LESSONS.length };
   try {
     var raw = localStorage.getItem(KEY);
     if (raw) {
@@ -2001,6 +2016,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         state.ans = s.ans || {};
         state.legacyAnswers = s.legacyAnswers || {};
         state.l8mastery = s.l8mastery || {};
+        state.l8points = s.l8points || {};
         state.sub = s.sub || {};
         state.order = {};
         if (s.lesson >= 1 && s.lesson <= CHARTS) state.lesson = s.lesson;
@@ -2652,7 +2668,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       return state.ans[q.id] === q.correct && state.l8mastery[q.id] === q.correct;
     });
   }
-  function updateLesson8Gates(L) {
+  function updateLesson8Gates(L, silent) {
     if (!L.lesson8) return;
     var available = true;
     panelEl.querySelectorAll(".l8-station").forEach(function(group, index) {
@@ -2684,10 +2700,15 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     if (finalQuestions) {
       finalQuestions.hidden = !available;
       finalQuestions.querySelectorAll("input, button").forEach(function(control) { control.disabled = !available; });
-      finalQuestions.querySelectorAll(".q-choice").forEach(function(box) {
-        var q = L.qs.find(function(item) { return item.id === box.dataset.questionId; });
-        if (box._checkButton) box._checkButton.disabled = !available || !answerComplete(q);
-      });
+      var finalRequired = L.qs.filter(function(q) { return !q.checkpointAfter && !q.opt && q.correct; });
+      var finalAnswered = finalRequired.every(answerComplete);
+      var finalButton = finalQuestions.querySelector(".l8-final-check");
+      if (finalButton) finalButton.disabled = !available || !finalAnswered;
+      var finalStatus = finalQuestions.querySelector(".l8-final-status");
+      if (finalStatus) {
+        var finalComplete = finalRequired.every(function(q) { return state.ans[q.id] === q.correct && state.l8mastery[q.id] === q.correct; });
+        finalStatus.textContent = finalComplete ? "התשובות בבדיקת הספירה נכונות. אזור ההגשה פתוח." : finalQuestions.dataset.reviewed === "1" ? "קראו את המשוב, תקנו את התשובות ובדקו שוב. אפשר לנסות ללא הגבלה." : finalAnswered ? "התשובות נבחרו. לחצו על בדיקת התשובות להצגת המשוב." : "בחרו תשובה בבדיקת הספירה כדי להפעיל את כפתור הבדיקה. שאלת הספרייה היא רשות.";
+      }
     }
     var canSubmit = available && L.qs.filter(function(q) { return !q.opt; }).every(function(q) {
       return state.ans[q.id] === q.correct && state.l8mastery[q.id] === q.correct;
@@ -2697,8 +2718,100 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       submission.hidden = !canSubmit;
       submission.querySelectorAll("input, button").forEach(function(control) { control.disabled = !canSubmit; });
     }
+    awardLesson8Sections(L, canSubmit, silent);
     updateBuildBoard(L);
   }
+
+  // Lesson 8 only: points are earned once per section, when its decision questions are answered correctly.
+  // Section 6 is earned with the final required question. Points are practice feedback, never a grade.
+  var L8_POINTS = 10;
+  var L8_SECTIONS = [
+    ["מכירים את תצוגת המודל", "דוח Power BI יכול להישען על כמה טבלאות. לפני שבונים תצוגות, פותחים את תצוגת המודל ובודקים אילו טבלאות נטענו ואיך הן מחוברות."],
+    ["בודקים את הקודים", "Power BI מחבר טבלאות לפי ערכים תואמים. לכן בודקים ב-Power Query שבצד אחד כל קוד מופיע פעם אחת בלבד, ושסוג הנתונים זהה בשתי העמודות."],
+    ["מגדירים קשר במודל", "קשר של אחד לרבים מחבר טבלה שבה כל שורה מתארת פריט אחד לטבלה שבה כל שורה מתעדת אירוע. כיוון הסינון קובע איזו טבלה מסננת את האחרת."],
+    ["בודקים ספירה וסינון", "אפשר לשלב בתצוגה אחת שדות מכמה טבלאות מחוברות: השמות מטבלת התיאורים והספירה מטבלת האירועים. הקשר אינו מוסיף שורות. הוא קובע אילו שורות נספרות בכל קבוצה."],
+    ["בונים גרף ומסננים מכרסמים", "כל עמודה בטבלת התיאורים יכולה לשמש לסינון, גם אם היא לא קיימת בטבלת האירועים. כותרת טובה אומרת מה בדיוק נספר, כדי שהקורא לא יבלבל בין לכידות לבין חיות."],
+    ["מתעדים ומגישים", "סינון בדוח משנה את מה שמוצג, לא את קובץ המקור. כדי לדעת כמה רשומות הוצאו מהתצוגה, משווים את הספירה לפני הבחירה ואחריה."]
+  ];
+  function lesson8Earned() {
+    return L8_SECTIONS.map(function(sec, i) { return i; }).filter(function(i) { return !!state.l8points[i]; });
+  }
+  function lesson8Score() { return lesson8Earned().length * L8_POINTS; }
+  function awardLesson8Sections(L, canSubmit, silent) {
+    var fresh = [];
+    L8_SECTIONS.forEach(function(sec, i) {
+      var complete = i < L8_CHECKPOINTS.length ? lesson8CheckpointComplete(L, L8_CHECKPOINTS[i]) : canSubmit;
+      if (complete && !state.l8points[i]) { state.l8points[i] = true; fresh.push(i); }
+    });
+    if (!fresh.length) return;
+    save(); updateBuildBoard(L);
+    if (silent) return;
+    var last = fresh[fresh.length - 1];
+    showLesson8Reward(L, last, lesson8Earned().length === L8_SECTIONS.length);
+  }
+  function lesson8Dialog() {
+    var dialog = document.getElementById("l8Reward");
+    if (!dialog) {
+      dialog = document.createElement("dialog"); dialog.id = "l8Reward"; dialog.className = "l8-reward";
+      dialog.setAttribute("aria-labelledby", "l8RewardTitle"); dialog.dir = "rtl";
+      document.body.appendChild(dialog);
+    }
+    dialog.replaceChildren();
+    return dialog;
+  }
+  function openLesson8Dialog(dialog, focusButton) {
+    normalizeLesson8Bidi(dialog);
+    if (typeof dialog.showModal === "function") { if (!dialog.open) dialog.showModal(); }
+    else dialog.setAttribute("open", "");
+    focusButton.focus();
+  }
+  function insightsList(indices) {
+    var list = el("ol", "");
+    indices.forEach(function(i) {
+      var item = el("li", ""); item.appendChild(el("b", "", L8_SECTIONS[i][0] + ": "));
+      item.appendChild(document.createTextNode(L8_SECTIONS[i][1])); list.appendChild(item);
+    });
+    return list;
+  }
+  function showLesson8Reward(L, index, finished) {
+    var dialog = lesson8Dialog(), total = L8_SECTIONS.length * L8_POINTS;
+    var title = el("h2", "", finished ? "סיימתם את כל המקטעים בשיעור" : "סיימתם בהצלחה את מקטע " + (index + 1));
+    title.id = "l8RewardTitle"; dialog.appendChild(title);
+    dialog.appendChild(el("p", "l8-reward-points", "+" + L8_POINTS + " נקודות. צברתם " + lesson8Score() + " מתוך " + total + "."));
+    if (finished) {
+      dialog.appendChild(el("p", "l8-reward-label", "התובנות שצברתם על Power BI:"));
+      dialog.appendChild(insightsList(lesson8Earned()));
+    } else {
+      dialog.appendChild(el("p", "l8-reward-label", "תובנה על Power BI מהמשימה שהצלחתם:"));
+      dialog.appendChild(el("p", "l8-reward-insight", L8_SECTIONS[index][1]));
+    }
+    var actions = el("div", "l8-reward-actions");
+    var next = el("button", "btn go", finished ? "להגשה" : "למקטע " + (index + 2)); next.type = "button";
+    next.addEventListener("click", function() {
+      dialog.close ? dialog.close() : dialog.removeAttribute("open");
+      var target = finished ? panelEl.querySelector(".submit") : panelEl.querySelectorAll(".l8-station")[index + 1];
+      if (!target) return;
+      var stage = target.querySelector(".l8-stage"); if (stage) stage.open = true;
+      target.scrollIntoView({block: "start", behavior: reduceMotion ? "auto" : "smooth"});
+    });
+    var close = el("button", "btn ghost", "סגירה"); close.type = "button";
+    close.addEventListener("click", function() { dialog.close ? dialog.close() : dialog.removeAttribute("open"); });
+    actions.appendChild(next); actions.appendChild(close); dialog.appendChild(actions);
+    openLesson8Dialog(dialog, next);
+  }
+  function showLesson8Insights() {
+    var dialog = lesson8Dialog(), earned = lesson8Earned();
+    var title = el("h2", "", "התובנות שצברתם"); title.id = "l8RewardTitle"; dialog.appendChild(title);
+    dialog.appendChild(el("p", "l8-reward-points", "צברתם " + lesson8Score() + " מתוך " + (L8_SECTIONS.length * L8_POINTS) + " נקודות."));
+    if (earned.length) dialog.appendChild(insightsList(earned));
+    else dialog.appendChild(el("p", "", "עדיין לא סיימתם מקטע. כשתענו נכון על שתי שאלות הביניים, התובנה הראשונה תופיע כאן."));
+    var close = el("button", "btn go", "סגירה"); close.type = "button";
+    close.addEventListener("click", function() { dialog.close ? dialog.close() : dialog.removeAttribute("open"); });
+    var actions = el("div", "l8-reward-actions"); actions.appendChild(close); dialog.appendChild(actions);
+    openLesson8Dialog(dialog, close);
+  }
+
+
 
 
   // Lesson 8 only: a puzzle of six pieces. A piece is earned when a checkpoint is answered correctly,
@@ -2708,23 +2821,17 @@ details[open]::details-content { opacity: 1; block-size: auto; }
   var L8_RODENTS = [["Desert pocket mouse",6270],["Merriam's kangaroo rat",3715],["Bailey's pocket mouse",1446],["Southern grasshopper mouse",787],["Ord's kangaroo rat",708],["Cactus mouse",586],["Western harvest mouse",389],["White-throated woodrat",114],["Silky pocket mouse",103],["Deer Mouse",72],["Northern Grasshopper Mouse",57],["Hispid cotton rat",43],["Plains harvest mouse",37],["White-footed mouse",29],["Harris's antelope squirrel",29],["Spotted ground squirrel",24],["Banner-tailed kangaroo rat",23],["Northern pygmy mouse",20],["Tawny-bellied cotton rat",14],["Kangaroo rat",10],["Hispid pocket mouse",9],["Fulvous harvest mouse",6],["Unidentified rodent",5],["Harvest mouse",4],["Grasshopper mouse",1]];
   var L8_PIECES = [
     { after: 3, view: "model0", title: "שתי טבלאות במודל",
-      data: "בטבלת הלכידות כל שורה היא לכידה אחת. בטבלת המינים כל שורה מתארת קוד זיהוי אחד, עם שם מדעי, שם נפוץ וסיווג.",
-      pbi: "כל קובץ שטוענים נכנס ל-Power BI כטבלה נפרדת. בתצוגת המודל רואים את מבנה הקובץ כולו: אילו טבלאות יש, אילו עמודות יש בכל אחת ואיך הן מחוברות." },
+      data: "בטבלת הלכידות כל שורה היא לכידה אחת. בטבלת המינים כל שורה מתארת קוד זיהוי אחד, עם שם מדעי, שם נפוץ וסיווג.", },
     { after: 6, view: "query", title: "הקודים מוכנים לחיבור",
-      data: "בקובץ 14,548 לכידות ו-50 קודי זיהוי. כל קוד מופיע בטבלת המינים פעם אחת, ובטבלת הלכידות אותו קוד חוזר שוב ושוב.",
-      pbi: "ב-Power Query חוקרים ומכינים נתונים: שמות שאילתות, סוגי נתונים ופרופיל עמודה. כל שינוי נשמר ברשימת הצעדים, Applied Steps, ורץ מחדש בכל רענון." },
+      data: "בקובץ 14,548 לכידות ו-50 קודי זיהוי. כל קוד מופיע בטבלת המינים פעם אחת, ובטבלת הלכידות אותו קוד חוזר שוב ושוב.", },
     { after: 9, view: "model1", title: "הקשר נוצר",
-      data: "קוד אחד בטבלת המינים מתאים ללכידות רבות בטבלת הלכידות. לכן טבלת המינים היא הצד של 1, וטבלת הלכידות היא הצד של הרבים.",
-      pbi: "קשר נשמר במודל ואינו משנה את הטבלאות. הסימנים על הקו מספרים הכול: 1 וכוכבית מתארים את סוג הקשר, החץ מראה לאן עובר הסינון, וקו רציף מסמן קשר פעיל." },
+      data: "קוד אחד בטבלת המינים מתאים ללכידות רבות בטבלת הלכידות. לכן טבלת המינים היא הצד של 1, וטבלת הלכידות היא הצד של הרבים.", },
     { after: 12, view: "report1", title: "שם מטבלה אחת, ספירה מטבלה אחרת",
-      data: "Desert pocket mouse נלכד הכי הרבה פעמים: 6,270 לכידות, כמעט פי 1.7 מ-Merriam's kangaroo rat עם 3,715. שני המינים יחד הם יותר משני שלישים מכל הלכידות.",
-      pbi: "Slicer מסנן את כל התצוגות בעמוד. Rename for this visual משנה רק את התווית בתצוגה, ושם העמודה במודל נשאר כשהיה. לחיצה על כותרת עמודה בטבלה ממיינת לפיה." },
+      data: "Desert pocket mouse נלכד הכי הרבה פעמים: 6,270 לכידות, כמעט פי 1.7 מ-Merriam's kangaroo rat עם 3,715. שני המינים יחד הם יותר משני שלישים מכל הלכידות.", },
     { after: 14, view: "report2", title: "הגרף והסינון לפי סיווג",
-      data: "אחרי סינון Rodent נשארו בגרף 25 שמות. חלקם זיהוי כללי, כמו Unidentified rodent, ולכן זה אינו מספר המינים המדויק. שלושת המובילים, Desert pocket mouse, Merriam's kangaroo rat ו-Bailey's pocket mouse, הם כמעט ארבע מכל חמש לכידות. זו ספירת לכידות, לא ספירת חיות בטבע.",
-      pbi: "בחירה במסנן אחד משפיעה על כל התצוגות, וגם על המסנן השני. גרף עמודות ממוין מהערך הגדול לקטן כברירת מחדל. כותרת שכתבתם בעצמכם לא מתעדכנת אחרי סינון, ולכן עדכנתם אותה." },
+      data: "אחרי סינון Rodent נשארו בגרף 25 שמות. חלקם זיהוי כללי, כמו Unidentified rodent, ולכן זה אינו מספר המינים המדויק. שלושת המובילים, Desert pocket mouse, Merriam's kangaroo rat ו-Bailey's pocket mouse, הם כמעט ארבע מכל חמש לכידות. זו ספירת לכידות, לא ספירת חיות בטבע.", },
     { after: "final", view: "report3", title: "התמונה המלאה ובדיקת איכות",
-      data: "47 לכידות של עופות וזוחלים יצאו מהתצוגה, 41 ו-6, ונשארו 14,501 לכידות מכרסמים. הן לא נמחקו מהקובץ: ניקוי הבחירה מחזיר אותן.",
-      pbi: "דשבורד נבדק פעמיים: פעם במספרים, שצריכים להתאים זה לזה בין התצוגות, ופעם בכותרות, שצריכות להסביר מה נספר." }
+      data: "47 לכידות של עופות וזוחלים יצאו מהתצוגה, 41 ו-6, ונשארו 14,501 לכידות מכרסמים. הן לא נמחקו מהקובץ: ניקוי הבחירה מחזיר אותן.", }
   ];
   var L8_QUALITY = [
     ["הכרטיס מציג 14,501.", "מופיע 14.5K? הגדירו Display units כ-None. מופיע 14,548? בדקו שבמסנן הסיווג נבחר Rodent."],
@@ -2735,6 +2842,8 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     ["כותרות הטבלה: מין ומספר לכידות. כותרות המסננים: מין וסיווג. התווית בכרטיס: מספר לכידות.", "נשאר שם באנגלית? בחרו Rename for this visual בחץ שליד השדה."],
     ["בצילום המודל: 1 ליד DimSpecies, כוכבית ליד FactCaptures וחץ ביניהן.", "שתי כוכביות? חזרו לבדיקת המפתח בטבלת המינים."]
   ];
+  // The Power BI insight of each piece is the general insight of its section, shown also in the reward window.
+  L8_PIECES.forEach(function (piece, i) { piece.pbi = L8_SECTIONS[i][1]; });
   function lesson8PieceEarned(L, piece) {
     if (piece.after === "final") {
       var q = L.qs.find(function (item) { return item.id === "l8-q2"; });
@@ -2871,10 +2980,12 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     var board = el("details", "build-board"); board.id = "buildBoard"; board.open = true;
     var heading = el("summary", "", "הפאזל של השיעור: הדשבורד שלכם");
     heading.appendChild(el("span", "", "")); board.appendChild(heading);
-    board.appendChild(el("p", "build-note", "הדשבורד נבנה כמו פאזל. בהתחלה רואים רק את המסגרת, וכל מקטע שתצליחו בו מוסיף חתיכה: חלון של הקובץ כפי שאמור להיראות אצלכם ב-Power BI, תובנה על הנתונים ותובנה על העבודה בתוכנה. השוו כל חלון לקובץ שלכם: אותם מספרים ואותן כותרות."));
+    board.appendChild(el("p", "build-note", "הדשבורד נבנה כמו פאזל. בהתחלה רואים רק את המסגרת, וכל מקטע שתצליחו בו מוסיף חתיכה ו-" + L8_POINTS + " נקודות: חלון של הקובץ כפי שאמור להיראות אצלכם ב-Power BI, תובנה על הנתונים ותובנה על העבודה בתוכנה. השוו כל חלון לקובץ שלכם: אותם מספרים ואותן כותרות. הנקודות הן משוב לתרגול ואינן ציון."));
     var progress = document.createElement("progress"); progress.max = L8_PIECES.length;
     progress.setAttribute("aria-label", "חתיכות הפאזל שהושלמו"); board.appendChild(progress);
     var pieces = el("ol", "l8-pieces"); board.appendChild(pieces);
+    var showAll = el("button", "btn ghost", "כל התובנות על Power BI שצברתם"); showAll.type = "button";
+    showAll.addEventListener("click", showLesson8Insights); board.appendChild(showAll);
     board.appendChild(el("div", "build-canvas"));
     var insights = el("details", "build-insights");
     insights.appendChild(el("summary", "", "התובנות שאספתם"));
@@ -2900,14 +3011,11 @@ details[open]::details-content { opacity: 1; block-size: auto; }
   function updateBuildBoard(L) {
     var board = document.getElementById("buildBoard"); if (!board || !L.lesson8) return;
     var earned = buildEarned(L), count = earned.length;
-    if (l8EarnedBefore !== null && count > l8EarnedBefore) {
-      l8Selected = count - 1;
-      toast("נוספה חתיכה לפאזל: " + L8_PIECES[count - 1].title);
-    }
+    if (l8EarnedBefore !== null && count > l8EarnedBefore) l8Selected = count - 1;
     if (l8Selected !== null && l8Selected >= count) l8Selected = count ? count - 1 : null;
     l8EarnedBefore = count;
     var score = count + "/" + L8_PIECES.length;
-    board.querySelector("summary span").textContent = score + " חתיכות";
+    board.querySelector("summary span").textContent = score + " חתיכות, " + lesson8Score() + " נקודות";
     board.querySelector("progress").value = count;
     document.getElementById("buildJump").textContent = "הפאזל שלי: " + score;
     var list = board.querySelector(".l8-pieces"); list.replaceChildren();
@@ -3158,7 +3266,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
 
     var qSec = el("section", "qs");
     qSec.appendChild(el("h3", "sec-title", L.lesson8 ? "בדיקה לסיום ואתגר רשות" : L.n === 4 ? "בדיקת נתונים והסבר" : L.n === 5 ? "בדיקת הבנה ב-Power BI" : "בדיקת הבנה"));
-    if (L.lesson8) qSec.appendChild(el("p", "", "תשובה נכונה בבדיקת הספירה תפתח את אזור ההגשה. אפשר לתקן ולנסות שוב; שאלת הספרייה היא רשות."));
+    if (L.lesson8) qSec.appendChild(el("p", "", "ענו על השאלות, ואז לחצו על בדיקת התשובות שבסוף. תשובה נכונה בבדיקת הספירה תפתח את אזור ההגשה. אפשר לתקן ולבדוק שוב ללא הגבלה; שאלת הספרייה היא רשות."));
     L.qs.forEach(function (q, i) {
       var box = el(q.type === "choice" ? "details" : "div", q.type === "choice" ? "q q-choice" : "q");
       box.dataset.questionId = q.id;
@@ -3186,13 +3294,13 @@ details[open]::details-content { opacity: 1; block-size: auto; }
             if (input.disabled) return;
             state.ans[q.id] = o.id; feedback.textContent = "";
             if (L.lesson8) {
-              var peers = q.checkpointAfter ? L.qs.filter(function(item) { return item.checkpointAfter === q.checkpointAfter; }) : [q];
+              var peers = L.qs.filter(function(item) { return item.correct && item.checkpointAfter === q.checkpointAfter; });
               peers.forEach(function(item) {
                 delete state.l8mastery[item.id];
                 var title = document.getElementById("qt-" + item.id);
                 if (title) title.closest(".q").querySelector(".q-feedback").textContent = "";
               });
-              var checkpoint = box.closest(".l8-checkpoint");
+              var checkpoint = box.closest(".l8-checkpoint") || box.closest(".qs");
               if (checkpoint) checkpoint.dataset.reviewed = "0";
               updateLesson8Gates(L);
             }
@@ -3263,7 +3371,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         };
         check.addEventListener("click", checkAnswer);
         box._checkAnswer = checkAnswer; box._checkButton = check;
-        if (!(L.lesson8 && q.checkpointAfter)) box.appendChild(check);
+        if (!L.lesson8) box.appendChild(check);
         box.appendChild(feedback);
         if (L.lesson8 && state.l8mastery[q.id] === q.correct && state.ans[q.id] === q.correct) feedback.textContent = "נכון. " + q.why;
       }
@@ -3277,6 +3385,21 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       if (inlineStep) inlineStep.closest(".s-main").appendChild(box);
       else qSec.appendChild(box);
     });
+    if (L.lesson8) {
+      var finalCheck = el("button", "btn ghost l8-batch-check l8-final-check", "בדיקת התשובות");
+      finalCheck.type = "button"; finalCheck.disabled = true;
+      finalCheck.addEventListener("click", function(ev) {
+        if (ev.currentTarget.disabled) return;
+        qSec.dataset.reviewed = "1";
+        qSec.querySelectorAll(".q-choice").forEach(function(question) {
+          var item = L.qs.find(function(x) { return x.id === question.dataset.questionId; });
+          if (question._checkAnswer && item && answerComplete(item)) question._checkAnswer();
+        });
+      });
+      var finalStatus = el("p", "l8-checkpoint-status l8-final-status");
+      finalStatus.setAttribute("role", "status");
+      qSec.appendChild(finalCheck); qSec.appendChild(finalStatus);
+    }
     panelEl.appendChild(qSec);
     if (L.lesson8) {
       qSec.dataset.lesson8Final = "1";
@@ -3326,7 +3449,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
 
     panelEl.appendChild(pager(L.n > 1 ? L.n - 1 : 0, "לשיעור " + (L.n - 1), L.n < LESSONS.length ? L.n + 1 : REPORT, L.n < LESSONS.length ? "לשיעור " + (L.n + 1) : "לסיכום כללי"));
     updateCount();
-    if (L.lesson8) { normalizeLesson8Bidi(panelEl); updateLesson8Gates(L); }
+    if (L.lesson8) { normalizeLesson8Bidi(panelEl); updateLesson8Gates(L, true); }
   }
   function updateCount() {
     if (state.lesson === REPORT) return;
