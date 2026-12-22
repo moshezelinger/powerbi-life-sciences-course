@@ -46,6 +46,10 @@ The teacher has authorized use of the neuropedagogy planner for learning reports
 8. **Docs and copies.** Update the slide outline, teacher guide and print checklist (Claude Docs, find-and-replace edits, then export and scan). Replace the copies in the project and update the conversation summary.
 9. **After a class.** Collect only the missing facts with a short form: what they finished, where they got stuck, what they understood and the evidence, what to change. Keep observation, interpretation and decision separate, then update the next lesson.
 
+## Concept and action questions inside the report
+
+After a short shared introduction or demonstration when appropriate, invite a bounded independent attempt based on what students know; make technical instructions, hints and a way to check the result available when needed. In the relevant instructions, place a small number of concise multiple-choice questions after meaningful attempts or actions. Select questions that reveal understanding of the Power BI concept, the effect of an action, or the reason for choosing a button, field or operation. Tie each question to what students actually did; use plausible misconceptions as distractors and provide brief informative feedback when the report supports it. Avoid a question after every click or revealing discoveries prematurely. Adapt to the lesson, prior knowledge and time; follow the guide's answer-option quality requirements.
+
 ## Fields built for automatic checking
 
 While preparing a lesson's learning report, and again when revising it, offer Moshe once, briefly and as an option (never as the default), to make answer fields checkable by code. Offer it per question, with the reason ("this answer is one number, so a script can check it"). Suggest the field type that fits: fill (a number or short text), click (choice, checkbox) or drag (ordering, matching).
