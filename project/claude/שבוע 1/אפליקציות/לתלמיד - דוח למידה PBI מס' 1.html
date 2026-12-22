@@ -169,6 +169,15 @@ code { font-family: var(--mono); font-size: 0.9em; direction: ltr; unicode-bidi:
 .qs { display: grid; gap: 14px; }
 .q { display: grid; gap: 6px; }
 .q label { font-weight: 600; }
+.q-choice { display: block; border: 1px solid var(--rule); border-radius: 12px; background: var(--card); padding: 0 14px; }
+.q-choice > summary { display: flex; align-items: baseline; gap: 12px; justify-content: space-between; list-style: none; cursor: pointer; padding: 14px 0; font-weight: 700; }
+.q-choice > summary::-webkit-details-marker { display: none; }
+.q-choice > summary::after { content: "+"; flex: none; color: var(--bar); font-family: var(--mono); }
+.q-choice[open] > summary::after { content: "−"; }
+.q-choice > summary:focus-visible { outline: 2px solid var(--bar); outline-offset: 3px; border-radius: 4px; }
+.q-choice[open] { padding-bottom: 14px; }
+.q-choice .q-option { font-weight: 400; cursor: pointer; }
+.q-choice .q-option:has(input:checked) { border-color: var(--bar); background: var(--bar-soft); }
 .q .q-opt { font-size: 0.875rem; font-weight: 700; color: var(--tape-ink); }
 .q textarea { font: inherit; font-size: 1.125rem; width: 100%; min-height: 84px; resize: vertical; border: 1.5px solid var(--rule); border-radius: 10px; padding: 10px 12px; background: var(--paper); color: var(--ink); }
 .q textarea:focus { border-color: var(--bar); outline: none; box-shadow: 0 0 0 3px var(--bar-soft); }
@@ -2246,11 +2255,13 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     var qSec = el("section", "qs");
     qSec.appendChild(el("h3", "sec-title", L.n === 4 ? "בדיקת נתונים והסבר" : L.n === 5 ? "בדיקת הבנה ב-Power BI" : "בדיקת הבנה"));
     L.qs.forEach(function (q, i) {
-      var box = el("div", "q");
+      var box = el(q.type === "choice" ? "details" : "div", q.type === "choice" ? "q q-choice" : "q");
       var label = (i + 1) + ". " + q.q + (q.opt && q.type ? " (רשות)" : "");
       var feedback = el("p", "q-feedback", ""); feedback.setAttribute("role", "status");
       if (q.type === "choice") {
-        box.appendChild(el("p", "q-title", label));
+        var questionTitle = el("summary", "q-title", label);
+        questionTitle.id = "qt-" + q.id;
+        box.appendChild(questionTitle);
         if (L.lesson8 && state.legacyAnswers[q.id]) {
           var oldAnswer = el("details", "hint");
           oldAnswer.appendChild(el("summary", "", "התשובה הפתוחה ששמרתם בעבר"));
@@ -2258,6 +2269,8 @@ details[open]::details-content { opacity: 1; block-size: auto; }
           box.appendChild(oldAnswer);
         }
         var options = el("div", "q-options");
+        options.setAttribute("role", "radiogroup");
+        options.setAttribute("aria-labelledby", questionTitle.id);
         orderedOptions(q).forEach(function (o) {
           var row = el("label", "q-option"), input = document.createElement("input");
           input.type = "radio"; input.name = "choice-" + q.id; input.value = o.id;
