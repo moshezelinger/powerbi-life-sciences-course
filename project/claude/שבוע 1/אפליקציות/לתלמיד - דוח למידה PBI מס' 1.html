@@ -47,6 +47,110 @@
 body:has(.build-jump:not([hidden])) .toast { bottom: calc(82px + env(safe-area-inset-bottom,0px)); }
 html[data-board="1"] .build-jump { visibility: hidden; }
 @keyframes build-grow { from { transform: scaleY(.1); opacity: .3; } to { transform: scaleY(1); opacity: 1; } }
+.l8-pieces { list-style: none; padding: 0; margin: 0 0 12px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.l8-piece-btn { width: 100%; height: 100%; display: grid; gap: 4px; justify-items: start; text-align: start; padding: 8px 10px; border-radius: 10px; border: 2px dashed var(--rule); background: transparent; color: var(--ink-3); font: inherit; font-size: .9375rem; cursor: default; }
+.l8-piece-btn b { font-size: 1.125rem; }
+.l8-piece-btn[data-on="1"] { border-style: solid; border-color: var(--bar); background: var(--bar-soft); color: inherit; cursor: pointer; }
+.l8-piece-btn[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--bar); }
+.l8-piece-btn:focus-visible { outline: 3px solid var(--bar); outline-offset: 2px; }
+.build-board .build-canvas { display: block; }
+.l8-piece-view { display: grid; gap: 8px; min-width: 0; }
+.l8-piece-kicker { margin: 0; font-weight: 700; color: var(--bar); }
+.l8-piece-cap { margin: 0; font-size: .9375rem; color: var(--ink-3); }
+.l8-piece-ins { display: grid; gap: 6px; border-inline-start: 4px solid var(--bar); padding-inline-start: 12px; }
+.l8-piece-ins p { margin: 0; }
+.l8-piece { display: grid; gap: 8px; border: 2px solid var(--bar); border-radius: 12px; padding: 12px; min-width: 0; animation: build-grow 350ms ease-out; transform-origin: top; }
+.l8-piece h4 { margin: 0; }
+.l8-piece[hidden] { display: none !important; }
+.l8-ins-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.l8-ins-cols h4 { margin: 10px 0 4px; }
+.l8-ins-cols ul { padding-inline-start: 22px; margin: 0; display: grid; gap: 8px; }
+.l8-quality ul { padding-inline-start: 22px; display: grid; gap: 8px; margin: 8px 0 0; }
+.l8-quality summary { cursor: pointer; font-weight: 700; }
+.l8-quality small { display: block; color: var(--ink-3); }
+.l8-titles { display: grid; gap: 8px; border: 1px solid var(--bar); border-radius: 10px; padding: 10px 12px; background: var(--bar-soft); min-width: 0; }
+.l8-titles p { margin: 0; }
+.l8-title-text { font-size: 1.0625rem; }
+.l8-design ul { padding-inline-start: 22px; display: grid; gap: 8px; margin: 0; }
+/* Power BI window mock: always light, like the program itself */
+.pbi-win { --pb-ink: #252423; --pb-mute: #605e5c; --pb-line: #e1dfdd; --pb-blue: #118dff; color: var(--pb-ink); background: #fff; border: 1px solid #c8c6c4; border-radius: 8px; overflow: hidden; font-family: "Segoe UI", Arial, sans-serif; font-size: 12px; line-height: 1.35; text-align: left; box-shadow: 0 4px 16px rgba(0,0,0,.12); min-width: 0; }
+.pbi-win [dir="rtl"] { font-family: Assistant, Arial, sans-serif; }
+.pbi-title { display: flex; align-items: center; gap: 8px; background: #f3f2f1; padding: 5px 10px; font-size: 12px; color: var(--pb-ink); border-bottom: 1px solid var(--pb-line); }
+.pbi-logo { width: 14px; height: 14px; border-radius: 2px; background: linear-gradient(90deg, #f2c811 0 33%, #e8b007 33% 66%, #c99700 66%); flex: none; }
+.pbi-dots { margin-left: auto; letter-spacing: 10px; color: var(--pb-mute); }
+.pbi-ribbon { display: flex; flex-wrap: wrap; gap: 14px; padding: 5px 12px; border-bottom: 1px solid var(--pb-line); color: var(--pb-mute); background: #faf9f8; }
+.pbi-ribbon .pbi-sel { color: var(--pb-ink); font-weight: 600; box-shadow: inset 0 -2px 0 #f2c811; }
+.pbi-main { display: flex; min-height: 230px; }
+.pbi-rail { flex: none; width: 34px; background: #f3f2f1; border-right: 1px solid var(--pb-line); display: flex; flex-direction: column; gap: 6px; padding: 8px 0; align-items: center; }
+.pbi-rail span { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 4px; }
+.pbi-rail svg { width: 16px; height: 16px; fill: var(--pb-mute); stroke: var(--pb-mute); }
+.pbi-rail .pbi-sel { background: #fff; box-shadow: inset 3px 0 0 #f2c811; }
+.pbi-rail .pbi-sel svg { fill: var(--pb-ink); stroke: var(--pb-ink); }
+.pbi-body { flex: 1; min-width: 0; padding: 12px; background: #eaeaea; }
+.pbi-side { flex: none; width: 112px; font-size: 11px; white-space: nowrap; border-left: 1px solid var(--pb-line); padding: 8px; display: flex; flex-direction: column; gap: 4px; color: var(--pb-mute); background: #fff; }
+.pbi-side b { color: var(--pb-ink); }
+.pbi-model { display: flex; align-items: center; justify-content: center; gap: 0; padding: 12px 4px; background: #fff; border-radius: 4px; min-height: 210px; }
+.pbi-tcard { width: 150px; border: 1px solid #c8c6c4; border-radius: 4px; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.08); flex: none; }
+.pbi-tcard-h { padding: 5px 8px; font-weight: 600; border-bottom: 1px solid var(--pb-line); border-top: 3px solid var(--pb-blue); border-radius: 4px 4px 0 0; overflow-wrap: anywhere; }
+.pbi-tcard ul { list-style: none; margin: 0; padding: 4px 0; }
+.pbi-tcard li { padding: 1px 8px; display: flex; gap: 4px; }
+.pbi-tcard li.pbi-key { background: #deecf9; font-weight: 600; }
+.pbi-ic { display: inline-block; min-width: 14px; color: var(--pb-mute); font-size: 10px; }
+.pbi-link { width: 120px; flex: none; }
+.pbi-nolink { font-size: 11px; color: var(--pb-mute); text-align: center; padding: 0 8px; }
+.pbi-pq { display: grid; grid-template-columns: 96px minmax(0, 1fr) 112px; gap: 8px; background: #fff; padding: 8px; border-radius: 4px; }
+.pbi-pq-q, .pbi-pq-set { display: flex; flex-direction: column; gap: 3px; color: var(--pb-ink); }
+.pbi-pq-q span, .pbi-pq-set span { padding: 2px 4px; }
+.pbi-pq-set small { color: var(--pb-mute); margin-top: 4px; }
+.pbi-box { border: 1px solid #c8c6c4; }
+.pbi-sel { background: #deecf9; }
+.pbi-pq-grid { overflow-x: auto; min-width: 0; }
+.pbi-pq-grid table, .pbi-table table { border-collapse: collapse; width: 100%; }
+.pbi-pq-grid th, .pbi-pq-grid td { border: 1px solid var(--pb-line); padding: 2px 5px; white-space: nowrap; text-align: left; font-weight: 400; }
+.pbi-pq-grid th { background: #f3f2f1; font-weight: 600; }
+.pbi-pq-grid .pbi-sel-col { background: #deecf9; }
+.pbi-dist td { font-size: 10px; color: var(--pb-mute); }
+.pbi-dist i { display: block; height: 14px; margin-bottom: 2px; background: repeating-linear-gradient(90deg, #118dff 0 3px, transparent 3px 5px); opacity: .7; }
+.pbi-status { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 11px; color: var(--pb-mute); }
+.pbi-canvas { display: grid; grid-template-columns: 1fr 1.6fr 1fr; grid-template-areas: "card table s1" "chart chart s2"; gap: 8px; background: #fff; padding: 10px; border-radius: 2px; grid-template-rows: 190px auto; }
+.pbi-vis { border: 1px solid #edebe9; border-radius: 2px; padding: 6px 8px; min-width: 0; min-height: 0; overflow: hidden; background: #fff; }
+.pbi-vis-t { font-weight: 600; font-size: 12px; margin-bottom: 4px; }
+.pbi-chart-t { font-size: 13px; }
+.pbi-a-chart.pbi-slot { min-height: 200px; }
+.pbi-slot { display: grid; place-items: center; border: 2px dashed #c8c6c4; color: var(--pb-mute); background: #faf9f8; text-align: center; }
+.pbi-card, .pbi-a-card { grid-area: card; }
+.pbi-table, .pbi-a-table { grid-area: table; }
+.pbi-a-s1 { grid-area: s1; }
+.pbi-a-s2 { grid-area: s2; }
+.pbi-chart, .pbi-a-chart { grid-area: chart; }
+.pbi-card { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; }
+.pbi-card b { font-size: clamp(20px, 6vw, 30px); font-weight: 600; line-height: 1.1; white-space: nowrap; }
+.pbi-card > span { color: var(--pb-mute); font-size: 12px; }
+.pbi-q { display: inline-block; min-width: 1.4em; text-align: center; color: var(--pb-mute); border: 2px dashed #c8c6c4; border-radius: 6px; padding: 0 6px; }
+.pbi-table { font-size: 11px; }
+.pbi-table th { text-align: left; font-weight: 600; border-bottom: 1px solid #c8c6c4; padding: 3px 4px; }
+.pbi-table td { padding: 2px 4px; border-bottom: 1px solid #f3f2f1; }
+.pbi-table .pbi-num { text-align: right; white-space: nowrap; }
+.pbi-table tfoot td { font-weight: 700; border-top: 1px solid #c8c6c4; border-bottom: 0; }
+.pbi-more td { text-align: center; color: var(--pb-mute); line-height: .8; }
+.pbi-slicer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-size: 11px; }
+.pbi-slicer li { display: flex; align-items: center; gap: 6px; }
+.pbi-slicer i { width: 10px; height: 10px; border: 1px solid #8a8886; border-radius: 1px; flex: none; }
+.pbi-slicer .pbi-on i { background: var(--pb-ink); border-color: var(--pb-ink); }
+.pbi-chart svg { display: block; width: 100%; height: auto; }
+.pbi-pages { display: flex; gap: 10px; padding: 4px 6px 0; color: var(--pb-mute); }
+.pbi-pages span { padding: 1px 8px; border-bottom: 2px solid #f2c811; }
+@media (max-width: 700px) {
+  .l8-pieces { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .l8-ins-cols { grid-template-columns: minmax(0, 1fr); }
+  .pbi-canvas { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "card s1" "table table" "s2 s2" "chart chart"; grid-template-rows: auto; }
+  .pbi-side { display: none; }
+  .pbi-pq { grid-template-columns: minmax(0, 1fr); }
+  .pbi-model { flex-direction: column; }
+  .pbi-link { transform: rotate(90deg); width: 70px; margin: 18px 0; }
+  .pbi-nolink { transform: none; width: auto; margin: 8px 0; }
+}
+@media (prefers-reduced-motion: reduce) { .l8-piece { animation: none; } }
 @media(max-width:620px) { .build-canvas { grid-template-columns: minmax(0,1fr); } .build-jump { font-size: .9375rem; } }
 @media(prefers-reduced-motion:reduce) { .build-bar { animation: none; } }
 @media print { .build-jump { display: none; } }
@@ -1416,15 +1520,19 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     },
     {
       id: "l8-10",
-      t: "עברו לתצוגת הדוח, [[Report view]], והוסיפו טבלה, [[Table]].\nמטבלת המינים גררו את {{commonname}}, שם המין.\nמטבלת הלכידות גררו את {{recordID}}, מזהה רשומת הלכידה, ובחרו בספירה, [[Count]].",
-      e: "שם המין וספירת הלכידות מופיעים יחד. למשל, Merriam's kangaroo rat עם 3,715 לכידות ו-Desert pocket mouse עם 6,270.",
+      t: "עברו לתצוגת הדוח, [[Report view]], והוסיפו טבלה, [[Table]].\nמטבלת המינים גררו את {{commonname}}, שם המין.\nמטבלת הלכידות גררו את {{recordID}}, מזהה רשומת הלכידה, ובחרו בספירה, [[Count]].\nתנו לשתי העמודות את הכותרות שבטבלה שלמטה, ומיינו מהגדול לקטן בלחיצה על הכותרת מספר לכידות.",
+      e: "שתי עמודות, מין ומספר לכידות. בראש הטבלה Desert pocket mouse עם 6,270, ואחריו Merriam's kangaroo rat עם 3,715. בשורת Total מופיע 14,548.",
+      titles: [["כותרת העמודה של commonname", "מין"], ["כותרת העמודה של Count of recordID", "מספר לכידות"]],
+      titlesHow: "בחלונית Visualizations, באזור Columns, לחצו על החץ שליד כל שדה ובחרו [[Rename for this visual]]. השם החדש משתנה רק בטבלה הזו.",
       h: "אם אותה ספירה חוזרת בכל השמות, בדקו את הקשר הפעיל ואת כיוון הסינון. ודאו ש-commonname נלקח מ-DimSpecies ו-recordID מ-FactCaptures.",
       w: "המפתח מקשר את השם לקודי הלכידות. recordID מלא וייחודי בקובץ הזה, ולכן Count שלו סופר את כל הלכידות. ספירה של speciescode בטבלת המינים תספור קודי זיהוי."
     },
     {
       id: "l8-11",
-      t: "הוסיפו כרטיס, [[Card]].\nמטבלת הלכידות גררו את {{recordID}} ובחרו [[Count]].\nהגדירו [[Display units]] כ-None וכתבו כותרת שמתארת מה הכרטיס סופר.",
-      e: "ללא סינון, הכרטיס מציג 14,548. הסכום הכולל בטבלה מתאים לכרטיס.",
+      t: "הוסיפו כרטיס, [[Card]].\nמטבלת הלכידות גררו את {{recordID}} ובחרו [[Count]].\nהגדירו [[Display units]] כ-None ותנו לכרטיס את התווית שבטבלה שלמטה.",
+      e: "ללא סינון, הכרטיס מציג 14,548 ומתחתיו מספר לכידות. המספר זהה לשורת Total בטבלה.",
+      titles: [["התווית שמתחת למספר", "מספר לכידות"]],
+      titlesHow: "בחץ שליד recordID באזור השדות של הכרטיס בחרו [[Rename for this visual]].",
       w: "הקשר מוסיף דרך לסנן ולקבץ. יצירתו כשלעצמה אינה מוסיפה רשומות לכידה."
     },
     {
@@ -1432,20 +1540,26 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       p: "אם תבחרו שם מתוך טבלת המינים, האם גם מספר הלכידות בכרטיס ישתנה?",
       t: "הוסיפו מסנן, [[Slicer]], עם {{commonname}} מטבלת המינים.\nבחרו Merriam's kangaroo rat, ואחר כך החליפו ל-Desert pocket mouse.\nבדקו את הטבלה והכרטיס בכל בחירה.",
       e: "בבחירה הראשונה מופיעות 3,715 לכידות ובשנייה 6,270. הטבלה והכרטיס מתעדכנים יחד.",
+      titles: [["כותרת המסנן", "מין"]],
+      titlesHow: "גם כאן בחרו [[Rename for this visual]] בחץ שליד השדה. כך כל התצוגות משתמשות באותה מילה.",
       h: "אם הבחירה אינה משפיעה, בדקו שה-Slicer משתמש ב-DimSpecies, שיש קשר פעיל, ושאינטראקציות התצוגות מאפשרות סינון.",
       w: "הבחירה מתחילה בטבלת המינים ועוברת דרך הקשר לטבלת הלכידות. שינוי הסינון בדוח משאיר את נתוני המקור שלמים."
     },
     {
       id: "l8-13",
-      t: "נקו את הבחירה במסנן והוסיפו גרף עמודות, [[Clustered column chart]].\nבציר X הציבו את {{commonname}} מטבלת המינים.\nבציר Y הציבו ספירה, [[Count]], של {{recordID}} מטבלת הלכידות.\nכתבו לגרף ולצירים כותרות בהתאם להחלטה שקיבלתם בשאלות הביניים. סדרו את התצוגות בצורה קריאה.",
-      e: "עמודה לכל שם עם לכידות בקובץ. המספרים בגרף תואמים לטבלה. ללא בחירה, הכרטיס שוב מציג 14,548.",
+      t: "נקו את הבחירה במסנן והוסיפו גרף עמודות, [[Clustered column chart]].\nבציר X הציבו את {{commonname}} מטבלת המינים.\nבציר Y הציבו ספירה, [[Count]], של {{recordID}} מטבלת הלכידות.\nתנו לגרף ולצירים את הכותרות שבטבלה שלמטה, כמו בתשובה שבחרתם בשאלות הביניים. סדרו את התצוגות בצורה קריאה.",
+      e: "36 עמודות, אחת לכל שם עם לכידות בקובץ, מהגבוהה לנמוכה. הראשונה היא Desert pocket mouse עם 6,270, כמו בטבלה. ללא בחירה, הכרטיס שוב מציג 14,548.",
+      titles: [["כותרת הגרף", "מספר לכידות לפי מין"], ["כותרת ציר X", "מין"], ["כותרת ציר Y", "מספר לכידות"]],
+      titlesHow: "כותרות הצירים נלקחות משמות השדות: בחרו [[Rename for this visual]] בחץ שליד כל שדה. את כותרת הגרף כותבים בנפרד: ב-[[Format visual]] פתחו General ואז Title, וכתבו בשדה Text.",
       h: "אם השמות צפופים, הגדילו את הגרף או סובבו את התוויות. אפשר להשתמש בגרף פסים אופקי. השתמשו באותה ספירה כמו בטבלה.",
       w: "עמודות מתאימות להשוואת מספר לכידות בין קבוצות. מספר לכידות אינו מספר חיות שונות, ואינו מוכיח שמין אחד נפוץ יותר בטבע."
     },
     {
       id: "l8-14",
       t: "סננו באופן עצמאי לפי העמודה {{taxa}}, הסיווג, מטבלת המינים, כך שיוצגו רק רשומות המסווגות Rodent.\nבדקו את הטבלה, הכרטיס והגרף, והתאימו את כותרת הגרף לסינון שבחרתם.",
-      e: "שלוש התצוגות מתייחסות למכרסמים בלבד. בדקו בכרטיס כמה לכידות נשארו.",
+      e: "שלוש התצוגות מתייחסות למכרסמים בלבד, ובגרף 25 עמודות. בדקו בכרטיס כמה לכידות נשארו.",
+      titles: [["כותרת המסנן החדש", "סיווג"], ["כותרת הגרף אחרי הסינון", "מספר לכידות מכרסמים לפי מין"]],
+      titlesHow: "כותרת שכתבתם בעצמכם לא משתנה לבד אחרי סינון. עדכנו אותה באותו מקום שבו כתבתם אותה בצעד הקודם.",
       h: "הוסיפו Slicer שני עם taxa ובחרו Rodent. ודאו שהבחירה ב-Slicer של commonname נקייה.",
       w: "taxa מוסיף הקשר מקובץ המינים. בקובץ המקור מתועדות גם לכידות עופות וזוחלים. הקשר מאפשר לסנן לפי תיאור שאינו מופיע בטבלת הלכידות."
     },
@@ -1453,6 +1567,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       id: "l8-15",
       t: "שמרו את ה-PBIX.\nצלמו את כל המסך ב-[[Model view]], כך ששתי הטבלאות, קו הקשר, הסימונים 1 ו-* וחץ הסינון יהיו גלויים.\nצלמו בנפרד את כל מסך הדוח כשהסינון הוא Rodent.\nודאו ששם הקובץ האישי גלוי לפחות באחד הצילומים.",
       e: "נשמרו שני צילומים מלאים: המודל שבניתם והדוח עם טבלה, כרטיס, מסננים וגרף.",
+      h: "לפני הצילום כדאי לעבור על הרשימה הקצרה לעיצוב הדשבורד שבסוף הדוח."
     },
     {
       id: "l8-16",
@@ -1861,7 +1976,9 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     "Applied Steps": "ב-Power Query, בחלונית Query Settings שבצד ימין",
     "Data source settings": "בחץ הקטן של הכפתור Transform data, בסרגל העליון",
     "Change Source": "בתחתית החלון Data source settings",
-    "Apply changes": "בפס הצהוב שמופיע מתחת לסרגל העליון"
+    "Apply changes": "בפס הצהוב שמופיע מתחת לסרגל העליון",
+    "Rename for this visual": "בחץ הקטן שליד שם השדה, באזור השדות של התצוגה בחלונית Visualizations. אפשר גם ללחוץ פעמיים על שם השדה",
+    "Format visual": "בחלונית Visualizations, בסמל המברשת, אחרי שבוחרים את התצוגה"
   };
   // Values to paste, not buttons
   var PASTE = {
@@ -2514,7 +2631,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     var nodes = [], node;
     while ((node = walker.nextNode())) {
-      if (/[A-Za-z]/.test(node.data) && !node.parentElement.closest("bdi, code, script, style")) nodes.push(node);
+      if (/[A-Za-z]/.test(node.data) && !node.parentElement.closest("bdi, code, script, style, svg, .pbi-win")) nodes.push(node);
     }
     nodes.forEach(function(textNode) {
       var fragment = document.createDocumentFragment();
@@ -2580,35 +2697,191 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       submission.hidden = !canSubmit;
       submission.querySelectorAll("input, button").forEach(function(control) { control.disabled = !canSubmit; });
     }
+    updateBuildBoard(L);
   }
 
 
-  // Lesson 8 only: each milestone names an existing action, its visual reward and a short insight.
-  // These are self-reported practice achievements, never assessment scores.
-  var BUILD = {
-    8: [
-      ["l8-2", "dimension", "טענתם את טבלת המינים", "טבלת תיאורים מאפשרת להציג שמות ולסנן לפיהם."],
-      ["l8-3", "fact", "פתחתם את המודל", "בתצוגת המודל בודקים אילו טבלאות יש וכיצד הן מחוברות."],
-      ["l8-9", "relation", "הגדרתם קשר של אחד לרבים", "קוד יחיד בטבלת המינים יכול להתאים לרשומות לכידה רבות."],
-      ["l8-10", "table", "שילבתם שדות משתי טבלאות", "קשר תקין מאפשר להציג שם מטבלה אחת ולספור רשומות מטבלה אחרת."],
-      ["l8-11", "card", "הוספתם כרטיס ספירה", "יצירת קשר אינה מוסיפה לכידות; היא מאפשרת לקבץ ולסנן אותן."],
-      ["l8-12", "slicer", "בדקתם סינון דרך הממד", "בחירה בטבלת המינים יכולה לסנן את הרשומות המתאימות בטבלת הלכידות."],
-      ["l8-13", "bars", "בניתם גרף עם כותרות", "כותרות טובות מתארות את הקבוצות, את המדד ואת יחידותיו."]
-    ]
-  };
-  function buildMilestones(L) { return BUILD[L.n] || []; }
-  function buildEarned(L) { return buildMilestones(L).filter(function (m) { return !!state.done[m[0]]; }); }
+  // Lesson 8 only: a puzzle of six pieces. A piece is earned when a checkpoint is answered correctly,
+  // and the last one after the final count check. Each piece shows the expected Power BI window with
+  // the exact values and titles from L08 files (verified in scripts/prepare_lesson8_data.py), one
+  // insight about the data and one about working in Power BI. Practice feedback, never a grade.
+  var L8_RODENTS = [["Desert pocket mouse",6270],["Merriam's kangaroo rat",3715],["Bailey's pocket mouse",1446],["Southern grasshopper mouse",787],["Ord's kangaroo rat",708],["Cactus mouse",586],["Western harvest mouse",389],["White-throated woodrat",114],["Silky pocket mouse",103],["Deer Mouse",72],["Northern Grasshopper Mouse",57],["Hispid cotton rat",43],["Plains harvest mouse",37],["White-footed mouse",29],["Harris's antelope squirrel",29],["Spotted ground squirrel",24],["Banner-tailed kangaroo rat",23],["Northern pygmy mouse",20],["Tawny-bellied cotton rat",14],["Kangaroo rat",10],["Hispid pocket mouse",9],["Fulvous harvest mouse",6],["Unidentified rodent",5],["Harvest mouse",4],["Grasshopper mouse",1]];
+  var L8_PIECES = [
+    { after: 3, view: "model0", title: "שתי טבלאות במודל",
+      data: "בטבלת הלכידות כל שורה היא לכידה אחת. בטבלת המינים כל שורה מתארת קוד זיהוי אחד, עם שם מדעי, שם נפוץ וסיווג.",
+      pbi: "כל קובץ שטוענים נכנס ל-Power BI כטבלה נפרדת. בתצוגת המודל רואים את מבנה הקובץ כולו: אילו טבלאות יש, אילו עמודות יש בכל אחת ואיך הן מחוברות." },
+    { after: 6, view: "query", title: "הקודים מוכנים לחיבור",
+      data: "בקובץ 14,548 לכידות ו-50 קודי זיהוי. כל קוד מופיע בטבלת המינים פעם אחת, ובטבלת הלכידות אותו קוד חוזר שוב ושוב.",
+      pbi: "ב-Power Query חוקרים ומכינים נתונים: שמות שאילתות, סוגי נתונים ופרופיל עמודה. כל שינוי נשמר ברשימת הצעדים, Applied Steps, ורץ מחדש בכל רענון." },
+    { after: 9, view: "model1", title: "הקשר נוצר",
+      data: "קוד אחד בטבלת המינים מתאים ללכידות רבות בטבלת הלכידות. לכן טבלת המינים היא הצד של 1, וטבלת הלכידות היא הצד של הרבים.",
+      pbi: "קשר נשמר במודל ואינו משנה את הטבלאות. הסימנים על הקו מספרים הכול: 1 וכוכבית מתארים את סוג הקשר, החץ מראה לאן עובר הסינון, וקו רציף מסמן קשר פעיל." },
+    { after: 12, view: "report1", title: "שם מטבלה אחת, ספירה מטבלה אחרת",
+      data: "Desert pocket mouse נלכד הכי הרבה פעמים: 6,270 לכידות, כמעט פי 1.7 מ-Merriam's kangaroo rat עם 3,715. שני המינים יחד הם יותר משני שלישים מכל הלכידות.",
+      pbi: "Slicer מסנן את כל התצוגות בעמוד. Rename for this visual משנה רק את התווית בתצוגה, ושם העמודה במודל נשאר כשהיה. לחיצה על כותרת עמודה בטבלה ממיינת לפיה." },
+    { after: 14, view: "report2", title: "הגרף והסינון לפי סיווג",
+      data: "אחרי סינון Rodent נשארו בגרף 25 שמות. חלקם זיהוי כללי, כמו Unidentified rodent, ולכן זה אינו מספר המינים המדויק. שלושת המובילים, Desert pocket mouse, Merriam's kangaroo rat ו-Bailey's pocket mouse, הם כמעט ארבע מכל חמש לכידות. זו ספירת לכידות, לא ספירת חיות בטבע.",
+      pbi: "בחירה במסנן אחד משפיעה על כל התצוגות, וגם על המסנן השני. גרף עמודות ממוין מהערך הגדול לקטן כברירת מחדל. כותרת שכתבתם בעצמכם לא מתעדכנת אחרי סינון, ולכן עדכנתם אותה." },
+    { after: "final", view: "report3", title: "התמונה המלאה ובדיקת איכות",
+      data: "47 לכידות של עופות וזוחלים יצאו מהתצוגה, 41 ו-6, ונשארו 14,501 לכידות מכרסמים. הן לא נמחקו מהקובץ: ניקוי הבחירה מחזיר אותן.",
+      pbi: "דשבורד נבדק פעמיים: פעם במספרים, שצריכים להתאים זה לזה בין התצוגות, ופעם בכותרות, שצריכות להסביר מה נספר." }
+  ];
+  var L8_QUALITY = [
+    ["הכרטיס מציג 14,501.", "מופיע 14.5K? הגדירו Display units כ-None. מופיע 14,548? בדקו שבמסנן הסיווג נבחר Rodent."],
+    ["בשורת Total בטבלה מופיע 14,501, כמו בכרטיס.", "מספר אחר? בדקו שבמסנן המין לא נשארה בחירה."],
+    ["בראש הטבלה Desert pocket mouse עם 6,270, ואחריו Merriam's kangaroo rat עם 3,715.", "השמות בסדר אלפביתי? לחצו על הכותרת מספר לכידות כדי למיין."],
+    ["בגרף 25 עמודות, והראשונה היא Desert pocket mouse.", "יש עמודות של עופות? הסינון לפי סיווג לא הופעל על הגרף."],
+    ["כותרת הגרף: מספר לכידות מכרסמים לפי מין. ציר X: מין. ציר Y: מספר לכידות.", "מופיע Count of recordID? שנו את שם השדה בגרף לפי טבלת הכותרות בצעד 13."],
+    ["כותרות הטבלה: מין ומספר לכידות. כותרות המסננים: מין וסיווג. התווית בכרטיס: מספר לכידות.", "נשאר שם באנגלית? בחרו Rename for this visual בחץ שליד השדה."],
+    ["בצילום המודל: 1 ליד DimSpecies, כוכבית ליד FactCaptures וחץ ביניהן.", "שתי כוכביות? חזרו לבדיקת המפתח בטבלת המינים."]
+  ];
+  function lesson8PieceEarned(L, piece) {
+    if (piece.after === "final") {
+      var q = L.qs.find(function (item) { return item.id === "l8-q2"; });
+      return lesson8CheckpointComplete(L, 14) && state.ans[q.id] === q.correct && state.l8mastery[q.id] === q.correct;
+    }
+    var index = L8_CHECKPOINTS.indexOf(piece.after);
+    for (var k = 0; k <= index; k++) if (!lesson8CheckpointComplete(L, L8_CHECKPOINTS[k])) return false;
+    return true;
+  }
+  function buildMilestones(L) { return L.n === 8 ? L8_PIECES : []; }
+  function buildEarned(L) { return buildMilestones(L).filter(function (p) { return lesson8PieceEarned(L, p); }); }
+
+  // ---------- The Power BI window mock (light, like the real program, in both themes) ----------
+  function pbiEsc(text) { return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function pbiHe(text) { return '<span dir="rtl" lang="he">' + pbiEsc(text) + '</span>'; }
+  function pbiTableCard(name, fields, keyField) {
+    var numeric = ["recordID", "year", "month", "day", "period", "plot", "wgt"];
+    return '<div class="pbi-tcard"><div class="pbi-tcard-h">' + pbiEsc(name) + '</div><ul>' + fields.map(function (f) {
+      return '<li' + (f === keyField ? ' class="pbi-key"' : '') + '><span class="pbi-ic">' + (numeric.indexOf(f) >= 0 ? "&Sigma;" : "") + '</span>' + pbiEsc(f) + '</li>';
+    }).join("") + '</ul></div>';
+  }
+  function pbiModel(withRelation) {
+    var dim = pbiTableCard(withRelation ? "DimSpecies" : "L08_DimSpecies", ["commonname", "scientificname", "speciescode", "taxa"], "speciescode");
+    var fact = pbiTableCard(withRelation ? "FactCaptures" : "L08_FactCaptures", ["day", "id", "month", "period", "plot", "recordID", "species", "wgt", "year"], "species");
+    var link = withRelation
+      ? '<svg class="pbi-link" viewBox="0 0 160 60" role="img" aria-label="קשר בין speciescode ל-species: 1 ליד DimSpecies, כוכבית ליד FactCaptures, חץ סינון לכיוון FactCaptures"><line x1="6" y1="30" x2="154" y2="30" stroke="#605e5c" stroke-width="2"/><text x="10" y="22" font-size="15" fill="#252423">1</text><text x="142" y="24" font-size="18" fill="#252423">*</text><polygon points="72,23 88,30 72,37" fill="#605e5c"/></svg>'
+      : '<div class="pbi-link pbi-nolink">' + pbiHe("עדיין אין קשר. ייתכן שאצלכם כבר מופיע קו אוטומטי.") + '</div>';
+    return '<div class="pbi-model">' + dim + link + fact + '</div>';
+  }
+  function pbiQuery() {
+    var rows = [["AH", "Ammospermophilus harrisi", "Harris's antelope squirrel", "Rodent"], ["BA", "Baiomys taylori", "Northern pygmy mouse", "Rodent"], ["PB", "Chaetodipus baileyi", "Bailey's pocket mouse", "Rodent"], ["PH", "Chaetodipus hispidus", "Hispid pocket mouse", "Rodent"]];
+    return '<div class="pbi-pq"><div class="pbi-pq-q"><b>Queries [2]</b><span>FactCaptures</span><span class="pbi-sel">DimSpecies</span></div>' +
+      '<div class="pbi-pq-grid"><table><thead><tr>' + ["speciescode", "scientificname", "commonname", "taxa"].map(function (c, i) {
+        return '<th' + (i === 0 ? ' class="pbi-sel-col"' : '') + '><span class="pbi-ic">ABC</span>' + c + '</th>';
+      }).join("") + '</tr><tr class="pbi-dist">' + ["50 distinct, 50 unique", "50 distinct, 50 unique", "50 distinct, 50 unique", "4 distinct, 0 unique"].map(function (t, i) {
+        return '<td' + (i === 0 ? ' class="pbi-sel-col"' : '') + '><i></i>' + t + '</td>';
+      }).join("") + '</tr></thead><tbody>' + rows.map(function (r) {
+        return '<tr>' + r.map(function (v, i) { return '<td' + (i === 0 ? ' class="pbi-sel-col"' : '') + '>' + pbiEsc(v) + '</td>'; }).join("") + '</tr>';
+      }).join("") + '</tbody></table></div>' +
+      '<div class="pbi-pq-set"><b>Query Settings</b><small>Name</small><span class="pbi-box">DimSpecies</span><small>Applied Steps</small><span>Source</span><span>Promoted Headers</span><span>Changed Type</span></div></div>' +
+      '<div class="pbi-status">4 COLUMNS, 50 ROWS<span>Table view: FactCaptures (14,548 rows), DimSpecies (50 rows)</span></div>';
+  }
+  function pbiSlot(cls, label) { return '<div class="pbi-vis pbi-slot ' + cls + '">' + pbiHe(label) + '</div>'; }
+  function pbiCardVis(value) {
+    return '<div class="pbi-vis pbi-card"><b>' + (value || '<span class="pbi-q">?</span>') + '</b>' + pbiHe("מספר לכידות") + '</div>';
+  }
+  function pbiTableVis(rows, total) {
+    return '<div class="pbi-vis pbi-table"><table><thead><tr><th>' + pbiHe("מין") + '</th><th class="pbi-num">' + pbiHe("מספר לכידות") + ' &#9660;</th></tr></thead><tbody>' +
+      rows.map(function (r) { return '<tr><td>' + pbiEsc(r[0]) + '</td><td class="pbi-num">' + r[1].toLocaleString("en-US") + '</td></tr>'; }).join("") +
+      '<tr class="pbi-more"><td colspan="2">&#8942;</td></tr></tbody><tfoot><tr><td>Total</td><td class="pbi-num">' + (total || '<span class="pbi-q">?</span>') + '</td></tr></tfoot></table></div>';
+  }
+  function pbiSlicerVis(cls, title, items, checked) {
+    return '<div class="pbi-vis pbi-slicer ' + cls + '"><div class="pbi-vis-t">' + pbiHe(title) + '</div><ul>' + items.map(function (item) {
+      return '<li' + (item === checked ? ' class="pbi-on"' : '') + '><i></i>' + pbiEsc(item) + '</li>';
+    }).join("") + '</ul></div>';
+  }
+  function pbiChartVis(data, title) {
+    var w = 640, h = 300, left = 52, right = 10, top = 14, bottom = 132, max = 7000;
+    var plotW = w - left - right, plotH = h - top - bottom, step = plotW / data.length, barW = Math.max(4, step * 0.62);
+    var svg = '<svg viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + pbiEsc(title + ": " + data.map(function (d) { return d[0] + " " + d[1]; }).join(", ")) + '">';
+    [0, 2000, 4000, 6000].forEach(function (t) {
+      var y = top + plotH - t / max * plotH;
+      svg += '<line x1="' + left + '" x2="' + (w - right) + '" y1="' + y + '" y2="' + y + '" stroke="#e1dfdd"/><text x="' + (left - 6) + '" y="' + (y + 4) + '" text-anchor="end" font-size="11" fill="#605e5c">' + (t / 1000) + 'K</text>';
+    });
+    data.forEach(function (d, i) {
+      var bh = Math.max(0.6, d[1] / max * plotH), x = left + i * step + (step - barW) / 2, y = top + plotH - bh;
+      svg += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + bh.toFixed(1) + '" fill="#118dff"><title>' + pbiEsc(d[0] + ": " + d[1].toLocaleString("en-US")) + '</title></rect>';
+      var lx = x + barW / 2, ly = top + plotH + 8;
+      svg += '<text transform="translate(' + lx.toFixed(1) + ' ' + ly + ') rotate(-55)" text-anchor="end" font-size="' + (data.length > 26 ? 7.5 : 9.5) + '" fill="#605e5c">' + pbiEsc(d[0]) + '</text>';
+    });
+    svg += '<text x="16" y="' + (top + plotH / 2) + '" transform="rotate(-90 16 ' + (top + plotH / 2) + ')" text-anchor="middle" font-size="12" fill="#252423" direction="rtl">מספר לכידות</text>';
+    svg += '<text x="' + (left + plotW / 2) + '" y="' + (h - 6) + '" text-anchor="middle" font-size="12" fill="#252423" direction="rtl">מין</text></svg>';
+    return '<div class="pbi-vis pbi-chart"><div class="pbi-vis-t pbi-chart-t">' + pbiHe(title) + '</div>' + svg + '</div>';
+  }
+  function pbiReport(stage) {
+    var namesAll = ["Bailey's pocket mouse", "Banner-tailed kangaroo rat", "Black-throated sparrow", "Brewer's sparrow", "Brown towhee", "Cactus mouse"];
+    var namesRodent = ["Bailey's pocket mouse", "Banner-tailed kangaroo rat", "Cactus mouse", "Cotton rat", "Deer Mouse", "Desert pocket mouse"];
+    var top = L8_RODENTS.slice(0, 7);
+    var parts = [];
+    if (stage === 0) {
+      parts = [pbiSlot("pbi-a-card", "כרטיס"), pbiSlot("pbi-a-table", "טבלה"), pbiSlot("pbi-a-s1", "מסנן מין"), pbiSlot("pbi-a-s2", "מסנן סיווג"), pbiSlot("pbi-a-chart", "גרף עמודות")];
+    } else if (stage === 1) {
+      parts = [pbiCardVis("14,548"), pbiTableVis(top, "14,548"), pbiSlicerVis("pbi-a-s1", "מין", namesAll), pbiSlot("pbi-a-s2", "חתיכה 5: מסנן סיווג"), pbiSlot("pbi-a-chart", "חתיכה 5: גרף עמודות")];
+    } else {
+      parts = [pbiCardVis(stage === 3 ? "14,501" : ""), pbiTableVis(top, stage === 3 ? "14,501" : ""), pbiSlicerVis("pbi-a-s1", "מין", namesRodent), pbiSlicerVis("pbi-a-s2", "סיווג", ["Bird", "Rabbit", "Reptile", "Rodent"], "Rodent"), pbiChartVis(L8_RODENTS, "מספר לכידות מכרסמים לפי מין")];
+    }
+    return '<div class="pbi-canvas">' + parts.join("") + '</div><div class="pbi-pages"><span class="pbi-sel">Page 1</span>+</div>';
+  }
+  function pbiWindow(view) {
+    var isReport = view.indexOf("report") === 0, isModel = view.indexOf("model") === 0, isQuery = view === "query";
+    var ribbon = isQuery ? ["File", "Home", "Transform", "Add Column", "View", "Tools", "Help"] : ["File", "Home", "Insert", "Modeling", "View", "Optimize", "Help"];
+    var title = isQuery ? "DimSpecies - Power Query Editor" : "L08_Portal_Cohen_Noa - Power BI Desktop";
+    var rail = isQuery ? "" : '<div class="pbi-rail" aria-hidden="true"><span class="' + (isReport ? "pbi-sel" : "") + '" title="Report view"><svg viewBox="0 0 16 16"><rect x="2" y="9" width="3" height="5"/><rect x="6.5" y="5" width="3" height="9"/><rect x="11" y="2" width="3" height="12"/></svg></span><span title="Table view"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" fill="none" stroke-width="1.6"/><line x1="2" y1="6" x2="14" y2="6" stroke-width="1.6"/><line x1="7" y1="6" x2="7" y2="14" stroke-width="1.6"/></svg></span><span class="' + (isModel ? "pbi-sel" : "") + '" title="Model view"><svg viewBox="0 0 16 16"><rect x="1.5" y="2" width="5" height="4"/><rect x="9.5" y="10" width="5" height="4"/><line x1="4" y1="6" x2="12" y2="10" stroke-width="1.6"/></svg></span></div>';
+    var body = isQuery ? pbiQuery() : isModel ? pbiModel(view === "model1") : pbiReport({ report0: 0, report1: 1, report2: 2, report3: 3 }[view]);
+    var side = isReport ? '<div class="pbi-side" aria-hidden="true"><b>Data</b><span>&#9656; DimSpecies</span><span>&#9656; FactCaptures</span></div>' : "";
+    var win = el("div", "pbi-win" + (isQuery ? " pbi-win-pq" : ""));
+    win.dir = "ltr"; win.lang = "en";
+    win.innerHTML = '<div class="pbi-title"><span class="pbi-logo" aria-hidden="true"></span>' + title + '<span class="pbi-dots" aria-hidden="true">&#9472; &#9633; &#10005;</span></div>' +
+      '<div class="pbi-ribbon" aria-hidden="true">' + ribbon.map(function (t, i) { return '<span' + (i === 1 ? ' class="pbi-sel"' : '') + '>' + t + '</span>'; }).join("") + '</div>' +
+      '<div class="pbi-main">' + rail + '<div class="pbi-body">' + body + '</div>' + side + '</div>';
+    return win;
+  }
+  function lesson8PieceView(piece, index, compact) {
+    var box = el("div", "l8-piece-view");
+    box.appendChild(el("p", "l8-piece-kicker", "חתיכה " + (index + 1) + " מתוך " + L8_PIECES.length + ": " + piece.title));
+    box.appendChild(pbiWindow(piece.view));
+    var cap = { model0: "כך אמור להיראות Model view אצלכם עכשיו. שמות הטבלאות עדיין מתחילים ב-L08.",
+      query: "Power Query אחרי שינוי השמות ובדיקת המפתח. מתחת ל-speciescode מופיע 50 בשני המספרים.",
+      model1: "Model view אחרי הגדרת הקשר. בדקו אצלכם את הסימן 1, את הכוכבית ואת החץ.",
+      report1: "הדוח בלי בחירה במסנן. ככה בדיוק אמורים להיראות הערכים והכותרות אצלכם. הטבלה ממשיכה בגלילה עד 36 שמות.",
+      report2: "הגרף והסינון לפי סיווג. סימן השאלה בכרטיס ובשורת Total נפתח בבדיקת הספירה שבסוף.",
+      report3: "התמונה המלאה של הדשבורד בסינון Rodent. השוו אליה את הדשבורד שלכם לפני הצילום." }[piece.view];
+    box.appendChild(el("p", "l8-piece-cap", cap));
+    if (!compact) {
+      var ins = el("div", "l8-piece-ins");
+      var a = el("p", ""); a.appendChild(el("b", "", "על הנתונים: ")); a.appendChild(rich(piece.data)); ins.appendChild(a);
+      var b = el("p", ""); b.appendChild(el("b", "", "על Power BI: ")); b.appendChild(rich(piece.pbi)); ins.appendChild(b);
+      box.appendChild(ins);
+    }
+    if (piece.view === "report3") {
+      var qa = el("details", "l8-quality"); qa.open = true;
+      qa.appendChild(el("summary", "", "השוו לדשבורד שלכם: מה צריך להופיע"));
+      var list = el("ul", "");
+      L8_QUALITY.forEach(function (row) {
+        var li = el("li", ""); li.appendChild(rich(row[0])); var small = el("small", ""); small.appendChild(rich(row[1])); li.appendChild(small); list.appendChild(li);
+      });
+      qa.appendChild(list); box.appendChild(qa);
+    }
+    return box;
+  }
+
+  var l8Selected = null, l8EarnedBefore = null;
   function renderBuildBoard(L) {
     var board = el("details", "build-board"); board.id = "buildBoard"; board.open = true;
-    var heading = el("summary", "", "הדשבורד שנבנה איתכם");
+    var heading = el("summary", "", "הפאזל של השיעור: הדשבורד שלכם");
     heading.appendChild(el("span", "", "")); board.appendChild(heading);
-    board.appendChild(el("p", "build-note", "בצעו ב-Power BI, בדקו את התוצאה וסמנו שביצעתם. כל אבן דרך מוסיפה רכיב ונקודת הבנה. זו המחשה לפי הסימונים שלכם, ללא חיבור לקובץ ה-PBIX; הנקודות אינן ציון או בדיקת נכונות."));
-    var progress = document.createElement("progress"); progress.max = buildMilestones(L).length;
-    progress.setAttribute("aria-label", "אבני דרך שהושלמו בשיעור"); board.appendChild(progress);
+    board.appendChild(el("p", "build-note", "הדשבורד נבנה כמו פאזל. בהתחלה רואים רק את המסגרת, וכל מקטע שתצליחו בו מוסיף חתיכה: חלון של הקובץ כפי שאמור להיראות אצלכם ב-Power BI, תובנה על הנתונים ותובנה על העבודה בתוכנה. השוו כל חלון לקובץ שלכם: אותם מספרים ואותן כותרות."));
+    var progress = document.createElement("progress"); progress.max = L8_PIECES.length;
+    progress.setAttribute("aria-label", "חתיכות הפאזל שהושלמו"); board.appendChild(progress);
+    var pieces = el("ol", "l8-pieces"); board.appendChild(pieces);
     board.appendChild(el("div", "build-canvas"));
     var insights = el("details", "build-insights");
-    insights.appendChild(el("summary", "", "נקודות ההבנה שאספתם"));
-    insights.appendChild(el("ul", "")); board.appendChild(insights);
+    insights.appendChild(el("summary", "", "התובנות שאספתם"));
+    var cols = el("div", "l8-ins-cols");
+    var c1 = el("section", ""); c1.appendChild(el("h4", "", "על הנתונים")); c1.appendChild(el("ul", "l8-ins-data"));
+    var c2 = el("section", ""); c2.appendChild(el("h4", "", "על Power BI")); c2.appendChild(el("ul", "l8-ins-pbi"));
+    cols.appendChild(c1); cols.appendChild(c2); insights.appendChild(cols); board.appendChild(insights);
     panelEl.appendChild(board);
     var jump = document.getElementById("buildJump");
     if (!jump) {
@@ -2621,64 +2894,58 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       document.body.appendChild(jump);
     }
     jump.hidden = false;
+    l8Selected = null; l8EarnedBefore = null;
     updateBuildBoard(L);
   }
   function updateBuildBoard(L) {
-    var board = document.getElementById("buildBoard"); if (!board) return;
-    var earned = buildEarned(L), kinds = earned.map(function (m) { return m[1]; });
-    function has(k) { return kinds.indexOf(k) >= 0; }
-    var score = earned.length + "/" + buildMilestones(L).length;
-    board.querySelector("summary span").textContent = score + " נקודות הבנה";
-    board.querySelector("progress").value = earned.length;
-    document.getElementById("buildJump").textContent = "הדשבורד שלי: " + score;
+    var board = document.getElementById("buildBoard"); if (!board || !L.lesson8) return;
+    var earned = buildEarned(L), count = earned.length;
+    if (l8EarnedBefore !== null && count > l8EarnedBefore) {
+      l8Selected = count - 1;
+      toast("נוספה חתיכה לפאזל: " + L8_PIECES[count - 1].title);
+    }
+    if (l8Selected !== null && l8Selected >= count) l8Selected = count ? count - 1 : null;
+    l8EarnedBefore = count;
+    var score = count + "/" + L8_PIECES.length;
+    board.querySelector("summary span").textContent = score + " חתיכות";
+    board.querySelector("progress").value = count;
+    document.getElementById("buildJump").textContent = "הפאזל שלי: " + score;
+    var list = board.querySelector(".l8-pieces"); list.replaceChildren();
+    var current = l8Selected === null ? (count ? count - 1 : -1) : l8Selected;
+    L8_PIECES.forEach(function (piece, i) {
+      var li = el("li", ""), btn = el("button", "l8-piece-btn"); btn.type = "button";
+      var on = i < count;
+      btn.appendChild(el("b", "", String(i + 1)));
+      btn.appendChild(el("span", "", on ? piece.title : (piece.after === "final" ? "נפתח בבדיקת הספירה" : "נפתח אחרי מקטע " + (L8_CHECKPOINTS.indexOf(piece.after) + 1))));
+      btn.dataset.on = on ? "1" : "0"; btn.disabled = !on;
+      btn.setAttribute("aria-pressed", i === current ? "true" : "false");
+      btn.addEventListener("click", function () { l8Selected = i; updateBuildBoard(L); });
+      li.appendChild(btn); list.appendChild(li);
+    });
     var canvas = board.querySelector(".build-canvas"); canvas.replaceChildren();
-    function tile(title, text, wide) {
-      var box = el("div", "build-tile" + (wide ? " build-wide" : ""));
-      box.appendChild(el("h4", "", title)); if (text) box.appendChild(el("p", "", text)); canvas.appendChild(box); return box;
+    if (current < 0) {
+      var frame = el("div", "l8-piece-view");
+      frame.appendChild(el("p", "l8-piece-kicker", "המסגרת: עמוד הדוח שתבנו"));
+      frame.appendChild(pbiWindow("report0"));
+      frame.appendChild(el("p", "l8-piece-cap", "חמש תצוגות בעמוד אחד: כרטיס, טבלה, שני מסננים וגרף עמודות. לפני שבונים אותן מכינים את הטבלאות ואת הקשר ביניהן."));
+      canvas.appendChild(frame);
+    } else canvas.appendChild(lesson8PieceView(L8_PIECES[current], current, true));
+    var dataList = board.querySelector(".l8-ins-data"), pbiList = board.querySelector(".l8-ins-pbi");
+    dataList.replaceChildren(); pbiList.replaceChildren();
+    earned.forEach(function (piece) {
+      var a = el("li", ""); a.appendChild(rich(piece.data)); dataList.appendChild(a);
+      var b = el("li", ""); b.appendChild(rich(piece.pbi)); pbiList.appendChild(b);
+    });
+    if (!count) {
+      dataList.appendChild(el("li", "", "התובנה הראשונה תופיע כשתענו נכון על שתי שאלות הביניים במקטע הראשון."));
+      pbiList.appendChild(el("li", "", "כאן יצטברו תובנות על העבודה ב-Power BI, שימושיות גם בשיעורים הבאים."));
     }
-    if (!earned.length) {
-      var empty = tile("כאן ייבנה הדשבורד שלכם", "בצעו וסמנו את הפעולות בשיעור. הרכיב הראשון יופיע כאן כשתגיעו לאבן הדרך הראשונה.", true); empty.classList.add("build-empty");
-    }
-    if (has("title")) tile("עמוד הדוח", L.n === 3 ? "לכידות" : L.n === 5 ? "אימוני כוח לפי גיל" : L.title, true);
-    if (has("fields")) {
-      var fields = tile("השדות שלכם", ""); var chips = el("div", "build-fields");
-      (L.data === "Portal" ? ["recordID", "year", "species"] : ["yearstart", L.n === 5 ? "age_years" : "education", "data_value"]).forEach(function (name) { var chip = el("bdi", "build-field", name); chip.dir = "ltr"; chips.appendChild(chip); }); fields.appendChild(chips);
-    }
-    if (has("rows")) tile("בדיקת טעינה", "בדקתם את מספר השורות בתצוגת הטבלה.");
-    if (has("recipe")) tile("תהליך ההכנה", "מקור נתונים ← צעדי עיבוד ← נתונים לדוח");
-    if (has("profile")) tile("בדיקת איכות", "נוספה בדיקת נתונים לתהליך העבודה שלכם.");
-    if (has("filter")) tile("תחום הניתוח", "הגדרתם אילו רשומות ייכללו בניתוח.");
-    if (has("card")) {
-      var card = tile("כרטיס ספירה", "Count(recordID)"); card.querySelector("p").dir = "ltr";
-      card.appendChild(el("small", "", "הערך המספרי נבדק בדוח שלכם ב-Power BI."));
-    }
-    if (has("slicer")) tile("מסנן לבחירה", L.n === 8 ? "בחירה לפי שם מין: commonname" : "בחירה לפי קוד מין: species");
-    if (has("dimension") || has("fact")) {
-      var model = tile("מודל הנתונים שלכם", "", true), nodes = el("div", "build-model");
-      if (has("dimension")) { var dim = el("div", "build-model-node"); dim.appendChild(el("bdi", "", "DimSpecies")); dim.appendChild(el("small", "", "טבלת המינים: speciescode, commonname")); nodes.appendChild(dim); }
-      if (has("relation")) nodes.appendChild(el("div", "build-relation", "1 ↓ * | הסינון עובר מהמינים ללכידות"));
-      if (has("fact")) { var fact = el("div", "build-model-node"); fact.appendChild(el("bdi", "", "FactCaptures")); fact.appendChild(el("small", "", "טבלת הלכידות: species, recordID")); nodes.appendChild(fact); }
-      model.appendChild(nodes);
-      if (!has("relation")) model.appendChild(el("small", "", "הקשר יתווסף להמחשה אחרי סימון בדיקת הגדרות הקשר."));
-    }
-    if (has("table")) {
-      var tableBox = tile("הטבלה שבניתם", "", true), table = el("table", "build-table");
-      var headers = L.n === 3 ? ["שנה", "מספר סבבים שונים"] : L.n === 8 ? ["שם המין", "מספר לכידות"] : L.data === "Portal" ? ["קוד המין", "ספירת רשומות"] : ["שנה", L.n === 5 ? "קבוצת גיל" : "קבוצת השכלה", "אחוז"];
-      var thead = el("thead", ""), tr = el("tr", ""); headers.forEach(function (h) { var th = el("th", "", h); th.scope = "col"; tr.appendChild(th); }); thead.appendChild(tr); table.appendChild(thead);
-      var tbody = el("tbody", ""), row = el("tr", ""); headers.forEach(function () { row.appendChild(el("td", "", "נבדק ב-PBI")); }); tbody.appendChild(row); table.appendChild(tbody); tableBox.appendChild(table);
-    }
-    if (has("bars") || has("lines")) {
-      var chart = tile(has("bars") ? "גרף העמודות שבניתם" : "גרף הקווים שבניתם", "", true);
-      chart.appendChild(el("p", "build-axis", L.n === 8 ? "מספר לכידות לפי שם מין" : L.n === 6 ? "אחוז חוסר פעילות לפי שנה וקבוצת השכלה" : "מספר לכידות לפי שנה"));
-      if (has("bars")) { var plot = el("div", "build-chart"); plot.setAttribute("aria-hidden", "true"); [45,80,60,90].forEach(function (height) { var bar = el("span", "build-bar"); bar.style.height = height + "%"; plot.appendChild(bar); }); chart.appendChild(plot); }
-      else { var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("viewBox", "0 0 300 100"); svg.setAttribute("class", "build-line"); svg.setAttribute("aria-hidden", "true"); ["10,75 80,60 150,65 220,40 290,30", "10,90 80,80 150,85 220,70 290,60"].forEach(function (points) { var line = document.createElementNS(svg.namespaceURI,"polyline"); line.setAttribute("points",points); line.setAttribute("fill","none"); line.setAttribute("stroke","currentColor"); line.setAttribute("stroke-width","3"); svg.appendChild(line); }); chart.appendChild(svg); }
-      chart.appendChild(el("small", "", "המחשת מבנה בלבד. הגבהים והקווים כאן אינם נתוני המחקר; את התוצאות קוראים ב-Power BI."));
-    }
-    if (has("detail")) tile("בדיקת פירוט", "השוויתם בין ספירת רשומות לבין מזהים חוזרים.");
-    if (has("compare")) tile("השוואה מבוססת", "בדקתם את בסיס ההשוואה לפני הסקת מסקנה.");
-    var list = board.querySelector(".build-insights ul"); list.replaceChildren();
-    earned.forEach(function (m, i) { var item = el("li", ""); item.appendChild(el("b", "", "נקודת הבנה " + (i+1) + ": " + m[2] + ". ")); item.appendChild(document.createTextNode(m[3])); list.appendChild(item); });
-    if (!earned.length) list.appendChild(el("li", "", "כשתשלימו אבן דרך, תופיע כאן תובנה קצרה על העבודה ב-Power BI."));
+    panelEl.querySelectorAll(".l8-piece[data-piece]").forEach(function (slot) {
+      var i = Number(slot.dataset.piece), on = i < count;
+      if (on && slot.dataset.shown !== "1") { slot.replaceChildren(); slot.appendChild(el("h4", "", "חלון הקובץ שלכם אחרי המקטע")); slot.appendChild(lesson8PieceView(L8_PIECES[i], i, false)); }
+      if (!on) slot.replaceChildren();
+      slot.dataset.shown = on ? "1" : "0"; slot.hidden = !on;
+    });
   }
 
   function renderLesson() {
@@ -2788,6 +3055,8 @@ details[open]::details-content { opacity: 1; block-size: auto; }
             });
           });
           checkpoint.appendChild(batchCheck); checkpoint.appendChild(checkpointStatus);
+          var pieceSlot = el("section", "l8-piece"); pieceSlot.dataset.piece = group.dataset.stationIndex; pieceSlot.hidden = true;
+          checkpoint.appendChild(pieceSlot);
           unlocked.appendChild(checkpoint);
         }
         stageAccordion.appendChild(unlocked); group.appendChild(content); ol.appendChild(group);
@@ -2844,6 +3113,21 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         d.appendChild(el("p", "", s.h));
         body.appendChild(d);
       }
+      if (s.titles) {
+        var tbox = el("div", "l8-titles");
+        tbox.appendChild(el("b", "", "הכותרות שכותבים"));
+        var tt = el("table", "l8-table"), thead = el("thead", ""), hr = el("tr", "");
+        ["איפה", "מה כותבים"].forEach(function (h) { var th = el("th", "", h); th.scope = "col"; hr.appendChild(th); });
+        thead.appendChild(hr); tt.appendChild(thead);
+        var tb = el("tbody", "");
+        s.titles.forEach(function (row) {
+          var tr = el("tr", ""), where = el("td", ""); where.appendChild(rich(row[0])); tr.appendChild(where);
+          var what = el("td", ""); what.appendChild(el("strong", "l8-title-text", row[1])); tr.appendChild(what); tb.appendChild(tr);
+        });
+        tt.appendChild(tb); tbox.appendChild(tt);
+        var how = el("p", ""); how.appendChild(rich(s.titlesHow)); tbox.appendChild(how);
+        body.appendChild(tbox);
+      }
       if (s.id === "l8-9") {
         var settings = el("ul", "q-parts");
         ["עמודת הקוד בטבלת המינים: {{speciescode}}. עמודת הקוד בטבלת הלכידות: {{species}}.",
@@ -2857,15 +3141,10 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       if (s.image) body.appendChild(lesson8Visual(s));
       li.appendChild(cb); li.appendChild(body);
       function set(on) {
-        var before = buildEarned(L).length;
         if (on) state.done[s.id] = true; else delete state.done[s.id];
         cb.checked = on; li.dataset.done = on ? "1" : "0";
-        save(); renderTabs(); updateCount(); updatePreview(); updateBuildBoard(L);
+        save(); renderTabs(); updateCount(); updatePreview();
         if (L.lesson8) normalizeLesson8Bidi(panelEl);
-        var added = buildMilestones(L).filter(function (m) { return m[0] === s.id; });
-        if (on && buildEarned(L).length > before && added.length) {
-          toast("נוספה נקודת הבנה: " + added[added.length - 1][3]);
-        }
       }
       cb.addEventListener("change", function () { set(cb.checked); });
       li.addEventListener("click", function (ev) {
@@ -2999,7 +3278,11 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       else qSec.appendChild(box);
     });
     panelEl.appendChild(qSec);
-    if (L.lesson8) qSec.dataset.lesson8Final = "1";
+    if (L.lesson8) {
+      qSec.dataset.lesson8Final = "1";
+      var finalSlot = el("section", "l8-piece"); finalSlot.dataset.piece = String(L8_PIECES.length - 1); finalSlot.hidden = true;
+      qSec.appendChild(finalSlot);
+    }
 
     var sb = el("section", "submit");
     sb.appendChild(el("span", "submit-label", "מה מגישים במודל"));
@@ -3023,6 +3306,23 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     sl.appendChild(sc); sl.appendChild(el("span", "", "הגשתי את השיעור הזה במודל"));
     sb.appendChild(sl);
     panelEl.appendChild(sb);
+    if (L.lesson8) {
+      var design = el("section", "goal l8-design");
+      design.appendChild(el("h3", "", "רשימה קצרה לעיצוב הדשבורד"));
+      design.appendChild(el("p", "", "המלצות לפני הצילום. הן משפרות את הקריאות, ואינן תנאי להגשה."));
+      var dl = el("ul", "");
+      ["כתבו כותרת שאומרת מה סופרים ועל מי. מי שרואה את הגרף צריך להבין אותו בלי לשאול.",
+       "השתמשו באותן מילים בכל התצוגות. אם בטבלה כתוב מספר לכידות, כך יהיה כתוב גם בגרף ובכרטיס.",
+       "ציינו את התקופה, ינואר 2016 עד יוני 2026, בכותרת משנה או בתיבת טקסט קטנה.",
+       "הציגו מספר מלא, 14,501 ולא 14.5K, כשהמספר המדויק חשוב לקורא.",
+       "צבעו את כל העמודות באותו צבע. צבע שני שמרו להדגשה של מין שעליו אתם רוצים להצביע.",
+       "רכזו את המסננים בצד אחד, ושימו את הכרטיס במקום שהעין פוגשת ראשון.",
+       "ישרו את התצוגות לאותם קווים והשאירו ביניהן רווחים שווים.",
+       "אם השמות בציר צפופים, הגדילו את הגרף או הפכו אותו לגרף פסים אופקי, כדי שכל שם יהיה קריא גם בצילום."].forEach(function (line) {
+        var li = el("li", ""); li.appendChild(rich(line)); dl.appendChild(li);
+      });
+      design.appendChild(dl); panelEl.appendChild(design);
+    }
 
     panelEl.appendChild(pager(L.n > 1 ? L.n - 1 : 0, "לשיעור " + (L.n - 1), L.n < LESSONS.length ? L.n + 1 : REPORT, L.n < LESSONS.length ? "לשיעור " + (L.n + 1) : "לסיכום כללי"));
     updateCount();
