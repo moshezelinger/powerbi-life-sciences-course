@@ -16,7 +16,41 @@
 .l8-table { width: 100%; border-collapse: collapse; }
 .l8-table th, .l8-table td { padding: .6rem; border-bottom: 1px solid #9ba6ad; text-align: right; overflow-wrap: anywhere; }
 @media (max-width:620px) { .l8-downloads { flex-direction: column; } .l8-table th, .l8-table td { padding: .35rem; } }
-</style><style>#tabs{grid-template-columns:repeat(auto-fit,minmax(76px,1fr))}#tab-10 .t-n{font-size:1em}</style></head><body>
+</style><style>#tabs{grid-template-columns:repeat(auto-fit,minmax(76px,1fr))}#tab-10 .t-n{font-size:1em}</style><style>
+/* Progressive lesson dashboard: all achievements derive from existing step ids. */
+.build-board { border: 1px solid var(--bar); border-radius: 14px; background: var(--paper); padding: 14px; min-width: 0; scroll-margin-top: 16px; }
+.build-board > summary { cursor: pointer; font-weight: 700; display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; }
+.build-board progress { width: 100%; height: 10px; accent-color: var(--bar); display: block; margin-block: 12px; }
+.build-note { font-size: .9375rem; color: var(--ink-3); margin-block: 10px; }
+.build-canvas { display: grid; gap: 12px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.build-tile { border: 1px solid var(--rule); border-radius: 10px; padding: 12px; background: var(--card); min-width: 0; overflow-wrap: anywhere; }
+.build-tile h4 { margin: 0 0 8px; font: inherit; font-weight: 700; }
+.build-tile small { display: block; color: var(--ink-3); }
+.build-wide { grid-column: 1 / -1; }
+.build-empty { border-style: dashed; color: var(--ink-3); }
+.build-fields { display: flex; flex-wrap: wrap; gap: 6px; }
+.build-field { padding: 3px 8px; border-radius: 6px; background: var(--bar-soft); font-size: 1rem; }
+.build-table { width: 100%; border-collapse: collapse; font-size: 1rem; }
+.build-table th,.build-table td { border-bottom: 1px solid var(--rule); padding: 6px; text-align: start; overflow-wrap: anywhere; }
+.build-chart { display: flex; align-items: end; gap: 12px; height: 100px; border-inline-start: 2px solid var(--ink-3); border-bottom: 2px solid var(--ink-3); padding: 8px 12px 0; }
+.build-bar { flex: 1; background: var(--bar); border-radius: 5px 5px 0 0; animation: build-grow 350ms ease-out; transform-origin: bottom; }
+.build-axis { font-size: 1rem; color: var(--ink-3); }
+.build-line { width: 100%; height: 100px; color: var(--bar); }
+.build-model { display: grid; gap: 10px; }
+.build-model-node { padding: 10px; border: 1px solid var(--bar); border-radius: 8px; background: var(--bar-soft); }
+.build-relation { color: var(--bar); font-weight: 700; text-align: center; }
+.build-insights { margin-top: 12px; }
+.build-insights summary { cursor: pointer; font-weight: 700; }
+.build-insights ul { padding-inline-start: 22px; margin-bottom: 0; display: grid; gap: 10px; }
+.build-jump { position: fixed; inset-inline-end: 16px; bottom: calc(16px + env(safe-area-inset-bottom,0px)); z-index: 8; max-width: calc(100% - 32px); background: var(--bar); color: var(--card); border: 2px solid var(--card); border-radius: 16px; padding: 10px 16px; font: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; box-shadow: var(--shadow); }
+:root[data-theme="dark"] .build-jump { color: #101112; }
+body:has(.build-jump:not([hidden])) .toast { bottom: calc(82px + env(safe-area-inset-bottom,0px)); }
+html[data-board="1"] .build-jump { visibility: hidden; }
+@keyframes build-grow { from { transform: scaleY(.1); opacity: .3; } to { transform: scaleY(1); opacity: 1; } }
+@media(max-width:620px) { .build-canvas { grid-template-columns: minmax(0,1fr); } .build-jump { font-size: .9375rem; } }
+@media(prefers-reduced-motion:reduce) { .build-bar { animation: none; } }
+@media print { .build-jump { display: none; } }
+</style></head><body>
 <!-- עדכון 29.11.2026 (אתגר חובה): שתי לשוניות דוח חדשות; הסבר שורה בטבלת סקר; תכנון ותוצאות אתגר בבחירה מוגבלת בתוך הצעדים. JSON כולל scope, selected_filters ו-observed_results בלי מפתח פתרונות. חובת האתגר חלה על ההגשה בגרסה זו ואינה משנה ציונים להגשות קודמות. עדכון 29.11.2026 (שאלות): בשאלת ההתאמה נותרו רק שלוש עמודות הסינון; סעיף Replaced Value הוסר. שאלת הסינונים הישנים הוחלפה בקריאת תיעוד Filtered Rows וקיבלה מזהה חדש, כדי שתשובה ישנה לא תוצג עבור שאלה אחרת. עדכון 29.11.2026 (מסלול עמודות): שיעור 5 מתחיל ב-New Source ובונה שאילתה חדשה דרך חצי העמודות. Applied Steps משמש להתבוננות בלבד; אין עריכת סינונים או מחיקת צעדים בצד ימין. שאלת ההתאמה הותאמה למסלול החדש, עם אותם מזהי תשובות ויעד מספרי. עדכון 29.11.2026: שיעור 5 פוצל לפעולות קצרות לסימון, עם רציונל לסדר העבודה, זיהוי סינונים, בדיקת הצעד האחרון ורמז תיקון. המזהים הקיימים, השאלות ודרישות ההגשה נשמרו. עדכון 3.11.2026: שיעור 6, צעד l6-3: תוקן כיוון הזיגזג. בנתונים השנים האי-זוגיות גבוהות יותר (בוגרי קולג', US: 14.8 ב-2011, 12.2 ב-2012), כמו במדריך המורה ובמצגת. עדכון 3.11.2026: בשיעורים 5 עד 7 הוסרו בדיקת תשובה, משוב ומפתחות פתרון מקוד התלמיד כי אלה משימות הגשה עם ציון. עדכון 2.11.2026: שאלות סגורות על משמעות הפעולות ב-Power BI הותאמו לכל השיעורים על בסיס דוגמאות שיעורים 4 ו-5; דרישת צילום מסך מלא ושם קובץ אישי חלה בכולם. עדכון 1.11.2026: סדר אפשרויות אישי וקבוע בדפדפן, הרכבת הסבר מבלוקים, והבהרות למחוון הצילומים. עדכון שאלון שיעור 4, 31.10.2026: נוספו בחירה, התאמה, מנייני סינון, שאלה פתוחה וייצוא JSON עם מזהים קבועים; הנחיית הצילום דורשת מסך מלא. עדכון 31.10.2026: הובהרו משמעות האחוזים, יחידת השורה, בחירת עמודות הסינון ומנייני השורות בשיעור 4; נוסף רצף עריכת סינונים ובדיקת Q046 בשיעור 5. גרסת GitHub Pages היא הכתובת העדכנית לחומר זה. עותק של קוד האפליקציה "לתלמיד - דוח למידה PBI מס' 1" (גרסה 14, 28.10.2026: כשהעמוד פתוח מחוץ ל-Claude (למשל ב-GitHub Pages), כפתור ההורדה מוריד את הקובץ מהתיקייה data שליד העמוד. התוכן לא השתנה. גרסה 13, 26.10.2026: שיעור 4 מצעד 5 נכתב מחדש כמדריך: כל סינון בצעד משלו (נוספו l4-5b ו-l4-5c) עם הסבר למה, Replace Values מתחיל בבחירת העמודה, Don't summarize ל-yearstart בטבלה, Load more ושם הגיליון ברמזים. המזהים הקיימים ומפתחות השמירה לא השתנו. גרסה 12, 19.10.2026: מספר הצעד עבר לראש התיבה "קודם חושבים", ובצעד שיש בו גם שאלה וגם הסבר, ההסבר "למה עושים את זה?" מקופל עד אחרי הביצוע, כדי שלא יענה על השאלה מראש. גרסה 11: בשיעורים 3 עד 7 נוספה לצעדים תיבה "קודם חושבים" (שדה p), שמופיעה לפני הפעולה ושואלת מה קרה בשטח או בסקר. בשיעור 4 שאלה 1 מתחילה בניחוש. המזהים ומפתחות השמירה לא השתנו. גרסה 10, 9.10.2026: הוחזר הצהוב של מערכת העיצוב (כפתור העתקה ראשי, קו תחתון לכותרת, קצה למטרת השיעור ולשונית נבחרת). גרסה 9: נוסף אזור "קבצי הנתונים להורדה" בתוך "עזרה וכלים", באותו אופן כמו במסע ההכנה למורה. גרסה 8: תיבת סיכום אחת במקום שתיים, העתקה שעובדת גם כשהדפדפן חוסם את הלוח, והדבקה נקייה עם כותרות מודגשות בלי צבעי רקע וכתב; הסיכום קוצר. גרסה 7: הוסר כרטיס "השיעור הנוכחי" ותווית "כעת" בלשוניות, ונוספה שכבת תנועה וחומרים לפי apple-design. התוכן, המזהים ומפתחות השמירה לא השתנו). גרסת Claude הישנה: https://claude.ai/artifact/ANxBiCmMftYhVMPkdxsntd. עותק ב-GitHub: https://github.com/moshezelinger/powerbi-life-sciences-course, בתיקייה project/claude/שבוע 1/אפליקציות. -->
 <title>לתלמיד - מבוא ל-PBI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2495,7 +2529,155 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     }
   }
 
+
+  // Each milestone names an existing action, its visual reward and a short insight.
+  // These are self-reported practice achievements, never assessment scores.
+  var BUILD = {
+    1: [
+      ["l1-3", "fields", "טענתם את השדות", "לאחר טעינה אפשר להשתמש באותם שדות בכמה תצוגות."],
+      ["l1-4", "rows", "בדקתם את השורות", "בודקים מה מייצגת שורה לפני שבוחרים מה לספור."],
+      ["l1-6", "card", "הוספתם ספירה לכרטיס", "מזהה מספרי לא תמיד מחברים; בוחרים חישוב לפי משמעות השדה."],
+      ["l1-7", "table", "קיבצתם לפי מין", "אותו Count מחושב בנפרד לכל קבוצה שמציגים בטבלה."],
+      ["l1-9", "detail", "בדקתם מזהים חוזרים", "מספר הרשומות ומספר הפרטים השונים עשויים להיות שונים."]
+    ],
+    2: [
+      ["l2-2", "recipe", "פתחתם את רשימת הצעדים", "ב-Power Query כל פעולה נשמרת כחלק מתהליך שאפשר להריץ שוב."],
+      ["l2-4", "profile", "בדקתם את כל המאגר", "פרופיל של אלף שורות אינו בהכרח מייצג את כל הנתונים."],
+      ["l2-5", "filter", "סיננתם סבבים", "סינון בוחר רשומות לפי כלל; הוא אינו משנה את קובץ המקור."],
+      ["l2-7", "fields", "בחרתם עמודות לניתוח", "בחירת עמודות מצמצמת את השדות בלי לשנות את משמעות השורות."],
+      ["l2-8", "card", "העברתם את הנתונים לדוח", "אחרי Close & Apply בודקים שהתצוגות משקפות את תוצאת הניקוי."]
+    ],
+    3: [
+      ["l3-3", "title", "פתחתם עמוד לכידות", "עמוד נפרד מאפשר לארגן תצוגות סביב שאלה אחת."],
+      ["l3-3b", "slicer", "הוספתם בחירה לפי מין", "Slicer מאפשר לקוראי הדוח לבחור איזה חלק מהנתונים לראות."],
+      ["l3-4", "bars", "בניתם גרף עמודות", "השדה בציר X קובע את הקבוצות; החישוב בציר Y קובע את גובה העמודות."],
+      ["l3-6", "table", "ספרתם סבבים שונים", "Count (Distinct) סופר כל ערך פעם אחת גם כשהוא חוזר בכמה שורות."],
+      ["l3-7", "compare", "התחשבתם במאמץ הדגימה, כלומר כמה סבבי לכידה נערכו", "לפני השוואה בודקים גם את מספר הסבבים שעליהם מבוססת כל תוצאה."]
+    ],
+    4: [
+      ["l4-3", "fields", "טענתם את נתוני הסקר", "במאגר חדש בודקים מחדש מה מייצגת כל שורה."],
+      ["l4-4", "profile", "בדקתם תאים ריקים", "תא ריק עשוי לנבוע ממבנה הטבלה; בודקים את ההקשר לפני שמסירים אותו."],
+      ["l4-5c", "filter", "הגדרתם את תחום הניתוח", "מדד, אוכלוסייה ומקום מגדירים יחד מה בדיוק משווים."],
+      ["l4-6", "recipe", "איחדתם שמות של קבוצה", "שמות שונים לאותה קבוצה עלולים לפצל אותה לשתי קבוצות בתצוגה."],
+      ["l4-7b", "table", "בניתם טבלת השוואה", "שנה היא תווית להשוואה; חיבור של מספרי השנים אינו חישוב מועיל."]
+    ],
+    5: [
+      ["l5-2", "fields", "יצרתם שאילתה נוספת", "שאילתה חדשה ממקור מלא מאפשרת לענות על שאלה אחרת בלי לשנות את הקודמת."],
+      ["l5-2d", "filter", "בחרתם גיל, מדד ומקום", "סינון עקבי מאפשר להשוות תוצאות שמתייחסות לאותו מדד ולאותו מקום."],
+      ["l5-2g", "profile", "בדקתם את מספר השורות", "ספירת שורות בטבלת אומדנים אינה ספירת המשתתפים בסקר."],
+      ["l5-3", "title", "פתחתם עמוד נוסף", "אפשר לשמור כמה ניתוחים באותו קובץ ולארגן כל אחד בעמוד נפרד."],
+      ["l5-3table", "table", "בניתם טבלה לפי גיל", "לפני ההשוואה בודקים את השנה, הקבוצה ומשמעות הערך."]
+    ],
+    6: [
+      ["l6-1", "title", "הכנתם גרסה להמשך", "שמירה בשם חדש מאפשרת לחזור לתוצר משיעור קודם."],
+      ["l6-2", "lines", "בניתם גרף קווים", "Legend מפצל את הנתונים לקבוצות, וכל קבוצה מקבלת קו משלה."],
+      ["l6-3", "profile", "בדקתם דפוס לאורך זמן", "דפוס מפתיע בגרף הוא סיבה לבדוק גם את דרך איסוף הנתונים."],
+      ["l6-4", "compare", "בחרתם שנים להשוואה", "השוואה לאורך זמן דורשת לבדוק אם הנתונים נמדדו באותה דרך."]
+    ],
+    7: [
+      ["l7-1b", "fields", "הכנתם מקור לעדכון", "שמירה על מבנה ושמות עקביים מאפשרת להשתמש שוב בתהליך הקיים."],
+      ["l7-2", "title", "הכנתם דוח לעדכון", "שמירה בשם חדש מאפשרת להשוות בין הדוח הקודם לדוח המעודכן."],
+      ["l7-3", "recipe", "הפעלתם את המתכון על מקור חדש", "החלפת המקור מאפשרת להריץ את אותם צעדי ניקוי על נתונים חדשים."],
+      ["l7-3", "card", "בדקתם את הכרטיס", "מספר השורות שנוספו למקור יכול להיות שונה ממספר הרשומות שעברו את הסינון."],
+      ["l7-4", "bars", "בדקתם את התצוגות המעודכנות", "אחרי עדכון בודקים גם את הספירה וגם תוצאה מוכרת בגרף."]
+    ],
+    8: [
+      ["l8-2", "dimension", "טענתם את טבלת המינים", "טבלת תיאורים מאפשרת להציג שמות ולסנן לפיהם."],
+      ["l8-3", "fact", "פתחתם את המודל", "בתצוגת המודל בודקים אילו טבלאות יש וכיצד הן מחוברות."],
+      ["l8-9", "relation", "הגדרתם קשר של אחד לרבים", "קוד יחיד בטבלת המינים יכול להתאים לרשומות לכידה רבות."],
+      ["l8-10", "table", "שילבתם שדות משתי טבלאות", "קשר תקין מאפשר להציג שם מטבלה אחת ולספור רשומות מטבלה אחרת."],
+      ["l8-11", "card", "הוספתם כרטיס ספירה", "יצירת קשר אינה מוסיפה לכידות; היא מאפשרת לקבץ ולסנן אותן."],
+      ["l8-12", "slicer", "בדקתם סינון דרך הממד", "בחירה בטבלת המינים יכולה לסנן את הרשומות המתאימות בטבלת הלכידות."],
+      ["l8-13", "bars", "בניתם גרף עם כותרות", "כותרות טובות מתארות את הקבוצות, את המדד ואת יחידותיו."]
+    ]
+  };
+  function buildMilestones(L) { return BUILD[L.n] || []; }
+  function buildEarned(L) { return buildMilestones(L).filter(function (m) { return !!state.done[m[0]]; }); }
+  function renderBuildBoard(L) {
+    var board = el("details", "build-board"); board.id = "buildBoard"; board.open = true;
+    var heading = el("summary", "", "הדשבורד שנבנה איתכם");
+    heading.appendChild(el("span", "", "")); board.appendChild(heading);
+    board.appendChild(el("p", "build-note", "בצעו ב-Power BI, בדקו את התוצאה וסמנו שביצעתם. כל אבן דרך מוסיפה רכיב ונקודת הבנה. זו המחשה לפי הסימונים שלכם, ללא חיבור לקובץ ה-PBIX; הנקודות אינן ציון או בדיקת נכונות."));
+    var progress = document.createElement("progress"); progress.max = buildMilestones(L).length;
+    progress.setAttribute("aria-label", "אבני דרך שהושלמו בשיעור"); board.appendChild(progress);
+    board.appendChild(el("div", "build-canvas"));
+    var insights = el("details", "build-insights");
+    insights.appendChild(el("summary", "", "נקודות ההבנה שאספתם"));
+    insights.appendChild(el("ul", "")); board.appendChild(insights);
+    panelEl.appendChild(board);
+    var jump = document.getElementById("buildJump");
+    if (!jump) {
+      jump = el("button", "build-jump"); jump.id = "buildJump"; jump.type = "button";
+      jump.setAttribute("aria-controls", "buildBoard");
+      jump.addEventListener("click", function () {
+        var current = document.getElementById("buildBoard");
+        if (current) { current.open = true; current.scrollIntoView({block:"start", behavior:reduceMotion ? "auto" : "smooth"}); current.querySelector("summary").focus({preventScroll:true}); }
+      });
+      document.body.appendChild(jump);
+    }
+    jump.hidden = false;
+    updateBuildBoard(L);
+  }
+  function updateBuildBoard(L) {
+    var board = document.getElementById("buildBoard"); if (!board) return;
+    var earned = buildEarned(L), kinds = earned.map(function (m) { return m[1]; });
+    function has(k) { return kinds.indexOf(k) >= 0; }
+    var score = earned.length + "/" + buildMilestones(L).length;
+    board.querySelector("summary span").textContent = score + " נקודות הבנה";
+    board.querySelector("progress").value = earned.length;
+    document.getElementById("buildJump").textContent = "הדשבורד שלי: " + score;
+    var canvas = board.querySelector(".build-canvas"); canvas.replaceChildren();
+    function tile(title, text, wide) {
+      var box = el("div", "build-tile" + (wide ? " build-wide" : ""));
+      box.appendChild(el("h4", "", title)); if (text) box.appendChild(el("p", "", text)); canvas.appendChild(box); return box;
+    }
+    if (!earned.length) {
+      var empty = tile("כאן ייבנה הדשבורד שלכם", "בצעו וסמנו את הפעולות בשיעור. הרכיב הראשון יופיע כאן כשתגיעו לאבן הדרך הראשונה.", true); empty.classList.add("build-empty");
+    }
+    if (has("title")) tile("עמוד הדוח", L.n === 3 ? "לכידות" : L.n === 5 ? "אימוני כוח לפי גיל" : L.title, true);
+    if (has("fields")) {
+      var fields = tile("השדות שלכם", ""); var chips = el("div", "build-fields");
+      (L.data === "Portal" ? ["recordID", "year", "species"] : ["yearstart", L.n === 5 ? "age_years" : "education", "data_value"]).forEach(function (name) { var chip = el("bdi", "build-field", name); chip.dir = "ltr"; chips.appendChild(chip); }); fields.appendChild(chips);
+    }
+    if (has("rows")) tile("בדיקת טעינה", "בדקתם את מספר השורות בתצוגת הטבלה.");
+    if (has("recipe")) tile("תהליך ההכנה", "מקור נתונים ← צעדי עיבוד ← נתונים לדוח");
+    if (has("profile")) tile("בדיקת איכות", "נוספה בדיקת נתונים לתהליך העבודה שלכם.");
+    if (has("filter")) tile("תחום הניתוח", "הגדרתם אילו רשומות ייכללו בניתוח.");
+    if (has("card")) {
+      var card = tile("כרטיס ספירה", "Count(recordID)"); card.querySelector("p").dir = "ltr";
+      card.appendChild(el("small", "", "הערך המספרי נבדק בדוח שלכם ב-Power BI."));
+    }
+    if (has("slicer")) tile("מסנן לבחירה", L.n === 8 ? "בחירה לפי שם מין: commonname" : "בחירה לפי קוד מין: species");
+    if (has("dimension") || has("fact")) {
+      var model = tile("מודל הנתונים שלכם", "", true), nodes = el("div", "build-model");
+      if (has("dimension")) { var dim = el("div", "build-model-node"); dim.appendChild(el("bdi", "", "DimSpecies")); dim.appendChild(el("small", "", "טבלת המינים: speciescode, commonname")); nodes.appendChild(dim); }
+      if (has("relation")) nodes.appendChild(el("div", "build-relation", "1 ↓ * | הסינון עובר מהמינים ללכידות"));
+      if (has("fact")) { var fact = el("div", "build-model-node"); fact.appendChild(el("bdi", "", "FactCaptures")); fact.appendChild(el("small", "", "טבלת הלכידות: species, recordID")); nodes.appendChild(fact); }
+      model.appendChild(nodes);
+      if (!has("relation")) model.appendChild(el("small", "", "הקשר יתווסף להמחשה אחרי סימון בדיקת הגדרות הקשר."));
+    }
+    if (has("table")) {
+      var tableBox = tile("הטבלה שבניתם", "", true), table = el("table", "build-table");
+      var headers = L.n === 3 ? ["שנה", "מספר סבבים שונים"] : L.n === 8 ? ["שם המין", "מספר לכידות"] : L.data === "Portal" ? ["קוד המין", "ספירת רשומות"] : ["שנה", L.n === 5 ? "קבוצת גיל" : "קבוצת השכלה", "אחוז"];
+      var thead = el("thead", ""), tr = el("tr", ""); headers.forEach(function (h) { var th = el("th", "", h); th.scope = "col"; tr.appendChild(th); }); thead.appendChild(tr); table.appendChild(thead);
+      var tbody = el("tbody", ""), row = el("tr", ""); headers.forEach(function () { row.appendChild(el("td", "", "נבדק ב-PBI")); }); tbody.appendChild(row); table.appendChild(tbody); tableBox.appendChild(table);
+    }
+    if (has("bars") || has("lines")) {
+      var chart = tile(has("bars") ? "גרף העמודות שבניתם" : "גרף הקווים שבניתם", "", true);
+      chart.appendChild(el("p", "build-axis", L.n === 8 ? "מספר לכידות לפי שם מין" : L.n === 6 ? "אחוז חוסר פעילות לפי שנה וקבוצת השכלה" : "מספר לכידות לפי שנה"));
+      if (has("bars")) { var plot = el("div", "build-chart"); plot.setAttribute("aria-hidden", "true"); [45,80,60,90].forEach(function (height) { var bar = el("span", "build-bar"); bar.style.height = height + "%"; plot.appendChild(bar); }); chart.appendChild(plot); }
+      else { var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("viewBox", "0 0 300 100"); svg.setAttribute("class", "build-line"); svg.setAttribute("aria-hidden", "true"); ["10,75 80,60 150,65 220,40 290,30", "10,90 80,80 150,85 220,70 290,60"].forEach(function (points) { var line = document.createElementNS(svg.namespaceURI,"polyline"); line.setAttribute("points",points); line.setAttribute("fill","none"); line.setAttribute("stroke","currentColor"); line.setAttribute("stroke-width","3"); svg.appendChild(line); }); chart.appendChild(svg); }
+      chart.appendChild(el("small", "", "המחשת מבנה בלבד. הגבהים והקווים כאן אינם נתוני המחקר; את התוצאות קוראים ב-Power BI."));
+    }
+    if (has("detail")) tile("בדיקת פירוט", "השוויתם בין ספירת רשומות לבין מזהים חוזרים.");
+    if (has("compare")) tile("השוואה מבוססת", "בדקתם את בסיס ההשוואה לפני הסקת מסקנה.");
+    var list = board.querySelector(".build-insights ul"); list.replaceChildren();
+    earned.forEach(function (m, i) { var item = el("li", ""); item.appendChild(el("b", "", "נקודת הבנה " + (i+1) + ": " + m[2] + ". ")); item.appendChild(document.createTextNode(m[3])); list.appendChild(item); });
+    if (!earned.length) list.appendChild(el("li", "", "כשתשלימו אבן דרך, תופיע כאן תובנה קצרה על העבודה ב-Power BI."));
+  }
+
   function renderLesson() {
+    var buildJump = document.getElementById("buildJump"); if (buildJump) buildJump.hidden = true;
     if (state.lesson === CHARTS) {
       panelEl.innerHTML = "";
       panelEl.setAttribute("aria-labelledby", "tab-" + CHARTS);
@@ -2522,6 +2704,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     goal.appendChild(el("span", "goal-label", "המטרה של היום"));
     goal.appendChild(el("p", "", L.goal));
     panelEl.appendChild(goal);
+    renderBuildBoard(L);
     if (L.intro) panelEl.appendChild(el("p", "intro", L.intro));
     if (L.lesson8) {
       var map = el("section", "goal");
@@ -2650,9 +2833,14 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       if (s.image) body.appendChild(lesson8Visual(s));
       li.appendChild(cb); li.appendChild(body);
       function set(on) {
+        var before = buildEarned(L).length;
         if (on) state.done[s.id] = true; else delete state.done[s.id];
         cb.checked = on; li.dataset.done = on ? "1" : "0";
-        save(); renderTabs(); updateCount(); updatePreview();
+        save(); renderTabs(); updateCount(); updatePreview(); updateBuildBoard(L);
+        var added = buildMilestones(L).filter(function (m) { return m[0] === s.id; });
+        if (on && buildEarned(L).length > before && added.length) {
+          toast("נוספה נקודת הבנה: " + added[added.length - 1][3]);
+        }
       }
       cb.addEventListener("change", function () { set(cb.checked); });
       li.addEventListener("click", function (ev) {
@@ -2960,4 +3148,5 @@ details[open]::details-content { opacity: 1; block-size: auto; }
 </script>
 
 </body></html>
+
 
