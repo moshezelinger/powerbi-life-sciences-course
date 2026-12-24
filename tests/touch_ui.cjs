@@ -47,6 +47,7 @@ const cut = p => p.evaluate(() => {
   const jobs = [
     async () => {
       const p = await phone('practice/research-question-charts.html'); await chartGame(p, p, 'תרגול הגרפים');
+      ok(await p.locator('.drop').evaluateAll(d => d.length === 8 && d.every(e => { const b = e.getBoundingClientRect(), i = e.querySelector('img').getBoundingClientRect(); return b.width / b.height < 1.5 && i.width / b.width > .7; })), 'המשבצת בצורת הגרף');
       for (let i = 0; i < 5; i++) {
         const c = p.locator('.case').nth(i); await c.locator('summary').tap();
         for (let k = 0; k < 3; k++) { const s = c.locator('.case-step').nth(k); for (let j = 0; j < 3 && !await s.locator('.ok').count(); j++) await s.locator('button').nth(j).tap(); }
