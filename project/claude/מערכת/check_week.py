@@ -16,6 +16,7 @@ check_week.py: בדיקת סגנון ותבנית לחומרי שבוע בקור
   E-id        מזהה צעד או משימה שמופיע פעמיים
   E-min       זמן הכנה שאינו כפולה של 5 דקות
   E-expect    צעד בדוח הלמידה בלי "מה אמור להופיע" (e)
+  E-code      דוח למידה עם סיכום להגשה בלי קוד הגשה אישי (submission_code), issue #65
   W-chip      [[כפתור]] שאין לו מיקום בלקט הכפתורים (LOC)
   W-long      צעד ארוך מ-40 מילים: לפצל, או להעביר את ההסבר לתיבה "למה עושים את זה?"
   W-define    מונח שמופיע בשיעור בלי ההגדרה שלו באותו שיעור (מתכון, מאמץ דגימה, ממוצע לכידות בסבב)
@@ -182,6 +183,9 @@ def check(path, forced_role=None):
             t = re.search(r'\bt: "((?:[^"\\]|\\.)*)"', body)
             if t and len(re.sub(r"\[\[|\]\]|\{\{|\}\}", "", t.group(1)).split()) > 40:
                 add("W-long", l_at + m.start(), "צעד " + m.group(1) + " ארוך מ-40 מילים")
+
+    if role == "student" and lessons and "_ANSWERS_JSON" in text and "submission_code" not in text:
+        add("E-code", l_at, "בסיכום ההגשה אין קוד הגשה אישי (submission_code). ראו מדריך הפיתוח, סעיף 2.4")
 
     if stations:
         items = re.findall(r'\["(s\d+-[\w]+)",\s*"(?:[^"\\]|\\.)*",\s*(\d+)(?:,\s*"after")?\]', stations)

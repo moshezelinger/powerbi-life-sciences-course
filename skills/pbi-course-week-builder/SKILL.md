@@ -62,6 +62,8 @@ If he accepts, the report must meet the contract defined in the `rubric-feedback
 
 Once the lesson's questions are approved, offer to hand off to `rubric-feedback-docx` to draft the rubric for those ids, with the correct answers already computed in step 3. Open questions (reasoning, interpretation) stay open and are marked "teacher judgment".
 
+Every lesson summary in a learning report carries the personal submission code (the guide's section 2.4, issue #65): reuse the existing `submissionCode` function, show the code in the summary text and in the JSON as `submission_code`, and warn students in the submission text that identical codes are disqualified. Applies from lesson 8 onward and to every future report; `check_week.py` flags a report without it.
+
 Before publishing a graded task, use the feedback skill's rubric/report coherence check: every full-credit requirement must appear as an explicit instruction in the student learning report and as a criterion in that assignment's rubric. For future dashboard tasks, state the required independent screen organization and design choices, full-screen evidence, personal work/file name and its required location. A renamed copy alone is not independent design. Keep the originality levels and point deductions in the assignment rubric; do not duplicate them here or add them retroactively to issued tasks.
 
 ## Exam writing rules: optional in a learning report
