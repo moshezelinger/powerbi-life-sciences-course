@@ -371,7 +371,10 @@ code { font-family: var(--mono); font-size: 0.9em; direction: ltr; unicode-bidi:
 .q-feedback { margin: 8px 0 0; line-height: 1.5; }
 .q-row { flex-wrap: wrap; justify-content: space-between; }
 .q-row span { overflow-wrap: anywhere; }
-.q-row select, .q-row input { font: inherit; background: var(--paper); color: var(--ink); border: 1px solid var(--rule); border-radius: 6px; padding: 5px 8px; min-width: min(100%, 230px); }
+.q-row select, .q-row input { font: inherit; background: var(--paper); color: var(--ink); border: 1px solid var(--rule); border-radius: 6px; padding: 5px 8px; min-width: 0; max-width: 100%; }
+.q-options, .q-rows { grid-template-columns: minmax(0, 1fr); }
+.q-row select { flex: 1 1 230px; width: 100%; }
+.q-row span { min-width: 0; }
 .q-row input { width: 130px; min-width: 0; direction: ltr; text-align: left; }
 
 /* Lesson 4 sentence assembly */
@@ -393,6 +396,7 @@ code { font-family: var(--mono); font-size: 0.9em; direction: ltr; unicode-bidi:
 .sentence-tools { display: flex; flex-wrap: wrap; gap: 8px; }
 .sentence-type { width: 100%; font: inherit; font-size: 1.0625rem; padding: 10px; border: 2px solid var(--bar); border-radius: 10px; background: var(--card); color: var(--ink); }
 .sentence-note { margin: 0; font-size: .9375rem; color: var(--ink-2); font-weight: 400; }
+.drag-ready { outline: 3px solid var(--bar); }
 .assembly-help { font-size: 1rem; color: var(--ink-2); }
 .assembly-bank { display: flex; flex-wrap: wrap; gap: 8px; }
 .assembly-piece { font: inherit; font-size: 1rem; background: var(--bar-soft); color: var(--ink); border: 1px solid var(--bar); border-radius: 9px; padding: 7px 10px; text-align: start; cursor: grab; }
@@ -2097,6 +2101,42 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     }
     return order.map(function (id) { return q.blocks.find(function (b) { return b.id === id; }); });
   }
+  // Pointer drag for wide pieces. HTML5 draggable does not work on most phones. Same idea as practice/touch-drag.js,
+  // kept inline because this report must work as a single file. On touch, a 180 ms press starts the drag; a quick swipe scrolls.
+  function touchDrag(node, onDrop) {
+    var armed = false, dropped = false;
+    node.style.userSelect = node.style.webkitUserSelect = "none"; node.style.webkitTouchCallout = "none";
+    node.addEventListener("touchmove", function (e) { if (armed && e.cancelable) e.preventDefault(); }, { passive: false });
+    node.addEventListener("contextmenu", function (e) { if (armed) e.preventDefault(); });
+    node.addEventListener("click", function (e) { if (dropped) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+    node.addEventListener("pointerdown", function (e) {
+      if (node.disabled || e.button > 0 || e.target.closest(".assembly-controls")) return;
+      var sx = e.clientX, sy = e.clientY, ghost = null, over = null, timer = 0;
+      armed = e.pointerType === "mouse";
+      if (!armed) timer = setTimeout(function () { armed = true; node.classList.add("drag-ready"); }, 180);
+      try { node.setPointerCapture(e.pointerId); } catch (err) { }
+      function zone(ev) { var t = document.elementFromPoint(ev.clientX, ev.clientY); return t && t.closest(".assembly-result") ? t : null; }
+      function mark(z) { var r = z && z.closest(".assembly-result"); if (over && over !== r) over.classList.remove("drop-over"); over = r; if (r) r.classList.add("drop-over"); }
+      function move(ev) {
+        var far = Math.hypot(ev.clientX - sx, ev.clientY - sy) > 8;
+        if (!armed) { if (far) clearTimeout(timer); return; }
+        if (!ghost) {
+          if (!far) return;
+          ghost = el("div", "word-ghost", node.firstChild.textContent); ghost.style.maxWidth = "80vw"; ghost.style.whiteSpace = "normal"; document.body.appendChild(ghost);
+        }
+        ghost.style.left = (ev.clientX + 12) + "px"; ghost.style.top = (ev.clientY + 12) + "px"; mark(zone(ev));
+      }
+      function end(ev) {
+        clearTimeout(timer); armed = false; node.classList.remove("drag-ready"); mark(null);
+        node.removeEventListener("pointermove", move); node.removeEventListener("pointerup", end); node.removeEventListener("pointercancel", end);
+        if (!ghost) return;
+        ghost.remove(); dropped = true; setTimeout(function () { dropped = false; }, 60);
+        var to = ev.type === "pointerup" && zone(ev);
+        if (to) onDrop(to);
+      }
+      node.addEventListener("pointermove", move); node.addEventListener("pointerup", end); node.addEventListener("pointercancel", end);
+    });
+  }
   function renderAssembly(q, box) {
     var chosen = Array.isArray(state.ans[q.id]) ? state.ans[q.id].slice() : [];
     var wrap = el("div", "assembly");
@@ -2107,30 +2147,27 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       state.ans[q.id] = next; save(); updatePreview(); renderTabs();
       renderAssembly(q, box);
     }
+    function place(id, to) {
+      var before = to.closest("[data-piece]"), next = chosen.filter(function (x) { return x !== id; });
+      if (before && before.dataset.piece === id) return;
+      if (chosen.indexOf(id) < 0 && next.length >= q.max) return;
+      if (before) next.splice(next.indexOf(before.dataset.piece), 0, id); else next.push(id);
+      update(next);
+    }
     orderedBlocks(q).forEach(function (part) {
       if (chosen.indexOf(part.id) >= 0) return;
       var btn = el("button", "assembly-piece", part.text); btn.type = "button";
-      btn.draggable = chosen.length < q.max; btn.disabled = chosen.length >= q.max;
+      btn.disabled = chosen.length >= q.max;
       btn.addEventListener("click", function () { if (chosen.length < q.max) update(chosen.concat(part.id)); });
-      btn.addEventListener("dragstart", function (ev) { ev.dataTransfer.setData("text/plain", part.id); });
+      touchDrag(btn, function (to) { place(part.id, to); });
       bank.appendChild(btn);
     });
     chosen.forEach(function (id, i) {
       var part = q.blocks.find(function (b) { return b.id === id; });
       if (!part) return;
-      var item = el("li", "assembly-item"); item.draggable = true;
+      var item = el("li", "assembly-item"); item.dataset.piece = id;
       item.appendChild(el("span", "", part.text));
-      item.addEventListener("dragstart", function (ev) { ev.dataTransfer.setData("text/plain", id); });
-      item.addEventListener("dragover", function (ev) { ev.preventDefault(); });
-      item.addEventListener("drop", function (ev) {
-        ev.preventDefault(); ev.stopPropagation();
-        var dragged = ev.dataTransfer.getData("text/plain");
-        if (dragged === id) return;
-        if (!q.blocks.some(function (b) { return b.id === dragged; })) return;
-        var next = chosen.filter(function (x) { return x !== dragged; });
-        if (chosen.indexOf(dragged) < 0 && next.length >= q.max) return;
-        next.splice(next.indexOf(id), 0, dragged); update(next);
-      });
+      touchDrag(item, function (to) { place(id, to); });
       var controls = el("span", "assembly-controls");
       [["↑", -1], ["↓", 1]].forEach(function (dir) {
         var btn = el("button", "", dir[0]); btn.type = "button";
@@ -2146,16 +2183,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       remove.addEventListener("click", function () { update(chosen.filter(function (x) { return x !== id; })); });
       controls.appendChild(remove); item.appendChild(controls); result.appendChild(item);
     });
-    result.addEventListener("dragover", function (ev) { ev.preventDefault(); });
-    result.addEventListener("drop", function (ev) {
-      ev.preventDefault();
-      var dragged = ev.dataTransfer.getData("text/plain");
-      if (!q.blocks.some(function (b) { return b.id === dragged; })) return;
-      var next = chosen.filter(function (x) { return x !== dragged; });
-      if (chosen.indexOf(dragged) < 0 && next.length >= q.max) return;
-      next.push(dragged); update(next);
-    });
-    wrap.appendChild(el("p", "assembly-help", "בחרו ארבעה חלקים. אפשר לגרור, או ללחוץ ולהזיז בחצים. הניקוד ניתן לכל רעיון נכון; סדר החלקים אינו נבדק אוטומטית."));
+    wrap.appendChild(el("p", "assembly-help", "בחרו ארבעה חלקים. לחצו על חלק כדי להוסיף אותו, והזיזו בחצים. אפשר גם לגרור, ובטלפון לוחצים רגע ארוך ואז גוררים. הניקוד ניתן לכל רעיון נכון; סדר החלקים אינו נבדק אוטומטית."));
     wrap.appendChild(bank); wrap.appendChild(el("p", "assembly-help", "המשפט שלכם (" + chosen.length + "/" + q.max + "):")); wrap.appendChild(result);
     var old = box.querySelector(".assembly"); if (old) old.replaceWith(wrap); else box.appendChild(wrap);
   }

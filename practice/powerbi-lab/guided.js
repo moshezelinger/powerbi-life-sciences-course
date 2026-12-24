@@ -228,7 +228,7 @@ function renderInteraction(item) {
   return `
     <p class="guided-help">גררו אפשרות ליעד, או בחרו אפשרות ואז לחצו על היעד.</p>
     <div class="guided-pieces" role="group" aria-label="אפשרויות להתאמה">
-      ${pieces.map((piece, i) => `<button type="button" data-piece="${i}" draggable="${!disabled}" aria-pressed="${selectedPiece === i}" ${disabled}><bdi>${escape(piece)}</bdi></button>`).join('')}
+      ${pieces.map((piece, i) => `<button type="button" data-piece="${i}" aria-pressed="${selectedPiece === i}" ${disabled}><bdi>${escape(piece)}</bdi></button>`).join('')}
     </div>
     <div class="guided-slots" role="group" aria-label="יעדי התאמה">
       ${slots.map((slot, i) => `<button type="button" data-slot="${i}" ${disabled}>
@@ -429,19 +429,11 @@ function bind() {
       render();
       root.querySelector(`[data-piece="${piece}"]`).focus({ preventScroll: true });
     };
-    button.ondragstart = event => event.dataTransfer.setData('text/plain', String(piece));
+    TouchDrag.attach(button, { drop: '[data-slot]', hold: 180, onDrop: slot => setAssignment(Number(slot.dataset.slot), piece) });
   });
   root.querySelectorAll('[data-slot]').forEach(button => {
     const slot = Number(button.dataset.slot);
     button.onclick = () => setAssignment(slot, selectedPiece);
-    button.ondragover = event => event.preventDefault();
-    button.ondrop = event => {
-      event.preventDefault();
-      const value = event.dataTransfer.getData('text/plain');
-      if (/^\d+$/.test(value) && currentItem()?.match?.pieces[Number(value)] !== undefined) {
-        setAssignment(slot, Number(value));
-      }
-    };
   });
   root.querySelector('[data-quiz-back]')?.addEventListener('click', () => {
     saveQuizResponse();
