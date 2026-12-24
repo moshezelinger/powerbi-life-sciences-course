@@ -151,6 +151,58 @@ html[data-board="1"] .build-jump { visibility: hidden; }
   .pbi-nolink { transform: none; width: auto; margin: 8px 0; }
 }
 @media (prefers-reduced-motion: reduce) { .l8-piece { animation: none; } }
+.l8-drag-area { display: grid; gap: 10px; min-width: 0; margin-block: 12px; }
+.l8-drag-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; }
+.l8-drag-head h4, .l8-flow h4 { margin: 0; }
+.l8-drag-count { font-size: .9375rem; color: var(--ink-3); }
+.l8-drag-status { margin: 0; min-height: 1.6em; font-weight: 700; color: var(--bar); }
+.l8-drag-status[data-tone="no"] { color: #b3261e; }
+:root[data-theme="dark"] .l8-drag-status[data-tone="no"] { color: #ffb4ab; }
+.l8-tray { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px; border: 2px dashed var(--bar); border-radius: 12px; background: var(--bar-soft); min-width: 0; }
+.l8-tray-t { flex-basis: 100%; }
+.l8-tray-empty { color: var(--ink-3); font-size: .9375rem; }
+.l8-chip { display: grid; gap: 2px; justify-items: start; text-align: start; padding: 8px 12px; border-radius: 10px; border: 2px solid var(--bar); background: var(--card); color: inherit; font: inherit; font-size: 1rem; cursor: grab; touch-action: none; user-select: none; max-width: 100%; box-shadow: var(--shadow); }
+.l8-chip small { color: var(--ink-3); font-size: .875rem; }
+.l8-chip-name { font-weight: 700; }
+.l8-chip[aria-pressed="true"] { outline: 3px solid var(--bar); outline-offset: 2px; background: var(--bar-soft); }
+.l8-chip:focus-visible { outline: 3px solid var(--bar); outline-offset: 2px; }
+.l8-chip-insight { flex: 1 1 260px; font-size: .9375rem; line-height: 1.6; }
+.l8-dragging { opacity: .35; }
+.l8-ghost { position: fixed; z-index: 50; pointer-events: none; opacity: .92; transform: rotate(-2deg); }
+.l8-slot { min-width: 0; }
+.l8-slot[data-filled="0"] { display: grid; place-items: center; border: 2px dashed #8a8886; border-radius: 6px; background: #faf9f8; color: #605e5c; text-align: center; padding: 8px; cursor: pointer; font-family: Assistant, Arial, sans-serif; font-size: 14px; transition: background .15s; }
+.l8-slot[data-filled="0"]:focus-visible { outline: 3px solid #0b6a97; outline-offset: 2px; }
+.l8-slot.l8-over, .l8-slot[data-filled="0"]:hover { background: #deecf9; border-color: #118dff; color: #252423; }
+.l8-shake { animation: l8-shake .35s; }
+@keyframes l8-shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.l8-dz-report { grid-template-rows: auto auto; }
+.l8-dz-report .l8-slot[data-filled="1"] > .pbi-vis { height: 100%; }
+.l8-dz-report .l8-slot[data-filled="0"] { min-height: 120px; }
+.l8-dz-report .pbi-a-chart[data-filled="0"] { min-height: 200px; }
+.l8-dz-model { gap: 6px; align-items: stretch; }
+.l8-tslot { width: 160px; flex: none; border: 1px solid #c8c6c4; border-radius: 4px; background: #fff; display: grid; align-content: start; }
+.l8-thead { border-top: 3px solid #118dff; padding: 5px 8px; min-height: 44px; }
+.l8-thead[data-filled="1"] { border-bottom: 1px solid #e1dfdd; }
+.l8-tfields { list-style: none; margin: 0; padding: 4px 8px; }
+.l8-tkey { margin: 4px; min-height: 30px; }
+.l8-tkey[data-filled="1"] { padding: 2px 4px; background: #deecf9; font-weight: 600; }
+.l8-rel { width: 130px; flex: none; align-self: center; min-height: 60px; }
+.l8-rel[data-filled="1"] .pbi-link { width: 130px; }
+.l8-flow { display: grid; gap: 10px; border-top: 2px solid var(--rule); padding-top: 12px; }
+.l8-flow .build-note { margin: 0; }
+.l8-flow-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; counter-reset: none; }
+.l8-flow-steps li { display: grid; gap: 6px; padding: 10px 12px; border-inline-start: 4px solid var(--bar); position: relative; }
+.l8-flow-steps li + li::before { content: "↓"; position: absolute; top: -12px; inset-inline-start: -13px; background: var(--paper); color: var(--bar); font-weight: 700; line-height: 1; padding: 2px; }
+.l8-flow-slot[data-filled="0"] { font-size: .9375rem; background: transparent; color: var(--ink-3); border-color: var(--rule); min-height: 52px; font-family: inherit; }
+.l8-flow-slot[data-filled="0"]:hover, .l8-flow-slot.l8-over { background: var(--bar-soft); color: inherit; border-color: var(--bar); }
+.l8-flow-slot[data-filled="1"] { border: 1px solid var(--bar); border-radius: 8px; background: var(--bar-soft); padding: 8px 10px; }
+.l8-flow-slot p { margin: 0; }
+.pbi-rail button { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 4px; border: 0; background: transparent; padding: 0; cursor: pointer; }
+.pbi-rail button svg { width: 16px; height: 16px; fill: #605e5c; stroke: #605e5c; }
+.pbi-rail button.pbi-sel { background: #fff; box-shadow: inset 3px 0 0 #f2c811; }
+.pbi-rail button:focus-visible { outline: 2px solid #0b6a97; }
+@media (max-width: 700px) { .l8-dz-model { flex-direction: column; align-items: center; } .l8-rel { width: 100%; max-width: 260px; } .l8-rel[data-filled="1"] .pbi-link { transform: rotate(90deg); margin: 30px auto; display: block; } .l8-tslot { width: 100%; max-width: 260px; } }
+@media (prefers-reduced-motion: reduce) { .l8-shake { animation: none; } }
 @media(max-width:620px) { .build-canvas { grid-template-columns: minmax(0,1fr); } .build-jump { font-size: .9375rem; } }
 @media(prefers-reduced-motion:reduce) { .build-bar { animation: none; } }
 @media print { .build-jump { display: none; } }
@@ -2006,7 +2058,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
   var ORDER_KEY = "pbi-week1-choice-order-v1";
   var REPORT = LESSONS.length + 1;
   var CHARTS = REPORT + 1;
-  var state = { done: {}, ans: {}, sub: {}, order: {}, legacyAnswers: {}, l8mastery: {}, l8points: {}, lesson: 1, lessonCount: LESSONS.length };
+  var state = { done: {}, ans: {}, sub: {}, order: {}, legacyAnswers: {}, l8mastery: {}, l8points: {}, l8place: {}, lesson: 1, lessonCount: LESSONS.length };
   try {
     var raw = localStorage.getItem(KEY);
     if (raw) {
@@ -2017,6 +2069,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         state.legacyAnswers = s.legacyAnswers || {};
         state.l8mastery = s.l8mastery || {};
         state.l8points = s.l8points || {};
+        state.l8place = s.l8place || {};
         state.sub = s.sub || {};
         state.order = {};
         if (s.lesson >= 1 && s.lesson <= CHARTS) state.lesson = s.lesson;
@@ -2784,6 +2837,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     } else {
       dialog.appendChild(el("p", "l8-reward-label", "תובנה על Power BI מהמשימה שהצלחתם:"));
       dialog.appendChild(el("p", "l8-reward-insight", L8_SECTIONS[index][1]));
+      dialog.appendChild(el("p", "", "התובנה ורכיבים חדשים מחכים לכם לגרירה בלוח שבראש השיעור."));
     }
     var actions = el("div", "l8-reward-actions");
     var next = el("button", "btn go", finished ? "להגשה" : "למקטע " + (index + 2)); next.type = "button";
@@ -2975,24 +3029,195 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     return box;
   }
 
-  var l8Selected = null, l8EarnedBefore = null;
+  // ---------- Lesson 8 drag board ----------
+  // Each piece earned unlocks components to drag into a Power BI window (model, then report),
+  // and one general insight to drag into its stage of the work flow. Only correct placements are kept.
+  var L8_SLOT_LABEL = {
+    one: "צד 1: כל קוד מופיע פעם אחת", many: "צד הרבים: כל שורה היא אירוע", key1: "עמודת הקשר", keyM: "עמודת הקשר", rel: "הקשר",
+    card: "מספר כולל אחד", table: "שם וספירה לכל מין", s1: "בחירה לפי שם המין", s2: "בחירה לפי סיווג", chart: "השוואה חזותית בין המינים"
+  };
+  var L8_DRAG = [
+    { id: "m-dim", piece: 0, area: "model", slot: "one", label: "DimSpecies", sub: "טבלת המינים",
+      ok: "נכון. בטבלת המינים כל קוד מופיע פעם אחת, ולכן היא הצד של 1.", no: "לא כאן. חפשו את הצד שבו כל קוד מופיע פעם אחת בלבד." },
+    { id: "m-fact", piece: 0, area: "model", slot: "many", label: "FactCaptures", sub: "טבלת הלכידות",
+      ok: "נכון. כל שורה בטבלת הלכידות היא לכידה, ואותו קוד חוזר בה שוב ושוב.", no: "לא כאן. טבלת הלכידות מתעדת אירועים, ואותו קוד חוזר בה." },
+    { id: "m-k1", piece: 1, area: "model", slot: "key1", label: "speciescode", sub: "עמודת קוד",
+      ok: "נכון. speciescode הוא המפתח בטבלת המינים: 50 ערכים שונים, וכולם ייחודיים.", no: "לא כאן. speciescode היא עמודה של טבלת המינים." },
+    { id: "m-kM", piece: 1, area: "model", slot: "keyM", label: "species", sub: "עמודת קוד",
+      ok: "נכון. species בטבלת הלכידות מצביעה על קוד בטבלת המינים.", no: "לא כאן. species היא עמודה של טבלת הלכידות." },
+    { id: "m-rel", piece: 2, area: "model", slot: "rel", label: "1 → *", sub: "קשר פעיל, Single",
+      ok: "נכון. הקשר מחבר את שתי הטבלאות, והחץ מראה שהסינון עובר מהמינים ללכידות.", no: "לא כאן. הקשר נמצא בין שתי הטבלאות." },
+    { id: "r-card", piece: 3, area: "report", slot: "card", label: "Card", sub: "כרטיס",
+      ok: "נכון. הכרטיס מציג מספר אחד: כמה לכידות יש בתצוגה.", no: "לא כאן. כרטיס מציג מספר אחד בלבד, בלי פירוט." },
+    { id: "r-table", piece: 3, area: "report", slot: "table", label: "Table", sub: "טבלה",
+      ok: "נכון. הטבלה מציגה שם מטבלת המינים וספירה מטבלת הלכידות, שורה לכל מין.", no: "לא כאן. בטבלה יש שורה לכל מין, עם שם וספירה." },
+    { id: "r-s1", piece: 3, area: "report", slot: "s1", label: "Slicer", sub: "מסנן: מין",
+      ok: "נכון. המסנן מאפשר לבחור שם מין, והבחירה מסננת את כל התצוגות.", no: "לא כאן. במסנן הזה בוחרים שם של מין." },
+    { id: "r-s2", piece: 4, area: "report", slot: "s2", label: "Slicer", sub: "מסנן: סיווג",
+      ok: "נכון. בחירת Rodent בסיווג מסננת דרך הקשר את הלכידות.", no: "לא כאן. במסנן הזה בוחרים סיווג, כמו Rodent או Bird." },
+    { id: "r-chart", piece: 4, area: "report", slot: "chart", label: "Clustered column chart", sub: "גרף עמודות",
+      ok: "נכון. גרף העמודות משווה את מספר הלכידות בין המינים.", no: "לא כאן. הגרף צריך מקום רחב להשוואה בין כל המינים." }
+  ];
+  var L8_FLOW = ["מכירים את מבנה הנתונים", "בודקים את המפתחות לפני חיבור", "מחברים טבלאות ומגדירים סינון", "משלבים שדות בתצוגה אחת", "מסננים לפי תיאור וכותבים כותרת", "משווים לפני ואחרי ומתעדים"];
+  var l8Pick = null, l8View = null, l8EarnedBefore = null, l8Msg = "";
+
+  function l8Items(count) { return L8_DRAG.filter(function (item) { return item.piece < count; }); }
+  function l8Placed(id) { return !!(state.l8place && state.l8place[id]); }
+  function l8Stage(count) { return count >= 6 ? 3 : count >= 5 ? 2 : 1; }
+  function l8ReportVisual(slot, stage) {
+    var namesAll = ["Bailey's pocket mouse", "Banner-tailed kangaroo rat", "Black-throated sparrow", "Brewer's sparrow", "Brown towhee", "Cactus mouse"];
+    var namesRodent = ["Bailey's pocket mouse", "Banner-tailed kangaroo rat", "Cactus mouse", "Cotton rat", "Deer Mouse", "Desert pocket mouse"];
+    var total = stage === 1 ? "14,548" : stage === 3 ? "14,501" : "";
+    if (slot === "card") return pbiCardVis(total);
+    if (slot === "table") return pbiTableVis(L8_RODENTS.slice(0, 7), total);
+    if (slot === "s1") return pbiSlicerVis("", "מין", stage === 1 ? namesAll : namesRodent);
+    if (slot === "s2") return pbiSlicerVis("", "סיווג", ["Bird", "Rabbit", "Reptile", "Rodent"], stage === 1 ? null : "Rodent");
+    return pbiChartVis(L8_RODENTS, "מספר לכידות מכרסמים לפי מין");
+  }
+  function l8Place(L, itemId, slotId) {
+    var item = L8_DRAG.find(function (x) { return x.id === itemId; });
+    var flowIndex = itemId.indexOf("w-") === 0 ? Number(itemId.slice(2)) : -1;
+    var right = item ? item.slot === slotId : slotId === "w" + flowIndex;
+    if (right) {
+      state.l8place = state.l8place || {}; state.l8place[itemId] = slotId; save();
+      l8Msg = item ? item.ok : "נכון. התובנה מתאימה לשלב: " + L8_FLOW[flowIndex] + ".";
+      if (item && L8_DRAG.filter(function (x) { return x.area === item.area; }).every(function (x) { return l8Placed(x.id); }))
+        l8Msg += item.area === "model" ? " המודל הושלם." : " הדשבורד הושלם.";
+      if (!item && L8_FLOW.every(function (s, i) { return l8Placed("w-" + i); })) l8Msg += " הרכבתם את כל מהלך העבודה.";
+    } else {
+      l8Msg = item ? item.no : "עדיין לא. מה התובנה מסבירה: מבנה, בדיקה, חיבור, תצוגה, סינון או בדיקת תוצאה? נסו שלב אחר.";
+      var target = document.querySelector('#buildBoard [data-slot="' + slotId + '"]');
+      if (target && !reduceMotion) { target.classList.remove("l8-shake"); void target.offsetWidth; target.classList.add("l8-shake"); }
+    }
+    l8Pick = null;
+    updateBuildBoard(L);
+    var status = document.querySelector("#buildBoard .l8-drag-status");
+    if (status) status.dataset.tone = right ? "ok" : "no";
+  }
+  function l8MakeChip(L, id, cls, content) {
+    var chip = el("button", "l8-chip " + cls); chip.type = "button"; chip.dataset.item = id;
+    chip.setAttribute("aria-pressed", l8Pick === id ? "true" : "false");
+    chip.appendChild(content);
+    var start = null, ghost = null;
+    chip.addEventListener("pointerdown", function (ev) {
+      if (ev.button > 0) return;
+      start = { x: ev.clientX, y: ev.clientY }; chip.setPointerCapture(ev.pointerId);
+    });
+    chip.addEventListener("pointermove", function (ev) {
+      if (!start) return;
+      if (!ghost && Math.abs(ev.clientX - start.x) + Math.abs(ev.clientY - start.y) > 6) {
+        ghost = chip.cloneNode(true); ghost.classList.add("l8-ghost"); ghost.style.width = chip.offsetWidth + "px";
+        document.body.appendChild(ghost); chip.classList.add("l8-dragging");
+      }
+      if (ghost) {
+        ghost.style.left = (ev.clientX - chip.offsetWidth / 2) + "px"; ghost.style.top = (ev.clientY - 18) + "px";
+        if (ev.clientY < 70) window.scrollBy(0, -18); else if (ev.clientY > window.innerHeight - 70) window.scrollBy(0, 18);
+        ghost.hidden = true; var under = document.elementFromPoint(ev.clientX, ev.clientY); ghost.hidden = false;
+        document.querySelectorAll("#buildBoard .l8-over").forEach(function (n) { n.classList.remove("l8-over"); });
+        var zone = under && under.closest("#buildBoard [data-slot]:not([data-filled='1'])"); if (zone) zone.classList.add("l8-over");
+      }
+    });
+    function finish(ev, cancel) {
+      if (!start) return;
+      var dragged = !!ghost; start = null;
+      document.querySelectorAll("#buildBoard .l8-over").forEach(function (n) { n.classList.remove("l8-over"); });
+      if (ghost) { ghost.remove(); ghost = null; chip.classList.remove("l8-dragging"); }
+      if (cancel) return;
+      if (dragged) {
+        var under = document.elementFromPoint(ev.clientX, ev.clientY);
+        var zone = under && under.closest("#buildBoard [data-slot]:not([data-filled='1'])");
+        if (zone) l8Place(L, id, zone.dataset.slot);
+      } else {
+        l8Pick = l8Pick === id ? null : id;
+        l8Msg = l8Pick ? "בחרתם רכיב. עכשיו לחצו על המקום המתאים, או גררו אותו לשם." : "";
+        updateBuildBoard(L);
+        var again = document.querySelector('#buildBoard [data-item="' + id + '"]'); if (again) again.focus();
+      }
+    }
+    chip.addEventListener("pointerup", function (ev) { finish(ev, false); });
+    chip.addEventListener("pointercancel", function (ev) { finish(ev, true); });
+    chip.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault(); l8Pick = l8Pick === id ? null : id;
+        l8Msg = l8Pick ? "בחרתם רכיב. עברו במקש Tab למקום המתאים והקישו Enter." : ""; updateBuildBoard(L);
+        var again = document.querySelector('#buildBoard [data-item="' + id + '"]'); if (again) again.focus();
+      }
+    });
+    return chip;
+  }
+  function l8MakeSlot(L, slotId, cls, filledHtml, label) {
+    var zone = el("div", "l8-slot " + cls); zone.dataset.slot = slotId;
+    if (filledHtml) { zone.dataset.filled = "1"; zone.innerHTML = filledHtml; return zone; }
+    zone.dataset.filled = "0"; zone.tabIndex = 0; zone.setAttribute("role", "button");
+    zone.setAttribute("aria-label", "מקום ריק: " + label);
+    var span = el("span", "", label); span.dir = "rtl"; zone.appendChild(span);
+    function drop() {
+      if (l8Pick) l8Place(L, l8Pick, slotId);
+      else { l8Msg = "קודם בחרו רכיב מהמגש, ואז את המקום שלו."; updateBuildBoard(L); }
+    }
+    zone.addEventListener("click", drop);
+    zone.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); drop(); } });
+    return zone;
+  }
+  function l8TableSlot(L, slotId, keySlot, itemId, keyId, fields) {
+    var placed = l8Placed(itemId), keyPlaced = l8Placed(keyId);
+    var item = L8_DRAG.find(function (x) { return x.id === itemId; }), key = L8_DRAG.find(function (x) { return x.id === keyId; });
+    var box = el("div", "l8-tslot");
+    box.appendChild(l8MakeSlot(L, slotId, "l8-thead", placed ? '<b>' + item.label + '</b>' : "", L8_SLOT_LABEL[slotId]));
+    var list = el("ul", "l8-tfields");
+    if (placed) fields.forEach(function (f) { if (f !== key.label) list.appendChild(el("li", "", f)); });
+    box.appendChild(list);
+    box.appendChild(l8MakeSlot(L, keySlot, "l8-tkey", keyPlaced ? '<span class="pbi-key">' + key.label + '</span>' : "", L8_SLOT_LABEL[keySlot]));
+    return box;
+  }
+  function l8DragWindow(L, count) {
+    var modelDone = L8_DRAG.filter(function (x) { return x.area === "model"; }).every(function (x) { return l8Placed(x.id); });
+    var view = l8View || (modelDone && count >= 4 ? "report" : "model");
+    var win = el("div", "pbi-win l8-dragwin"); win.dir = "ltr"; win.lang = "en";
+    win.innerHTML = '<div class="pbi-title"><span class="pbi-logo" aria-hidden="true"></span>L08_Portal_Cohen_Noa - Power BI Desktop<span class="pbi-dots" aria-hidden="true">&#9472; &#9633; &#10005;</span></div>' +
+      '<div class="pbi-ribbon" aria-hidden="true"><span>File</span><span class="pbi-sel">Home</span><span>Insert</span><span>Modeling</span><span>View</span><span>Help</span></div>';
+    var main = el("div", "pbi-main"), rail = el("div", "pbi-rail");
+    [["report", "Report view", '<svg viewBox="0 0 16 16"><rect x="2" y="9" width="3" height="5"/><rect x="6.5" y="5" width="3" height="9"/><rect x="11" y="2" width="3" height="12"/></svg>'],
+     ["model", "Model view", '<svg viewBox="0 0 16 16"><rect x="1.5" y="2" width="5" height="4"/><rect x="9.5" y="10" width="5" height="4"/><line x1="4" y1="6" x2="12" y2="10" stroke-width="1.6"/></svg>']].forEach(function (v) {
+      var b = el("button", view === v[0] ? "pbi-sel" : ""); b.type = "button"; b.title = v[1]; b.innerHTML = v[2];
+      b.setAttribute("aria-label", v[0] === "report" ? "מעבר לתצוגת הדוח" : "מעבר לתצוגת המודל");
+      b.setAttribute("aria-pressed", view === v[0] ? "true" : "false");
+      b.addEventListener("click", function () { l8View = v[0]; updateBuildBoard(L); });
+      rail.appendChild(b);
+    });
+    var body = el("div", "pbi-body");
+    if (view === "model") {
+      var model = el("div", "pbi-model l8-dz-model");
+      model.appendChild(l8TableSlot(L, "one", "key1", "m-dim", "m-k1", ["commonname", "scientificname", "speciescode", "taxa"]));
+      model.appendChild(l8MakeSlot(L, "rel", "l8-rel", l8Placed("m-rel") ? '<svg class="pbi-link" viewBox="0 0 160 60" role="img" aria-label="קשר: 1 ליד DimSpecies, כוכבית ליד FactCaptures, חץ לכיוון FactCaptures"><line x1="6" y1="30" x2="154" y2="30" stroke="#605e5c" stroke-width="2"/><text x="10" y="22" font-size="15" fill="#252423">1</text><text x="142" y="24" font-size="18" fill="#252423">*</text><polygon points="72,23 88,30 72,37" fill="#605e5c"/></svg>' : "", L8_SLOT_LABEL.rel));
+      model.appendChild(l8TableSlot(L, "many", "keyM", "m-fact", "m-kM", ["day", "id", "month", "period", "plot", "recordID", "species", "wgt", "year"]));
+      body.appendChild(model);
+    } else {
+      var canvas = el("div", "pbi-canvas l8-dz-report"), stage = l8Stage(count);
+      [["card", "pbi-a-card", "r-card"], ["table", "pbi-a-table", "r-table"], ["s1", "pbi-a-s1", "r-s1"], ["s2", "pbi-a-s2", "r-s2"], ["chart", "pbi-a-chart", "r-chart"]].forEach(function (s) {
+        canvas.appendChild(l8MakeSlot(L, s[0], s[1], l8Placed(s[2]) ? l8ReportVisual(s[0], stage) : "", L8_SLOT_LABEL[s[0]]));
+      });
+      body.appendChild(canvas);
+      var pages = el("div", "pbi-pages"); pages.innerHTML = '<span class="pbi-sel">Page 1</span>+'; body.appendChild(pages);
+    }
+    main.appendChild(rail); main.appendChild(body); win.appendChild(main);
+    return win;
+  }
+
   function renderBuildBoard(L) {
     var board = el("details", "build-board"); board.id = "buildBoard"; board.open = true;
-    var heading = el("summary", "", "הפאזל של השיעור: הדשבורד שלכם");
+    var heading = el("summary", "", "בונים את הקובץ בגרירה: הדשבורד ומהלך העבודה");
     heading.appendChild(el("span", "", "")); board.appendChild(heading);
-    board.appendChild(el("p", "build-note", "הדשבורד נבנה כמו פאזל. בהתחלה רואים רק את המסגרת, וכל מקטע שתצליחו בו מוסיף חתיכה ו-" + L8_POINTS + " נקודות: חלון של הקובץ כפי שאמור להיראות אצלכם ב-Power BI, תובנה על הנתונים ותובנה על העבודה בתוכנה. השוו כל חלון לקובץ שלכם: אותם מספרים ואותן כותרות. הנקודות הן משוב לתרגול ואינן ציון."));
+    board.appendChild(el("p", "build-note", "כל מקטע שתצליחו בו מוסיף " + L8_POINTS + " נקודות, רכיבים לגרירה ותובנה. גררו כל רכיב למקומו בחלון: קודם המודל, אחר כך הדוח. את התובנות גררו לשלב המתאים במהלך העבודה. אפשר גם ללחוץ על רכיב ואז על המקום שלו. הנקודות הן משוב לתרגול ואינן ציון."));
     var progress = document.createElement("progress"); progress.max = L8_PIECES.length;
-    progress.setAttribute("aria-label", "חתיכות הפאזל שהושלמו"); board.appendChild(progress);
-    var pieces = el("ol", "l8-pieces"); board.appendChild(pieces);
+    progress.setAttribute("aria-label", "מקטעים שהושלמו"); board.appendChild(progress);
+    board.appendChild(el("ol", "l8-pieces"));
+    board.appendChild(el("div", "l8-drag-area"));
     var showAll = el("button", "btn ghost", "כל התובנות על Power BI שצברתם"); showAll.type = "button";
     showAll.addEventListener("click", showLesson8Insights); board.appendChild(showAll);
-    board.appendChild(el("div", "build-canvas"));
     var insights = el("details", "build-insights");
-    insights.appendChild(el("summary", "", "התובנות שאספתם"));
-    var cols = el("div", "l8-ins-cols");
-    var c1 = el("section", ""); c1.appendChild(el("h4", "", "על הנתונים")); c1.appendChild(el("ul", "l8-ins-data"));
-    var c2 = el("section", ""); c2.appendChild(el("h4", "", "על Power BI")); c2.appendChild(el("ul", "l8-ins-pbi"));
-    cols.appendChild(c1); cols.appendChild(c2); insights.appendChild(cols); board.appendChild(insights);
+    insights.appendChild(el("summary", "", "התובנות על הנתונים"));
+    insights.appendChild(el("ul", "l8-ins-data")); board.appendChild(insights);
     panelEl.appendChild(board);
     var jump = document.getElementById("buildJump");
     if (!jump) {
@@ -3005,49 +3230,91 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       document.body.appendChild(jump);
     }
     jump.hidden = false;
-    l8Selected = null; l8EarnedBefore = null;
+    l8Pick = null; l8View = null; l8EarnedBefore = null; l8Msg = "";
     updateBuildBoard(L);
   }
   function updateBuildBoard(L) {
     var board = document.getElementById("buildBoard"); if (!board || !L.lesson8) return;
+    state.l8place = state.l8place || {};
     var earned = buildEarned(L), count = earned.length;
-    if (l8EarnedBefore !== null && count > l8EarnedBefore) l8Selected = count - 1;
-    if (l8Selected !== null && l8Selected >= count) l8Selected = count ? count - 1 : null;
+    if (l8EarnedBefore !== null && count > l8EarnedBefore) {
+      var fresh = L8_DRAG.filter(function (x) { return x.piece >= l8EarnedBefore && x.piece < count; });
+      l8Msg = "קיבלתם " + (fresh.length ? fresh.length + " רכיבים חדשים ו" : "") + "תובנה חדשה לגרירה.";
+      if (fresh.length) l8View = fresh[0].area;
+    }
     l8EarnedBefore = count;
+    var placedCount = Object.keys(state.l8place).filter(function (k) { return k.indexOf("w-") === 0 ? Number(k.slice(2)) < count : l8Items(count).some(function (x) { return x.id === k; }); }).length;
+    var available = l8Items(count).length + count;
     var score = count + "/" + L8_PIECES.length;
-    board.querySelector("summary span").textContent = score + " חתיכות, " + lesson8Score() + " נקודות";
+    board.querySelector("summary span").textContent = score + " מקטעים, " + lesson8Score() + " נקודות";
     board.querySelector("progress").value = count;
-    document.getElementById("buildJump").textContent = "הפאזל שלי: " + score;
+    document.getElementById("buildJump").textContent = "הדשבורד שלי: " + score;
     var list = board.querySelector(".l8-pieces"); list.replaceChildren();
-    var current = l8Selected === null ? (count ? count - 1 : -1) : l8Selected;
     L8_PIECES.forEach(function (piece, i) {
       var li = el("li", ""), btn = el("button", "l8-piece-btn"); btn.type = "button";
       var on = i < count;
       btn.appendChild(el("b", "", String(i + 1)));
       btn.appendChild(el("span", "", on ? piece.title : (piece.after === "final" ? "נפתח בבדיקת הספירה" : "נפתח אחרי מקטע " + (L8_CHECKPOINTS.indexOf(piece.after) + 1))));
       btn.dataset.on = on ? "1" : "0"; btn.disabled = !on;
-      btn.setAttribute("aria-pressed", i === current ? "true" : "false");
-      btn.addEventListener("click", function () { l8Selected = i; updateBuildBoard(L); });
+      if (on) btn.title = "מעבר לחלון הקובץ של מקטע " + (i + 1);
+      btn.addEventListener("click", function () {
+        var slot = panelEl.querySelector('.l8-piece[data-piece="' + i + '"]'); if (!slot) return;
+        var stage = slot.closest(".l8-stage"); if (stage) stage.open = true;
+        slot.scrollIntoView({ block: "start", behavior: reduceMotion ? "auto" : "smooth" });
+      });
       li.appendChild(btn); list.appendChild(li);
     });
-    var canvas = board.querySelector(".build-canvas"); canvas.replaceChildren();
-    if (current < 0) {
-      var frame = el("div", "l8-piece-view");
-      frame.appendChild(el("p", "l8-piece-kicker", "המסגרת: עמוד הדוח שתבנו"));
-      frame.appendChild(pbiWindow("report0"));
-      frame.appendChild(el("p", "l8-piece-cap", "חמש תצוגות בעמוד אחד: כרטיס, טבלה, שני מסננים וגרף עמודות. לפני שבונים אותן מכינים את הטבלאות ואת הקשר ביניהן."));
-      canvas.appendChild(frame);
-    } else canvas.appendChild(lesson8PieceView(L8_PIECES[current], current, true));
-    var dataList = board.querySelector(".l8-ins-data"), pbiList = board.querySelector(".l8-ins-pbi");
-    dataList.replaceChildren(); pbiList.replaceChildren();
-    earned.forEach(function (piece) {
-      var a = el("li", ""); a.appendChild(rich(piece.data)); dataList.appendChild(a);
-      var b = el("li", ""); b.appendChild(rich(piece.pbi)); pbiList.appendChild(b);
+
+    var area = board.querySelector(".l8-drag-area"); area.replaceChildren();
+    var top = el("div", "l8-drag-head");
+    top.appendChild(el("h4", "", "הקובץ שלכם"));
+    top.appendChild(el("span", "l8-drag-count", "הוצבו " + placedCount + " מתוך " + available + " פריטים שקיבלתם"));
+    area.appendChild(top);
+    area.appendChild(l8DragWindow(L, count));
+    var tray = el("div", "l8-tray"); tray.setAttribute("aria-label", "רכיבים לגרירה");
+    tray.appendChild(el("b", "l8-tray-t", "רכיבים לגרירה"));
+    var waiting = l8Items(count).filter(function (x) { return !l8Placed(x.id); });
+    waiting.forEach(function (item) {
+      var content = document.createDocumentFragment();
+      var name = el("bdi", "l8-chip-name", item.label); name.dir = "ltr"; content.appendChild(name);
+      content.appendChild(el("small", "", item.sub));
+      tray.appendChild(l8MakeChip(L, item.id, "l8-chip-" + item.area, content));
     });
-    if (!count) {
-      dataList.appendChild(el("li", "", "התובנה הראשונה תופיע כשתענו נכון על שתי שאלות הביניים במקטע הראשון."));
-      pbiList.appendChild(el("li", "", "כאן יצטברו תובנות על העבודה ב-Power BI, שימושיות גם בשיעורים הבאים."));
-    }
+    if (!waiting.length) tray.appendChild(el("span", "l8-tray-empty", count ? (l8Items(count).length === L8_DRAG.length ? "כל הרכיבים במקומם. השוו את החלון לקובץ שלכם." : "כל הרכיבים שקיבלתם במקומם. המקטע הבא יוסיף עוד.") : "הרכיבים הראשונים יגיעו כשתענו נכון על שתי שאלות הביניים במקטע הראשון."));
+    area.appendChild(tray);
+
+    var flow = el("section", "l8-flow");
+    flow.appendChild(el("h4", "", "מהלך העבודה: לאיזה שלב שייכת כל תובנה?"));
+    flow.appendChild(el("p", "build-note", "התובנות מתארות דרך עבודה שתשמש אתכם בכל פרויקט עם כמה טבלאות. גררו כל תובנה לשלב שהיא מסבירה."));
+    var cards = el("div", "l8-tray l8-tray-flow"); cards.setAttribute("aria-label", "תובנות לגרירה");
+    cards.appendChild(el("b", "l8-tray-t", "תובנות לגרירה"));
+    var openCards = [];
+    for (var i = 0; i < count; i++) if (!l8Placed("w-" + i)) openCards.push(i);
+    openCards.sort(function (a, b) { return ((a * 7 + 3) % 6) - ((b * 7 + 3) % 6); });
+    openCards.forEach(function (k) {
+      var content = document.createDocumentFragment(); var p = el("span", "l8-chip-text"); p.appendChild(rich(L8_SECTIONS[k][1])); content.appendChild(p);
+      cards.appendChild(l8MakeChip(L, "w-" + k, "l8-chip-insight", content));
+    });
+    if (!openCards.length) cards.appendChild(el("span", "l8-tray-empty", count === L8_PIECES.length ? "מהלך העבודה הושלם." : "תובנה חדשה תגיע עם המקטע הבא."));
+    flow.appendChild(cards);
+    var steps = el("ol", "l8-flow-steps");
+    L8_FLOW.forEach(function (name, k) {
+      var li = el("li", "");
+      li.appendChild(el("b", "l8-flow-name", (k + 1) + ". " + name));
+      var placed = l8Placed("w-" + k);
+      var zone = l8MakeSlot(L, "w" + k, "l8-flow-slot", placed ? "" : "", "גררו לכאן תובנה");
+      if (placed) { zone.replaceChildren(); zone.dataset.filled = "1"; zone.removeAttribute("role"); zone.removeAttribute("tabindex"); zone.removeAttribute("aria-label"); var t = el("p", ""); t.appendChild(rich(L8_SECTIONS[k][1])); zone.appendChild(t); }
+      li.appendChild(zone); steps.appendChild(li);
+    });
+    flow.appendChild(steps);
+    area.appendChild(flow);
+    var status = el("p", "l8-drag-status", l8Msg); status.setAttribute("role", "status");
+    area.insertBefore(status, area.querySelector(".pbi-win"));
+    normalizeLesson8Bidi(cards); normalizeLesson8Bidi(steps); normalizeLesson8Bidi(status);
+
+    var dataList = board.querySelector(".l8-ins-data"); dataList.replaceChildren();
+    earned.forEach(function (piece) { var a = el("li", ""); a.appendChild(rich(piece.data)); dataList.appendChild(a); });
+    if (!count) dataList.appendChild(el("li", "", "התובנה הראשונה על הנתונים תופיע כשתענו נכון על שתי שאלות הביניים במקטע הראשון."));
     panelEl.querySelectorAll(".l8-piece[data-piece]").forEach(function (slot) {
       var i = Number(slot.dataset.piece), on = i < count;
       if (on && slot.dataset.shown !== "1") { slot.replaceChildren(); slot.appendChild(el("h4", "", "חלון הקובץ שלכם אחרי המקטע")); slot.appendChild(lesson8PieceView(L8_PIECES[i], i, false)); }
