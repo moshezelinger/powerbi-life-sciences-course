@@ -9,22 +9,23 @@ h1{color:#1f4e79;margin:0 0 4px}
 .lead{color:#555;margin:0 0 16px}
 .dl a{display:inline-block;margin-left:12px;padding:6px 12px;background:#1f4e79;color:#fff;border-radius:6px;text-decoration:none;font-size:14px}
 input{width:100%;max-width:360px;padding:8px;margin:16px 0;border:1px solid #bbb;border-radius:6px;font-size:15px}
+@media(max-width:760px){.table-scroll{overflow-x:auto}td:nth-child(4),td:nth-child(5){min-width:190px}}
 table{border-collapse:collapse;width:100%;background:#fff}
 th{background:#1f4e79;color:#fff;position:sticky;top:0;padding:8px;text-align:right}
 td{border:1px solid #ddd;padding:6px 8px;vertical-align:top}
-td:first-child{text-align:center;color:#777;width:48px}
+td:first-child{text-align:center;color:#666;width:48px}
 td:nth-child(2){text-align:left;white-space:nowrap}
 td:nth-child(3){white-space:nowrap}
 tr:nth-child(even) td{background:#f4f7fb}
 code{font-size:14px}
-section{margin-top:28px;background:#fff;padding:12px 20px;border-radius:8px}
+section{overflow-wrap:anywhere;margin-top:28px;background:#fff;padding:12px 20px;border-radius:8px}
 h3{margin:12px 0 4px;color:#1f4e79} section p{margin:2px 0}
 </style></head><body><main>
 <h1>מקרא Portal</h1>
 <p class="lead">31 העמודות בקובץ Portal_rodents_2016_2026.csv. כל שורה היא לכידה אחת של מכרסם (או סבב בלי חיה).</p>
 <p class="dl"><a href="https://raw.githubusercontent.com/moshezelinger/powerbi-life-sciences-course/main/project/claude/%D7%A9%D7%91%D7%95%D7%A2%201/%D7%90%D7%A4%D7%9C%D7%99%D7%A7%D7%A6%D7%99%D7%95%D7%AA/data/%D7%9E%D7%A7%D7%A8%D7%90%20Portal.xlsx">הורדה כקובץ Excel</a><a href="https://docs.google.com/spreadsheets/d/1xoqnVGqdCIQe4Ew1dMYt7jWbdIrJMQZCZ4GO38bYc68/edit">פתיחה ב-Google Sheets</a></p>
 <input id="q" type="search" placeholder="חיפוש עמודה או קוד..." aria-label="חיפוש">
-<table><thead><tr><th>מס' בקובץ</th><th>עמודה</th><th>קבוצה</th><th>מה היא מייצגת</th><th>ערכים וקודים</th></tr></thead>
+<div class="table-scroll" tabindex="0" role="region" aria-label="טבלת העמודות"><table><thead><tr><th>מס' בקובץ</th><th>עמודה</th><th>קבוצה</th><th>מה היא מייצגת</th><th>ערכים וקודים</th></tr></thead>
 <tbody id="t">
 <tr><td>1</td><td dir="ltr"><code>recordID</code></td><td>זיהוי</td><td>מספר רץ של השורה במאגר כולו. מזהה של הרשומה, לא של החיה.</td><td></td></tr>
 <tr><td>2</td><td dir="ltr"><code>month</code></td><td>זמן</td><td>חודש הלכידה.</td><td></td></tr>
@@ -57,7 +58,7 @@ h3{margin:12px 0 4px;color:#1f4e79} section p{margin:2px 0}
 <tr><td>29</td><td dir="ltr"><code>note5</code></td><td>הערות</td><td>איך הפרט שוחרר.</td><td>E ברח, R הוצא מהאתר, D מת</td></tr>
 <tr><td>30</td><td dir="ltr"><code>pit_tag</code></td><td>זיהוי</td><td>TRUE או FALSE. מציין אילו מזהים מבוססים על תגי PIT, שהם אמינים יותר משיטות תיוג אחרות.</td><td>TRUE, FALSE</td></tr>
 <tr><td>31</td><td dir="ltr"><code>id</code></td><td>זיהוי</td><td>מזהה של חיה מסוימת לאורך כל השנים, על סמך נתוני התגים. בנוי מהתג, קוד המין ומספר, למשל B2108F_DM_1.</td><td></td></tr>
-</tbody></table>
+</tbody></table></div>
 <section><h3>מקורות:</h3><p><a href="https://github.com/weecology/PortalData/blob/main/SiteandMethods/Methods.md" dir="ltr">https://github.com/weecology/PortalData/blob/main/SiteandMethods/Methods.md</a></p><p><a href="https://esapubs.org/archive/ecol/E090/118/Portal_rodent_metadata.htm" dir="ltr">https://esapubs.org/archive/ecol/E090/118/Portal_rodent_metadata.htm</a></p><h3>מה לא אומת:</h3><p>יחידות hfl ו-wgt לא מופיעות בקובץ השיטות הנוכחי.</p><p>רשימת הקודים המלאה של note1 נמצאת ב-Portal_rodent_datanotes.csv, שלא נבדק.</p><p>שם העמודה prevlet בקובץ הכיתה, prevlt בקובץ השיטות.</p></section>
 </main>
 <script>

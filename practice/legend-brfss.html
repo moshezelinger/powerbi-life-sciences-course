@@ -9,22 +9,23 @@ h1{color:#1f4e79;margin:0 0 4px}
 .lead{color:#555;margin:0 0 16px}
 .dl a{display:inline-block;margin-left:12px;padding:6px 12px;background:#1f4e79;color:#fff;border-radius:6px;text-decoration:none;font-size:14px}
 input{width:100%;max-width:360px;padding:8px;margin:16px 0;border:1px solid #bbb;border-radius:6px;font-size:15px}
+@media(max-width:760px){.table-scroll{overflow-x:auto}td:nth-child(4),td:nth-child(5){min-width:190px}}
 table{border-collapse:collapse;width:100%;background:#fff}
 th{background:#1f4e79;color:#fff;position:sticky;top:0;padding:8px;text-align:right}
 td{border:1px solid #ddd;padding:6px 8px;vertical-align:top}
-td:first-child{text-align:center;color:#777;width:48px}
+td:first-child{text-align:center;color:#666;width:48px}
 td:nth-child(2){text-align:left;white-space:nowrap}
 td:nth-child(3){white-space:nowrap}
 tr:nth-child(even) td{background:#f4f7fb}
 code{font-size:14px}
-section{margin-top:28px;background:#fff;padding:12px 20px;border-radius:8px}
+section{overflow-wrap:anywhere;margin-top:28px;background:#fff;padding:12px 20px;border-radius:8px}
 h3{margin:12px 0 4px;color:#1f4e79} section p{margin:2px 0}
 </style></head><body><main>
 <h1>מקרא BRFSS</h1>
 <p class="lead">32 העמודות בקובץ BRFSS_PA.csv. כל שורה היא אחוז אחד: שאלה × מקום × שנה × קבוצת אוכלוסייה.</p>
 <p class="dl"><a href="https://raw.githubusercontent.com/moshezelinger/powerbi-life-sciences-course/main/project/claude/%D7%A9%D7%91%D7%95%D7%A2%201/%D7%90%D7%A4%D7%9C%D7%99%D7%A7%D7%A6%D7%99%D7%95%D7%AA/data/%D7%9E%D7%A7%D7%A8%D7%90%20BRFSS.xlsx">הורדה כקובץ Excel</a></p>
 <input id="q" type="search" placeholder="חיפוש עמודה או קוד..." aria-label="חיפוש">
-<table><thead><tr><th>מס' בקובץ</th><th>עמודה</th><th>קבוצה</th><th>מה היא מייצגת</th><th>ערכים וקודים</th></tr></thead>
+<div class="table-scroll" tabindex="0" role="region" aria-label="טבלת העמודות"><table><thead><tr><th>מס' בקובץ</th><th>עמודה</th><th>קבוצה</th><th>מה היא מייצגת</th><th>ערכים וקודים</th></tr></thead>
 <tbody id="t">
 <tr><td>1</td><td dir="ltr"><code>yearstart</code></td><td>זמן</td><td>שנת הסקר.</td><td>2011 עד 2025. Q047 בכל שנה, Q043 עד Q046 רק ב-2011, 2013, 2015, 2017, 2019, 2023</td></tr>
 <tr><td>2</td><td dir="ltr"><code>yearend</code></td><td>זמן</td><td>שנת הסיום. זהה תמיד ל-yearstart.</td><td></td></tr>
@@ -58,7 +59,7 @@ h3{margin:12px 0 4px;color:#1f4e79} section p{margin:2px 0}
 <tr><td>30</td><td dir="ltr"><code>stratification1</code></td><td>פילוח</td><td>הקבוצה עצמה. 28 קבוצות לכל שאלה, מקום ושנה.</td><td>הערכים מפורטים בעמודות total עד race_ethnicity</td></tr>
 <tr><td>31</td><td dir="ltr"><code>stratificationcategoryid1</code></td><td>פילוח</td><td>קוד סוג הפילוח.</td><td>OVR, SEX, AGEYR, EDU, INC, RACE</td></tr>
 <tr><td>32</td><td dir="ltr"><code>stratificationid1</code></td><td>פילוח</td><td>קוד הקבוצה.</td><td>למשל EDUHS = Less than high school, AGEYR65PLUS = 65 or older</td></tr>
-</tbody></table>
+</tbody></table></div>
 <section><h3>מקורות:</h3><p><a href="https://data.cdc.gov/d/hn4x-zwk7" dir="ltr">https://data.cdc.gov/d/hn4x-zwk7</a> (סינון ClassID = PA)</p><p><a href="https://www.cdc.gov/pcd/issues/2023/23_0012.htm" dir="ltr">https://www.cdc.gov/pcd/issues/2023/23_0012.htm</a> (התנודה בין שנים זוגיות לאי-זוגיות)</p><h3>מה לא אומת:</h3><p>הערכים, מספרי השורות והשנים נבדקו דרך ה-API של ה-CDC בדצמבר 2026. ההורדה של BRFSS_PA.csv עצמה לא נבדקה.</p><p>ההגדרה המדויקת של כל שאלה בשאלון ה-BRFSS לא נקראה. התרגום מבוסס על נוסח השאלה בקובץ.</p></section>
 </main>
 <script>

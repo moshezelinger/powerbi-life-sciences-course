@@ -241,6 +241,8 @@ function fmtAx(v){ v=Math.round(v*1000)/1000; return v>=1000? v.toLocaleString('
 var DRAG=null;
 function dragify(el, onDrop){
   el.style.touchAction='none';
+  // A scrolling table inside the card takes the finger for itself. Leave it sideways scrolling only when it is wider than the card.
+  el.querySelectorAll('.scroll').forEach(function(s){ s.style.touchAction = s.scrollWidth>s.clientWidth+1? 'pan-x' : 'none'; });
   el.addEventListener('pointerdown', function(e){
     if (e.button>0) return; var sx=e.clientX, sy=e.clientY, moved=false, ghost=null, over=null;
     try { el.setPointerCapture(e.pointerId); } catch(_){}
