@@ -43,7 +43,9 @@ ol li,ul li{margin:4px 0}
 .chain{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0;padding:0;list-style:none;counter-reset:c}
 .chain li{background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--brand-blue);border-radius:var(--radius-sm);padding:8px;font-size:15px;margin:0}
 .chain b{display:block;font-family:var(--font-display)}
-.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.trio{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.trio figure:last-child{grid-column:1/-1}
+.names{border-collapse:collapse;width:100%;font-size:15px;background:var(--surface)}.names th,.names td{border:1px solid var(--border);padding:5px 8px;text-align:start}.names th{background:var(--surface-tint)}
 .trio figure{margin:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:6px}
 .trio figcaption{font-size:14px}
 .opts{display:grid;gap:6px;margin:8px 0}
@@ -79,6 +81,19 @@ ol li,ul li{margin:4px 0}
 <h3>עמודה אחת, שלוש שאלות</h3>
 <div class="trio" id="trio"></div>
 
+<h3>שמות במקום קודים: טבלה מקשרת</h3>
+<div class="card">
+  <p>בטבלת הלכידות כל מין רשום בקוד, למשל <bdi dir="ltr"><code>DM</code></bdi>. מי שקורא את הגרף לא מכיר את הקודים. לכן מחברים טבלה שנייה, שבה לכל קוד יש שורה אחת עם השם שלו, ואת השם שמים בגרף. כך בנויים גרפי המינים בדף.</p>
+  <table class="names"><thead><tr><th scope="col">קוד (<bdi dir="ltr">speciescode</bdi>)</th><th scope="col">שם בקובץ (<bdi dir="ltr">commonname</bdi>)</th><th scope="col">שם בעברית</th></tr></thead><tbody id="names"></tbody></table>
+  <p><b>ב-Power BI:</b></p>
+  <ol>
+    <li>טוענים את טבלת הלכידות ואת טבלת המינים <bdi dir="ltr"><code>L08_DimSpecies.csv</code></bdi>.</li>
+    <li>ב-<bdi dir="ltr">Model view</bdi> מחברים את <bdi dir="ltr"><code>species</code></bdi> שבלכידות אל <bdi dir="ltr"><code>speciescode</code></bdi> שבטבלת המינים. הקשר הוא אחד לרבים: שורה אחת לכל מין, והרבה לכידות.</li>
+    <li>בגרף גוררים לציר את <bdi dir="ltr"><code>commonname</code></bdi> במקום <bdi dir="ltr"><code>species</code></bdi>. החישוב לא משתנה, רק השם שרואים.</li>
+  </ol>
+  <p class="muted">בקובץ השמות באנגלית. כדי להציג עברית מוסיפים לטבלת המינים עמודה עם השם בעברית. את יצירת הקשר לומדים צעד אחר צעד בשיעור 8.</p>
+</div>
+
 <h2>תרגול</h2>
 <p>בחרו תשובה. אם היא לא מתאימה, תקבלו הסבר ותוכלו לבחור שוב.</p>
 <progress id="prog" max="5" value="0" aria-label="התקדמות בתרגול"></progress>
@@ -105,13 +120,16 @@ ol li,ul li{margin:4px 0}
 </ul>
 <footer><p>דף תרגול של קורס Power BI. ההמחשות מקוריות ונוצרו לדף הזה.</p></footer>
 </main>
+<script src="species-names.js"></script>
 <script>
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function chart(o){
-  const W=320,H=200,pl=48,pr=10,pt=o.title?30:12,pb=o.xTitle?46:30,pw=W-pl-pr,ph=H-pt-pb;
+  o={...o,data:o.data.map(d=>[speciesName(d[0]),d[1]])}; // join: code in the data, name in the chart
+  const lines=s=>labelLines(s,Math.floor(262/o.data.length/5)), extra=(Math.max(...o.data.map(d=>lines(d[0]).length))-1)*11;
+  const W=320,H=200+extra,pl=48,pr=10,pt=o.title?30:12,pb=(o.xTitle?46:30)+extra,pw=W-pl-pr,ph=H-pt-pb;
   const vals=o.data.map(d=>d[1]), raw=Math.max(...vals)*1.08/4, mag=Math.pow(10,Math.floor(Math.log10(raw))), max=o.yMax||[1,1.2,1.5,2,2.5,3,4,5,6,8,10].find(k=>k*mag>=raw)*mag*4, min=o.yMin||0;
   const y=v=>pt+ph-(v-min)/(max-min)*ph, n=o.data.length, bw=pw/n;
-  let s=`<svg viewBox="0 0 ${W} ${H}" direction="ltr" role="img" aria-label="${esc(o.alt)}">`;
+  let s=`<svg viewBox="0 0 ${W} ${H}" direction="ltr" role="img" aria-label="${esc(o.alt+'. הערכים בגרף: '+o.data.map(d=>d[0]+' '+o.fmt(d[1])).join(', '))}">`;
   if(o.title) s+=`<text x="${W-6}" y="18" font-size="13" font-weight="700" text-anchor="start" direction="rtl">${esc(o.title)}</text>`;
   for(let i=0;i<=4;i++){const v=min+(max-min)*i/4,gy=y(v);s+=`<line x1="${pl}" x2="${W-pr}" y1="${gy}" y2="${gy}" stroke="#e1e4e7"/><text x="${pl-5}" y="${gy+4}" font-size="10" text-anchor="end" fill="#5a5758">${(o.tick||o.fmt)(Math.round(v*1000)/1000)}</text>`;}
   if(o.line){let p=o.data.map((d,i)=>`${pl+bw*i+bw/2},${y(d[1])}`).join(' ');s+=`<polyline points="${p}" fill="none" stroke="#0b6a97" stroke-width="2.5"/>`;}
@@ -119,7 +137,7 @@ function chart(o){
     if(!o.line) s+=`<rect x="${x+bw*.18}" y="${y(d[1])}" width="${bw*.64}" height="${pt+ph-y(d[1])}" fill="#25aae2"/>`;
     else s+=`<circle cx="${x+bw/2}" cy="${y(d[1])}" r="3" fill="#0b6a97"/>`;
     if(o.labels) s+=`<text x="${x+bw/2}" y="${y(d[1])-4}" font-size="10" text-anchor="middle">${o.fmt(d[1])}</text>`;
-    s+=`<text x="${x+bw/2}" y="${pt+ph+14}" font-size="10" text-anchor="middle" direction="${/[א-ת]/.test(d[0])?'rtl':'ltr'}">${esc(d[0])}</text>`;});
+    s+=`<text x="${x+bw/2}" y="${pt+ph+14}" font-size="10" text-anchor="middle" direction="${/[א-ת]/.test(d[0])?'rtl':'ltr'}">${lines(d[0]).map((t,k)=>`<tspan x="${x+bw/2}" dy="${k?11:0}">${esc(t)}</tspan>`).join('')}</text>`;});
   if(o.xTitle) s+=`<text x="${pl+pw/2}" y="${H-8}" font-size="11" text-anchor="middle" direction="rtl" fill="#5a5758">${esc(o.xTitle)}</text>`;
   if(o.yTitle) s+=`<text transform="translate(12 ${pt+ph/2}) rotate(-90)" font-size="11" text-anchor="middle" direction="rtl" fill="#5a5758">${esc(o.yTitle)}</text>`;
   return s+'</svg>';
@@ -128,10 +146,11 @@ const AVG=[['DM',43.3],['PB',31.5],['OT',24.1],['PP',17.8]], MAX=[['DM',66],['PB
 const HIST=[['0-10',120],['10-20',910],['20-30',640],['30-40',520],['40-50',980],['50-60',210],['60+',40]];
 const D1=v=>v.toFixed(1), I=v=>Math.round(v).toLocaleString('en-US');
 const T=[
- [chart({data:AVG,fmt:D1,labels:1,title:'משקל גוף ממוצע לפי מין',yTitle:'גרם',alt:'ממוצע משקל לפי מין: DM 43.3, PB 31.5, OT 24.1, PP 17.8 גרם'}),'<b>ממוצע</b> (Average): כמה שוקלת חיה טיפוסית מכל מין?'],
- [chart({data:MAX,fmt:I,labels:1,title:'משקל גוף מרבי לפי מין',yTitle:'גרם',alt:'משקל מרבי לפי מין: DM 66, PB 48, OT 41, PP 30 גרם'}),'<b>מרבי</b> (Max): מה החיה הכבדה ביותר שנשקלה מכל מין?'],
- [chart({data:HIST,fmt:I,title:'מספר לכידות לפי טווח משקל',xTitle:'משקל גוף (גרם)',yTitle:'לכידות',alt:'היסטוגרמה של משקל: שתי פסגות, סביב 10 עד 20 וסביב 40 עד 50 גרם. מספר הלכידות בכל טווח: '+HIST.map(d=>d[0]+' גרם: '+d[1]).join(', ')}),'<b>ספירה בטווחים</b> (היסטוגרמה): איך מתפלגים המשקלים? כאן העמודה wgt נמצאת על הציר, והגובה הוא ספירת לכידות.']
+ [chart({data:AVG,fmt:D1,labels:1,title:'משקל גוף ממוצע לפי מין',yTitle:'גרם',alt:'ממוצע משקל לפי מין, בגרמים'}),'<b>ממוצע</b> (Average): כמה שוקלת חיה טיפוסית מכל מין?'],
+ [chart({data:MAX,fmt:I,labels:1,title:'משקל גוף מרבי לפי מין',yTitle:'גרם',alt:'משקל מרבי לפי מין, בגרמים'}),'<b>מרבי</b> (Max): מה החיה הכבדה ביותר שנשקלה מכל מין?'],
+ [chart({data:HIST,fmt:I,title:'מספר לכידות לפי טווח משקל',xTitle:'משקל גוף (גרם)',yTitle:'לכידות',alt:'היסטוגרמה של משקל: שתי פסגות, סביב 10 עד 20 וסביב 40 עד 50 גרם'}),'<b>ספירה בטווחים</b> (היסטוגרמה): איך מתפלגים המשקלים? כאן העמודה wgt נמצאת על הציר, והגובה הוא ספירת לכידות.']
 ];
+document.getElementById('names').innerHTML=SPECIES_NAMES.map(r=>`<tr><td><bdi dir="ltr">${r.code}</bdi></td><td><bdi dir="ltr">${esc(r.en)}</bdi></td><td>${r.he}</td></tr>`).join('');
 document.getElementById('trio').innerHTML=T.map(t=>'<figure>'+t[0]+'<figcaption>'+t[1]+'</figcaption></figure>').join('');
 
 const Q=[
@@ -145,7 +164,7 @@ const Q=[
   why:['נכון. השאלה היא "כמה מדידות", ולכן סופרים. ערך ריק פירושו שהחיה לא נשקלה, והוא לא נספר.','סכום מחבר את המשקלים עצמם. 40 גרם ועוד 20 גרם הם 60 גרם, לא שתי מדידות.','ממוצע אומר כמה שוקלת חיה טיפוסית, לא כמה מדידות יש.']},
  {q:'השאלה: מה משקל הגוף הממוצע לפי מין? בגרף כתוב "משקל ממוצע", אבל הערכים הם Sum של wgt. מה מתקנים?',o:['את החישוב: מחליפים ל-Average, והכותרת נשארת','את הכותרת: כותבים "סכום משקל" במקום "משקל ממוצע"','את שם העמודה wgt ל"משקל ממוצע"'],ok:0,
   why:['נכון. השאלה קובעת. הכותרת כבר מתאימה לשאלה, והחישוב הוא שסוטה ממנה.','אז הכותרת והחישוב יתאימו זה לזה, אבל הגרף לא יענה על השאלה. סכום המשקלים תלוי במספר הלכידות.','שם העמודה לא משנה את החישוב. הגרף עדיין יחבר משקלים.'],
-  svg:chart({data:[['DM',152400],['PB',40600],['OT',21400],['PP',64300]],fmt:v=>v>=1000?Math.round(v/1000)+'K':I(v),labels:1,title:'משקל ממוצע לפי מין',alt:'גרף שכותרתו משקל ממוצע, אבל הערכים עשרות ומאות אלפי גרמים, כי חושב סכום: DM 152K, PP 64K, PB 41K, OT 21K'})}
+  svg:chart({data:[['DM',152400],['PB',40600],['OT',21400],['PP',64300]],fmt:v=>v>=1000?Math.round(v/1000)+'K':I(v),labels:1,title:'משקל ממוצע לפי מין',alt:'גרף שכותרתו משקל ממוצע, אבל הערכים עשרות ומאות אלפי גרמים, כי חושב סכום'})}
 ];
 const KEY='pbi-semantic-consistency-v1';let done={};try{done=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 const box=document.getElementById('practice');

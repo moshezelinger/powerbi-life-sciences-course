@@ -83,11 +83,13 @@ ol li,ul li{margin:4px 0}
 <footer><p>דף תרגול של קורס Power BI. ההמחשות מקוריות ונוצרו לדף הזה.</p></footer>
 </main>
 
+<script src="species-names.js"></script>
 <script>
 // Small SVG column/line charts drawn from options, so each "before" differs from its "after" in one thing.
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function chart(o){
-  const lines=s=>s.length>8?s.split(' '):[s], extra=(Math.max(...o.data.map(d=>lines(d[0]).length))-1)*11;
+  o={...o,data:o.data.map(d=>[speciesName(d[0]),d[1]])}; // join: code in the data, name in the chart
+  const lines=s=>labelLines(s,Math.floor(262/o.data.length/5)), extra=(Math.max(...o.data.map(d=>lines(d[0]).length))-1)*11;
   const W=320,H=200+extra,pl=48,pr=10,pt=o.title?30:12,pb=(o.xTitle?46:30)+extra,pw=W-pl-pr,ph=H-pt-pb;
   const vals=o.data.map(d=>d[1]), raw=Math.max(...vals)*1.08/4, mag=Math.pow(10,Math.floor(Math.log10(raw))), max=o.yMax||[1,1.2,1.5,2,2.5,3,4,5,6,8,10].find(k=>k*mag>=raw)*mag*4, min=o.yMin||0;
   const y=v=>pt+ph-(v-min)/(max-min)*ph, n=o.data.length, bw=pw/n;
@@ -105,7 +107,6 @@ function chart(o){
   return s+'</svg>';
 }
 const SP=[['DM',4820],['PP',3615],['PB',1290],['OT',890],['DO',640]];
-const SPH=[['חולדת קנגורו',4820],['עכבר כיס',3615],['עכבר כיס משיי',1290],['עכבר חגבים',890],['חולדת אורד',640]];
 const K=v=>v>=1000?(v/1000).toFixed(0)+'K':v.toFixed(0), KT=v=>v>=1000?v/1000+'K':String(v), INT=v=>Math.round(v).toLocaleString('en-US');
 const WGT=[['DM',43.27],['PB',31.54],['OT',24.06],['PP',17.81]];
 const D3=v=>v.toFixed(3), D1=v=>v.toFixed(1);
@@ -153,9 +154,9 @@ document.getElementById('principles').innerHTML=P.map(p=>`<section class="card">
 const OPTS=['יחידות תצוגה (K) מסתירות את המספר','יותר מדי ספרות אחרי הנקודה','כותרת אוטומטית או בלי יחידה','סדר לא משמעותי','הציר לא מתחיל באפס','אין בעיה בגרף'];
 const WHY={0:'5K לא אומר כמה נלכדו בדיוק. מבטלים את יחידות התצוגה.',1:'ממוצע משקל צריך ספרה אחת אחרי הנקודה.',2:'הכותרת צריכה לענות על השאלה ולציין יחידה.',3:'מינים ממיינים לפי הערך, וחודשים לפי סדר השנה.',4:'בגרף עמודות הגובה הוא הערך, ולכן הציר מתחיל באפס.',5:'המספרים מדויקים, הכותרת ושמות הצירים ברורים, המינים ממוינים מהגדול לקטן והציר מתחיל באפס.'};
 const EX=[
- {svg:chart({data:[['עכבר חגבים',890],['חולדת קנגורו',4820],['חולדת אורד',640],['עכבר כיס',3615]],fmt:K,tick:KT,labels:1,title:'Count of species by species',alt:'גרף לתיקון 1: לכידות לפי מין עם תוויות K, כותרת אוטומטית ובלי מיון'}),ok:[0,2,3]},
+ {svg:chart({data:[['OT',890],['DM',4820],['DO',640],['PP',3615]],fmt:K,tick:KT,labels:1,title:'Count of species by species',alt:'גרף לתיקון 1: לכידות לפי מין עם תוויות K, כותרת אוטומטית ובלי מיון'}),ok:[0,2,3]},
  {svg:chart({data:WGT,fmt:v=>v.toFixed(4),labels:1,yMin:15,yMax:45,title:'משקל לפי מין',alt:'גרף לתיקון 2: משקל ממוצע עם ארבע ספרות אחרי הנקודה, ציר שמתחיל ב-15 וכותרת בלי יחידה'}),ok:[1,2,4]},
- {svg:chart({data:SPH,fmt:INT,labels:1,title:'לכידות לפי מין, 2016 עד 2025',xTitle:'מין',yTitle:'מספר לכידות',alt:'גרף לתיקון 3: לכידות לפי מין, ממוין, עם כותרת ושמות צירים'}),ok:[5]}
+ {svg:chart({data:SP,fmt:INT,labels:1,title:'לכידות לפי מין, 2016 עד 2025',xTitle:'מין',yTitle:'מספר לכידות',alt:'גרף לתיקון 3: לכידות לפי מין, ממוין, עם כותרת ושמות צירים'}),ok:[5]}
 ];
 const KEY='pbi-correct-display-v1';let done={};try{done=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 const box=document.getElementById('practice');
