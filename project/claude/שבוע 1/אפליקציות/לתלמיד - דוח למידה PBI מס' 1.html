@@ -376,6 +376,23 @@ code { font-family: var(--mono); font-size: 0.9em; direction: ltr; unicode-bidi:
 
 /* Lesson 4 sentence assembly */
 .assembly { display: grid; gap: 9px; }
+.sentence { display: grid; gap: 10px; }
+.sentence-help { margin: 0; font-size: 1rem; color: var(--ink-2); font-weight: 400; }
+.sentence-label { margin: 0; font-size: .9375rem; font-weight: 700; color: var(--ink-2); }
+.sentence-line, .sentence-bank { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 52px; padding: 8px; border-radius: 10px; }
+.sentence-line { border: 2px dashed var(--bar); background: var(--card); }
+.sentence-bank { border: 1px solid var(--rule); }
+.sentence-line.drop-over, .sentence-bank.drop-over { background: var(--bar-soft); }
+.sentence-empty { color: var(--ink-3); font-weight: 400; font-size: .9375rem; }
+.word-tile { font: inherit; font-size: 1rem; font-weight: 400; background: var(--bar-soft); color: var(--ink); border: 1px solid var(--bar); border-radius: 8px; padding: 6px 10px; min-height: 40px; cursor: grab; touch-action: none; user-select: none; }
+.sentence-line .word-tile { background: var(--paper); }
+.word-tile:focus-visible { outline: 3px solid var(--bar); outline-offset: 2px; }
+.word-tile:disabled { opacity: .5; cursor: default; }
+.word-tile.dragging { opacity: .35; }
+.word-ghost { position: fixed; z-index: 50; pointer-events: none; font-size: 1rem; background: var(--bar); color: #fff; border-radius: 8px; padding: 6px 10px; }
+.sentence-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.sentence-type { width: 100%; font: inherit; font-size: 1.0625rem; padding: 10px; border: 2px solid var(--bar); border-radius: 10px; background: var(--card); color: var(--ink); }
+.sentence-note { margin: 0; font-size: .9375rem; color: var(--ink-2); font-weight: 400; }
 .assembly-help { font-size: 1rem; color: var(--ink-2); }
 .assembly-bank { display: flex; flex-wrap: wrap; gap: 8px; }
 .assembly-piece { font: inherit; font-size: 1rem; background: var(--bar-soft); color: var(--ink); border: 1px solid var(--bar); border-radius: 9px; padding: 7px 10px; text-align: start; cursor: grab; }
@@ -1453,7 +1470,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
   title: "מחברים טבלאות ומפענחים את קודי המינים",
   sub: "מחברים טבלת מינים לטבלת לכידות, ובודקים איך שמות וסיווגים מסננים את הנתונים",
   goal: "היום תיצרו קשר של אחד לרבים בין שתי טבלאות. תשתמשו בשם המין מטבלה אחת ובספירת הלכידות מהאחרת, ותבדקו שהסינון עובד.",
-  intro: "בשיעורים הקודמים עבדתם עם קודי זיהוי כמו DM ו-PP. עכשיו נרצה להציג את שמות המינים ולברר כמה לכידות נרשמו מכל מין. אילו עמודות דרושות לכך, ובאיזו טבלה נמצא כל פרט? אחרי כל שניים או שלושה צעדים תבחרו איזו פעולה מתאימה ותסבירו למה. תשובה נכונה לשתי שאלות הביניים תפתח את המקטע הבא.",
+  intro: "בשיעורים הקודמים עבדתם עם קודי זיהוי כמו DM ו-PP. עכשיו נרצה להציג את שמות המינים ולברר כמה לכידות נרשמו מכל מין. אילו עמודות דרושות לכך, ובאיזו טבלה נמצא כל פרט? אחרי כל שניים או שלושה צעדים תרכיבו, מילה אחר מילה, משפט שאומר איזו פעולה מתאימה ולמה. תשובה נכונה לשתי שאלות הביניים תפתח את המקטע הבא.",
   lesson8: true,
   steps: [
     {
@@ -1594,7 +1611,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
   qs: [
     {
       id: "l8-next-tool",
-      type: "choice",
+      type: "sentence",
       q: "איזו פעולה תאפשר לבדוק את ערכי הקודים?",
       options: [
         {
@@ -1621,7 +1638,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     },
     {
       id: "l8-why-profile",
-      type: "choice",
+      type: "sentence",
       q: "למה בודקים את הקודים לפני יצירת הקשר?",
       options: [
         {
@@ -1648,7 +1665,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     },
     {
       id: "l8-next-repeats",
-      type: "choice",
+      type: "sentence",
       q: "קוד מין חוזר בלכידות. איזו פעולה מתאימה?",
       options: [
         {
@@ -1675,7 +1692,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     },
     {
       id: "l8-q1b",
-      type: "choice",
+      type: "sentence",
       q: "למה משאירים את קוד המין החוזר בטבלת הלכידות?",
       options: [
         {
@@ -1707,7 +1724,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     },
     {
       id: "l8-q1",
-      type: "choice",
+      type: "sentence",
       q: "אילו עמודות צריכות להיות מחוברות, ובאיזה צד מסמנים 1?",
       options: [
         {
@@ -1739,7 +1756,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     },
     {
       id: "l8-why-single",
-      type: "choice",
+      type: "sentence",
       q: "למה לבחור בסינון חד־כיווני מהמינים ללכידות?",
       options: [
         {
@@ -1766,7 +1783,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     },
     {
       id: "l8-chart-titles",
-      type: "choice",
+      type: "sentence",
       q: "אילו כותרות מתאימות לגרף ולשני הצירים?",
       options: [
         {
@@ -1793,7 +1810,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     },
     {
       id: "l8-chart-why",
-      type: "choice",
+      type: "sentence",
       q: "למה הכותרת צריכה לומר ׳לכידות׳?",
       options: [
         {
@@ -1820,7 +1837,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     },
     {
       id: "l8-taxa-action",
-      type: "choice",
+      type: "sentence",
       q: "איזו פעולה תשאיר בתצוגות רק מכרסמים?",
       options: [
         {
@@ -1847,7 +1864,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     },
     {
       id: "l8-q2b",
-      type: "choice",
+      type: "sentence",
       q: "למה הסינון בטבלת המינים משנה את ספירת הלכידות?",
       options: [
         {
@@ -1879,7 +1896,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     },
     {
       id: "l8-q2",
-      type: "choice",
+      type: "sentence",
       q: "לפי הכרטיס, כמה לכידות נשארו לאחר בחירת Rodent וכמה הוצאו מהתצוגה?",
       options: [
         {
@@ -1910,7 +1927,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     },
     {
       id: "l8-q3",
-      type: "choice",
+      type: "sentence",
       opt: true,
       q: "אתגר: איזו אפשרות מתארת קשר מתאים למערכת השאלת ספרים?",
       options: [
@@ -2017,6 +2034,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         state.legacyAnswers = s.legacyAnswers || {};
         state.l8mastery = s.l8mastery || {};
         state.l8points = s.l8points || {};
+        state.l8v = s.l8v || 0;
         state.sub = s.sub || {};
         state.order = {};
         if (s.lesson >= 1 && s.lesson <= CHARTS) state.lesson = s.lesson;
@@ -2025,15 +2043,22 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       }
     }
   } catch (e) { /* storage blocked: the page still works */ }
-  // Preserve earlier open responses when those questions become multiple choice.
+  // Lesson 8 history: open answers, then multiple choice (option ids), now assembled sentences.
+  // Earlier open answers move to legacyAnswers; an earlier choice becomes the sentence of that option,
+  // so completed sections and earned points stay valid.
   LESSONS.forEach(function (lesson) {
-    if (!lesson.lesson8) return;
+    if (!lesson.lesson8 || state.l8v >= 2) return;
     lesson.qs.forEach(function (q) {
       var old = state.ans[q.id];
-      if (typeof old === "string" && old.trim() && !q.options.some(function (o) { return o.id === old; })) {
-        state.legacyAnswers[q.id] = old; delete state.ans[q.id];
+      var opt = q.options.find(function (o) { return o.id === old; });
+      if (opt) {
+        state.ans[q.id] = opt.text;
+        if (state.l8mastery[q.id] === old) state.l8mastery[q.id] = opt.text; else delete state.l8mastery[q.id];
+      } else if (typeof old === "string" && old.trim()) {
+        state.legacyAnswers[q.id] = old; delete state.ans[q.id]; delete state.l8mastery[q.id];
       }
     });
+    state.l8v = 2;
   });
   try { state.order = JSON.parse(sessionStorage.getItem(ORDER_KEY) || "{}"); } catch (e) { state.order = {}; }
   var saveTimer = null;
@@ -2134,6 +2159,185 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     wrap.appendChild(bank); wrap.appendChild(el("p", "assembly-help", "המשפט שלכם (" + chosen.length + "/" + q.max + "):")); wrap.appendChild(result);
     var old = box.querySelector(".assembly"); if (old) old.replaceWith(wrap); else box.appendChild(wrap);
   }
+
+  // Lesson 8 sentence questions. The bank is the multiset of words from all options, in a stable order per question.
+  // Pointer Events cover mouse, pen and touch. Click or Enter adds a word to the end or returns it to the bank;
+  // arrow keys move a placed word. Typing mode stores the same answer string and is checked the same way.
+  var sentenceTyping = {};
+  function sentenceBank(q) {
+    var counts = {}, order = [];
+    q.options.forEach(function (o) {
+      var local = {};
+      sentenceWords(o.text).forEach(function (w) { local[w] = (local[w] || 0) + 1; });
+      Object.keys(local).forEach(function (w) {
+        if (!(w in counts)) { counts[w] = 0; order.push(w); }
+        counts[w] = Math.max(counts[w], local[w]);
+      });
+    });
+    var words = [];
+    order.forEach(function (w) { for (var k = 0; k < counts[w]; k++) words.push(w); });
+    var seed = 0;
+    for (var c = 0; c < q.id.length; c++) seed = (seed * 31 + q.id.charCodeAt(c)) >>> 0;
+    for (var i = words.length - 1; i > 0; i--) {
+      seed = (seed * 1103515245 + 12345) >>> 0;
+      var j = seed % (i + 1), t = words[i]; words[i] = words[j]; words[j] = t;
+    }
+    return words;
+  }
+  function wordDir(w) { return /^[A-Za-z0-9]/.test(w) ? "ltr" : "rtl"; }
+  function placeWords(bank, text) {
+    var used = [], placed = [], missing = [];
+    sentenceWords(text).forEach(function (w) {
+      var idx = -1;
+      for (var i = 0; i < bank.length; i++) if (!used[i] && bank[i] === w) { idx = i; break; }
+      if (idx < 0) missing.push(w); else { used[idx] = true; placed.push(idx); }
+    });
+    return { placed: placed, missing: missing };
+  }
+  function renderSentence(q, box, changed, focusIdx, note) {
+    var bank = sentenceBank(q);
+    var wrap = el("div", "sentence");
+    function commit(placed, focus) {
+      state.ans[q.id] = placed.map(function (i) { return bank[i]; }).join(" ");
+      if (!state.ans[q.id]) delete state.ans[q.id];
+      changed();
+      renderSentence(q, box, changed, focus);
+    }
+    if (sentenceTyping[q.id]) {
+      wrap.appendChild(el("p", "sentence-help", "הקלידו את המשפט המלא. הוא נבדק כמו משפט שהורכב בגרירה: אותן מילים, באותו סדר ועם אותם סימני פיסוק. לחיצה על מילה במאגר מוסיפה אותה לסוף."));
+      var input = document.createElement("input");
+      input.type = "text"; input.className = "sentence-type"; input.dir = "rtl"; input.autocomplete = "off"; input.spellcheck = false;
+      input.setAttribute("aria-label", "הקלדת משפט התשובה");
+      input.value = state.ans[q.id] || "";
+      input.addEventListener("input", function () {
+        if (input.value.trim()) state.ans[q.id] = input.value; else delete state.ans[q.id];
+        changed();
+      });
+      wrap.appendChild(input);
+      wrap.appendChild(el("p", "sentence-label", "מאגר המילים"));
+      var chips = el("div", "sentence-bank");
+      bank.forEach(function (w) {
+        var chip = el("button", "word-tile", w); chip.type = "button"; chip.dir = wordDir(w);
+        chip.addEventListener("click", function () {
+          if (chip.disabled) return;
+          input.value = normSentence(input.value) ? normSentence(input.value) + " " + w : w;
+          input.dispatchEvent(new Event("input")); input.focus();
+        });
+        chips.appendChild(chip);
+      });
+      wrap.appendChild(chips);
+      var back = el("button", "btn ghost", "חזרה לגרירת מילים"); back.type = "button";
+      back.addEventListener("click", function () {
+        if (back.disabled) return;
+        sentenceTyping[q.id] = false;
+        var fit = placeWords(bank, state.ans[q.id]);
+        var msg = fit.missing.length ? "מילים שאינן במאגר הוסרו מהמשפט: " + fit.missing.join(", ") + "." : "";
+        if (fit.missing.length) {
+          state.ans[q.id] = fit.placed.map(function (i) { return bank[i]; }).join(" ");
+          if (!state.ans[q.id]) delete state.ans[q.id];
+          changed();
+        }
+        renderSentence(q, box, changed, null, msg);
+      });
+      var tools = el("div", "sentence-tools"); tools.appendChild(back); wrap.appendChild(tools);
+    } else {
+      var placed = placeWords(bank, state.ans[q.id]).placed;
+      wrap.appendChild(el("p", "sentence-help", "גררו מילים מהמאגר אל המשפט, מילה אחר מילה. אפשר גם ללחוץ על מילה כדי להוסיף אותה לסוף, וללחוץ על מילה במשפט כדי להחזיר אותה. חצי המקלדת מזיזים מילה בתוך המשפט. לא כל המילים במאגר שייכות לתשובה."));
+      wrap.appendChild(el("p", "sentence-label", "המשפט שלכם"));
+      var line = el("div", "sentence-line"); line.setAttribute("role", "group"); line.setAttribute("aria-label", "המשפט שלכם");
+      wrap.appendChild(line);
+      wrap.appendChild(el("p", "sentence-label", "מאגר המילים"));
+      var pool = el("div", "sentence-bank"); pool.setAttribute("role", "group"); pool.setAttribute("aria-label", "מאגר המילים");
+      wrap.appendChild(pool);
+      if (!placed.length) line.appendChild(el("span", "sentence-empty", "גררו לכאן את המילה הראשונה."));
+      var zones = [line, pool];
+      function makeTile(idx, inLine) {
+        var tile = el("button", "word-tile", bank[idx]); tile.type = "button"; tile.dataset.idx = String(idx); tile.dir = wordDir(bank[idx]);
+        tile.setAttribute("aria-label", bank[idx] + (inLine ? ", במשפט, מקום " + (placed.indexOf(idx) + 1) + ". לחיצה מחזירה למאגר" : ", במאגר. לחיצה מוסיפה לסוף המשפט"));
+        var suppress = false;
+        tile.addEventListener("click", function () {
+          if (tile.disabled) return;
+          if (suppress) { suppress = false; return; }
+          if (inLine) commit(placed.filter(function (x) { return x !== idx; }), null);
+          else commit(placed.concat(idx), idx);
+        });
+        if (inLine) tile.addEventListener("keydown", function (ev) {
+          var dir = ev.key === "ArrowRight" ? -1 : ev.key === "ArrowLeft" ? 1 : 0;
+          if (!dir || tile.disabled) return;
+          var p = placed.indexOf(idx), to = p + dir;
+          if (to < 0 || to >= placed.length) return;
+          ev.preventDefault();
+          var next = placed.slice(); next[p] = placed[to]; next[to] = idx; commit(next, idx);
+        });
+        tile.addEventListener("pointerdown", function (e) {
+          if (tile.disabled || (e.pointerType === "mouse" && e.button !== 0)) return;
+          var sx = e.clientX, sy = e.clientY, ghost = null;
+          try { tile.setPointerCapture(e.pointerId); } catch (err) { }
+          function clear() {
+            if (ghost) ghost.remove();
+            tile.classList.remove("dragging");
+            zones.forEach(function (z) { z.classList.remove("drop-over"); });
+            tile.removeEventListener("pointermove", motion); tile.removeEventListener("pointerup", end); tile.removeEventListener("pointercancel", clear);
+          }
+          function motion(ev) {
+            if (!ghost && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 7) return;
+            if (!ghost) { ghost = el("div", "word-ghost", bank[idx]); ghost.dir = wordDir(bank[idx]); document.body.appendChild(ghost); tile.classList.add("dragging"); }
+            ghost.style.left = (ev.clientX + 12) + "px"; ghost.style.top = (ev.clientY + 12) + "px";
+            var over = document.elementFromPoint(ev.clientX, ev.clientY);
+            zones.forEach(function (z) { z.classList.toggle("drop-over", !!over && z.contains(over)); });
+          }
+          function end(ev) {
+            var dragged = !!ghost;
+            clear();
+            if (!dragged) return;
+            suppress = true; setTimeout(function () { suppress = false; }, 0);
+            var hit = document.elementFromPoint(ev.clientX, ev.clientY);
+            var zone = hit && zones.filter(function (z) { return z.contains(hit); })[0];
+            if (!zone) return;
+            var next = placed.filter(function (x) { return x !== idx; });
+            if (zone === line) {
+              var before = hit.closest(".word-tile");
+              var at = before && before !== tile && line.contains(before) ? next.indexOf(Number(before.dataset.idx)) : -1;
+              if (at < 0 && !before) {
+                // Dropped on an empty part of the line: place by horizontal position (RTL, so further left is later).
+                var tiles = Array.prototype.slice.call(line.querySelectorAll(".word-tile")).filter(function (t) { return t !== tile; });
+                tiles.forEach(function (t) {
+                  var r = t.getBoundingClientRect();
+                  if (at < 0 && ev.clientY < r.bottom && ev.clientY >= r.top - 8 && ev.clientX > r.left + r.width / 2) at = next.indexOf(Number(t.dataset.idx));
+                  if (at < 0 && ev.clientY < r.top - 8) at = next.indexOf(Number(t.dataset.idx));
+                });
+              }
+              if (at < 0) next.push(idx); else next.splice(at, 0, idx);
+            }
+            if (next.join() !== placed.join()) commit(next, idx);
+          }
+          tile.addEventListener("pointermove", motion); tile.addEventListener("pointerup", end); tile.addEventListener("pointercancel", clear);
+        });
+        return tile;
+      }
+      placed.forEach(function (idx) { line.appendChild(makeTile(idx, true)); });
+      bank.forEach(function (w, idx) { if (placed.indexOf(idx) < 0) pool.appendChild(makeTile(idx, false)); });
+      if (note) { var noteEl = el("p", "sentence-note", note); noteEl.setAttribute("role", "status"); wrap.appendChild(noteEl); }
+      var tools = el("div", "sentence-tools");
+      var clearBtn = el("button", "btn ghost", "ניקוי המשפט"); clearBtn.type = "button"; clearBtn.disabled = !placed.length;
+      clearBtn.addEventListener("click", function () { if (!clearBtn.disabled) commit([], null); });
+      var typeBtn = el("button", "btn ghost", "מעדיפים להקליד?"); typeBtn.type = "button";
+      typeBtn.addEventListener("click", function () {
+        if (typeBtn.disabled) return;
+        sentenceTyping[q.id] = true; renderSentence(q, box, changed);
+        var field = box.querySelector(".sentence-type"); if (field) field.focus();
+      });
+      tools.appendChild(clearBtn); tools.appendChild(typeBtn); wrap.appendChild(tools);
+    }
+    var old = box.querySelector(".sentence");
+    if (old) old.replaceWith(wrap); else box.appendChild(wrap);
+    normalizeLesson8Bidi(wrap);
+    if (focusIdx !== null && focusIdx !== undefined) {
+      var target = wrap.querySelector('.word-tile[data-idx="' + focusIdx + '"]');
+      if (target) target.focus();
+    }
+  }
+
 
   // ---------- Helpers ----------
   function el(tag, cls, text) {
@@ -2448,8 +2652,39 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     "l3-q1": "בגרף רואים לכידות בלבד. איזה נתון נוסף חסר כדי להכריע?",
     "l3-q2": "הבחינו בין Count של לכידות לבין Count (Distinct) של סבבים.",
   };
+  // Sentence questions: the bank holds every word of every option, so guessing a whole option is impossible.
+  // Typing is checked against the same sentence; only spaces, maqaf and apostrophe variants are normalized.
+  function normSentence(text) {
+    return String(text || "").replace(/[\u05BE\u2010-\u2015]/g, "-").replace(/[\u05F3\u2018\u2019`]/g, "'").replace(/[\u05F4\u201C\u201D]/g, '"').replace(/\s+/g, " ").trim();
+  }
+  function sentenceWords(text) { var t = normSentence(text); return t ? t.split(" ") : []; }
+  function correctText(q) { var o = q.options.find(function (x) { return x.id === q.correct; }); return o ? o.text : ""; }
+  function answerRight(q, a) {
+    if (q.type === "sentence") return !!normSentence(a) && normSentence(a) === normSentence(correctText(q));
+    return a === q.correct;
+  }
+  function l8Mastered(q) {
+    var a = state.ans[q.id], m = state.l8mastery[q.id];
+    if (q.type === "sentence") return answerRight(q, a) && typeof m === "string" && normSentence(m) === normSentence(a);
+    return a === q.correct && m === q.correct;
+  }
+  function sentenceFeedback(q, a) {
+    var words = sentenceWords(a), target = sentenceWords(correctText(q));
+    var hit = q.options.find(function (o) { return o.id !== q.correct && normSentence(o.text) === normSentence(a); });
+    if (hit) return (q.feedbackByOption && q.feedbackByOption[hit.id]) || q.retry;
+    var left = target.slice();
+    for (var i = 0; i < words.length; i++) {
+      var k = left.indexOf(words[i]);
+      if (k < 0) return "״" + words[i] + "״ אינה חלק מהמשפט הנכון, כפי שהיא כתובה כאן. החזירו אותה למאגר, או בדקו את האיות ואת סימני הפיסוק. " + q.retry;
+      left.splice(k, 1);
+    }
+    if (left.length) return "כל המילים שבחרתם שייכות למשפט, אבל חסרות עוד " + (left.length === 1 ? "מילה אחת" : left.length + " מילים") + ". " + q.retry;
+    var placed = 0; while (placed < words.length && words[placed] === target[placed]) placed++;
+    return "כל המילים נכונות, אבל הסדר עדיין לא. " + (placed ? (placed === 1 ? "המילה הראשונה במקומה" : placed + " המילים הראשונות במקומן") + "; בדקו מה בא אחריהן." : "בדקו באיזו מילה המשפט צריך להתחיל.");
+  }
   function answerComplete(q) {
     var a = state.ans[q.id];
+    if (q.type === "sentence") return !!normSentence(a);
     if (q.type === "choice") return q.options.some(function (o) { return o.id === a; });
     if (q.type === "match" || q.type === "counts") return !!(a && q.rows.every(function (r) { return String(a[r.id] || "").trim(); }));
     if (q.type === "assemble") return Array.isArray(a) && a.length === q.max && new Set(a).size === q.max;
@@ -2458,6 +2693,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
   function answered(L) { return reqQs(L).filter(answerComplete).length; }
   function answerLines(q) {
     var a = state.ans[q.id];
+    if (q.type === "sentence") return [normSentence(a) || "(לא עניתי)"];
     if (q.type === "choice") {
       var opt = (q.options || []).find(function (o) { return o.id === a; });
       return [opt ? opt.text : "(לא עניתי)"];
@@ -2479,6 +2715,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
           answers.push({ id: q.id + "." + r.id, type: q.type === "counts" ? "fill" : "match", value: String(a && a[r.id] || "").trim() });
         });
       } else if (q.type === "assemble") answers.push({ id: q.id, type: "drag", value: Array.isArray(a) ? a.slice() : [] });
+      else if (q.type === "sentence") answers.push({ id: q.id, type: "fill", value: normSentence(a) });
       else answers.push({ id: q.id, type: q.type === "choice" ? "choice" : "open", value: String(a || "").trim() });
     });
     var payload = { student: "", lesson: "L" + L.n, answers: answers };
@@ -2665,7 +2902,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
   function lesson8CheckpointComplete(L, after) {
     var questions = L.qs.filter(function(q) { return q.checkpointAfter === after; });
     return questions.length === 2 && questions.every(function(q) {
-      return state.ans[q.id] === q.correct && state.l8mastery[q.id] === q.correct;
+      return l8Mastered(q);
     });
   }
   function updateLesson8Gates(L, silent) {
@@ -2693,7 +2930,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         var complete = lesson8CheckpointComplete(L, L8_CHECKPOINTS[index]);
         var answered = L.qs.filter(function(q) { return q.checkpointAfter === L8_CHECKPOINTS[index]; }).every(answerComplete);
         var reviewed = group.querySelector(".l8-checkpoint").dataset.reviewed === "1";
-        status.textContent = complete ? "שתי התשובות נכונות. המקטע הבא זמין לפתיחה." : reviewed ? "קראו את המשוב, תקנו את התשובה ובדקו שוב. אפשר לנסות ללא הגבלה." : answered ? "התשובות נבחרו. לחצו על בדיקת התשובות להצגת המשוב." : "בחרו תשובה לכל שאלה כדי להפעיל את כפתור הבדיקה.";
+        status.textContent = complete ? "שתי התשובות נכונות. המקטע הבא זמין לפתיחה." : reviewed ? "קראו את המשוב, תקנו את התשובה ובדקו שוב. אפשר לנסות ללא הגבלה." : answered ? "המשפטים מוכנים. לחצו על בדיקת התשובות להצגת המשוב." : "הרכיבו משפט תשובה בכל שאלה כדי להפעיל את כפתור הבדיקה.";
       }
     });
     var finalQuestions = panelEl.querySelector('[data-lesson8-final="1"]');
@@ -2706,13 +2943,11 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       if (finalButton) finalButton.disabled = !available || !finalAnswered;
       var finalStatus = finalQuestions.querySelector(".l8-final-status");
       if (finalStatus) {
-        var finalComplete = finalRequired.every(function(q) { return state.ans[q.id] === q.correct && state.l8mastery[q.id] === q.correct; });
-        finalStatus.textContent = finalComplete ? "התשובות בבדיקת הספירה נכונות. אזור ההגשה פתוח." : finalQuestions.dataset.reviewed === "1" ? "קראו את המשוב, תקנו את התשובות ובדקו שוב. אפשר לנסות ללא הגבלה." : finalAnswered ? "התשובות נבחרו. לחצו על בדיקת התשובות להצגת המשוב." : "בחרו תשובה בבדיקת הספירה כדי להפעיל את כפתור הבדיקה. שאלת הספרייה היא רשות.";
+        var finalComplete = finalRequired.every(l8Mastered);
+        finalStatus.textContent = finalComplete ? "התשובות בבדיקת הספירה נכונות. אזור ההגשה פתוח." : finalQuestions.dataset.reviewed === "1" ? "קראו את המשוב, תקנו את התשובות ובדקו שוב. אפשר לנסות ללא הגבלה." : finalAnswered ? "המשפט מוכן. לחצו על בדיקת התשובות להצגת המשוב." : "הרכיבו משפט תשובה בבדיקת הספירה כדי להפעיל את כפתור הבדיקה. שאלת הספרייה היא רשות.";
       }
     }
-    var canSubmit = available && L.qs.filter(function(q) { return !q.opt; }).every(function(q) {
-      return state.ans[q.id] === q.correct && state.l8mastery[q.id] === q.correct;
-    });
+    var canSubmit = available && L.qs.filter(function(q) { return !q.opt; }).every(l8Mastered);
     var submission = panelEl.querySelector(".submit");
     if (submission) {
       submission.hidden = !canSubmit;
@@ -2847,7 +3082,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
   function lesson8PieceEarned(L, piece) {
     if (piece.after === "final") {
       var q = L.qs.find(function (item) { return item.id === "l8-q2"; });
-      return lesson8CheckpointComplete(L, 14) && state.ans[q.id] === q.correct && state.l8mastery[q.id] === q.correct;
+      return lesson8CheckpointComplete(L, 14) && l8Mastered(q);
     }
     var index = L8_CHECKPOINTS.indexOf(piece.after);
     for (var k = 0; k <= index; k++) if (!lesson8CheckpointComplete(L, L8_CHECKPOINTS[k])) return false;
@@ -3149,7 +3384,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         if (i < 14) {
           var checkpoint = el("section", "l8-checkpoint");
           checkpoint.appendChild(el("h4", "", "עוצרים להחלטה: הפעולה והסיבה"));
-          checkpoint.appendChild(el("p", "", "בחרו תשובה בשתי השאלות, ואז לחצו על בדיקת התשובות. אפשר לתקן ולבדוק שוב ללא הגבלה."));
+          checkpoint.appendChild(el("p", "", "הרכיבו משפט תשובה בשתי השאלות, ואז לחצו על בדיקת התשובות. אפשר לתקן ולבדוק שוב ללא הגבלה."));
           var checkpointStatus = el("p", "l8-checkpoint-status");
           checkpointStatus.setAttribute("role", "status");
           var batchCheck = el("button", "btn ghost l8-batch-check", "בדיקת התשובות");
@@ -3266,14 +3501,42 @@ details[open]::details-content { opacity: 1; block-size: auto; }
 
     var qSec = el("section", "qs");
     qSec.appendChild(el("h3", "sec-title", L.lesson8 ? "בדיקה לסיום ואתגר רשות" : L.n === 4 ? "בדיקת נתונים והסבר" : L.n === 5 ? "בדיקת הבנה ב-Power BI" : "בדיקת הבנה"));
-    if (L.lesson8) qSec.appendChild(el("p", "", "ענו על השאלות, ואז לחצו על בדיקת התשובות שבסוף. תשובה נכונה בבדיקת הספירה תפתח את אזור ההגשה. אפשר לתקן ולבדוק שוב ללא הגבלה; שאלת הספרייה היא רשות."));
+    if (L.lesson8) qSec.appendChild(el("p", "", "הרכיבו משפט תשובה בכל שאלה, ואז לחצו על בדיקת התשובות שבסוף. תשובה נכונה בבדיקת הספירה תפתח את אזור ההגשה. אפשר לתקן ולבדוק שוב ללא הגבלה; שאלת הספרייה היא רשות."));
     L.qs.forEach(function (q, i) {
-      var box = el(q.type === "choice" ? "details" : "div", q.type === "choice" ? "q q-choice" : "q");
+      var collapsible = q.type === "choice" || q.type === "sentence";
+      var box = el(collapsible ? "details" : "div", q.type === "sentence" ? "q q-choice q-sentence" : collapsible ? "q q-choice" : "q");
       box.dataset.questionId = q.id;
       var label = (i + 1) + ". " + q.q + (q.opt && q.type ? " (רשות)" : "");
       var feedback = el("p", "q-feedback", ""); feedback.setAttribute("role", "status");
       var checkAnswer = null;
-      if (q.type === "choice") {
+      // Any change of a lesson 8 answer hides the feedback of its pair and locks what follows until checked again.
+      function lesson8Changed() {
+        var peers = L.qs.filter(function(item) { return item.correct && item.checkpointAfter === q.checkpointAfter; });
+        peers.forEach(function(item) {
+          delete state.l8mastery[item.id];
+          var title = document.getElementById("qt-" + item.id);
+          if (title) title.closest(".q").querySelector(".q-feedback").textContent = "";
+        });
+        var checkpoint = box.closest(".l8-checkpoint") || box.closest(".qs");
+        if (checkpoint) checkpoint.dataset.reviewed = "0";
+        updateLesson8Gates(L);
+      }
+      if (q.type === "sentence") {
+        var sentenceTitle = el("summary", "q-title"); sentenceTitle.appendChild(rich(label));
+        sentenceTitle.id = "qt-" + q.id;
+        box.appendChild(sentenceTitle);
+        if (L.lesson8 && state.legacyAnswers[q.id]) {
+          var oldOpen = el("details", "hint");
+          oldOpen.appendChild(el("summary", "", "התשובה הפתוחה ששמרתם בעבר"));
+          oldOpen.appendChild(el("p", "", state.legacyAnswers[q.id]));
+          box.appendChild(oldOpen);
+        }
+        renderSentence(q, box, function () {
+          feedback.textContent = "";
+          if (L.lesson8) lesson8Changed();
+          save(); updatePreview(); renderTabs();
+        });
+      } else if (q.type === "choice") {
         var questionTitle = el("summary", "q-title"); questionTitle.appendChild(rich(label));
         questionTitle.id = "qt-" + q.id;
         box.appendChild(questionTitle);
@@ -3293,17 +3556,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
           input.addEventListener("change", function () {
             if (input.disabled) return;
             state.ans[q.id] = o.id; feedback.textContent = "";
-            if (L.lesson8) {
-              var peers = L.qs.filter(function(item) { return item.correct && item.checkpointAfter === q.checkpointAfter; });
-              peers.forEach(function(item) {
-                delete state.l8mastery[item.id];
-                var title = document.getElementById("qt-" + item.id);
-                if (title) title.closest(".q").querySelector(".q-feedback").textContent = "";
-              });
-              var checkpoint = box.closest(".l8-checkpoint") || box.closest(".qs");
-              if (checkpoint) checkpoint.dataset.reviewed = "0";
-              updateLesson8Gates(L);
-            }
+            if (L.lesson8) lesson8Changed();
             save(); updatePreview(); renderTabs();
           });
           var optionText = el("span", ""); optionText.appendChild(rich(o.text));
@@ -3361,11 +3614,12 @@ details[open]::details-content { opacity: 1; block-size: auto; }
           if (box.closest('[data-locked="1"]')) return;
           if (!answerComplete(q)) { feedback.textContent = "מלאו את כל חלקי השאלה לפני הבדיקה."; return; }
           var a = state.ans[q.id];
-          var right = q.type === "choice" ? a === q.correct : q.rows.every(function (r) { return String(a[r.id]).trim() === q.correct[r.id]; });
-          feedback.textContent = right ? "נכון. " + q.why : (L.lesson8 ? "עדיין לא מדויק. " : "") + ((q.feedbackByOption && q.feedbackByOption[a]) || q.retry || RETRY_HINTS[q.id] || "בדקו את התוצאה ב-Power BI ונסו שנית.");
+          var right = q.type === "sentence" || q.type === "choice" ? answerRight(q, a) : q.rows.every(function (r) { return String(a[r.id]).trim() === q.correct[r.id]; });
+          var miss = q.type === "sentence" ? sentenceFeedback(q, a) : (q.feedbackByOption && q.feedbackByOption[a]) || q.retry || RETRY_HINTS[q.id] || "בדקו את התוצאה ב-Power BI ונסו שנית.";
+          feedback.textContent = right ? "נכון. " + q.why : (L.lesson8 ? "עדיין לא מדויק. " : "") + miss;
           if (L.lesson8) {
             normalizeLesson8Bidi(feedback);
-            if (right) state.l8mastery[q.id] = a; else delete state.l8mastery[q.id];
+            if (right) state.l8mastery[q.id] = q.type === "sentence" ? normSentence(a) : a; else delete state.l8mastery[q.id];
             updateLesson8Gates(L); save();
           }
         };
@@ -3373,7 +3627,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         box._checkAnswer = checkAnswer; box._checkButton = check;
         if (!L.lesson8) box.appendChild(check);
         box.appendChild(feedback);
-        if (L.lesson8 && state.l8mastery[q.id] === q.correct && state.ans[q.id] === q.correct) feedback.textContent = "נכון. " + q.why;
+        if (L.lesson8 && l8Mastered(q)) feedback.textContent = "נכון. " + q.why;
       }
       if (L.lesson8 && q.checkpointAfter) {
         var anchor = document.getElementById("tx-l8-" + q.checkpointAfter);
