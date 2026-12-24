@@ -43,7 +43,7 @@ The teacher has authorized use of the neuropedagogy planner for learning reports
    - For every multiple-choice submission question, compare all options, including the correct one, against the guide's section 7.4 length and wording check. Revise and recheck after any edit; `check_week.py` does not currently enforce this rule.
    - Browser test with Playwright: desktop 1366 px; phone 390 px with text size "גדול מאוד" (localStorage `pbi-view-v1` = `{"size":"xl","layout":"auto"}`, then reload) in dark mode. No page errors, no horizontal scroll, the tour reaches every stop, clicking a [[button]] chip shows its location.
 7. **Publish.** Republish to the same artifact URL. Never change step, question or task ids, storage keys or capabilities. On a redeploy omit `capabilities` and `files`, so the stored ones are kept.
-8. **Docs and copies.** Update the slide outline, teacher guide and print checklist (Claude Docs, find-and-replace edits, then export and scan). Replace the copies in the project and update the conversation summary.
+8. **Docs and copies.** Update the slide outline, the short teacher guide (guide section 4) and print checklist (Claude Docs, find-and-replace edits, then export and scan). Replace the copies in the project and update the conversation summary.
 9. **After a class.** Collect only the missing facts with a short form: what they finished, where they got stuck, what they understood and the evidence, what to change. Keep observation, interpretation and decision separate, then update the next lesson.
 
 ## Editorial review for student clarity
@@ -82,6 +82,7 @@ While revising a learning report, worksheet or practice page, offer once, briefl
 - "לחצו על X". Button names in English, as in the UI. Every [[button]] has a LOC entry: "בסרגל העליון, בלשונית Home".
 - Slide text in short bullet points, up to 25 words per slide.
 - Teacher prep tasks in 5-minute blocks; station totals and the running total are computed from the tasks.
+- Teacher materials are minimalist. Preparation is mainly pedagogical thinking and the teacher's own trial run of the student report, which also validates it. The prep app and teacher guide point to the report instead of copying its steps, explanations or expected results, and each detail lives in one place only. Every station includes a trial-run task with what to watch for. Do not shorten existing materials without Moshe's approval.
 - Semantic consistency: the research question, the meaning and grain of the source field, its cleaned name, the calculation, and the chart title, axes and units must say the same thing. Never show a Sum under an "average" title or change units without updating the display. Before publishing, check units, denominator, aggregation and filter context in every example and expected result.
 - Never state a conclusion the data does not support. Mark any demo outside Power BI as a prototype. List what was not tested in Power BI.
 - A change to something Moshe already approved is proposed, never made silently.
