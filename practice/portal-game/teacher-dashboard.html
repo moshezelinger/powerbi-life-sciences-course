@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>פורטל אריזונה: דשבורד למורה</title>
+<title>דשבורד למורה: יומני הניסיונות מהמשחקים</title>
 <link rel="stylesheet" href="../powerbi-lab/course-theme.css">
 <style>
 *{box-sizing:border-box}
@@ -22,14 +22,16 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 table{border-collapse:collapse;width:100%;font-size:14.5px}
 th,td{border-bottom:1px solid var(--border);padding:6px 8px;text-align:start;vertical-align:top}
 th{background:var(--surface-soft)}
+tbody th{background:none;font-weight:400}
+.scroll:focus-visible{outline:3px solid var(--focus-ring);outline-offset:2px}
 .meter{display:inline-block;height:10px;background:var(--brand-blue);border-radius:5px;vertical-align:middle;margin-inline-start:6px}
 .demo{background:#fff4cc;border:1px solid var(--brand-yellow);border-radius:var(--radius-sm);padding:6px 10px}
 </style>
 </head>
 <body>
 <main>
-<h1>פורטל אריזונה: דשבורד למורה</h1>
-<p>התלמידים מורידים מהמשחק את "יומן הניסיונות" (יומן ← הגדרות ← הורדת היומן) ושולחים את הקובץ. כאן טוענים את הקבצים. הם נקראים רק בדפדפן הזה ולא נשלחים לשום מקום.</p>
+<h1>דשבורד למורה: יומני הניסיונות מהמשחקים</h1>
+<p>הדשבורד מתאים לשני המשחקים: "פורטל אריזונה" ו"לילות מלכודת". התלמידים פותחים במשחק את היומן, עוברים להגדרות, כותבים שם, מורידים את הקובץ ושולחים אותו. כאן טוענים את הקבצים. הם נקראים רק בדפדפן הזה ולא נשלחים לשום מקום.</p>
 <div class="bar">
   <label class="file">טעינת קובצי תלמידים<input type="file" id="files" accept=".json,application/json" multiple></label>
   <button id="demo">נתוני דמה</button>
@@ -42,54 +44,60 @@ th{background:var(--surface-soft)}
 <script>
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let students=[], isDemo=false;
-const TASK_HE={'lab:fence':'הגדר והשכנים','lab:feet':'רגליים וגוף','lab:season':'הקיץ של מי?','lab:neighbors':'השכנים מהחורים הקטנים','lab:together':'עולים ויורדים יחד','lab:small':'קטן ושכיח?','lab:rain':'אחרי הגשם','lab:storm':'אחרי השיטפון'};
-const taskHe=t=>TASK_HE[t]||t.replace(/^חידה: /,'');
+// Titles as in practice/portal-game/lab.js and games/portal-quest/lab.js + brfss.js. 'rain' and 'storm' exist in both games.
+const TASK_HE={fence:'הגדר והשכנים',feet:'רגליים וגוף',season:'הקיץ של מי?',neighbors:'השכנים מהחורים הקטנים',together:'עולים ויורדים יחד',small:'קטן ושכיח?',rain:'אחרי הגשם',storm:'אחרי השיטפון',dist:'כמה שוקלות החיות?',outlier:'14 גרם?',share:'מי השתלט?',grain:'שנה או חודש?',
+ spcount:'מי הכי נפוץ?',heavy:'הכבד בעמק',ppmonth:'העכברים של המחסן',animyear:'כמה חיות בכל שנה?',dmwinter:'הופ! אני כבד בחורף?',otgone:'איפה עכבר החגבים?',dofence:'גם אורד?',pffence:'העכבר הקטן ביותר',dropall:'הירידה של 2025',y2026:'מוקדם לחגוג?',brStates:'מאגר שני: איפה הכי פחות זזים?',brIncome:'מאגר שני: הכנסה ופעילות',brTrend:'מאגר שני: ירידה או זיגזג?',brMissing:'מאגר שני: קליפורניה נעלמה?'};
+const GAME_HE={portal:'פורטל אריזונה',traps:'לילות מלכודת'};
+const taskHe=t=>{const m=/^(lab|pbi):(.+)$/.exec(t);return m&&TASK_HE[m[2]]?(m[1]==='pbi'?'כרטיס Power BI: ':'')+TASK_HE[m[2]]:t.replace(/^חידה: /,'');};
 
 function merge(list){ // one entry per name; events deduplicated by id
   const by={}; list.forEach(s=>{const k=s.name.trim()||'(בלי שם)';by[k]=by[k]||{name:k,events:{}};s.events.forEach(e=>by[k].events[e.id]=e);});
   return Object.values(by).map(s=>({name:s.name,events:Object.values(s.events).sort((a,b)=>a.t<b.t?-1:1)}));
 }
 function analyse(){
-  const tasks={}, rows=[];
+  const tasks={}, rows=[], games=new Set();
   students.forEach(s=>{
     const st={name:s.name,solved:0,first:0,fails:0,hints:0,active:0};
-    const runs={}; s.events.forEach(e=>{st.active+=e.active||0;(runs[e.run]=runs[e.run]||[]).push(e);});
+    const runs={}, slipped=new Set(); s.events.forEach(e=>{st.active+=e.active||0;(runs[e.run]=runs[e.run]||[]).push(e);});
     Object.values(runs).forEach(r=>{
-      const task=r[0].task, T=tasks[task]=tasks[task]||{task,students:new Set(),solvedBy:new Set(),firstBy:new Set(),runs:0,fails:0,hints:0,errs:{},skills:{},active:0};
-      T.students.add(s.name); T.runs++;
+      const game=r[0].game||'portal', task=r[0].task, key=game+'|'+task, T=tasks[key]=tasks[key]||{task,game,students:new Set(),solvedBy:new Set(),firstBy:new Set(),runs:0,fails:0,hints:0,errs:{},skills:{},active:0};
+      games.add(game); T.students.add(s.name); T.runs++;
       r.forEach(e=>{T.active+=e.active||0;
         if(e.kind==='fail'){T.fails++;st.fails++;const k=e.err||'(בלי הודעה)';T.errs[k]=(T.errs[k]||0)+1;T.skills[e.skill]=(T.skills[e.skill]||0)+1;}
         if(e.kind==='hint'){T.hints++;st.hints++;}
-        if(e.kind==='done'){T.solvedBy.add(s.name);if(e.alone)T.firstBy.add(s.name);}});
+        // First try: no wrong answer or hint in this puzzle before the first success, also not in an earlier run that was left in the middle.
+        if(e.kind==='fail'||e.kind==='hint')slipped.add(key);
+        if(e.kind==='done'){if(e.alone&&!slipped.has(key)&&!T.solvedBy.has(s.name))T.firstBy.add(s.name);T.solvedBy.add(s.name);}});
     });
     Object.values(tasks).forEach(T=>{if(T.solvedBy.has(s.name))st.solved++;if(T.firstBy.has(s.name))st.first++;});
     rows.push(st);
   });
-  return {tasks:Object.values(tasks),rows};
+  return {tasks:Object.values(tasks),rows,many:games.size>1};
 }
 const pct=(a,b)=>b?Math.round(100*a/b)+'%':'-';
 const mins=s=>Math.round(s/60);
 function render(){
   const out=document.getElementById('out');
   if(!students.length){out.innerHTML='';return;}
-  const {tasks,rows}=analyse(), n=students.length;
+  const {tasks,rows,many}=analyse(), n=students.length;
+  const label=T=>esc(taskHe(T.task))+(many?' <span class="muted">('+esc(GAME_HE[T.game]||T.game)+')</span>':'');
   const solvedRuns=tasks.reduce((a,T)=>a+T.solvedBy.size,0), firstRuns=tasks.reduce((a,T)=>a+T.firstBy.size,0);
   let h=(isDemo?'<p class="demo">אלה נתוני דמה שנוצרו בדפדפן. הם לא תלמידים אמיתיים.</p>':'')+
    `<div class="kpis"><div class="kpi"><b>${n}</b>תלמידים</div><div class="kpi"><b>${solvedRuns}</b>חידות שנפתרו</div><div class="kpi"><b>${pct(firstRuns,solvedRuns)}</b>מהפתרונות בניסיון ראשון, בלי רמז</div><div class="kpi"><b>${pct(solvedRuns-firstRuns,solvedRuns)}</b>מהפתרונות אחרי תיקון או רמז</div></div>`;
-  h+='<h2>לפי חידה</h2><div class="scroll"><table><tr><th>חידה</th><th>ניסו</th><th>פתרו</th><th>בניסיון ראשון</th><th>טעויות לתלמיד</th><th>רמזים לתלמיד</th><th>זמן ממוצע (דק׳)</th><th>איפה נתקעים</th></tr>'+
+  h+='<h2>לפי חידה</h2><div class="scroll" tabindex="0" role="region" aria-label="טבלה: לפי חידה"><table><thead><tr><th scope="col">חידה</th><th scope="col">ניסו</th><th scope="col">פתרו</th><th scope="col">בניסיון ראשון</th><th scope="col">טעויות לתלמיד</th><th scope="col">רמזים לתלמיד</th><th scope="col">זמן ממוצע (דק׳)</th><th scope="col">איפה נתקעים</th></tr></thead><tbody>'+
    tasks.sort((a,b)=>b.fails/b.students.size-a.fails/a.students.size).map(T=>{const s=T.students.size, top=Object.entries(T.skills).sort((a,b)=>b[1]-a[1])[0];
-     return `<tr><td>${esc(taskHe(T.task))}</td><td>${s}</td><td>${T.solvedBy.size}</td><td>${pct(T.firstBy.size,T.solvedBy.size)}</td><td>${(T.fails/s).toFixed(1)}<span class="meter" style="width:${Math.min(80,8*T.fails/s)}px" aria-hidden="true"></span></td><td>${(T.hints/s).toFixed(1)}</td><td>${mins(T.active/s)}</td><td>${top?esc(top[0]):'-'}</td></tr>`;}).join('')+'</table></div>';
-  h+='<h2>טעויות נפוצות</h2><p class="muted">ההודעה שהתלמיד קיבל אחרי תשובה שגויה. הודעה שחוזרת אצל הרבה תלמידים מסמנת תפיסה שגויה משותפת.</p><div class="scroll"><table><tr><th>חידה</th><th>הודעה</th><th>פעמים</th></tr>'+
-   tasks.flatMap(T=>Object.entries(T.errs).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([m,c])=>`<tr><td>${esc(taskHe(T.task))}</td><td>${esc(m)}</td><td>${c}</td></tr>`)).join('')+'</table></div>';
-  h+='<h2>לפי תלמיד</h2><div class="scroll"><table><tr><th>שם</th><th>חידות שנפתרו</th><th>בניסיון ראשון</th><th>טעויות</th><th>רמזים</th><th>זמן פעילות (דק׳)</th></tr>'+
-   rows.sort((a,b)=>a.name.localeCompare(b.name,'he')).map(r=>`<tr><td>${esc(r.name)}</td><td>${r.solved}</td><td>${r.first}</td><td>${r.fails}</td><td>${r.hints}</td><td>${mins(r.active)}</td></tr>`).join('')+'</table></div>';
+     return `<tr><th scope="row">${label(T)}</th><td>${s}</td><td>${T.solvedBy.size}</td><td>${pct(T.firstBy.size,T.solvedBy.size)}</td><td>${(T.fails/s).toFixed(1)}<span class="meter" style="width:${Math.min(80,8*T.fails/s)}px" aria-hidden="true"></span></td><td>${(T.hints/s).toFixed(1)}</td><td>${mins(T.active/s)}</td><td>${top?esc(top[0]):'-'}</td></tr>`;}).join('')+'</tbody></table></div>';
+  h+='<h2>טעויות נפוצות</h2><p class="muted">ההודעה שהתלמיד קיבל אחרי תשובה שגויה. הודעה שחוזרת אצל הרבה תלמידים מסמנת תפיסה שגויה משותפת.</p><div class="scroll" tabindex="0" role="region" aria-label="טבלה: טעויות נפוצות"><table><thead><tr><th scope="col">חידה</th><th scope="col">הודעה</th><th scope="col">פעמים</th></tr></thead><tbody>'+
+   tasks.flatMap(T=>Object.entries(T.errs).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([m,c])=>`<tr><th scope="row">${label(T)}</th><td>${esc(m)}</td><td>${c}</td></tr>`)).join('')+'</tbody></table></div>';
+  h+='<h2>לפי תלמיד</h2><div class="scroll" tabindex="0" role="region" aria-label="טבלה: לפי תלמיד"><table><thead><tr><th scope="col">שם</th><th scope="col">חידות שנפתרו</th><th scope="col">בניסיון ראשון</th><th scope="col">טעויות</th><th scope="col">רמזים</th><th scope="col">זמן פעילות (דק׳)</th></tr></thead><tbody>'+
+   rows.sort((a,b)=>a.name.localeCompare(b.name,'he')).map(r=>`<tr><th scope="row">${esc(r.name)}</th><td>${r.solved}</td><td>${r.first}</td><td>${r.fails}</td><td>${r.hints}</td><td>${mins(r.active)}</td></tr>`).join('')+'</tbody></table></div>';
   out.innerHTML=h;
 }
 function valid(d){return d&&d.schema==='portal-attempts/1'&&Array.isArray(d.events);}
 document.getElementById('files').onchange=async e=>{
-  const got=[],bad=[];for(const f of e.target.files){try{const d=JSON.parse(await f.text());if(valid(d))got.push({name:String(d.name||f.name),events:d.events});else bad.push(f.name);}catch(_){bad.push(f.name);}}
+  const got=[],bad=[];for(const f of e.target.files){try{const d=JSON.parse(await f.text());if(valid(d))got.push({name:String(d.name||f.name),events:d.events.map(x=>({...x,game:d.game||'portal'}))});else bad.push(f.name);}catch(_){bad.push(f.name);}}
   if(isDemo){students=[];isDemo=false;}
-  students=merge(students.concat(got));document.getElementById('status').textContent='נטענו '+got.length+' קבצים.'+(bad.length?' לא נקראו: '+bad.join(', ')+'.':'');render();e.target.value='';};
+  students=merge(students.concat(got));document.getElementById('status').textContent=(got.length===1?'נטען קובץ אחד.':got.length?'נטענו '+got.length+' קבצים.':'לא נטענו קבצים.')+(bad.length?' לא נקראו: '+bad.join(', ')+'.':'');render();e.target.value='';};
 document.getElementById('clear').onclick=()=>{students=[];isDemo=false;document.getElementById('status').textContent='עוד לא נטענו נתונים.';render();};
 document.getElementById('demo').onclick=()=>{
   // Demo: 12 made-up students. Harder puzzles get more wrong answers.
