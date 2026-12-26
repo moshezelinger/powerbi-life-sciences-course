@@ -12,7 +12,9 @@ function gateOf(n){ var p=plotPos(n); return {x:p.x+1, y:p.y+3}; }
 function washX(y){ return 44+Math.round(2*Math.sin(y/6)); }
 var PROPS = [];  // {kind,x,y (px), solid:[[tx,ty]], show:fn}
 
+var BUILDINGS = [];
 function building(x,y,w,h,door,roof){
+  BUILDINGS.push({x:x,y:y,w:w,h:h,door:door,roof:roof||T.ROOF});
   rectT(x,y,w,h-1,roof||T.ROOF);
   for (var i=0;i<w;i++) setT(x+i,y+h-1,(i%2)?T.WINDOW:T.WALL);
   setT(door,y+h-1,T.DOOR);
@@ -25,6 +27,7 @@ function noise(seed){ var r=rng(seed), g=[]; for (var i=0;i<(MW/6+2)*(MH/6+2);i+
     return v(ix,iy)*(1-tx)*(1-ty)+v(ix+1,iy)*tx*(1-ty)+v(ix,iy+1)*(1-tx)*ty+v(ix+1,iy+1)*tx*ty; }; }
 
 function buildWorld(flooded){
+  BUILDINGS=[];
   var r=rng(2026), n=noise(77);
   for (var i=0;i<MW*MH;i++){ MAP[i]=T.SAND; VAR[i]=(r()*4)|0; }
   var x,y;
@@ -36,7 +39,7 @@ function buildWorld(flooded){
     else { if (q<.05) setT(x,y,T.BUSH); else if (q<.056) setT(x,y,T.YUCCA); else if (q<.062) setT(x,y,T.MESQ); }
   }
   // rocky hills along the north of the valley
-  for (y=1;y<6;y++) for (x=40;x<MW;x++) if (r()<.32-(y*.04)) setT(x,y,T.ROCK);
+  for (y=3;y<7;y++) for (x=41;x<MW;x++) if (r()<.34-(y-3)*.08) setT(x,y,T.ROCK);
   // sky island
   for (y=1;y<17;y++) for (x=1;x<39;x++){ var q2=r(); setT(x,y, q2<.33?T.PINE:(q2<.38?T.FLOWER:T.MEADOW)); }
   rectT(0,17,40,2,T.CLIFF); rectT(39,0,2,19,T.CLIFF); rectT(0,16,40,1,T.CLIFFTOP);
@@ -76,7 +79,11 @@ function buildWorld(flooded){
   // Dor's tag hut and Neta's midden
   building(5,28,4,3,6,T.ROOF2); pathLine(6,31,7,31);
   // borders
-  for (x=0;x<MW;x++){ setT(x,0,T.ROCK); setT(x,MH-1,T.ROCK); } for (y=0;y<MH;y++){ setT(0,y,T.CLIFF); setT(MW-1,y,T.ROCK); }
+  for (x=0;x<MW;x++){ setT(x,0,T.MTN); setT(x,MH-1,T.ROCK); } for (y=0;y<MH;y++){ setT(0,y,T.CLIFF); setT(MW-1,y,T.ROCK); }
+  // no tree right below a path on the sky island, so the walkers stay in sight
+  for (y=2;y<16;y++) for (x=1;x<39;x++) if (getT(x,y)===T.PATH) for (i=-1;i<2;i++) if (getT(x+i,y+1)===T.PINE) setT(x+i,y+1,T.FLOWER);
+  // the mountain range along the north: two rows over the sky island, three over the valley
+  rectT(1,1,38,1,T.MTN); rectT(41,1,MW-42,2,T.MTN);
   // keep a free square in front of each place people stand
   [[58,46],[58,32],[59,32],[27,29],[33,29],[6,31],[7,31],[64,46],[26,6],[27,6],[26,7],[7,22],[8,22],[9,22],[8,23],[9,23],[8,21]].forEach(function(q){ if (getT(q[0],q[1])!==T.PATH) setT(q[0],q[1],T.SAND); });
   setT(10,17,T.PATH); setT(10,18,T.PATH);
@@ -93,6 +100,8 @@ function buildWorld(flooded){
     {kind:'pine_down', x:9*16, y:17*16-6, solid:[[9,17],[10,17]], show:function(){ return !G.f.skyOpen; }},
     {kind:'trap', x:70*16, y:44*16, solid:[[70,44]]}
   ];
+  if (!MTN_BAND){ initScenery(); buildMountains(39); }
+  if (GROUND_CV) bakeGround(38,50); else bakeGround();
 }
 function isSolid(x,y){
   var t=getT(x,y); if (SOLID[t]) { if (t===T.GATE && G.f.gate20 && x===gateOf(20).x && y===gateOf(20).y) return false; return true; }
@@ -106,12 +115,13 @@ var MARKS = [
   {id:'mholes', x:58, y:12, name:'הגדר עם החורים', text:['חלקה 2: גדר עם חורים קטנים בתחתית.','עכבר כיס עובר בקלות. חולדת קנגורו גדולה מדי.']},
   {id:'msolid', x:50, y:9, name:'הגדר בלי שערים', text:['חלקה 1: גדר בלי שערי כניסה למכרסמים.','מכרסמים עשויים להיכנס בכל זאת; את מי שנלכד בחלקה מוציאים ממנה. כך בודקים מה קורה לצמחים כשהם מורחקים.']},
   {id:'mcreo', x:70, y:34, name:'ריח הגשם', text:['שיח קריאוזוט. אחרי גשם הוא מפיץ ריח חריף.','אנשים כאן קוראים לו פשוט "ריח המדבר אחרי הגשם".']},
-  {id:'mgauge', x:70, y:45, name:'מד הגשם', text:['מד הגשם של התחנה. הוא רושם כל שעה, מאז 1989.','בחורף יורד כאן גשם שקט.','בקיץ מגיעות סופות רעמים קצרות וחזקות, ואחריהן הוואדי עלול להציף.','בסופה קשה המכשיר נכבה לפעמים. אז נשארים ביומן חודשים בלי מדידה.']},
+  {id:'mgauge', x:70, y:45, name:'מד הגשם', text:['מד הגשם של התחנה. הוא רושם כל שעה, מאז 1989.','בחורף יורד כאן בדרך כלל גשם שקט. ב-24 בינואר 2026 ירדו ביום אחד 32 מ"מ, וזה חריג.','בקיץ מגיעות סופות רעמים קצרות וחזקות, ואחריהן הוואדי עלול להציף.','בסופה קשה המכשיר נכבה לפעמים. אז נשארים ביומן חודשים בלי מדידה.']},
+  {id:'mmoon', x:63, y:46, name:'לוח השנה של סהר', text:['סביב כל מולד מצויר עיגול אדום. לידו כתוב: "סבב".','סביב הירח המלא אין אף עיגול.']},
   {id:'mmound', x:30, y:54, name:'תלים ריקים', text:['תלים גדולים של חולדת הקנגורו בעלת זנב הדגל.','ב-1978 היו כאן הרבה כאלה פעילים. היום רובם ריקים.']},
-  {id:'moco', x:36, y:41, name:'האוקוטיו', text:['גבעולים ארוכים ויבשים, עם פרחים אדומים בקצה.','אחרי גשם הם מתכסים עלים ירוקים תוך ימים.']},
-  {id:'mfeed', x:34, y:30, name:'מאכילי יונקי הדבש', text:['בכפר הקטן תלויים מאכילים מלאים מי סוכר.','צפרים מגיעים לכאן מרחוק, ויונקי דבש מכמה מינים מגיעים אליהם.']},
+  {id:'moco', x:36, y:41, name:'האוקוטיו', text:['גבעולים ארוכים וקוצניים. בינואר הם נראים מתים, אבל הם חיים.','אחרי גשם הם מתכסים עלים ירוקים תוך ימים, ובאביב נפתחים בקצה פרחים אדומים.']},
+  {id:'mfeed', x:34, y:30, name:'מאכילי יונקי הדבש', text:['בכפר הקטן תלויים מאכילים עם מי סוכר.','באביב ובקיץ מגיעים אליהם יונקי דבש מכמה מינים, וצפרים מגיעים אחריהם. בינואר שקט כאן.']},
   {id:'mcliff', x:18, y:33, name:'צוקי הקניון', text:['צוקים כתומים ואדומים של סלע ריוליט.','הסלע נוצר מאפר של התפרצויות געשיות לפני מיליוני שנים.']},
-  {id:'msyc', x:16, y:22, name:'הדולבים', text:['דולבים אריזוניים עם קליפה לבנה, לאורך הנחל.','כאן יש מים זורמים גם כשהעמק למטה יבש.']},
+  {id:'msyc', x:16, y:22, name:'הדולבים', text:['דולבים אריזוניים עם קליפה לבנה, לאורך הנחל. בינואר כמעט כל העלים כבר נשרו.','כאן יש מים זורמים גם כשהעמק למטה יבש.']},
   {id:'mnodata', x:16, y:12, name:'כאן אין נתונים', text:['"מכאן והלאה המחקר לא מודד."','אין נתונים זה לא אומר שאין חיות. זה רק אומר שאף אחד לא ספר.']},
   {id:'msky', x:31, y:9, name:'האי בשמיים', text:['למעלה יער אורנים, ולמטה מדבר.','ההרים האלה עומדים לבד מעל העמק, כמו אי בים של חול.']}
 ];

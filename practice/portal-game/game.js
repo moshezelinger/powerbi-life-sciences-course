@@ -60,7 +60,7 @@ function say(who, text, o){
     if (G.skip){ return res(); }
     var box=$('dlg'); box.hidden=false; box.className = 'dlg' + (o.off?' off':'') + (who==='nar'?' nar':'');
     $('dlgName').textContent = who==='nar' ? '' : (NAMES[who]||who) + (o.off? ' · מחוץ לתמונה':'');
-    drawFace(who, o.off);
+    drawFace(who, o.off, o.emoOn&&o.emoOn!==who? '' : (o.mood||o.emo));
     Object.keys(ACT).forEach(function(k){ ACT[k].talk=false; });
     if (who!=='nar' && !o.off){ if (who==='noy') player.talk=true; else { actor(who).talk=true; }
       // listeners turn their heads to the speaker
@@ -99,11 +99,10 @@ function choose(who, text, opts){
     bs.forEach(function(b){ b.onclick=function(){ var i=+b.getAttribute('data-i'); box.hidden=true; box.innerHTML=''; dlg.choices=null; closeDlg(); var r=dlg.resolve; dlg.resolve=null; if(r) r(); res(i); }; });
   });
 }
-function drawFace(who, off){
+function drawFace(who, off, mood){
   var c=$('face'), x=c.getContext('2d'); x.imageSmoothingEnabled=false; x.clearRect(0,0,48,48);
   if (who==='nar' || !NAMES[who]) { c.hidden=true; return; } c.hidden=false;
-  var s = (who==='kaf'||who==='neta') ? critter(who,'r',0) : person(who,'d',0,false);
-  x.globalAlpha = off? .55 : 1; x.drawImage(s,0,0,16,16,0,0,48,48); x.globalAlpha=1;
+  x.globalAlpha = off? .55 : 1; x.drawImage(portrait(who,mood),0,0); x.globalAlpha=1;
 }
 // A whole scene: lines in a row. Each item: [who, text, opts] or a function returning a promise.
 async function scene(lines){
@@ -123,7 +122,14 @@ function rank(){ var s=G.score||0, i=0; while (i+1<RANKS.length && s>=RANKS[i+1]
 function toast(t){ var e=$('toast'); e.textContent=t; e.hidden=false; e.classList.remove('show'); void e.offsetWidth; e.classList.add('show'); clearTimeout(toast.h); toast.h=setTimeout(function(){ e.hidden=true; }, 2600); }
 function objective(t, ch){ var done = ch!=null && ch>G.ch && G.ch>=1 ? G.ch : 0; G.obj=t; if (ch!=null) G.ch=Math.max(G.ch,ch); hud(); save();
   if (done) setTimeout(function(){ coin(0, (CHAPTERS[done]||'פרק').split(':')[0]+' הושלם', 50); }, 2800); }
-function hud(){ $('coins').textContent=G.coins; $('pts').textContent=(G.score||0).toLocaleString('en-US'); $('btnPts').title=rank().name+' · נקודות'; $('obj').textContent=G.obj||''; $('chap').textContent=CHAPTERS[G.ch]||''; }
+/* ---------- the calendar of the story: 17 January to 6 February 2027 ---------- */
+// New moon 7 January 20:24 UTC, full moon 22 January 12:22 UTC, new moon 6 February 15:44 UTC. The surveys are held close to the new moon.
+function today(){ var f=G.f; return (f.finaleDone||f.epilogue)? [6,2] : (f.ch5done? [22,1] : (f.ch4done? [21,1] : (f.ch3done? [20,1] : (f.ch2done? [19,1] : (f.started? [18,1] : [17,1]))))); }
+function moonPhase(d){ d=d||today(); var n=(d[1]-1)*31+d[0]-1+.85; return ((n-6.85)/29.53)%1; }
+function moonLight(){ return (1-Math.cos(moonPhase()*2*Math.PI))/2; }
+function moonName(){ var d=today(); return d[1]===2? 'מולד' : (d[0]===22? 'ירח מלא' : (22-d[0]===1? 'ירח מלא מחר' : 'ירח מלא בעוד '+(22-d[0])+' ימים')); }
+function hudMoon(){ var c=$('moonIco'); if (!c) return; var x=c.getContext('2d'); x.clearRect(0,0,18,18); drawMoon(x,9,9,7,Math.min(.999,moonPhase())); var d=today(); $('moonDay').textContent=d[0]+'.'+d[1]; $('moonBox').title=moonName(); $('moonBox').setAttribute('aria-label',d[0]+'.'+d[1]+'.2027, '+moonName()); }
+function hud(){ hudMoon();  $('coins').textContent=G.coins; $('pts').textContent=(G.score||0).toLocaleString('en-US'); $('btnPts').title=rank().name+' · נקודות'; $('obj').textContent=G.obj||''; $('chap').textContent=CHAPTERS[G.ch]||''; }
 function save(){ try { G.px=player.x; G.py=player.y; G.dir=player.dir; localStorage.setItem(SAVE_KEY, JSON.stringify({f:G.f,coins:G.coins,score:G.score,lab:G.lab,unlocked:G.unlocked,guide:G.guide,marks:G.marks,cards:G.cards,party:G.party,obj:G.obj,ch:G.ch,px:G.px,py:G.py,dir:G.dir})); } catch(e){} }
 function load(){ try { var s=localStorage.getItem(SAVE_KEY); return s? JSON.parse(s) : null; } catch(e){ return null; } }
 
@@ -280,10 +286,11 @@ function gauss(){ return (Math.random()+Math.random()+Math.random()+Math.random(
 function startEncounter(){
   stepsSinceEnc=0;
   var tx=player.tx, ty=player.ty, pool=[];
-  SPECIES.forEach(function(s){ var w = s.jas || 0;
+  // January odds from the class file. The rare species get a small push, so the field guide can be completed.
+  SPECIES.forEach(function(s){ var w = s.jan || 0;
     if (tx<23 && (s.c==='NA'||s.c==='PE')) w*=6;
     if (s.c==='DS') w = (tx>=23&&tx<38&&ty>=48) ? 40 : 0;
-    if (s.c==='RM'||s.c==='OL') w+=8;
+    if (s.c==='PF'||s.c==='OL') w+=14;
     if (w>0) pool.push([s,w]); });
   var tot=pool.reduce(function(a,b){return a+b[1];},0), r=Math.random()*tot, sp=pool[0][0];
   for (var i=0;i<pool.length;i++){ r-=pool[i][1]; if (r<=0){ sp=pool[i][0]; break; } }
@@ -291,25 +298,30 @@ function startEncounter(){
   // two other options: the closest species by mean weight
   var others = SPECIES.filter(function(s){ return s!==sp && !s.rare; }).sort(function(a,b){ return Math.abs(a.w-sp.w)+Math.abs(a.h-sp.h)*2 - (Math.abs(b.w-sp.w)+Math.abs(b.h-sp.h)*2); }).slice(0,2);
   var opts=[sp].concat(others).sort(function(){ return Math.random()-.5; });
-  enc = {sp:sp, wgt:wgt, hfl:hfl, tail:Math.round(ENC_TAIL[sp.c]*(0.94+Math.random()*.12)), thigh:Math.max(6,Math.round(6+Math.cbrt(wgt)*3.2)), tag:encTag(), snd:{}, opts:opts, t:0, phase:'in'}; busy++; sfx('enc');
+  enc = {sp:sp, wgt:wgt, hfl:hfl, tail:sp.tail, sex:Math.random()<.5?'M':'F', tag:encTag(), snd:{}, opts:opts, t:0, phase:'in'}; busy++; sfx('enc');
   var g=G.guide[sp.c]||{seen:0,ok:0}; g.seen++; G.guide[sp.c]=g;
-  // the scene advances in drawEncounter: in, then measure (lift out, weigh, ruler, tag), then ask
+  // the scene advances in drawEncounter: in, then measure (lift out, weigh, foot, tail, sex, tag), then ask
 }
 function showEncPanel(){
   var e=enc, p=$('encPanel'); p.hidden=false;
-  p.innerHTML = '<p class="enc-h">במלכודת יש מכרסם. מי זה?</p>'+
-    '<p class="enc-m"><b>'+e.wgt+'</b> גרם · כף רגל אחורית <b>'+e.hfl+'</b> מ"מ</p>'+
-    '<div class="enc-o">'+e.opts.map(function(s,i){ return '<button data-i="'+i+'"><span>'+esc(s.he)+' <i>'+s.c+'</i></span><small class="en">'+esc(spEn(s.c))+'</small><small>ממוצע בעמק: '+s.w+' גרם · '+s.h+' מ"מ</small></button>'; }).join('')+'</div>';
+  p.innerHTML = '<p class="enc-h">מלכודת אימון. מי זה?</p>'+
+    '<p class="enc-m"><b>'+e.wgt+'</b> גרם · כף רגל אחורית <b>'+e.hfl+'</b> מ"מ'+(TOES[e.sp.c]? ', <b>'+TOES[e.sp.c]+'</b> אצבעות' : '')+' · זנב <b>'+esc(e.tail)+'</b></p>'+
+    '<div class="enc-o">'+e.opts.map(function(s,i){ return '<button data-i="'+i+'"><span>'+esc(s.he)+' <i>'+s.c+'</i></span><small class="en">'+esc(spEn(s.c))+'</small><small>ממוצע בעמק: '+s.w+' גרם · '+s.h+' מ"מ</small><small class="mk">'+esc(s.marks)+'</small></button>'; }).join('')+'</div>';
   var bs=p.querySelectorAll('button'); bs[0].focus();
   bs.forEach(function(b){ b.onclick=function(){ pickEnc(+b.getAttribute('data-i')); }; });
+}
+// The capture as it would be written in the class file. A walk between traps is not one of the official surveys, so its period is negative.
+function encRow(e){
+  return '<div class="scroll"><table class="row1"><tr><th>period</th><th>species</th><th>sex</th><th>hfl</th><th>wgt</th><th>tag</th></tr><tr><td class="hot">שלילי</td><td>'+e.sp.c+'</td><td>'+e.sex+'</td><td>'+e.hfl+'</td><td>'+e.wgt+'</td><td>'+e.tag+'</td></tr></table></div>';
 }
 function pickEnc(i){
   var e=enc, s=e.opts[i], ok = s===e.sp, p=$('encPanel'), g=G.guide[e.sp.c];
   var first = ok && !g.ok;
   if (ok){ g.ok++; sfx('ok'); } else sfx('bad');
   var close = !ok && Math.abs(s.w-e.sp.w) < e.sp.ws*1.2 && Math.abs(s.h-e.sp.h) < 3;
-  p.innerHTML = '<p class="enc-h">'+(ok?'נכון! ':(close?'כמעט. המדידות חופפות, וגם חוקרים בודקים פעמיים. ':'לא הפעם. '))+esc(e.sp.he)+', <bdi>'+esc(spEn(e.sp.c))+' ('+e.sp.c+')</bdi>.</p>'+
-    '<p class="enc-m">'+esc(e.sp.fact)+'</p><p class="enc-m small">נלכד בקובץ הכיתה '+e.sp.n.toLocaleString('en-US')+' פעמים. נרשם במגדיר.</p><div class="enc-o"><button id="encGo">שחרור</button></div>';
+  p.innerHTML = '<p class="enc-h">'+(ok?'נכון! ':(close?'כמעט. המשקל והאורך חופפים, ולכן מחפשים סימן נוסף. ':'לא הפעם. '))+esc(e.sp.he)+', <bdi>'+esc(spEn(e.sp.c))+' ('+e.sp.c+')</bdi>.</p>'+
+    '<p class="enc-m"><b>סימן מזהה:</b> '+esc(e.sp.marks)+'.</p><p class="enc-m">'+esc(e.sp.fact)+'</p>'+
+    '<p class="enc-m small">כך הלכידה נרשמת. הלילה אינו סבב רשמי, ולכן מספר הסבב (period) שלילי:</p>'+encRow(e)+'<button class="go" id="encGo">שחרור</button>';
   $('encGo').focus();
   $('encGo').onclick=function(){ p.hidden=true; blur(); enc.phase='out'; enc.t=0; setTimeout(function(){ enc=null; busy--; if (ok) coin(first?2:1, first?'מין חדש במגדיר':'זיהוי'); else save(); }, 700); };
 }
@@ -318,18 +330,16 @@ function drawEncounter(dt){
   var e=enc; e.t+=dt;
   if (e.phase==='in' && e.t>=.9){ e.phase='measure'; e.t=0; }
   else if (e.phase==='measure' && e.t>=ENC_T.end) finishMeasure();
-  if (e.phase==='measure'){ ['weigh','foot','tail','thigh','tag'].forEach(function(k,i){ if (e.t>=ENC_T[k][0] && !e.snd[k]){ e.snd[k]=1; tone(520+i*110,'square',.07,.045); } }); }
-  var g=cx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#2b3a63'); g.addColorStop(.38,'#c86b3c'); g.addColorStop(.39,'#e3bd80'); g.addColorStop(1,'#c99d62');
-  cx.fillStyle=g; cx.fillRect(0,0,W,H);
-  cx.fillStyle='#7a3b26'; cx.beginPath(); cx.moveTo(0,62); cx.lineTo(40,40); cx.lineTo(70,52); cx.lineTo(110,34); cx.lineTo(150,54); cx.lineTo(200,38); cx.lineTo(240,56); cx.lineTo(240,63); cx.lineTo(0,63); cx.fill();
+  if (e.phase==='measure'){ ['weigh','foot','tail','sex','tag'].forEach(function(k,i){ if (e.t>=ENC_T[k][0] && !e.snd[k]){ e.snd[k]=1; tone(520+i*110,'square',.07,.045); } }); }
+  cx.drawImage(encBackdrop(),0,0);
   drawEncScene(e);
 }
 
-/* ---------- the trap scene: lift the animal out, weigh it, measure foot, tail and thigh, read the tag ---------- */
+/* ---------- the trap scene: lift the animal out in a bag, weigh it, measure the hind foot, look at the tail, record sex, scan the PIT tag ---------- */
 // Seconds from the moment the animal is lifted out. Press Enter, A or tap the screen to skip.
-var ENC_T = {carry:[0,.8], weigh:[.8,2.4], settle:[2.4,2.9], foot:[2.9,3.8], tail:[3.8,4.7], thigh:[4.7,5.6], tag:[5.6,6.9], end:7.3};
-// Typical tail length in mm, only for the picture. The class file has no tail or thigh columns.
-var ENC_TAIL = {PP:85, DM:122, PB:112, OT:48, DO:138, PE:98, RM:68, NA:150, PF:58, OL:42, DS:175};
+var ENC_T = {carry:[0,.8], weigh:[.8,2.4], settle:[2.4,2.9], foot:[2.9,4], tail:[4,5], sex:[5,5.7], tag:[5.7,7], end:7.4};
+// Hind toes, where they settle the question between look-alikes.
+var TOES = {DM:4, DO:5, DS:4};
 function encSeg(t,a,b){ return t<=a?0:(t>=b?1:(t-a)/(b-a)); }
 function encEase(p){ return p*p*(3-2*p); }
 function encLerp(a,b,p){ return a+(b-a)*p; }
@@ -359,7 +369,7 @@ function encRuler(x1,y1,x2,y2,p){
 function encChip(x,y,txt){
   var c=encCx, f=encFont(8), h=f+4, tr=cx.getTransform();
   c.save(); c.transform(tr.a,tr.b,tr.c,tr.d,tr.e,tr.f);
-  c.font='700 '+f+'px Rubik, sans-serif'; c.direction='ltr';
+  c.font='700 '+f+'px Rubik, sans-serif'; c.direction=/[א-ת]/.test(txt)?'rtl':'ltr';
   var w=Math.ceil(c.measureText(txt).width)+6;
   x=Math.max(2,Math.min(W-w-2,Math.round(x))); y=Math.max(2-tr.f,Math.min(H-h-2-tr.f,Math.round(y)));
   c.fillStyle='#2a1d14'; c.fillRect(x,y,w,h); c.fillStyle='#f2c14a'; c.textAlign='left'; c.textBaseline='middle'; c.fillText(txt,x+3,y+h/2);
@@ -406,76 +416,83 @@ function encHand(x,y){
 // The list of measurements, filled in as each one is taken.
 function encCard(e,t){
   var a=encSeg(t,.8,1.1); if (a<=0) return;
-  var rows=[['משקל',e.wgt,' גרם',ENC_T.weigh],['כף רגל',e.hfl,' מ"מ',ENC_T.foot],['זנב',e.tail,' מ"מ',ENC_T.tail],['ירך',e.thigh,' מ"מ',ENC_T.thigh],['תג',e.tag,'',ENC_T.tag]];
-  var c=encCx, f=encFont(8), rowH=Math.max(12,f+4), w=Math.max(98,f*12), h=rowH*5+6;
+  var rows=[['משקל',e.wgt,' גרם',ENC_T.weigh],['כף רגל',e.hfl,' מ"מ',ENC_T.foot],['זנב',e.tail,'',ENC_T.tail],['זוויג',e.sex==='M'?'זכר':'נקבה','',ENC_T.sex],['תג',e.tag,'',ENC_T.tag]];
+  var c=encCx, f=encFont(8), rowH=Math.max(12,f+4), w=Math.max(100,f*12.5), h=rowH*5+6;
   c.save(); c.globalAlpha=a; c.fillStyle='#2a1d14'; c.fillRect(3,3,w,h); c.fillStyle='#fbf1dc'; c.fillRect(4,4,w-2,h-2);
   rows.forEach(function(r,i){ var y=6+i*rowH, st=r[3], p=encSeg(t,st[0],st[1]), cur=t>=st[0]&&t<st[1];
     if (cur){ c.fillStyle='#f2c14a'; c.fillRect(5,y,w-4,rowH-1); }
     c.textBaseline='middle'; c.fillStyle='#2a1d14'; c.font='700 '+f+'px Rubik, sans-serif'; c.direction='rtl'; c.textAlign='right'; c.fillText(r[0],w-2,y+rowH/2);
     c.direction='ltr'; c.textAlign='left'; c.font='700 '+f+'px Rubik, sans-serif';
-    var v = p<=0? '···' : (typeof r[1]==='string'? r[1].slice(0,Math.ceil(p*6)) : Math.round(r[1]*encEase(p))+r[2]);
-    c.fillStyle = p>=1? '#14605a' : '#2a1d14'; c.fillText(v,8,y+rowH/2); });
+    var v = p<=0? '···' : (typeof r[1]==='string'? r[1].slice(0,Math.ceil(p*r[1].length)) : Math.round(r[1]*encEase(p))+r[2]);
+    c.fillStyle = p>=1? '#14605a' : '#2a1d14'; if (/[א-ת]/.test(v)) c.direction='rtl'; c.fillText(v,8,y+rowH/2); });
   c.restore();
 }
+// A round magnifier with a piece of the animal, three times larger. (sx,sy) is the centre in the drawing.
+function encLens(art, sx, sy, lx, ly, r, p){
+  if (p<=0) return; r=Math.round(r*Math.min(1,p*1.6)); if (r<3) return; var z=3;
+  oval(cx,lx+1,ly+2,r+2,r+2,'rgba(10,10,30,.35)'); oval(cx,lx,ly,r+2,r+2,'#2a1d14'); oval(cx,lx,ly,r+1,r+1,'#c9ced4'); oval(cx,lx,ly,r,r,'#e9dcc0');
+  cx.save(); cx.beginPath(); cx.arc(lx+.5,ly+.5,r,0,7); cx.clip(); cx.drawImage(art,Math.round(lx-sx*z),Math.round(ly-sy*z),96*z,80*z); cx.restore();
+  cx.fillStyle='rgba(255,255,255,.55)'; cx.fillRect(lx-Math.round(r*.55),ly-Math.round(r*.7),Math.max(2,r>>2),2);
+}
+// The handheld PIT reader. The tag is a tiny capsule under the skin, and the reader shows its code.
+function encReader(x, y, lit, code){
+  R(cx,x-1,y-1,50,17,'#2a1d14'); R(cx,x,y,48,15,'#e0b83a'); R(cx,x,y,48,2,'#f8dc7e'); R(cx,x,y+13,48,2,'#a8801c'); R(cx,x+13,y+3,32,9,'#1d2a22'); R(cx,x+14,y+4,30,7,lit?'#8fd07a':'#3d5a44');
+  R(cx,x+4,y+5,5,5,'#2a1d14'); R(cx,x+5,y+6,3,3,lit?'#ff6b4a':'#7a2a1c'); oval(cx,x-6,y+7,6,6,'#2a1d14'); oval(cx,x-6,y+7,4,4,'#4d5156'); oval(cx,x-6,y+7,2,2,lit?'#ffd9a0':'#1d1a18');
+  if (code){ var c=encCx, f=encFont(7); c.save(); c.font='700 '+f+'px Rubik, sans-serif'; c.direction='ltr'; c.textAlign='center'; c.textBaseline='middle'; c.fillStyle='#14301c'; c.fillText(code,x+29,y+8); c.restore(); }
+}
 function drawEncScene(e){
-  var T=ENC_T, ph=e.phase, t= ph==='in' ? -1 : (ph==='measure' ? e.t : T.end);
-  var TX=2, TY=62, FEET=88, TFEET=104, SCX=156, TCX=TX+52;
-  var A=e.an||(e.an=rodentAnchors(e.sp)), art=rodentArt(e.sp);
-  var carry=encEase(encSeg(t,T.carry[0],T.carry[1])), drop=encEase(encSeg(t,T.settle[0],T.settle[1])), padY=FEET;
-  var hangFeet=72+(A.base-(A.by-A.ry))*2, mx=encMax(e.wgt), tau=t-T.weigh[0], cur=0;
+  var Q=ENC_T, ph=e.phase, t= ph==='in' ? -1 : (ph==='measure' ? e.t : Q.end);
+  var TX=2, TY=78, TFEET=TY+61, FEET=100, SCX=158, TCX=TX+58;
+  var A=e.an||(e.an=rodentAnchors(e.sp)), art=rodentArt(e.sp), AW=48;
+  var carry=encEase(encSeg(t,Q.carry[0],Q.carry[1])), drop=encEase(encSeg(t,Q.settle[0],Q.settle[1]));
+  var hangFeet=70+(A.base-A.top), mx=encMax(e.wgt), tau=t-Q.weigh[0], cur=0;
   // the spring stretches, bounces and settles on the weight
-  if (t>=T.settle[0]) cur=e.wgt; else if (t>=T.weigh[0]) cur= tau>1.4? e.wgt : e.wgt*(1-Math.exp(-3.2*tau)*Math.cos(14*tau));
+  if (t>=Q.settle[0]) cur=e.wgt; else if (t>=Q.weigh[0]) cur= tau>1.4? e.wgt : e.wgt*(1-Math.exp(-3.2*tau)*Math.cos(14*tau));
   var stretch=cur/mx*10, bodyCx, feetY;
-  if (ph==='out'){ bodyCx=SCX-e.t*260; feetY=FEET-Math.abs(Math.sin(e.t*14))*14; }
+  if (ph==='out'){ bodyCx=SCX-e.t*280; feetY=FEET+8-Math.abs(Math.sin(e.t*14))*14; }
   else if (ph==='in'){ bodyCx=TCX+Math.max(0,1-e.t/.6)*170; feetY=TFEET; }
   else { bodyCx=encLerp(TCX,SCX,carry); feetY=encLerp(encLerp(TFEET,hangFeet,carry)-Math.sin(carry*Math.PI)*34+stretch, FEET, drop); }
-  cx.drawImage(propArt('trapBig'),0,0,52,26,TX,TY,104,52);
-  if (t>=T.settle[0]) encTray(SCX,FEET,encSeg(t,T.settle[0],T.settle[0]+.3));
-  var X=Math.round(bodyCx-A.bx*2), Y=Math.round(feetY-A.base*2);
-  cx.drawImage(art,0,0,48,40,X,Y,96,80);
-  if (ph==='in' || (ph==='measure' && t<.3)){ cx.globalAlpha= ph==='in'? 1 : 1-encSeg(t,0,.3); cx.drawImage(propArt('trapFront'),0,0,52,26,TX,TY,104,52); cx.globalAlpha=1; }
+  cx.drawImage(propArt('trapBig'),TX,TY);
+  if (t>=Q.settle[0]) encTray(SCX,FEET,encSeg(t,Q.settle[0],Q.settle[0]+.3));
+  var X=Math.round(bodyCx-AW), Y=Math.round(feetY-A.base);
+  cx.drawImage(art,X,Y);
+  if (ph==='in' || (ph==='measure' && t<.3)){ cx.globalAlpha= ph==='in'? 1 : 1-encSeg(t,0,.3); cx.drawImage(propArt('trapFront'),TX,TY); cx.globalAlpha=1; }
   if (t>=0 && drop<1){
-    // weighing: a hand holds the spring scale, the animal hangs from it in a cloth bag
-    var kx=SCX+5, scOff=Math.round(-64*(1-encEase(encSeg(t,.1,.6)))-90*drop), back=Y+(A.by-A.ry)*2;
+    // weighing: a hand holds the spring scale, the animal hangs from it in a light bag
+    var kx=SCX, scOff=Math.round(-70*(1-encEase(encSeg(t,.1,.6)))-96*drop);
     cx.save(); cx.translate(0,scOff);
-    encBag(kx,58+stretch,back-4,feetY+3,A.rx*2+9,encSeg(t,.6,.8)*(1-encSeg(t,T.settle[0],T.settle[0]+.25)));
+    encBag(kx,58+stretch,Y+A.top-2,feetY+4,42,encSeg(t,.6,.8)*(1-encSeg(t,Q.settle[0],Q.settle[0]+.25)));
     encPesola(kx,stretch,cur,mx);
     encHand(kx,12);
-    if (t>=T.weigh[0]) encChip(kx+10,24+cur/mx*22-5,Math.round(cur)+' g');
+    if (t>=Q.weigh[0]) encChip(kx+10,24+cur/mx*22-5,Math.round(cur)+' g');
     cx.restore();
   }
-  if (t>0 && t<1.3) encHand(bodyCx, Y+(A.by-A.ry)*2+2 - 40*(1-encEase(encSeg(t,0,.25))) - 46*encEase(encSeg(t,T.weigh[0],1.25)));
-  // the ear tag drops onto the ear and stays there
-  var ex=X+A.ear.x*2, ey=Y+A.ear.y*2;
-  if (t>=T.tag[0]){
-    var tg=encEase(encSeg(t,T.tag[0],T.tag[0]+.45)), ty=ey+1-26*(1-tg), fl=t-(T.tag[0]+.45);
-    cx.fillStyle='#2a1d14'; cx.fillRect(ex-4,ty-1,8,6); cx.fillStyle='#d8dce0'; cx.fillRect(ex-3,ty,6,4); cx.fillStyle='#ffffff'; cx.fillRect(ex-3,ty,6,1); cx.fillStyle='#e2553a'; cx.fillRect(ex-1,ty+2,2,1);
-    if (fl>0 && fl<.2){ cx.fillStyle='#ffffff'; cx.fillRect(ex-8,ty+1,16,2); cx.fillRect(ex-1,ty-5,2,12); }
-  }
+  if (t>0 && t<1.3) encHand(X+A.back.x, Y+A.back.y-2 - 40*(1-encEase(encSeg(t,0,.25))) - 46*encEase(encSeg(t,Q.weigh[0],1.25)));
   if (ph==='out') return;
-  function active(k){ return t>=T[k][0] && t<T[k][1]+.3; }
-  function prog(k){ return encEase(encSeg(t,T[k][0],T[k][0]+(T[k][1]-T[k][0])*.8)); }
+  function active(k){ return t>=Q[k][0] && t<Q[k][1]+(k==='tag'?0:.12); }
+  function prog(k){ return encEase(encSeg(t,Q[k][0],Q[k][0]+(Q[k][1]-Q[k][0])*.7)); }
   if (active('foot')){
-    var fp=prog('foot'), fx1=X+A.foot.x1*2, fx2=X+A.foot.x2*2, py=Math.round(padY);
-    cx.fillStyle='rgba(242,193,74,.5)'; cx.fillRect(fx1-1,py-7,fx2-fx1+2,8);
-    cx.fillStyle='#f2c14a'; for (var yy=py+4;yy<py+9;yy+=2){ cx.fillRect(fx1,yy,1,1); cx.fillRect(fx2,yy,1,1); }
-    encRuler(fx1,py+10,fx2,py+10,fp); encChip(fx2+5,py+13,Math.round(e.hfl*fp)+' מ"מ');
+    var fp=prog('foot'), fx1=X+A.foot.x1, fx2=X+A.foot.x2;
+    cx.fillStyle='rgba(242,193,74,.55)'; cx.fillRect(fx1-1,FEET-5,fx2-fx1+2,6);
+    encRuler(fx1,FEET+5,fx2,FEET+5,fp); encLens(art,(A.foot.x1+A.foot.x2)/2,A.base-3,206,134,21,encSeg(t,Q.foot[0],Q.foot[0]+.4)); encChip(TOES[e.sp.c]?116:150,128,Math.round(e.hfl*fp)+' מ"מ'+(TOES[e.sp.c]&&fp>.9? ', '+TOES[e.sp.c]+' אצבעות' : ''));
   }
   if (active('tail')){
-    var tp=prog('tail'), tx1=X+A.tail.x1*2, ty1=Y+A.tail.y1*2, tx2=X+A.tail.x2*2, ty2=Y+A.tail.y2*2;
-    encRuler(tx1,ty1+7,tx2,ty2+7,tp); encChip((tx1+tx2)/2-16,Math.min(ty1,ty2)-15,Math.round(e.tail*tp)+' מ"מ');
+    var tp=prog('tail'), lx=A.tail.x1+(A.tail.midx-A.tail.x1)*Math.min(1,tp*2), ly=A.tail.y1+(A.tail.midy-A.tail.y1)*Math.min(1,tp*2);
+    if (tp>.5){ lx=A.tail.midx+(A.tail.x2-A.tail.midx)*(tp*2-1); ly=A.tail.midy+(A.tail.y2-A.tail.midy)*(tp*2-1); }
+    cx.strokeStyle='#f2c14a'; cx.lineWidth=1; cx.beginPath(); cx.arc(X+lx,Y+ly,8,0,7); cx.stroke();
+    encLens(art,lx,ly,206,134,21,encSeg(t,Q.tail[0],Q.tail[0]+.25)); if (tp>.6) encChip(110,128,e.tail);
   }
-  if (active('thigh')){
-    var hp=prog('thigh'), hx1=X+A.thigh.x1*2-6, hy1=Y+A.thigh.y1*2, hx2=X+A.thigh.x2*2-6, hy2=Y+A.thigh.y2*2;
-    oval(cx,(hx1+hx2)/2+6,(hy1+hy2)/2,7,9,'rgba(242,193,74,.4)');
-    encRuler(hx1,hy1,hx2,hy2,hp); encChip(hx1-40,(hy1+hy2)/2-5,Math.round(e.thigh*hp)+' מ"מ');
+  if (active('sex')) encChip(X+A.belly.x-14,FEET+20,e.sex==='M'?'זכר':'נקבה');
+  if (t>=Q.tag[0]){
+    var sw=encEase(encSeg(t,Q.tag[0],Q.tag[0]+.6)), lit=t>=Q.tag[0]+.65, rx=X+A.back.x+14, ry=Y+A.back.y-26+26*0-18*(1-sw);
+    if (ph==='measure'||ph==='ask'){ encReader(Math.min(188,rx),Math.max(2,Math.round(ry)),lit,lit? e.tag.slice(0,Math.max(1,Math.ceil(encSeg(t,Q.tag[0]+.65,Q.tag[1]-.2)*6))) : '');
+      if (lit && t<Q.tag[0]+1.1){ cx.strokeStyle='rgba(255,217,160,.9)'; cx.lineWidth=1; for (var q=1;q<4;q++){ cx.beginPath(); cx.arc(X+A.back.x+6,Y+A.back.y+2,q*4+((clock*20)%4),2.2,4.1); cx.stroke(); } if (!e.snd.beep){ e.snd.beep=1; sfx('beep'); } } }
   }
-  if (t>=T.tag[0]+.45 && t<T.tag[1]+.3){ var n=Math.ceil(encSeg(t,T.tag[0]+.45,T.tag[1]-.1)*6); encChip(ex-24,ey-22,e.tag.slice(0,Math.max(1,n))); }
   encCard(e,t);
   if (ph==='measure'){
     var c=encCx, ht='Enter או הקשה: לדלג', f=encFont(8), hh=f+5;
     c.save(); c.font='500 '+f+'px Rubik, sans-serif'; c.direction='rtl'; var hw=Math.ceil(c.measureText(ht).width)+8;
-    c.fillStyle='#2a1d14'; c.fillRect(W-hw-4,H-hh-4,hw,hh); c.fillStyle='#fbf1dc'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(ht,W-4-hw/2,H-4-hh/2);
+    c.fillStyle='#2a1d14'; c.fillRect(4,H-hh-3,hw,hh); c.fillStyle='#fbf1dc'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(ht,4+hw/2,H-3-hh/2);
     c.restore();
   }
 }
@@ -492,38 +509,55 @@ function render(dt){
   cx.setTransform(z,0,0,z,0,0); cx.imageSmoothingEnabled=false;
   cx.fillStyle='#2a1d14'; cx.fillRect(0,0,vw+1,vh+1);
   var x0=(ox/16)|0, y0=(oy/16)|0, x1=Math.min(MW-1, ((ox+vw)/16)|0), y1=Math.min(MH-1, ((oy+vh)/16)|0);
-  var waterPhase = ((clock*2)|0)%2;
-  for (var y=y0;y<=y1;y++) for (var x=x0;x<=x1;x++){
-    var t=MAP[y*MW+x], v=VAR[y*MW+x]; if (t===T.WATER||t===T.CREEK) v=(v+waterPhase)%4;
+  cx.drawImage(GROUND_CV, ox, oy, Math.ceil(vw), Math.ceil(vh), 0, 0, Math.ceil(vw), Math.ceil(vh));
+  var flow = ((clock*5)|0)%4, list=[];
+  for (var y=y0;y<=Math.min(MH-1,y1+3);y++) for (var x=Math.max(0,x0-1);x<=Math.min(MW-1,x1+1);x++){
+    var t=MAP[y*MW+x], v=VAR[y*MW+x];
+    if (t===T.WATER||t===T.CREEK){ var rf=(flow+v*3)%4; if (t===T.CREEK || (getT(x-1,y)===T.WATER&&getT(x+1,y)===T.WATER)) cx.drawImage(ATLAS, t*16, ((4-flow+v)%4)*16, 16,16, x*16-ox, y*16-oy, 16,16); continue; }
     if (t===T.GATE && G.f.gate20 && x===gateOf(20).x && y===gateOf(20).y) t=T.GATE_OPEN;
-    cx.drawImage(ATLAS, t*16, v*16, 16,16, x*16-ox, y*16-oy, 16,16);
+    if (STANDS[t]) (function(o,x,y){ list.push({y:y*16+14, d:function(){ cx.drawImage(o.c, x*16+o.ox-ox, y*16+o.oy-oy); }}); })(standing(t,v,x,y),x,y);
   }
   // signs
-  MARKS.forEach(function(m){ if (m.x<x0-1||m.x>x1+1||m.y<y0-1||m.y>y1+1) return; var sx=m.x*16-ox, sy=m.y*16-oy;
-    cx.fillStyle='#6b4a2e'; cx.fillRect(sx+7,sy+6,2,9); cx.fillStyle='#d8c49a'; cx.fillRect(sx+3,sy+2,10,6); cx.fillStyle='#6b4a2e'; cx.fillRect(sx+3,sy+7,10,1);
-    if (!G.marks[m.id]){ var s=((clock*4)|0)%4; cx.fillStyle='#fff6b0'; cx.fillRect(sx+12,sy-2+(s%2),2,2); cx.fillRect(sx+2,sy+(s>1?-1:0),1,1); } });
+  MARKS.forEach(function(m){ if (m.x<x0-1||m.x>x1+1||m.y<y0-1||m.y>y1+2) return; list.push({y:m.y*16+13, d:function(){ var sx=m.x*16-ox, sy=m.y*16-oy;
+    cx.fillStyle='rgba(60,38,20,.28)'; cx.fillRect(sx+3,sy+14,12,2); cx.drawImage(signArt(),sx,sy-4);
+    if (!G.marks[m.id]){ var s=((clock*4)|0)%4; cx.fillStyle='#fff6b0'; cx.fillRect(sx+13,sy-7+(s%2),1,3); cx.fillRect(sx+12,sy-6+(s%2),3,1); if (s>1) cx.fillRect(sx+2,sy-5,1,1); } }}); });
   // props, actors and the player, sorted by depth
-  var list=[];
-  PROPS.forEach(function(p){ if (p.show && !p.show()) return; var img=propArt(p.kind, clock*8); if (img) list.push({y:p.y+img.height, d:function(){ cx.drawImage(img, p.x-ox, p.y-oy); }}); });
+  PROPS.forEach(function(p){ if (p.show && !p.show()) return; var img=propArt(p.kind, clock*8), at=PROP_AT[p.kind]||[0,0]; if (!img) return; var fy=p.solid.length? (p.solid[p.solid.length-1][1]+1)*16-2 : p.y+at[1]+img.height;
+    list.push({y:fy, d:function(){ if (p.kind!=='car'){ cx.fillStyle='rgba(60,38,20,.25)'; cx.fillRect(p.x+at[0]+3-ox, p.y+at[1]+img.height-3-oy, img.width-4, 3); } cx.drawImage(img, p.x+at[0]-ox, p.y+at[1]-oy); }}); });
   STORY.items().forEach(function(it){ list.push({y:it.y*16, d:function(){ var s=((clock*5)|0)%4, sx=it.x*16-ox, sy=it.y*16-oy; cx.fillStyle='#f3efe0'; cx.fillRect(sx+4,sy+7,8,6); cx.fillStyle='#9fb0bf'; cx.fillRect(sx+4,sy+9,8,1); cx.fillStyle='#fff6b0'; cx.fillRect(sx+2+s,sy+3,2,2); }}); });
   Object.keys(ACT).forEach(function(k){ var a=ACT[k]; if (!a.on) return; list.push({y:a.y+16, d:function(){ drawActor(a, a.x-ox, a.y-oy); }}); });
-  list.push({y:player.y+16.5, d:function(){ var img=person('noy', player.dir, player.moving?player.step:0, player.talk); var bob = player.talk? (((clock*6)|0)%2) : 0; cx.drawImage(img, Math.round(player.x-ox), Math.round(player.y-oy-bob)); drawOver(player, player.x-ox, player.y-oy, 'noy'); }});
+  list.push({y:player.y+16.5, d:function(){ drawPerson(person('noy', player.dir, player.moving?player.step:0, player.talk), player, player.x-ox, player.y-oy); }});
   list.sort(function(a,b){ return a.y-b.y; }).forEach(function(o){ o.d(); });
   cx.setTransform(1,0,0,1,0,0);
-  if (night>0){ cx.fillStyle='rgba(20,22,60,'+(night*.55)+')'; cx.fillRect(0,0,W,H); cx.fillStyle='rgba(255,140,60,'+(night*.12)+')'; cx.fillRect(0,0,W,H); }
+  if (night>0) nightLight(ox,oy,z);
   if (rain>0){ if (drops.length<120) for (var i=0;i<6;i++) drops.push([Math.random()*W, -5, 140+Math.random()*60]);
     cx.strokeStyle='rgba(190,215,240,'+(.5*rain)+')'; cx.beginPath(); drops.forEach(function(d){ d[1]+=d[2]*dt; d[0]-=d[2]*dt*.25; cx.moveTo(d[0],d[1]); cx.lineTo(d[0]+2,d[1]-6); }); cx.stroke(); drops=drops.filter(function(d){ return d[1]<H+6; }); }
   if (G.flash>0){ cx.fillStyle='rgba(255,255,255,'+G.flash+')'; cx.fillRect(0,0,W,H); G.flash-=dt*2.5; }
   if (G.fade!=null){ cx.fillStyle='rgba(20,12,8,'+G.fade+')'; cx.fillRect(0,0,W,H); }
 }
+var NIGHT_CV=null;
+// Night is a dark layer with holes of light: the camp fire, and the head lamps of whoever is out. A full moon keeps the desert readable, a new moon does not.
+function nightLight(ox,oy,z){
+  if (!NIGHT_CV) NIGHT_CV=mk(W,H); var n=NIGHT_CV.getContext('2d'), a=Math.min(.86,night*(.92-.42*moonLight()));
+  n.globalCompositeOperation='source-over'; n.clearRect(0,0,W,H); n.fillStyle='rgba(14,20,58,'+a.toFixed(3)+')'; n.fillRect(0,0,W,H);
+  n.globalCompositeOperation='destination-out';
+  function hole(px,py,r,s){ var X=(px-ox)*z, Y=(py-oy)*z; r*=z; if (X<-r||Y<-r||X>W+r||Y>H+r) return; var g=n.createRadialGradient(X,Y,1,X,Y,r); g.addColorStop(0,'rgba(0,0,0,'+s+')'); g.addColorStop(.5,'rgba(0,0,0,'+(s*.55)+')'); g.addColorStop(1,'rgba(0,0,0,0)'); n.fillStyle=g; n.fillRect(X-r,Y-r,r*2,r*2); }
+  var fl=Math.sin(clock*9)*2+Math.sin(clock*23), fire=PROPS.filter(function(p){ return p.kind==='fire'; })[0];
+  if (fire && !(rain>.7)) hole(fire.x+8,fire.y+6,62+fl,.95); hole(player.x+8,player.y+4,34,.75);
+  Object.keys(ACT).forEach(function(k){ var q=ACT[k]; if (q.on && !q.crit) hole(q.x+8,q.y+4,26,.6); });
+  cx.drawImage(NIGHT_CV,0,0);
+  if (fire && !(rain>.7)){ var FX=(fire.x+8-ox)*z, FY=(fire.y+6-oy)*z, gg=cx.createRadialGradient(FX,FY,1,FX,FY,56*z); gg.addColorStop(0,'rgba(255,170,80,'+(.3*night).toFixed(3)+')'); gg.addColorStop(1,'rgba(255,140,60,0)'); cx.fillStyle=gg; cx.fillRect(FX-56*z,FY-56*z,112*z,112*z); }
+}
+function drawPerson(img, a, sx, sy){ var bob = a.talk? (((clock*6)|0)%2) : 0; cx.fillStyle='rgba(60,38,20,.28)'; cx.fillRect(Math.round(sx+3),Math.round(sy+14),11,2); cx.fillRect(Math.round(sx+5),Math.round(sy+16),7,1); cx.drawImage(img, Math.round(sx-2), Math.round(sy-8-bob)); drawOver(a, sx, sy, a===player?'noy':a.id); }
 function drawActor(a, sx, sy){
-  var img = a.crit ? critter(a.id, a.dir, a.step) : person(a.id, a.dir, a.step, a.talk);
-  var bob = a.talk ? (((clock*6)|0)%2) : (a.crit? 0 : (((clock*1.2 + a.x*.01)|0)%2===0 ? 0 : 0));
-  cx.drawImage(img, Math.round(sx), Math.round(sy-bob)); drawOver(a, sx, sy, a.id);
+  if (!a.crit) return drawPerson(person(a.id, a.dir, a.step, a.talk), a, sx, sy);
+  cx.fillStyle='rgba(60,38,20,.28)'; cx.fillRect(Math.round(sx+1),Math.round(sy+14),14,2);
+  cx.drawImage(critter(a.id, a.dir, a.step), Math.round(sx-4), Math.round(sy-8-(a.talk? (((clock*6)|0)%2) : 0))); drawOver(a, sx, sy, a.id);
 }
 function drawOver(a, sx, sy, id){
-  if (a.talk){ var m=emoteArt('t'); cx.drawImage(m, Math.round(sx+3), Math.round(sy-11)); }
-  else if (a.emo && a.emo.t>0){ var e=emoteArt(a.emo.e); cx.drawImage(e, Math.round(sx+3), Math.round(sy-12)); }
+  var up = a.crit? 19 : 23;
+  if (a.talk) cx.drawImage(emoteArt('t'), Math.round(sx+4), Math.round(sy-up));
+  else if (a.emo && a.emo.t>0) cx.drawImage(emoteArt(a.emo.e), Math.round(sx+4), Math.round(sy-up-(a.emo.t>1.2?1:0)));
 }
 
 /* ---------- loop ---------- */
@@ -560,7 +594,7 @@ function menuTab(t){
     h = '<h3>המגדיר: '+seen+' מתוך '+SPECIES.length+' מינים</h3><div class="guide">'+SPECIES.map(function(s){ var g=G.guide[s.c];
       if (!g) return '<div class="sp unk"><b>??</b><span>עוד לא נצפה</span></div>';
       var max=Math.log(6239), wd=Math.max(4, Math.log(s.n+1)/max*100);
-      return '<div class="sp"><canvas data-sp="'+s.c+'" width="48" height="40"></canvas><div><b>'+esc(s.he)+' <i>'+s.c+'</i></b><span class="en">'+esc(spEn(s.c))+'</span><span><i>'+esc(s.sci)+'</i></span><span>ממוצע '+s.w+' גרם · כף רגל '+s.h+' מ"מ · זוהה נכון '+g.ok+' מתוך '+g.seen+'</span><span class="bar"><i style="width:'+wd.toFixed(0)+'%"></i></span><span>'+s.n.toLocaleString('en-US')+' לכידות 2016 עד 2026</span><span>'+esc(s.fact)+'</span></div></div>'; }).join('')+'</div>';
+      return '<div class="sp"><canvas data-sp="'+s.c+'" width="96" height="80"></canvas><div><b>'+esc(s.he)+' <i>'+s.c+'</i></b><span class="en">'+esc(spEn(s.c))+'</span><span><i>'+esc(s.sci)+'</i></span><span>ממוצע '+s.w+' גרם · כף רגל '+s.h+' מ"מ · זוהה נכון '+g.ok+' מתוך '+g.seen+'</span><span class="bar"><i style="width:'+wd.toFixed(0)+'%"></i></span><span>'+s.n.toLocaleString('en-US')+' לכידות 2016 עד 2026</span><span>סימן מזהה: '+esc(s.marks)+'</span><span>'+esc(s.fact)+'</span></div></div>'; }).join('')+'</div>';
   } else if (t==='arch'){
     var own = ARCHIVE.filter(function(a){ return G.unlocked[a.id]; });
     h = '<h3>הארכיון שלך: '+own.length+' מתוך '+ARCHIVE.length+'</h3><p>פותחים פריטים חדשים בלוח הסוגיות שבמחנה, ליד בניין התחנה.</p>'+
@@ -569,6 +603,8 @@ function menuTab(t){
     h = '<h3>מפת העמק</h3><canvas id="mini" width="'+MW*3+'" height="'+MH*3+'"></canvas><p class="small">הנקודה האדומה: את. הצהובות: שלטים שעוד לא קראת. המפה מסוגננת ואינה בקנה מידה.</p>';
   } else if (t==='lab'){
     h = labTab();
+  } else if (t==='skills'){
+    h = skillsTab();
   } else if (t==='opt'){
     h = '<h3>הגדרות</h3><div class="arch"><button id="optMute">'+(muted?'הפעלת קולות':'השתקת קולות')+'</button><button id="optReset">התחלה מחדש</button></div><p class="small">המשחק נשמר בדפדפן הזה בלבד.</p>'+
       '<h3>יומן ניסיונות למורה</h3><p class="small">המשחק רושם בדפדפן הזה כל רמז, טעות והצלחה. היומן לא נמחק בהתחלה מחדש. כדי להגיש, כתבו את שמכם והורידו קובץ.</p><label class="small" for="optName">שם להגשה</label> <input id="optName" autocomplete="name" maxlength="60"> <button id="optExport">הורדת היומן</button> <span id="optExported" class="small" aria-live="polite"></span>';
@@ -641,18 +677,16 @@ window.addEventListener('load', function(){
   $('menuClose').onclick=closeMenu;
   $('btnMenu').onclick=function(){ if (mode==='play' && !busy) openMenu(); };
   $('btnPts').onclick=function(){ if (mode==='play' && !busy) openMenu('lab'); };
-  drawTitleArt();
+  hud(); drawTitleArt();
   requestAnimationFrame(frame);
 });
 var newArmed=false;
 function confirmNew(){ if (newArmed) return true; newArmed=true; $('btnNew').textContent='המשחק השמור יימחק. לחצי שוב'; return false; }
 function drawTitleArt(){
-  var c=$('titleArt'), x=c.getContext('2d'); x.imageSmoothingEnabled=false;
-  var g=x.createLinearGradient(0,0,0,c.height); g.addColorStop(0,'#24305a'); g.addColorStop(.5,'#d0703f'); g.addColorStop(.75,'#f0b36a'); g.addColorStop(.76,'#e3bd80'); g.addColorStop(1,'#c99d62'); x.fillStyle=g; x.fillRect(0,0,c.width,c.height);
-  x.fillStyle='#8c3518'; x.beginPath(); x.moveTo(0,70); x.lineTo(30,40); x.lineTo(55,52); x.lineTo(85,28); x.lineTo(120,50); x.lineTo(150,36); x.lineTo(185,55); x.lineTo(240,45); x.lineTo(240,92); x.lineTo(0,92); x.fill();
-  x.fillStyle='#c4572c'; x.beginPath(); x.moveTo(0,80); x.lineTo(50,62); x.lineTo(95,74); x.lineTo(140,60); x.lineTo(200,76); x.lineTo(240,68); x.lineTo(240,92); x.lineTo(0,92); x.fill();
-  for (var i=0;i<14;i++){ x.fillStyle='rgba(255,255,255,'+(.4+Math.random()*.5)+')'; x.fillRect((Math.random()*240)|0,(Math.random()*36)|0,1,1); }
-  [[20,100,T.BUSH],[200,104,T.YUCCA],[60,120,T.CHOLLA],[170,128,T.OCO],[110,134,T.BUSH],[220,138,T.BUSH]].forEach(function(q){ x.drawImage(ATLAS,q[2]*16,0,16,16,q[0],q[1],16,16); });
-  x.drawImage(person('noy','d',0,false),0,0,16,16,96,96,32,32); x.drawImage(person('tamar','d',0,false),0,0,16,16,128,94,32,32); x.drawImage(critter('kaf','l',0),0,0,16,16,72,108,24,24);
-  x.drawImage(propArt('trapBig'),0,0,52,26,140,108,52,26);
+  var c=$('titleArt'), x=c.getContext('2d'); x.imageSmoothingEnabled=false; x.drawImage(titleBackdrop(),0,0);
+  function put(o,a,b){ x.drawImage(o.c,a+o.ox,b+o.oy); }
+  put(objArt(T.OCO,1),16,122); put(objArt(T.YUCCA,0),208,120); put(objArt(T.BUSH,1),40,112); put(objArt(T.CHOLLA,2),186,112); put(objArt(T.BUSH,3),2,140); put(objArt(T.ROCK,1),222,138);
+  [80,102,124,146].forEach(function(p){ x.fillStyle='rgba(16,18,46,.4)'; x.fillRect(p-7,144,16,3); });
+  x.drawImage(person('sahar','r',0,false),70,122); x.drawImage(person('tamar','d',0,false),92,120); x.drawImage(person('noy','d',0,true),114,122); x.drawImage(person('dor','l',0,false),136,122);
+  x.drawImage(critter('kaf','l',0),160,124); x.drawImage(critter('neta','r',0),44,126); x.drawImage(propArt('trap'),188,138);
 }

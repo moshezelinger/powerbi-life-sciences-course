@@ -205,9 +205,11 @@ function legendHTML(items){
   if (gray.length>1){ items=items.filter(function(it){ return it.col!==OTHER_COL; }).concat([{col:OTHER_COL, label:'עוד '+gray.length+' מינים'}]); }
   return '<div class="legend">'+items.map(function(it){ return '<span><i style="background:'+it.col+'"></i><bdi>'+esc(it.label)+'</bdi></span>'; }).join('')+'</div>';
 }
+// Fewer drawing units on a phone, so the axis text stays readable.
+function narrow(){ return typeof innerWidth==='number' && innerWidth<=600; }
 function drawScatter(res, cfg){
   var pts=res.pts; if (!pts.length) return '<p class="small">אין נקודות להציג. אולי הסינון או הניקוי הוציאו הכול?</p>';
-  var Wd=640, Ht=360, L=58, Rm=14, T=12, B=46, xs=0, ys=0;
+  var Wd=narrow()?390:640, Ht=narrow()?320:360, L=58, Rm=14, T=12, B=46, xs=0, ys=0;
   pts.forEach(function(p){ xs=Math.max(xs,p.x); ys=Math.max(ys,p.y); });
   var xm=niceMax(xs), ym=niceMax(ys), sx=function(v){ return L+(v/xm)*(Wd-L-Rm); }, sy=function(v){ return Ht-B-(v/ym)*(Ht-T-B); };
   var g='<svg class="plot" viewBox="0 0 '+Wd+' '+Ht+'" role="img" aria-label="גרף פיזור">';
@@ -239,12 +241,12 @@ function drawScatter(res, cfg){
   return g+leg+note;
 }
 function drawLine(res, cfg){
-  var rows=res.rows, Wd=640, Ht=330, L=52, Rm=14, T=12, B=40, mx=0;
+  var rows=res.rows, Wd=narrow()?390:640, Ht=narrow()?290:330, L=52, Rm=14, T=12, B=40, mx=0;
   rows.forEach(function(r){ r.vals.forEach(function(v){ if (v!=null) mx=Math.max(mx,v); }); });
   var ym=niceMax(mx), n=rows.length, sx=function(i){ return n<2? (L+Wd-Rm)/2 : L+12+i*(Wd-L-Rm-24)/(n-1); }, sy=function(v){ return Ht-B-(v/ym)*(Ht-T-B); };
   var g='<svg class="plot" viewBox="0 0 '+Wd+' '+Ht+'" role="img" aria-label="גרף קו">';
   ticks(ym).forEach(function(t){ g+='<line x1="'+L+'" x2="'+(Wd-Rm)+'" y1="'+sy(t)+'" y2="'+sy(t)+'" class="gl"/><text x="'+(L-6)+'" y="'+(sy(t)+4)+'" text-anchor="end">'+fmt(t)+'</text>'; });
-  var step = n>16? Math.ceil(n/12) : 1;
+  var step = narrow()? (n>7? Math.ceil(n/6) : 1) : n>16? Math.ceil(n/12) : 1;
   rows.forEach(function(r,i){ if (i%step===0) g+='<text x="'+sx(i)+'" y="'+(Ht-B+16)+'" text-anchor="middle">'+xesc(r.label)+'</text>'; });
   g+='<text transform="translate(14 '+((T+Ht-B)/2)+') rotate(-90)" text-anchor="middle" direction="rtl" class="ax">'+xesc(measHe(cfg.v,cfg.g))+'</text>';
   res.series.forEach(function(s,si){ var d='', pen=false;
@@ -425,7 +427,7 @@ function readStep(P, q, state){
   }};
 }
 
-/* ---------- the six riddles ---------- */
+/* ---------- the riddles ---------- */
 function has(a, v){ return a.indexOf(v)>=0; }
 function axes(cfg, a, b){ return (cfg.x===a && cfg.y===b) || (cfg.x===b && cfg.y===a); }
 function notOnly(cfg, key, all){ return cfg.f[key].length && cfg.f[key].length<all; }
@@ -433,7 +435,7 @@ var LAB = [
   { id:'fence', title:'הגדר והשכנים', giver:'sahar', helper:'sahar',
     q:'האם סוג הגדר קשור למספר המכרסמים שנלכדים בחלקה?',
     kind:['compare'], kindHint:'השאלה משווה בין שלושה סוגי גדר.',
-    intro:'שלושה סוגי גדרות, 24 חלקות. תראי לי בגרף אחד אם הגדר משנה משהו.',
+    intro:'שלושה סוגי גדרות, 24 חלקות. מה הגדר באמת משנה?',
     dims:['ptype','plot','species','year'], meas:['count','perPlot','distinct','wgt'], colors:['species','year'],
     hints:['השאלה משווה בין שלושה סוגי גדר. מה צריך להיות על הציר?','יש 10 חלקות ביקורת, 8 חלקות ניסוי עם גדר נגד מכרסמים גדולים ו-6 בלי מכרסמים. השוואה הוגנת סופרת לכל חלקה.','וזכרי מה מיינו בשורות הרטובות: שורה בלי מין היא לא לכידה, ושורה מחוץ לסבב לא נספרת.'],
     check:function(cfg){
@@ -653,6 +655,8 @@ var LAB = [
     reads:[
       {ask:'אחרי סופה כבדה נלכדים פחות?', opts:['לא באופן עקבי: אחרי 7 סופות נלכדו פחות, ואחרי 6 נלכדו יותר','כן, אחרי כל סופה יש ירידה','כן, וככל שהסופה כבדה יותר הירידה גדולה יותר'], ok:0,
        fb:['נכון. סופה אחת לא מסבירה את השינוי.','תסתכלי על אוקטובר 2006: אחרי הסופה נלכדו כמעט פי שניים.','הסופה הכבדה ביותר, 67 מ"מ בספטמבר 2014, הורידה מ-303 ל-235. אחרי 40 מ"מ ביוני 2025 הירידה הייתה גדולה בהרבה, מ-126 ל-34.'], hints:['ספרי: בכמה סופות הפס של "אחרי" קצר יותר?','שבע ירידות ושש עליות.','הראשונה.']},
+      {ask:'סופה אחת בולטת: אוגוסט 1999, מ-122 לכידות ל-33. מה עושים איתה?', opts:['בודקים אותה לחוד. "אין ירידה עקבית" יכול להסתיר אסון אחד','מתעלמים, היא רק אחת מתוך 13','מסיקים ממנה שכל סופה מטביעה מכרסמים'], ok:0,
+       fb:['נכון. חוקרים בדקו אותה: אחרי השיטפון שרדו פחות מעשירית מחולדות הקנגורו, ובשני מינים של עכברי כיס כמעט לא נמצאה פגיעה.','מקרה אחד קיצוני יכול להיות החשוב ביותר. בשיטפון כזה מה שמשנה הוא המים שזרמו, לא רק כמות הגשם.','סופה אחת לא מלמדת על כולן. ומה עם שש הסופות שאחריהן נלכדו יותר?'], hints:['כלל על רוב הסופות לא מתאר כל סופה.','הסופה הזו נחקרה לחוד במאמר מ-2008.','הראשונה.']},
       {ask:'שש מתוך שבע הירידות באו אחרי סופות של סוף הקיץ והסתיו. מה עוד משתנה בחודשים האלה?', opts:['העונה: בסתיו נלכדים פחות עכברי כיס בכל שנה, גם בלי סופה','שום דבר. זו בטוח הסופה','המלכודות נרטבות'], ok:0,
        fb:['נכון. כשהעונה משתנה יחד עם הסופה, קשה להפריד ביניהן. משהו שלישי מזיז את המספר.','אם בכל סתיו יש ירידה, גם בלי סופה, אי אפשר לתלות אותה רק בסופה.','המלכודות מתייבשות ונבדקות לפני כל סבב. ומה עם העונה?'], hints:['זוכרת את הקיץ של עכבר הכיס?','מספטמבר עד נובמבר הוא נלכד פחות ופחות.','הראשונה.']},
       {ask:'אז מה אפשר לומר על השיטפון של השנה?', who:'dor', opts:['שאחרי סופות קודמות לא הייתה ירידה עקבית. כדי לדעת, מחכים לסבב הבא וסופרים','ברור שהם טבעו','ברור שלא קרה להם כלום'], ok:0,
@@ -705,8 +709,8 @@ var LAB = [
        fb:['נכון. הקופסה מ-40 עד 48, והחציון 45.','הקופסה מתחילה ב-40 גרם.','החציון 45 גרם. 14 הרבה מתחתיו.'], hints:['איפה מתחילה הקופסה?']},
       {ask:'לחולדת הקנגורו של מריאם 119 משקלים רחוקים, כמעט כולם נמוכים. מה ההסבר הסביר?', opts:['חיות צעירות שעוד לא גדלו: שונות ביולוגית','119 טעויות הקלדה','המאזניים מקולקלים'], ok:0,
        fb:['סביר. אצל מין שמתרבה בעמק, צעירים נלכדים כל שנה.','119 טעויות באותו כיוון? פחות סביר.','אז גם מינים אחרים היו מקבלים משקלים נמוכים מדי.'], hints:['למה דווקא נמוכים?']},
-      {ask:'מה עושים עם הרשומה של 14 גרם?', opts:['בודקים אותה מול הרשומה המקורית ומחליטים','מוחקים, כי היא רחוקה מהרוב','לא בודקים, כל נתון נכון'], ok:0,
-       fb:['נכון. ערך רחוק הוא סימן לבדוק, לא סיבה למחוק.','מחיקה אוטומטית מוחקת גם גורים אמיתיים.','גם טעויות קורות. בודקים.'], hints:['מה ההבדל בין חריג לטעות?']}
+      {lead:'הרשומה המקורית: 30.7.2022, חלקה 11, נקבה, כף רגל 35 מ"מ, 14 גרם, תג BF0A90. תא הגיל ריק. מתוך 19 הלכידות של המין הזה עד 20 גרם, 9 סומנו כצעירות.', ask:'מה עושים עם הרשומה של 14 גרם?', opts:['בודקים אותה מול הרשומה המקורית ומחליטים','מוחקים, כי היא רחוקה מהרוב','לא בודקים, כל נתון נכון'], ok:0,
+       fb:['נכון. ייתכן שזו חיה צעירה: כף הרגל כבר ארוכה והגוף עוד קל. אבל תא הגיל ריק, ולכן רושמים הערה ולא מוחקים.','מחיקה אוטומטית מוחקת גם גורים אמיתיים.','גם טעויות קורות. בודקים.'], hints:['מה ההבדל בין חריג לטעות?']}
     ]},
   { id:'share', title:'מי השתלט?', giver:'gid', helper:'sahar', charts:1,
     q:'גדעון: "ב-2024 חולדות הקנגורו של מריאם השתלטו על העמק." בדקי איך השתנה החלק של כל מין מכלל הלכידות בכל שנה.',
@@ -766,17 +770,15 @@ function labOpen(id){
   var P=LAB.filter(function(p){ return p.id===id; })[0], state={cfg:newCfg(), res:null};
   LABP=P; SRC=P.rows? P.rows() : null;
   if (P.clean){ state.cfg.clean={}; P.clean.forEach(function(c){ state.cfg.clean[c[0]]=false; }); }
-  var steps=[];
-  if (id==='feet') steps.push(questionTileStep(P, state));
-  steps=steps.concat([{ hints:P.hints, render:function(api){
-      html(api, '<p class="big">'+esc(state.question||P.q)+'</p>'+(P.preview? P.preview() : ''));
-      if (state.hypothesis) html(api,'<p class="small">ההשערה שלך: '+esc(state.hypothesis)+'</p>');
-      api.say(P.giver, state.question? 'השאלה וההשערה שלך נרשמו. עכשיו בחרי גרף שיבדוק אותן.' : P.intro);
+  // Every riddle runs the same way: a question or a guess, building the graph, reading it, a conclusion with its limit, and what is already known.
+  var first = id==='feet'? questionTileStep(P, state) : predictStep(P, state);
+  first.skill = first.skill || 'ניסוח שאלת חקר';
+  var steps=[first, { skill:'בחירת גרף', hints:P.hints, render:function(api){
+      html(api, '<p class="big">'+esc(state.question||P.q)+'</p><p class="small">ההשערה שלך: '+esc(state.hypothesis)+'</p>'+(P.preview? P.preview() : ''));
+      api.say(P.helper, state.question? 'השאלה וההשערה שלך נרשמו. עכשיו בחרי גרף שיבדוק אותן.' : 'איזה גרף יראה אם ההשערה שלך נכונה?');
       bench(api, P, state);
-    }}].concat(P.reads.map(function(q){ return readStep(P, q, state); })));
-  steps.push(conclusionTileStep(P, state));
-  // Skills for the attempt log (#53): question, chart choice, reading, conclusion.
-  steps.forEach(function(st, i){ st.skill = st.skill || (id==='feet'&&i===0? 'ניסוח שאלת חקר' : i===steps.length-1? 'הסקת מסקנה' : (i===(id==='feet'?1:0)? 'בחירת גרף' : 'קריאת גרף')); });
+    }}].concat(P.reads.map(function(q){ var s=readStep(P, q, state); s.skill='קריאת גרף'; return s; }));
+  var end=conclusionTileStep(P, state); end.skill='הסקת מסקנה'; steps.push(end, knownStep(P, state));
   return puzzle({ track:'lab:'+id, title:'חידה: '+P.title, sub:P.sub||'מחברת הקשרים של סהר. הנתונים: כל 15,120 השורות של קובץ הכיתה.', helper:P.helper, ladder:LAB_LADDER,
     praise:({kaf:'הופ! לבד, בלי רמז אחד. בונוס!', sahar:'לבד ובלי רמז. רשמתי לך בונוס ביומן.', dor:'בלי רמז. גם הקורא שלי מתרשם. בונוס.', eli:'בלי רמז. כמו צפרית ותיקה. בונוס.'})[P.helper]||'לבד, בלי רמז. בונוס.',
     steps:steps,
@@ -814,15 +816,15 @@ function labTab(){
   var required = LAB_STORY_ORDER.filter(function(id){ return LAB_STORY[id].unlock; });
   var progress = required.filter(function(id){ return G.lab[id]; }).length;
   h+='<p><b>נקודות התקדמות מהמחברת: '+progress+' מתוך '+required.length+'</b>. השלמה ראשונה של חידת עלילה מזכה בנקודת התקדמות, גם עם רמזים. כל החידות מעניקות גם ניקוד רגיל.</p>'+
-    '<p>בני גרף, בדקי מה הוא מראה והרכיבי מסקנה והסתייגות. אפשר לחזור לחידה ולשפר את הניקוד.</p><div class="board">';
+    '<p>שערי, בני גרף, בדקי מה הוא מראה, הרכיבי מסקנה והסתייגות וגלי מה כבר ידוע במחקר. אפשר לחזור לחידה ולשפר את הניקוד.</p><div class="board">';
   LAB_STORY_ORDER.forEach(function(id){
     var p=LAB.find(function(riddle){ return riddle.id===id; }), entry=LAB_STORY[id], ok=G.lab[id], open=labUnlocked(id);
     var label=entry.unlock? 'חידת עלילה' : 'חידת רשות';
-    var detail=!open? 'נפתחת '+entry.where : (ok? '★ '+ok.pts+' נקודות'+(ok.alone?' · לבד':'') : p.q);
+    var detail=!open? 'נפתחת '+entry.where : (ok? '★ '+ok.pts+' נקודות'+(ok.alone?' · לבד':'') : INQUIRY[id].why);
     var unlock=entry.unlock? '<span>'+esc(entry.unlock)+(ok?' · הושלם':'')+'</span>' : '';
     h+='<button data-lab="'+id+'" class="'+(ok?'own':'')+'"'+(open?'':' disabled')+'><span class="kind">'+label+' · '+esc(NAMES[p.giver])+'</span><b>'+esc(p.title)+'</b><span>'+esc(detail)+'</span>'+unlock+'</button>';
   });
   h+='</div>';
-  LAB.forEach(function(p){var saved=G.lab[p.id];if(!saved || !saved.sentences)return;h+='<details><summary>התוצרים שלי: '+esc(p.title)+'</summary>'+(saved.question?'<p>'+esc(saved.question)+'</p><p>'+esc(saved.hypothesis)+'</p>':'')+saved.sentences.map(function(t){return '<p>'+esc(t)+'.</p>';}).join('')+'</details>';});
+  LAB.forEach(function(p){var saved=G.lab[p.id];if(!saved || !saved.sentences)return;h+='<details><summary>התוצרים שלי: '+esc(p.title)+'</summary>'+(saved.question?'<p>'+esc(saved.question)+'</p>':'')+(saved.hypothesis?'<p>'+(saved.question?'':'ההשערה שלי: ')+esc(saved.hypothesis)+'.</p>':'')+saved.sentences.map(function(t){return '<p>'+esc(t)+'.</p>';}).join('')+'</details>';});
   return h;
 }
