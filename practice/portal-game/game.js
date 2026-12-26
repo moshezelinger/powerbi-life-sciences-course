@@ -124,7 +124,7 @@ function objective(t, ch){ var done = ch!=null && ch>G.ch && G.ch>=1 ? G.ch : 0;
   if (done) setTimeout(function(){ coin(0, (CHAPTERS[done]||'פרק').split(':')[0]+' הושלם', 50); }, 2800); }
 /* ---------- the calendar of the story: 17 January to 6 February 2027 ---------- */
 // New moon 7 January 20:24 UTC, full moon 22 January 12:22 UTC, new moon 6 February 15:44 UTC. The surveys are held close to the new moon.
-function today(){ var f=G.f; return f.finaleDone||f.epilogue? [6,2] : (f.ch5done? [22,1] : (f.ch4done? [21,1] : (f.ch3done? [20,1] : (f.ch2done? [19,1] : (f.started? [18,1] : [17,1]))))); }
+function today(){ var f=G.f; return (f.finaleDone||f.epilogue)? [6,2] : (f.ch5done? [22,1] : (f.ch4done? [21,1] : (f.ch3done? [20,1] : (f.ch2done? [19,1] : (f.started? [18,1] : [17,1]))))); }
 function moonPhase(d){ d=d||today(); var n=(d[1]-1)*31+d[0]-1+.85; return ((n-6.85)/29.53)%1; }
 function moonLight(){ return (1-Math.cos(moonPhase()*2*Math.PI))/2; }
 function moonName(){ var d=today(); return d[1]===2? 'מולד' : (d[0]===22? 'ירח מלא' : (22-d[0]===1? 'ירח מלא מחר' : 'ירח מלא בעוד '+(22-d[0])+' ימים')); }
@@ -594,7 +594,7 @@ function menuTab(t){
     h = '<h3>המגדיר: '+seen+' מתוך '+SPECIES.length+' מינים</h3><div class="guide">'+SPECIES.map(function(s){ var g=G.guide[s.c];
       if (!g) return '<div class="sp unk"><b>??</b><span>עוד לא נצפה</span></div>';
       var max=Math.log(6239), wd=Math.max(4, Math.log(s.n+1)/max*100);
-      return '<div class="sp"><canvas data-sp="'+s.c+'" width="48" height="40"></canvas><div><b>'+esc(s.he)+' <i>'+s.c+'</i></b><span class="en">'+esc(spEn(s.c))+'</span><span><i>'+esc(s.sci)+'</i></span><span>ממוצע '+s.w+' גרם · כף רגל '+s.h+' מ"מ · זוהה נכון '+g.ok+' מתוך '+g.seen+'</span><span class="bar"><i style="width:'+wd.toFixed(0)+'%"></i></span><span>'+s.n.toLocaleString('en-US')+' לכידות 2016 עד 2026</span><span>'+esc(s.fact)+'</span></div></div>'; }).join('')+'</div>';
+      return '<div class="sp"><canvas data-sp="'+s.c+'" width="96" height="80"></canvas><div><b>'+esc(s.he)+' <i>'+s.c+'</i></b><span class="en">'+esc(spEn(s.c))+'</span><span><i>'+esc(s.sci)+'</i></span><span>ממוצע '+s.w+' גרם · כף רגל '+s.h+' מ"מ · זוהה נכון '+g.ok+' מתוך '+g.seen+'</span><span class="bar"><i style="width:'+wd.toFixed(0)+'%"></i></span><span>'+s.n.toLocaleString('en-US')+' לכידות 2016 עד 2026</span><span>סימן מזהה: '+esc(s.marks)+'</span><span>'+esc(s.fact)+'</span></div></div>'; }).join('')+'</div>';
   } else if (t==='arch'){
     var own = ARCHIVE.filter(function(a){ return G.unlocked[a.id]; });
     h = '<h3>הארכיון שלך: '+own.length+' מתוך '+ARCHIVE.length+'</h3><p>פותחים פריטים חדשים בלוח הסוגיות שבמחנה, ליד בניין התחנה.</p>'+
@@ -603,6 +603,8 @@ function menuTab(t){
     h = '<h3>מפת העמק</h3><canvas id="mini" width="'+MW*3+'" height="'+MH*3+'"></canvas><p class="small">הנקודה האדומה: את. הצהובות: שלטים שעוד לא קראת. המפה מסוגננת ואינה בקנה מידה.</p>';
   } else if (t==='lab'){
     h = labTab();
+  } else if (t==='skills'){
+    h = skillsTab();
   } else if (t==='opt'){
     h = '<h3>הגדרות</h3><div class="arch"><button id="optMute">'+(muted?'הפעלת קולות':'השתקת קולות')+'</button><button id="optReset">התחלה מחדש</button></div><p class="small">המשחק נשמר בדפדפן הזה בלבד.</p>'+
       '<h3>יומן ניסיונות למורה</h3><p class="small">המשחק רושם בדפדפן הזה כל רמז, טעות והצלחה. היומן לא נמחק בהתחלה מחדש. כדי להגיש, כתבו את שמכם והורידו קובץ.</p><label class="small" for="optName">שם להגשה</label> <input id="optName" autocomplete="name" maxlength="60"> <button id="optExport">הורדת היומן</button> <span id="optExported" class="small" aria-live="polite"></span>';

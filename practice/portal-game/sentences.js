@@ -75,7 +75,7 @@ function questionIssue(lines){
   return null;
 }
 function questionTileStep(P,state){return {hints:['במאגר שני משתנים שנמדדו בכל לכידה: משקל ואורך כף הרגל האחורית.','זו תצפית. אפשר לבדוק קשר, בלי להוכיח השפעה.','התחילי ב״האם״, בחרי משתנה, קשר ומשתנה נוסף; ואז השערה.'],render:function(api){
-  html(api,'<p class="big">הפעם את בונה את שאלת החקר.</p><p>בטבלת הלכידות נמדדו משקל הגוף ואורך כף הרגל האחורית. בחרי שני משתנים, נסחי את הקשר שתרצי לבדוק והרכיבי השערה. לאחר מכן תבני גרף.</p>');
+  html(api,whyHTML(P.id)+'<p class="big">הפעם את בונה את שאלת החקר.</p><p>בטבלת הלכידות נמדדו משקל הגוף ואורך כף הרגל האחורית. בחרי שני משתנים, נסחי את הקשר שתרצי לבדוק והרכיבי השערה. לאחר מכן תבני גרף.</p>');
   var editor=wordEditor(api.body,['שאלת החקר שלי','ההשערה שלי'],QUESTION_WORDS),go=el('button','go','בדיקת השאלה וההשערה');api.body.appendChild(go);
   go.onclick=function(){var lines=editor.lines(),issue=questionIssue(lines);if(issue){editor.feedback.textContent=issue;api.fail(issue);return;}state.question=joinTiles(lines[0])+'?';state.hypothesis=joinTiles(lines[1]);editor.lock();go.disabled=true;api.ok('שאלה שניתן לבדוק בנתונים. ההשערה נרשמה; עכשיו בונים גרף ובודקים.');};
 }};}

@@ -1,2 +1,3 @@
 id,title,due_date,stage,draft,moodle,mashov,whatsapp,classroom,submission_open,next_action,blocked_since,lesson_note,updated,source
 pbi-8,תרגיל 8,2026-12-27,open,yes,unknown,unknown,unknown,unknown,unknown,לאמת פרסום ופתיחת הגשה במודל,,,2026-12-24,submission-followup-log.md
+portal-game,משחק פורטל אריזונה,,open,yes,unknown,unknown,unknown,unknown,unknown,להחליט אם ומתי לתת את המשחק לכיתה ואיך להגיש את קובץ היומן,,המשחק עודכן וטרם נבדק עם תלמידים,2026-12-26,docs/portal-game-science-and-pedagogy.md
