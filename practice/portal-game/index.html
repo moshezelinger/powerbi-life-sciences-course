@@ -15,14 +15,15 @@ html,body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 Rubik,s
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 main{max-width:780px;margin:0 auto;padding:14px 12px 28px}
-.top{display:flex;align-items:end;justify-content:space-between;gap:12px;color:#f6dfb5;margin:0 4px 10px}
-.top h1{font:700 clamp(34px,7vw,52px)/1.05 Karantina,Rubik,sans-serif;margin:0;letter-spacing:.5px}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;color:#f6dfb5;margin:0 4px 10px}
+.top h1{font:700 clamp(32px,6vw,46px)/1.05 Karantina,Rubik,sans-serif;margin:0;letter-spacing:.5px}
 .top p{margin:0;font-size:14px;opacity:.85;max-width:30ch}
 .case{background:var(--case);border-radius:22px 22px 48px 22px;padding:14px 14px 18px;box-shadow:inset 0 -6px 0 var(--caseD),0 10px 0 rgba(0,0,0,.25)}
 .hud{display:flex;gap:10px;align-items:center;padding:0 4px 10px;font-size:14px}
 .hud .chap{font-weight:700;white-space:nowrap}
 .hud .obj{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.85}
 .hud .coins{display:flex;align-items:center;gap:6px;font-weight:700;background:var(--ink);color:var(--gold);border-radius:20px;padding:3px 12px 3px 10px;white-space:nowrap}
+.hud .moon{display:flex;align-items:center;gap:6px;background:#1b2554;color:#e6ecff;border-radius:20px;padding:3px 10px 3px 6px;white-space:nowrap;font-size:13px}.hud .moon canvas{width:18px;height:18px;image-rendering:pixelated}.hud .moon b{direction:ltr}
 .hud .pts b{color:var(--gold);font-size:13px;line-height:1}
 .hud .coins i{width:12px;height:12px;border-radius:50%;background:var(--gold);box-shadow:inset -2px -2px 0 #b98a1f}
 .bezel{background:var(--ink);border-radius:14px;padding:10px}
@@ -33,7 +34,7 @@ canvas#encLabels{position:absolute;inset:0;width:100%;height:100%;pointer-events
 .dlg.off{border-style:dashed;background:#efe6d4}
 .dlg.off #dlgText{font-style:italic}
 .dlg.nar{background:#2a1d14;color:#fbf1dc;border-color:#fbf1dc}
-.dlg canvas{width:48px;height:48px;image-rendering:pixelated;flex:none;background:#f0dcb4;border-radius:6px}
+.dlg canvas{width:clamp(56px,13vw,96px);height:clamp(56px,13vw,96px);image-rendering:pixelated;flex:none;background:#f0dcb4;border:2px solid var(--ink);border-radius:8px}
 .dlg.nar canvas{display:none}
 .dlg .tx{flex:1}
 #dlgName{font-weight:700;font-size:clamp(13px,2.2vw,15px);color:var(--tealD);display:block}
@@ -55,11 +56,12 @@ canvas#encLabels{position:absolute;inset:0;width:100%;height:100%;pointer-events
 .enc-o{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
 .enc-o button,.opts button{background:#fff;border:2px solid var(--ink);border-radius:8px;padding:8px 10px;text-align:start;min-height:44px}
 .enc-o button span{display:block;font-weight:700}.enc-o button i{font-style:normal;font-weight:500}
+.enc-o button small.mk{font-size:13px;line-height:1.35;color:var(--tealD)}
 .enc-o button small{display:block;font-size:14px;line-height:1.5}
 #encPanel .small{font-size:14px;opacity:1}
-#title{position:absolute;inset:0;display:grid;grid-template-rows:1fr auto;background:#1b130d}
-#titleArt{width:100%;height:100%;image-rendering:pixelated;grid-area:1/1/3/2}
-#title .tbox{grid-area:2/1/3/2;background:linear-gradient(transparent,rgba(27,19,13,.92) 35%);padding:30px 18px 16px;color:#fbf1dc;text-align:center}
+#title{position:absolute;inset:0;display:grid;grid-template-rows:1fr auto;background:#141a40}
+#titleArt{width:100%;height:100%;min-height:0;image-rendering:pixelated;grid-area:1/1/2/2;object-fit:cover;object-position:50% 100%}
+#title .tbox{grid-area:2/1/3/2;position:relative;background:rgba(18,20,48,.94);border-top:3px solid var(--gold);padding:10px 18px 12px;color:#fbf1dc;text-align:center}
 #title h2{font:700 clamp(30px,7vw,48px)/1 Karantina,Rubik,sans-serif;margin:0 0 4px}
 #title p{margin:0 0 12px;font-size:clamp(13px,2.4vw,16px)}
 #title .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
@@ -95,7 +97,7 @@ canvas#encLabels{position:absolute;inset:0;width:100%;height:100%;pointer-events
 .go{background:var(--teal);color:#fff;border:0;border-radius:22px;padding:9px 22px;font-weight:700;min-height:44px;margin-top:10px}
 .bub{display:flex;gap:10px;align-items:flex-start;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:8px 10px;margin:8px 0}
 .bub.off{border-style:dashed;background:#f3ecdd;font-style:italic}
-.bub canvas{width:32px;height:32px;image-rendering:pixelated;flex:none}
+.bub canvas{width:48px;height:48px;border:2px solid var(--ink);border-radius:8px;image-rendering:pixelated;flex:none}
 .bub p{margin:0}.bub b{display:block;font-size:13px;color:var(--tealD);font-style:normal}
 .hintbox{background:#fff6d6;border:2px solid #c9a23a;border-radius:10px;padding:8px 12px;margin:8px 0;font-weight:500}
 table.row1{border-collapse:collapse;font-size:14px;margin:6px 0}
@@ -222,7 +224,7 @@ svg.plot line.gl{stroke:#efe3cc;stroke-width:1}
 .pie{width:min(220px,60%);aspect-ratio:1;border-radius:50%;margin:6px auto;border:2px solid #fff;box-shadow:0 0 0 1px #e3cfa6}
 .card{display:flex;flex-direction:column;align-items:center;padding:14px}.card b{font-size:40px;color:var(--red);direction:ltr}.card span{font-size:14px}
 .board button:disabled{opacity:.5;cursor:default}
-@media (max-width:600px){.hud{flex-wrap:wrap}.hud .obj{flex-basis:100%;order:3}}
+@media (max-width:600px){.scr:has(#title:not([hidden])){aspect-ratio:1/1}.hud .fsb{width:34px;overflow:hidden;text-align:start;padding:3px 9px}.hud{flex-wrap:wrap}.hud .obj{flex-basis:100%;order:3}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 .hud .fsb{background:var(--ink);color:var(--gold);border:0;border-radius:20px;padding:3px 10px;font-weight:700;min-height:28px;white-space:nowrap}
 body.fs{overflow:hidden}
@@ -244,7 +246,7 @@ body.fs .keys-hint{display:none}
     <p>הרפתקת נתונים בעקבות מחקר מכרסמים במדבר</p>
   </div>
   <div class="case" id="game">
-    <div class="hud"><span class="chap" id="chap"></span><span class="obj" id="obj"></span><button class="coins pts" id="btnPts" title="נקודות"><b>★</b><span id="pts">0</span></button><button class="fsb" id="btnFs" title="מסך מלא" aria-pressed="false">⛶ מסך מלא</button><button class="coins" id="btnMenu" title="יומן"><i></i><span id="coins">0</span></button></div>
+    <div class="hud"><span class="chap" id="chap"></span><span class="obj" id="obj"></span><span class="moon" id="moonBox" role="img"><canvas id="moonIco" width="18" height="18"></canvas><b id="moonDay"></b></span><button class="coins pts" id="btnPts" title="נקודות"><b>★</b><span id="pts">0</span></button><button class="fsb" id="btnFs" title="מסך מלא" aria-pressed="false">⛶ מסך מלא</button><button class="coins" id="btnMenu" title="יומן"><i></i><span id="coins">0</span></button></div>
     <div class="bezel">
       <div class="scr">
         <canvas id="screen" width="240" height="160" aria-label="מסך המשחק"></canvas>
@@ -295,6 +297,8 @@ body.fs .keys-hint{display:none}
 <script src="data.js"></script>
 <script src="field.js"></script>
 <script src="art.js"></script>
+<script src="scenery.js"></script>
+<script src="sprites.js"></script>
 <script src="world.js"></script>
 <script src="game.js"></script>
 <script src="tracking.js"></script>

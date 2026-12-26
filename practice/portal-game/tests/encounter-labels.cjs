@@ -38,7 +38,7 @@ test('Hebrew measurements and tag stay above the minimum readable size on small 
   for(const width of [248,312,708]){
     const {context:c,calls}=scene(width,3);
     c.prepareEncLabels();
-    c.encCard({wgt:35,hfl:22,tail:100,thigh:16,tag:'AB12CD'},c.ENC_T.end);
+    c.encCard({wgt:35,hfl:22,tail:'ארוך עם מברשת',sex:'F',tag:'AB12CD'},c.ENC_T.end);
     const labels=calls.filter(x=>x[0]==='text');
     assert.equal(labels.length,10);
     assert.ok(labels.some(x=>x[1]==='כף רגל'));

@@ -12,7 +12,9 @@ function gateOf(n){ var p=plotPos(n); return {x:p.x+1, y:p.y+3}; }
 function washX(y){ return 44+Math.round(2*Math.sin(y/6)); }
 var PROPS = [];  // {kind,x,y (px), solid:[[tx,ty]], show:fn}
 
+var BUILDINGS = [];
 function building(x,y,w,h,door,roof){
+  BUILDINGS.push({x:x,y:y,w:w,h:h,door:door,roof:roof||T.ROOF});
   rectT(x,y,w,h-1,roof||T.ROOF);
   for (var i=0;i<w;i++) setT(x+i,y+h-1,(i%2)?T.WINDOW:T.WALL);
   setT(door,y+h-1,T.DOOR);
@@ -25,6 +27,7 @@ function noise(seed){ var r=rng(seed), g=[]; for (var i=0;i<(MW/6+2)*(MH/6+2);i+
     return v(ix,iy)*(1-tx)*(1-ty)+v(ix+1,iy)*tx*(1-ty)+v(ix,iy+1)*(1-tx)*ty+v(ix+1,iy+1)*tx*ty; }; }
 
 function buildWorld(flooded){
+  BUILDINGS=[];
   var r=rng(2026), n=noise(77);
   for (var i=0;i<MW*MH;i++){ MAP[i]=T.SAND; VAR[i]=(r()*4)|0; }
   var x,y;
@@ -36,7 +39,7 @@ function buildWorld(flooded){
     else { if (q<.05) setT(x,y,T.BUSH); else if (q<.056) setT(x,y,T.YUCCA); else if (q<.062) setT(x,y,T.MESQ); }
   }
   // rocky hills along the north of the valley
-  for (y=1;y<6;y++) for (x=40;x<MW;x++) if (r()<.32-(y*.04)) setT(x,y,T.ROCK);
+  for (y=3;y<7;y++) for (x=41;x<MW;x++) if (r()<.34-(y-3)*.08) setT(x,y,T.ROCK);
   // sky island
   for (y=1;y<17;y++) for (x=1;x<39;x++){ var q2=r(); setT(x,y, q2<.33?T.PINE:(q2<.38?T.FLOWER:T.MEADOW)); }
   rectT(0,17,40,2,T.CLIFF); rectT(39,0,2,19,T.CLIFF); rectT(0,16,40,1,T.CLIFFTOP);
@@ -76,7 +79,11 @@ function buildWorld(flooded){
   // Dor's tag hut and Neta's midden
   building(5,28,4,3,6,T.ROOF2); pathLine(6,31,7,31);
   // borders
-  for (x=0;x<MW;x++){ setT(x,0,T.ROCK); setT(x,MH-1,T.ROCK); } for (y=0;y<MH;y++){ setT(0,y,T.CLIFF); setT(MW-1,y,T.ROCK); }
+  for (x=0;x<MW;x++){ setT(x,0,T.MTN); setT(x,MH-1,T.ROCK); } for (y=0;y<MH;y++){ setT(0,y,T.CLIFF); setT(MW-1,y,T.ROCK); }
+  // no tree right below a path on the sky island, so the walkers stay in sight
+  for (y=2;y<16;y++) for (x=1;x<39;x++) if (getT(x,y)===T.PATH) for (i=-1;i<2;i++) if (getT(x+i,y+1)===T.PINE) setT(x+i,y+1,T.FLOWER);
+  // the mountain range along the north: two rows over the sky island, three over the valley
+  rectT(1,1,38,1,T.MTN); rectT(41,1,MW-42,2,T.MTN);
   // keep a free square in front of each place people stand
   [[58,46],[58,32],[59,32],[27,29],[33,29],[6,31],[7,31],[64,46],[26,6],[27,6],[26,7],[7,22],[8,22],[9,22],[8,23],[9,23],[8,21]].forEach(function(q){ if (getT(q[0],q[1])!==T.PATH) setT(q[0],q[1],T.SAND); });
   setT(10,17,T.PATH); setT(10,18,T.PATH);
@@ -93,6 +100,8 @@ function buildWorld(flooded){
     {kind:'pine_down', x:9*16, y:17*16-6, solid:[[9,17],[10,17]], show:function(){ return !G.f.skyOpen; }},
     {kind:'trap', x:70*16, y:44*16, solid:[[70,44]]}
   ];
+  if (!MTN_BAND){ initScenery(); buildMountains(39); }
+  if (GROUND_CV) bakeGround(38,50); else bakeGround();
 }
 function isSolid(x,y){
   var t=getT(x,y); if (SOLID[t]) { if (t===T.GATE && G.f.gate20 && x===gateOf(20).x && y===gateOf(20).y) return false; return true; }
