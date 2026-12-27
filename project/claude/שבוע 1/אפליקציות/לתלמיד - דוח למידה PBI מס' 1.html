@@ -159,7 +159,7 @@ html[data-board="1"] .build-jump { visibility: hidden; }
 .build-sections li { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--bar); display: grid; place-items: center; font-size: .875rem; font-weight: 700; color: var(--bar); }
 .build-sections li[data-earned="1"] { background: var(--bar); color: var(--card); }
 :root[data-theme="dark"] .build-sections li[data-earned="1"] { color: #101112; }
-.l8-reward { border: 2px solid var(--bar); border-radius: 18px; background: var(--card); color: var(--ink); padding: 22px; width: min(520px, calc(100% - 32px)); max-height: calc(100dvh - 48px); overflow: auto; box-shadow: var(--shadow); }
+.l8-reward { border: 2px solid var(--bar); border-radius: 18px; background: var(--card); color: var(--ink); padding: 22px; width: min(780px, calc(100% - 24px)); max-height: calc(100dvh - 48px); overflow: auto; box-shadow: var(--shadow); }
 .l8-reward::backdrop { background: rgba(16, 17, 18, .45); }
 .l8-reward h2 { margin: 0 0 6px; font-size: 1.375rem; }
 .l8-reward-points { margin: 0 0 14px; color: var(--bar); font-weight: 700; font-size: 1.25rem; }
@@ -396,6 +396,30 @@ code { font-family: var(--mono); font-size: 0.9em; direction: ltr; unicode-bidi:
 .word-tile:disabled { opacity: .5; cursor: default; }
 .word-tile.dragging { opacity: .35; }
 .word-ghost { position: fixed; z-index: 50; pointer-events: none; font-size: 1rem; background: var(--bar); color: #fff; border-radius: 8px; padding: 6px 10px; }
+.frame-line { padding: 10px 12px; border: 2px dashed var(--bar); border-radius: 10px; background: var(--card); line-height: 3.1; }
+.frame-fixed { font-weight: 700; white-space: pre-wrap; }
+.frame-done { display: inline-block; line-height: 1.4; padding: 6px 10px; margin: 0 2px; border-radius: 8px; background: var(--bar); color: var(--card); font-weight: 700; vertical-align: middle; }
+.frame-done::after { content: " ✓"; }
+.frame-tip { margin: 0; min-height: 1.6em; }
+.frame-tip bdi:first-child { font-weight: 700; }
+.frame-gap { font: inherit; line-height: 1.4; min-width: 92px; min-height: 40px; vertical-align: middle; border: 2px dashed var(--ink-3); border-radius: 8px; background: transparent; cursor: pointer; }
+.frame-gap[aria-pressed="true"], .l8-spot[aria-pressed="true"] { border-style: solid; border-color: var(--bar); box-shadow: 0 0 0 2px var(--bar-soft); }
+.frame-gap:focus-visible, .l8-spot:focus-visible { outline: 3px solid var(--bar); outline-offset: 2px; }
+.frame-gap.drop-over, .l8-spot.drop-over { border: 2px solid var(--bar); background: var(--bar-soft); }
+.l8-play { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 0 0 14px; }
+.l8-play p { margin: 0; }
+.l8-play > .btn { justify-self: start; }
+.l8-play-ask { font-weight: 700; }
+.l8-play-status { min-height: 1.5em; }
+.l8-spot { font: inherit; font-size: 13px; font-weight: 600; width: 100%; min-height: 36px; padding: 4px 6px; border: 2px dashed #0b6a97; border-radius: 6px; background: #f3f9fc; color: #252423; cursor: pointer; }
+.pbi-vis > .l8-spot { height: 100%; min-height: 64px; }
+.pbi-chart > .l8-spot { min-height: 150px; }
+.pbi-dist .l8-spot { min-width: 120px; }
+.l8-end { flex: none; min-width: 34px; text-align: center; font-size: 20px; font-weight: 700; color: #252423; }
+.l8-reward-all { margin: 0 0 16px; }
+.l8-reward-all summary { cursor: pointer; font-weight: 700; margin-bottom: 8px; }
+@media (prefers-reduced-motion: no-preference) { .l8-filled { animation: l8-pop 260ms ease-out; } }
+.l8-play .pbi-pq-grid th:nth-child(n+2):nth-child(-n+3), .l8-play .pbi-pq-grid td:nth-child(n+2):nth-child(-n+3) { display: none; }
 .sentence-tools { display: flex; flex-wrap: wrap; gap: 8px; }
 .sentence-type { width: 100%; font: inherit; font-size: 1.0625rem; padding: 10px; border: 2px solid var(--bar); border-radius: 10px; background: var(--card); color: var(--ink); }
 .sentence-note { margin: 0; font-size: .9375rem; color: var(--ink-2); font-weight: 400; }
@@ -1477,7 +1501,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
   title: "מחברים טבלאות ומפענחים את קודי המינים",
   sub: "מחברים טבלת מינים לטבלת לכידות, ובודקים איך שמות וסיווגים מסננים את הנתונים",
   goal: "היום תיצרו קשר של אחד לרבים בין שתי טבלאות. תשתמשו בשם המין מטבלה אחת ובספירת הלכידות מהאחרת, ותבדקו שהסינון עובד.",
-  intro: "בשיעורים הקודמים עבדתם עם קודי זיהוי כמו DM ו-PP. עכשיו נרצה להציג את שמות המינים ולברר כמה לכידות נרשמו מכל מין. אילו עמודות דרושות לכך, ובאיזו טבלה נמצא כל פרט? אחרי כל שניים או שלושה צעדים תרכיבו, מילה אחר מילה, משפט שאומר איזו פעולה מתאימה ולמה. תשובה נכונה לשתי שאלות הביניים תפתח את המקטע הבא.",
+  intro: "בשיעורים הקודמים עבדתם עם קודי זיהוי כמו DM ו-PP. עכשיו נרצה להציג את שמות המינים ולברר כמה לכידות נרשמו מכל מין. אילו עמודות דרושות לכך, ובאיזו טבלה נמצא כל פרט? אחרי כל שניים או שלושה צעדים תשלימו שני משפטים: איזו פעולה מתאימה ולמה.",
   lesson8: true,
   steps: [
     {
@@ -1639,8 +1663,12 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         }
       ],
       correct: "a",
-      why: "ב-Power Query אפשר לבדוק את הערכים וסוגי הנתונים בעמודות לפני יצירת הקשר.",
-      retry: "חשבו באיזה חלון אפשר לבדוק ערכים ריקים, חזרות וסוגי נתונים.",
+      why: "ב-Power Query רואים את הערכים ואת סוגי הנתונים לפני שמחברים.",
+      frame: "לפתוח את {Power Query} בעזרת הפקודה {Transform data}.",
+      extra: {
+        "Model view": "שם רואים טבלאות וקשרים, לא את ערכי הקודים.",
+        "Close & Apply": "הפקודה הזאת סוגרת את Power Query. מה פותח אותו?"
+      },
       checkpointAfter: 3
     },
     {
@@ -1666,8 +1694,12 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         }
       ],
       correct: "a",
-      why: "העמודות יכולות להיקרא בשמות שונים ולהכיל מספר שונה של שורות. חשוב שהקודים יתאימו ושאפשר יהיה לזהות את צד האחד.",
-      retry: "שמות וצבעים לא קובעים אילו שורות מתאימות זו לזו. בדקו מה צריך לדעת על הקודים עצמם.",
+      why: "שמות העמודות ומספר השורות יכולים להיות שונים. הקודים וסוגי הנתונים צריכים להתאים.",
+      frame: "כדי לוודא {שהקודים וסוגי הנתונים} מתאימים {לחיבור הטבלאות}.",
+      extra: {
+        "שמספרי השורות": "הקשר לא דורש מספר שורות זהה. מה צריך להתאים בעמודת הקוד?",
+        "למיון השורות": "סדר השורות לא משפיע על הקשר. מה עושים אחרי הבדיקה?"
+      },
       checkpointAfter: 3
     },
     {
@@ -1693,8 +1725,12 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         }
       ],
       correct: "a",
-      why: "משאירים את אירועי הלכידה. בטבלת המינים בודקים שכל קוד מזהה שורה אחת, כדי להשתמש בה כצד האחד בקשר.",
-      retry: "הבחינו בין קוד מין שחוזר באירועים שונים ובין מפתח שאמור לזהות שורה אחת בטבלת המינים.",
+      why: "כל חזרה בטבלת הלכידות היא אירוע נפרד. בטבלת המינים כל קוד מופיע פעם אחת.",
+      frame: "{להשאיר את כל הלכידות}, ולבדוק שכל קוד מופיע פעם אחת {בטבלת המינים}.",
+      extra: {
+        "למחוק לכידות חוזרות": "כל שורה היא לכידה אחרת. מה יקרה לספירה אם תמחקו אותן?",
+        "בטבלת הלכידות": "שם אותו קוד חוזר בהרבה שורות. איזו טבלה מתארת כל קוד פעם אחת?"
+      },
       checkpointAfter: 6
     },
     {
@@ -1720,12 +1756,11 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         }
       ],
       correct: "a",
-      why: "כל שורה ב-FactCaptures מתעדת לכידה. חזרת קוד המין אינה הופכת את הלכידות לאותו אירוע; recordID שונה מזהה רשומות שונות.",
-      retry: "מצאו שתי רשומות עם אותו species והשוו את recordID שלהן. מה יאבד אם תשאירו רק שורה אחת לכל מין?",
-      feedbackByOption: {
-        b: "הפעולה בשאלה מתבצעת בטבלת הלכידות. בדקו אילו שורות יוסרו ממנה, ולא מה יקרה לשמות בטבלת המינים.",
-        c: "הסרת חזרות משנה את שורות הטבלה. בדקו מה נשאר ממספר הלכידות כשמשאירים רק שורה אחת לכל קוד.",
-        d: "אותו קוד מין יכול להופיע באירועי לכידה שונים. השוו את recordID לפני שמחליטים שהשורות זהות."
+      why: "חזרה של קוד היא לכידה נוספת, ולכל לכידה יש recordID משלה.",
+      frame: "כי הסרת החזרות {תמחק לכידות שונות}, ולכן ספירת הלכידות {תקטן}.",
+      extra: {
+        "תמחק שמות של מינים": "השמות נמצאים בטבלת המינים. אילו שורות יוסרו מטבלת הלכידות?",
+        "לא תשתנה": "תישאר שורה אחת לכל קוד. מה זה יעשה לספירה?"
       },
       checkpointAfter: 6
     },
@@ -1752,12 +1787,11 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         }
       ],
       correct: "a",
-      why: "עמודת speciescode מזהה קוד אחד ב-DimSpecies. אותו קוד עשוי להופיע בלכידות רבות ב-FactCaptures, ולכן DimSpecies נמצאת בצד 1.",
-      retry: "חזרו ל-Model view, לחצו על קו הקשר ובדקו אילו עמודות הוא מחבר וליד איזו טבלה מופיע 1.",
-      feedbackByOption: {
-        b: "עמודות הקשר נכונות. בדקו שוב באיזו טבלה כל קוד מופיע פעם אחת: זה הצד של 1.",
-        c: "זיהיתם את הצד של 1. עכשיו בדקו את העמודות המחוברות: שם מין ומזהה לכידה אינם אותו סוג מידע.",
-        d: "בדקו בנפרד את עמודות הקשר ואת הצד של 1. הקשר צריך להתבסס על קוד המין המשותף לשתי הטבלאות."
+      why: "כל קוד מופיע פעם אחת ב-DimSpecies ופעמים רבות ב-FactCaptures.",
+      frame: "העמודה {speciescode} בטבלת המינים מחוברת לעמודה {species} בטבלת הלכידות, והצד של 1 הוא {טבלת המינים}.",
+      extra: {
+        "recordID": "זה מזהה של לכידה אחת. איזו עמודה בלכידות מכילה את קוד המין?",
+        "טבלת הלכידות": "שם אותו קוד חוזר. באיזו טבלה כל קוד מופיע פעם אחת?"
       },
       checkpointAfter: 9
     },
@@ -1784,8 +1818,13 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         }
       ],
       correct: "a",
-      why: "הבחירה בטבלת המינים עוברת דרך הקשר אל טבלת הלכידות. כך השם והסיווג יכולים לסנן את הספירה.",
-      retry: "חשבו מה צריך לקרות לכרטיס הלכידות כשבוחרים שם מין במסנן.",
+      why: "הבחירה בטבלת המינים עוברת דרך הקשר ומסננת את הלכידות.",
+      frame: "{כדי} שבחירת מין {תשאיר בתצוגה} רק את הלכידות שלו.",
+      note: "הפעם בוחרים גם את מילת הקישור.",
+      extra: {
+        "למרות": "המילה הזאת מציגה ניגוד. איזו מילה מציינת מטרה?",
+        "תמחק מהקובץ": "ניקוי הבחירה מחזיר את שאר הלכידות. אז מה הבחירה עשתה?"
+      },
       checkpointAfter: 9
     },
     {
@@ -1811,8 +1850,12 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         }
       ],
       correct: "a",
-      why: "הגרף יקבץ לפי שם המין ויספור רשומות לכידה. אחרי סינון Rodent אפשר לדייק את הכותרת ל׳מספר לכידות מכרסמים לפי מין׳.",
-      retry: "התאימו כל כותרת למה שיופיע בפועל: קיבוץ לפי commonname וספירה של recordID.",
+      why: "מקבצים לפי שם המין וסופרים רשומות לכידה.",
+      frame: "כותרת הגרף: {מספר לכידות לפי מין}; ציר X: {מין}; ציר Y: {מספר לכידות}.",
+      extra: {
+        "מספר חיות": "אותה חיה יכולה להילכד שוב. מה באמת סופר recordID?",
+        "שנה": "הגרף מקבץ לפי commonname. מה כתוב מתחת לכל עמודה?"
+      },
       checkpointAfter: 12
     },
     {
@@ -1838,8 +1881,12 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         }
       ],
       correct: "a",
-      why: "ספירת recordID סופרת אירועים מתועדים. היא אינה ספירה של בעלי חיים ייחודיים, מינים או סבבים.",
-      retry: "חזרו למשמעות של שורה בטבלת הלכידות. האם recordID הוא מזהה של חיה או של רשומת לכידה?",
+      why: "סופרים אירועי לכידה, לא חיות שונות.",
+      frame: "כי כל רשומה מתעדת {לכידה אחת}, ואותה חיה {יכולה להילכד שוב}.",
+      extra: {
+        "חיה אחרת": "recordID מזהה רשומה, לא חיה. מה קרה בכל רשומה?",
+        "נספרת רק פעם אחת": "חיה שנלכדה פעמיים מופיעה בשתי רשומות. מה יכול לקרות לה?"
+      },
       checkpointAfter: 12
     },
     {
@@ -1865,8 +1912,12 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         }
       ],
       correct: "a",
-      why: "taxa מתארת את הסיווג של קוד המין. בחירת Rodent מסננת דרך הקשר את הלכידות המתאימות.",
-      retry: "מצאו איזו עמודה מכילה סיווגים כמו Rodent, Bird ו-Reptile.",
+      why: "taxa מכילה את הסיווג, והקשר מעביר את הסינון ללכידות.",
+      frame: "לסנן את העמודה {taxa} בטבלת המינים לפי הערך {Rodent}.",
+      extra: {
+        "commonname": "כאן יש שמות של מינים. איזו עמודה מכילה סיווגים?",
+        "Bird": "הערך הזה משאיר עופות. איזה סיווג מתאים למכרסמים?"
+      },
       checkpointAfter: 14
     },
     {
@@ -1892,12 +1943,11 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         }
       ],
       correct: "a",
-      why: "הבחירה ב-taxa מסננת את DimSpecies. הקשר הפעיל מעביר את הסינון ל-FactCaptures, ולכן ספירת הלכידות משתנה בלי לשנות את קובץ המקור.",
-      retry: "השוו את הכרטיס לפני הבחירה ואחריה. אחר כך נקו את הבחירה: האם הלכידות חוזרות לתצוגה?",
-      feedbackByOption: {
-        b: "כיוון מעבר הסינון נכון. בדקו מה קורה כשמנקים את הבחירה: הסתרה בדוח אינה מחיקה מקובץ המקור.",
-        c: "בדקו את הכרטיס שסופר שורות מ-FactCaptures. אם הוא משתנה, הסינון הגיע גם לטבלת הלכידות דרך הקשר.",
-        d: "קשר בין טבלאות מאפשר להעביר סינון. הוא אינו מעתיק את שורות הלכידות לטבלת המינים ואינו כותב לקובץ המקור."
+      why: "הקשר הפעיל מעביר את הסינון ל-FactCaptures. רק התצוגה משתנה.",
+      frame: "הסינון עובר {מטבלת המינים לטבלת הלכידות}, אבל קובץ המקור {לא משתנה}.",
+      extra: {
+        "מטבלת הלכידות לטבלת המינים": "הבחירה נעשתה ב-taxa. באיזו טבלה העמודה הזאת?",
+        "מאבד את שאר הרשומות": "נקו את הבחירה והלכידות יחזרו. האם משהו נמחק?"
       },
       checkpointAfter: 14
     },
@@ -1924,19 +1974,18 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         }
       ],
       correct: "a",
-      why: "ללא סינון יש 14,548 לכידות. לאחר בחירת Rodent נשארות 14,501, ולכן 47 אינן מוצגות: 41 של עופות ו-6 של זוחלים.",
-      retry: "נקו את commonname, בחרו Rodent ב-taxa וקראו את הכרטיס. חשבו: המספר לפני הסינון פחות המספר אחריו.",
-      feedbackByOption: {
-        b: "14,548 הוא המספר לפני הסינון. ודאו שהבחירה Rodent משפיעה על הכרטיס, ואז קראו את הערך החדש.",
-        c: "מספר הלכידות שנשארו מתאים. לחישוב מה שהוצא מהתצוגה הפחיתו אותו מ-14,548; יש בקובץ גם עופות וגם זוחלים.",
-        d: "נראה שהתחלפו המספר שנשאר והמספר שהוצא. הכרטיס לאחר בחירת Rodent מציג את הלכידות שנשארו בתצוגה."
+      why: "14,548 פחות 14,501 הם 47: 41 עופות ו-6 זוחלים.",
+      frame: "נשארו {14,501} לכידות, ו-{47} לכידות הוצאו מהתצוגה.",
+      extra: {
+        "14,548": "זה המספר לפני הסינון. מה מציג הכרטיס אחרי הבחירה ב-Rodent?",
+        "41": "אלה רק העופות. יש בקובץ גם זוחלים."
       }
     },
     {
       id: "l8-q3",
       type: "sentence",
       opt: true,
-      q: "אתגר: איזו אפשרות מתארת קשר מתאים למערכת השאלת ספרים?",
+      q: "אתגר: מה מתאר קשר מתאים במערכת להשאלת ספרים?",
       options: [
         {
           id: "a",
@@ -1956,12 +2005,11 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         }
       ],
       correct: "a",
-      why: "Books מתארת ספרים ו-Loans מתעדת אירועי השאלה. אותו ספר יכול להיות מושאל פעמים רבות, ולכן מזהה הספר חוזר בטבלת ההשאלות.",
-      retry: "שאלו מה מייצגת שורה בכל טבלה ואיזה מזהה יכול לחבר ספר אחד לאירועי ההשאלה שלו.",
-      feedbackByOption: {
-        b: "תפקידי הטבלאות מתאימים. בדקו היכן צריך לחזור מזהה הספר אם אותו ספר הושאל כמה פעמים.",
-        c: "בדקו את משמעות השמות: Books מתארת ספרים, ו-Loans מתעדת השאלות. איזה מזהה משותף דרוש ביניהן?",
-        d: "כדי להתאים השאלה לספר מסוים נדרש מזהה משותף. בדקו גם מה אמורה לייצג שורה בכל אחת מהטבלאות."
+      why: "אותו ספר מושאל פעמים רבות, ולכן המזהה שלו חוזר ב-Loans.",
+      frame: "כל שורה ב-Books היא ספר וכל שורה ב-Loans היא {השאלה}, ולכן {מזהה הספר} יכול לחזור {בטבלת Loans}.",
+      extra: {
+        "מזהה ההשאלה": "לכל השאלה מזהה משלה. איזה מזהה משותף לשתי הטבלאות?",
+        "בטבלת Books": "שם כל ספר מופיע פעם אחת. איפה הוא יופיע שוב ושוב?"
       }
     }
   ],
@@ -2066,6 +2114,18 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       }
     });
     state.l8v = 2;
+  });
+  // 27.12.2026: sentences became frames with a clearer wording. A correct earlier sentence turns into the new one;
+  // any other earlier sentence is kept as an old answer next to its question.
+  LESSONS.forEach(function (lesson) {
+    if (!lesson.lesson8 || state.l8v >= 3) return;
+    lesson.qs.forEach(function (q) {
+      var old = normSentence(state.ans[q.id]), was = q.options.find(function (o) { return o.id === q.correct; });
+      if (!old || !q.frame) return;
+      if (old === normSentence(was.text)) state.ans[q.id] = state.l8mastery[q.id] = normSentence(correctText(q));
+      else { if (!state.legacyAnswers[q.id]) state.legacyAnswers[q.id] = old; delete state.ans[q.id]; delete state.l8mastery[q.id]; }
+    });
+    state.l8v = 3;
   });
   try { state.order = JSON.parse(sessionStorage.getItem(ORDER_KEY) || "{}"); } catch (e) { state.order = {}; }
   var saveTimer = null;
@@ -2230,6 +2290,9 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     });
     var words = [];
     order.forEach(function (w) { for (var k = 0; k < counts[w]; k++) words.push(w); });
+    return shuffleFor(q, words);
+  }
+  function shuffleFor(q, words) {
     var seed = 0;
     for (var c = 0; c < q.id.length; c++) seed = (seed * 31 + q.id.charCodeAt(c)) >>> 0;
     for (var i = words.length - 1; i > 0; i--) {
@@ -2237,6 +2300,136 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       var j = seed % (i + 1), t = words[i]; words[i] = words[j]; words[j] = t;
     }
     return words;
+  }
+  // Frame questions: the connecting words stay in place and the students fill the ideas between them.
+  // q.frame holds the full correct sentence with each idea in braces; q.extra maps every distractor to its own short feedback.
+  // q.options stay only to recognise answers that were saved before the frames.
+  // The saved answer is the full sentence, with FRAME_GAP for a place that is still empty.
+  var FRAME_GAP = "___";
+  function frameSplit(q) { return normSentence(q.frame).split(/[{}]/); } // even index: fixed text, odd index: an idea
+  function frameParts(q) { return frameSplit(q).filter(function (x, i) { return i % 2; }); }
+  function frameText(q, values) {
+    return frameSplit(q).map(function (x, i) { return i % 2 ? values[(i - 1) / 2] || FRAME_GAP : x; }).join("");
+  }
+  function frameRead(q, text) {
+    function esc(x) { return x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+    var any = "(" + frameParts(q).concat(Object.keys(q.extra), FRAME_GAP).map(esc).join("|") + ")";
+    var m = new RegExp("^" + frameSplit(q).map(function (x, i) { return i % 2 ? any : esc(x); }).join("") + "$").exec(normSentence(text));
+    return m ? m.slice(1).map(function (v) { return v === FRAME_GAP ? null : v; }) : null;
+  }
+  // One drag for mouse, pen and touch. onMove and onDrop get the pointer position; onMove(null) clears the highlight.
+  // Returns a function that says whether the click that follows belongs to a drag.
+  function dragPiece(tile, text, onMove, onDrop) {
+    var dragged = false;
+    tile.addEventListener("pointerdown", function (e) {
+      if (tile.disabled || (e.pointerType === "mouse" && e.button !== 0)) return;
+      var sx = e.clientX, sy = e.clientY, px = sx, py = sy, ghost = null, frame = 0;
+      var host = tile.closest("dialog"), lift = e.pointerType === "touch" ? 54 : 16;
+      try { tile.setPointerCapture(e.pointerId); } catch (err) { }
+      function paint() {
+        ghost.style.left = Math.max(4, Math.min(px - ghost.offsetWidth / 2, document.documentElement.clientWidth - ghost.offsetWidth - 4)) + "px";
+        ghost.style.top = (py - lift) + "px"; onMove(px, py);
+      }
+      function follow() {
+        var step = py < 60 ? -8 : py > window.innerHeight - 60 ? 8 : 0;
+        if (step) { (host || window).scrollBy({ top: step, behavior: "instant" }); paint(); }
+        frame = requestAnimationFrame(follow);
+      }
+      function move(ev) {
+        px = ev.clientX; py = ev.clientY;
+        if (!ghost && Math.hypot(px - sx, py - sy) < 7) return;
+        if (!ghost) {
+          ghost = el("div", "word-ghost", text); ghost.dir = wordDir(text); (host || document.body).appendChild(ghost);
+          tile.classList.add("dragging"); frame = requestAnimationFrame(follow);
+        }
+        paint();
+      }
+      function stop() {
+        cancelAnimationFrame(frame); if (ghost) ghost.remove();
+        tile.classList.remove("dragging"); onMove(null);
+        tile.removeEventListener("pointermove", move); tile.removeEventListener("pointerup", up); tile.removeEventListener("pointercancel", stop);
+      }
+      function up(ev) {
+        var was = !!ghost; stop(); if (!was) return;
+        dragged = true; setTimeout(function () { dragged = false; }, 0);
+        onDrop(ev.clientX, ev.clientY);
+      }
+      tile.addEventListener("pointermove", move); tile.addEventListener("pointerup", up); tile.addEventListener("pointercancel", stop);
+    });
+    return function () { return dragged; };
+  }
+  // The place under the pointer, or the nearest one within a small distance.
+  function nearestPlace(places, x, y, reach) {
+    var best = -1, dist = reach;
+    places.forEach(function (p, i) {
+      var b = p.getBoundingClientRect(), d = Math.hypot(Math.max(b.left - x, 0, x - b.right), Math.max(b.top - y, 0, y - b.bottom));
+      if (d <= dist) { dist = d; best = i; }
+    });
+    return best;
+  }
+  // A right piece locks in place with a colour and a check mark. A wrong one goes back at once with its own feedback,
+  // and a distractor that was tried leaves the bank. The question is checked by itself when the sentence is complete.
+  var frameTried = {};
+  function renderFrame(q, box, changed, focus) {
+    var right = frameParts(q), tried = frameTried[q.id] || (frameTried[q.id] = []);
+    var values = (frameRead(q, state.ans[q.id]) || []).map(function (v, i) { return v === right[i] ? v : null; });
+    if (!values.length) values = right.map(function () { return null; });
+    var wrap = el("div", "sentence"), gaps = [], active = -1;
+    if (sentenceHelpHere(q)) wrap.appendChild(el("p", "sentence-help", "גררו חלק למקום ריק, או לחצו עליו. חלק נכון ננעל ונצבע. שתי אפשרויות מיותרות."));
+    if (q.note) wrap.appendChild(el("p", "sentence-help", q.note));
+    var line = el("div", "frame-line"); line.setAttribute("role", "group"); line.setAttribute("aria-label", "המשפט שלכם");
+    var bank = el("div", "sentence-bank"); bank.setAttribute("role", "group"); bank.setAttribute("aria-label", "האפשרויות");
+    var tip = el("p", "frame-tip", ""); tip.setAttribute("role", "status");
+    function place(tile, text, at) {
+      if (at === null) at = right.indexOf(text) >= 0 ? right.indexOf(text) : 0;
+      if (right[at] === text) {
+        values[at] = text; state.ans[q.id] = frameText(q, values);
+        changed(); renderFrame(q, box, changed, true);
+        if (values.every(Boolean) && box._checkAnswer) box._checkAnswer();
+        return;
+      }
+      var name = el("bdi", "", text); name.dir = wordDir(text);
+      tip.replaceChildren(name, ": " + (q.extra[text] || "מתאים למקום אחר במשפט."));
+      normalizeLesson8Bidi(tip); name.dir = wordDir(text);
+      if (q.extra[text]) {
+        var next = tile.nextElementSibling || tile.previousElementSibling;
+        tried.push(text); tile.remove(); if (next) next.focus({ preventScroll: true });
+      }
+    }
+    function gapAt(x, y) {
+      var i = nearestPlace(gaps.map(function (g) { return g.node; }), x, y, 40);
+      return i < 0 ? null : gaps[i];
+    }
+    frameSplit(q).forEach(function (part, i) {
+      if (!(i % 2)) { if (part) line.appendChild(el("span", "frame-fixed", part)); return; }
+      var n = (i - 1) / 2;
+      if (values[n]) {
+        var done = el("span", "frame-done", part); done.dir = wordDir(part); line.appendChild(done); return;
+      }
+      var node = el("button", "frame-gap"); node.type = "button";
+      node.setAttribute("aria-label", "מקום ריק " + (n + 1)); node.setAttribute("aria-pressed", "false");
+      node.addEventListener("click", function () {
+        active = active === n ? -1 : n;
+        gaps.forEach(function (g) { g.node.setAttribute("aria-pressed", g.n === active ? "true" : "false"); });
+      });
+      gaps.push({ n: n, node: node }); line.appendChild(node);
+    });
+    if (gaps.length) shuffleFor(q, right.concat(Object.keys(q.extra))).forEach(function (text) {
+      if (values.indexOf(text) >= 0 || tried.indexOf(text) >= 0) return;
+      var tile = el("button", "word-tile", text); tile.type = "button"; tile.dir = wordDir(text);
+      var fromDrag = dragPiece(tile, text, function (x, y) {
+        var over = x === null ? null : gapAt(x, y);
+        gaps.forEach(function (g) { g.node.classList.toggle("drop-over", g === over); });
+      }, function (x, y) { var g = gapAt(x, y); if (g) place(tile, text, g.n); });
+      // Without a chosen place, a click sends a right piece to where it belongs.
+      tile.addEventListener("click", function () { if (!tile.disabled && !fromDrag()) place(tile, text, active < 0 ? null : active); });
+      bank.appendChild(tile);
+    });
+    wrap.appendChild(line); if (gaps.length) { wrap.appendChild(bank); wrap.appendChild(tip); }
+    var old = box.querySelector(".sentence");
+    if (old) old.replaceWith(wrap); else box.appendChild(wrap);
+    normalizeLesson8Bidi(wrap);
+    if (focus && bank.firstChild) bank.firstChild.focus({ preventScroll: true });
   }
   function wordDir(w) { return /^[A-Za-z0-9]/.test(w) ? "ltr" : "rtl"; }
   function placeWords(bank, text) {
@@ -2249,6 +2442,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     return { placed: placed, missing: missing };
   }
   function renderSentence(q, box, changed, focusIdx, note) {
+    if (q.frame) { renderFrame(q, box, changed); return; }
     var bank = sentenceBank(q);
     var wrap = el("div", "sentence");
     function commit(placed, focus) {
@@ -2767,7 +2961,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     return String(text || "").replace(/[\u05BE\u2010-\u2015]/g, "-").replace(/[\u05F3\u2018\u2019`]/g, "'").replace(/[\u05F4\u201C\u201D]/g, '"').replace(/\s+/g, " ").trim();
   }
   function sentenceWords(text) { var t = normSentence(text); return t ? t.split(" ") : []; }
-  function correctText(q) { var o = q.options.find(function (x) { return x.id === q.correct; }); return o ? o.text : ""; }
+  function correctText(q) { if (q.frame) return q.frame.replace(/[{}]/g, ""); var o = q.options.find(function (x) { return x.id === q.correct; }); return o ? o.text : ""; }
   function answerRight(q, a) {
     if (q.type === "sentence") return !!normSentence(a) && normSentence(a) === normSentence(correctText(q));
     return a === q.correct;
@@ -2793,7 +2987,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
   }
   function answerComplete(q) {
     var a = state.ans[q.id];
-    if (q.type === "sentence") return !!normSentence(a);
+    if (q.type === "sentence") return !!normSentence(a) && !(q.frame && normSentence(a).indexOf(FRAME_GAP) >= 0);
     if (q.type === "choice") return q.options.some(function (o) { return o.id === a; });
     if (q.type === "match" || q.type === "counts") return !!(a && q.rows.every(function (r) { return String(a[r.id] || "").trim(); }));
     if (q.type === "assemble") return Array.isArray(a) && a.length === q.max && new Set(a).size === q.max;
@@ -3032,14 +3226,12 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       var batchCheck = group.querySelector(".l8-batch-check");
       if (batchCheck) {
         var questions = L.qs.filter(function(q) { return q.checkpointAfter === L8_CHECKPOINTS[index]; });
-        batchCheck.disabled = !available || !questions.every(answerComplete);
+        batchCheck.disabled = !available || !questions.every(answerComplete); batchCheck.hidden = questions.every(function(q) { return q.frame; });
       }
       var status = group.querySelector(".l8-checkpoint-status");
       if (status) {
         var complete = lesson8CheckpointComplete(L, L8_CHECKPOINTS[index]);
-        var answered = L.qs.filter(function(q) { return q.checkpointAfter === L8_CHECKPOINTS[index]; }).every(answerComplete);
-        var reviewed = group.querySelector(".l8-checkpoint").dataset.reviewed === "1";
-        status.textContent = complete ? "שתי התשובות נכונות. המקטע הבא זמין לפתיחה." : reviewed ? "קראו את המשוב, תקנו את התשובה ובדקו שוב. אפשר לנסות ללא הגבלה." : answered ? "המשפטים מוכנים. לחצו על בדיקת התשובות להצגת המשוב." : "הרכיבו משפט תשובה בכל שאלה כדי להפעיל את כפתור הבדיקה.";
+        status.textContent = complete ? "המקטע הבא פתוח." : "המקטע הבא ייפתח כששני המשפטים יושלמו.";
       }
     });
     var finalQuestions = panelEl.querySelector('[data-lesson8-final="1"]');
@@ -3049,11 +3241,11 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       var finalRequired = L.qs.filter(function(q) { return !q.checkpointAfter && !q.opt && q.correct; });
       var finalAnswered = finalRequired.every(answerComplete);
       var finalButton = finalQuestions.querySelector(".l8-final-check");
-      if (finalButton) finalButton.disabled = !available || !finalAnswered;
+      if (finalButton) { finalButton.disabled = !available || !finalAnswered; finalButton.hidden = finalRequired.every(function(q) { return q.frame; }); }
       var finalStatus = finalQuestions.querySelector(".l8-final-status");
       if (finalStatus) {
         var finalComplete = finalRequired.every(l8Mastered);
-        finalStatus.textContent = finalComplete ? "התשובות בבדיקת הספירה נכונות. אזור ההגשה פתוח." : finalQuestions.dataset.reviewed === "1" ? "קראו את המשוב, תקנו את התשובות ובדקו שוב. אפשר לנסות ללא הגבלה." : finalAnswered ? "המשפט מוכן. לחצו על בדיקת התשובות להצגת המשוב." : "הרכיבו משפט תשובה בבדיקת הספירה כדי להפעיל את כפתור הבדיקה. שאלת הספרייה היא רשות.";
+        finalStatus.textContent = finalComplete ? "התשובות בבדיקת הספירה נכונות. אזור ההגשה פתוח." : "אזור ההגשה ייפתח כשמשפט הספירה יושלם. שאלת הספרייה היא רשות.";
       }
     }
     var canSubmit = available && L.qs.filter(function(q) { return !q.opt; }).every(l8Mastered);
@@ -3117,17 +3309,90 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     });
     return list;
   }
-  function showLesson8Reward(L, index, finished) {
+  // The demonstration in the success window: parts of the expected Power BI window are taken out, and the students
+  // put them back. at: selector inside the window; tile: the part; hint: what the place is for; miss: feedback for a wrong part.
+  // It is optional. The section is already earned, and "show" fills everything in.
+  var L8_VISUALS = {
+    card: { at: ".pbi-card", tile: "כרטיס", hint: "כמה בסך הכול?", miss: "כאן צריך מספר אחד גדול." },
+    table: { at: ".pbi-table", tile: "טבלה", hint: "ערך מדויק לכל מין", miss: "כאן צריך שורה לכל מין עם המספר שלו." },
+    s1: { at: ".pbi-slicer.pbi-a-s1", tile: "מסנן מין", hint: "בוחרים שם", miss: "כאן בוחרים מתוך commonname." },
+    s2: { at: ".pbi-slicer.pbi-a-s2", tile: "מסנן סיווג", hint: "בוחרים Rodent", miss: "כאן בוחרים מתוך taxa." },
+    chart: { at: ".pbi-chart", tile: "גרף עמודות", hint: "משווים בין מינים", miss: "כאן משווים גבהים של עמודות." }
+  };
+  var L8_PLAY = [
+    { ask: "איזו טבלה זו? שימו כל שם מעל העמודות שלו.", places: [
+      { at: ".pbi-tcard:first-child .pbi-tcard-h", tile: "L08_DimSpecies", hint: "שם הטבלה?", miss: "כאן כל שורה מתארת מין: שם, קוד וסיווג." },
+      { at: ".pbi-tcard:last-child .pbi-tcard-h", tile: "L08_FactCaptures", hint: "שם הטבלה?", miss: "כאן כל שורה היא לכידה, עם תאריך ומשקל." }] },
+    { ask: "50 קודים ו-4 סיווגים. שימו כל ספירה מתחת לעמודה שלה.", places: [
+      { at: ".pbi-dist td:nth-child(1)", tile: "50 distinct, 50 unique", hint: "כמה ערכים?", miss: "כל קוד מופיע פעם אחת, ולכן הוא ייחודי." },
+      { at: ".pbi-dist td:nth-child(4)", tile: "4 distinct, 0 unique", hint: "כמה ערכים?", miss: "הסיווגים מעטים, וכל אחד חוזר." }] },
+    { ask: "סמנו את שני צידי הקשר.", places: [
+      { at: ".l8-end-dim", tile: "1", hint: "?", miss: "כאן כל קוד מופיע פעם אחת." },
+      { at: ".l8-end-fact", tile: "*", hint: "?", miss: "כאן אותו קוד חוזר בהרבה לכידות." }] },
+    { ask: "סדרו את התצוגות לפי התפקיד שלהן.", places: [L8_VISUALS.card, L8_VISUALS.table, L8_VISUALS.s1] },
+    { ask: "הוסיפו לדוח את שתי התצוגות החדשות.", places: [L8_VISUALS.s2, L8_VISUALS.chart] },
+    { ask: "הרכיבו את הדשבורד המלא.", places: [L8_VISUALS.card, L8_VISUALS.table, L8_VISUALS.s1, L8_VISUALS.s2, L8_VISUALS.chart] }
+  ];
+  function lesson8Play(index) {
+    var play = L8_PLAY[index], box = el("div", "l8-play"), win = pbiWindow(L8_PIECES[index].view), active = -1;
+    if (index === 2) {
+      // The two ends of the relationship become places of their own.
+      var link = win.querySelector(".pbi-link");
+      link.querySelectorAll("text").forEach(function (x) { x.remove(); });
+      link.before(el("span", "l8-end l8-end-dim", "1")); link.after(el("span", "l8-end l8-end-fact", "*"));
+    }
+    box.appendChild(el("p", "l8-play-ask", play.ask));
+    var bank = el("div", "sentence-bank"), status = el("p", "l8-play-status", ""); status.setAttribute("role", "status");
+    var show = el("button", "btn ghost", "הציגו לי"); show.type = "button";
+    var spots = play.places.map(function (p, i) {
+      var host = win.querySelector(p.at), kept = Array.prototype.slice.call(host.childNodes);
+      var gap = el("button", "l8-spot", p.hint); gap.type = "button"; gap.dir = "rtl"; gap.lang = "he";
+      gap.setAttribute("aria-label", "מקום ריק: " + p.hint); gap.setAttribute("aria-pressed", "false");
+      gap.addEventListener("click", function () {
+        active = i; spots.forEach(function (s, k) { s.gap.setAttribute("aria-pressed", k === i ? "true" : "false"); });
+      });
+      host.replaceChildren(gap); host.classList.add("l8-open");
+      return { gap: gap, tile: p.tile, miss: p.miss, open: true, fill: function () { host.replaceChildren.apply(host, kept); host.classList.remove("l8-open"); host.classList.add("l8-filled"); this.open = false; } };
+    });
+    function openSpots() { return spots.filter(function (s) { return s.open; }); }
+    function finish() {
+      bank.remove(); show.remove();
+      status.textContent = "כך זה אמור להיראות אצלכם ב-Power BI."; normalizeLesson8Bidi(status);
+    }
+    function place(spot, tile) {
+      if (spot.tile !== tile.dataset.text) { status.textContent = spot.miss; normalizeLesson8Bidi(status); return; }
+      spot.fill(); active = -1; status.textContent = "";
+      var next = tile.nextElementSibling || tile.previousElementSibling; tile.remove();
+      if (openSpots().length) next.focus({ preventScroll: true });
+      else { finish(); var go = box.closest("dialog") && box.closest("dialog").querySelector(".btn.go"); if (go) go.focus({ preventScroll: true }); }
+    }
+    play.places.map(function (p) { return p.tile; }).sort(function (a, b) { return b.localeCompare(a, "he"); }).forEach(function (text) {
+      var tile = el("button", "word-tile", text); tile.type = "button"; tile.dir = wordDir(text); tile.dataset.text = text;
+      function at(x, y) { var list = openSpots(); return list[nearestPlace(list.map(function (s) { return s.gap; }), x, y, 24)]; }
+      var fromDrag = dragPiece(tile, text, function (x, y) {
+        var over = x === null ? null : at(x, y);
+        spots.forEach(function (s) { s.gap.classList.toggle("drop-over", s === over); });
+      }, function (x, y) { var spot = at(x, y); if (spot) place(spot, tile); });
+      tile.addEventListener("click", function () {
+        if (fromDrag()) return;
+        place(active >= 0 && spots[active].open ? spots[active] : openSpots().find(function (s) { return s.tile === text; }), tile);
+      });
+      bank.appendChild(tile);
+    });
+    show.addEventListener("click", function () { openSpots().forEach(function (s) { s.fill(); }); finish(); });
+    box.appendChild(bank); box.appendChild(status); box.appendChild(win); box.appendChild(show);
+    return box;
+  }
+  function showLesson8Reward(L, index, finished, replay) {
     var dialog = lesson8Dialog(), total = L8_SECTIONS.length * L8_POINTS;
-    var title = el("h2", "", finished ? "סיימתם את כל המקטעים בשיעור" : "סיימתם בהצלחה את מקטע " + (index + 1));
+    var title = el("h2", "", replay ? L8_PIECES[index].title : finished ? "סיימתם את כל המקטעים בשיעור" : "סיימתם בהצלחה את מקטע " + (index + 1));
     title.id = "l8RewardTitle"; dialog.appendChild(title);
-    dialog.appendChild(el("p", "l8-reward-points", "+" + L8_POINTS + " נקודות. צברתם " + lesson8Score() + " מתוך " + total + "."));
+    if (!replay) dialog.appendChild(el("p", "l8-reward-points", "+" + L8_POINTS + " נקודות. צברתם " + lesson8Score() + " מתוך " + total + "."));
+    dialog.appendChild(lesson8Play(index));
+    dialog.appendChild(el("p", "l8-reward-insight", L8_SECTIONS[index][1]));
     if (finished) {
-      dialog.appendChild(el("p", "l8-reward-label", "התובנות שצברתם על Power BI:"));
-      dialog.appendChild(insightsList(lesson8Earned()));
-    } else {
-      dialog.appendChild(el("p", "l8-reward-label", "תובנה על Power BI מהמשימה שהצלחתם:"));
-      dialog.appendChild(el("p", "l8-reward-insight", L8_SECTIONS[index][1]));
+      var all = el("details", "l8-reward-all"); all.appendChild(el("summary", "", "כל התובנות שצברתם"));
+      all.appendChild(insightsList(lesson8Earned())); dialog.appendChild(all);
     }
     var actions = el("div", "l8-reward-actions");
     var next = el("button", "btn go", finished ? "להגשה" : "למקטע " + (index + 2)); next.type = "button";
@@ -3140,8 +3405,9 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     });
     var close = el("button", "btn ghost", "סגירה"); close.type = "button";
     close.addEventListener("click", function() { dialog.close ? dialog.close() : dialog.removeAttribute("open"); });
-    actions.appendChild(next); actions.appendChild(close); dialog.appendChild(actions);
-    openLesson8Dialog(dialog, next);
+    if (!replay) actions.appendChild(next);
+    actions.appendChild(close); dialog.appendChild(actions);
+    openLesson8Dialog(dialog, replay ? close : next); dialog.scrollTop = 0;
   }
   function showLesson8Insights() {
     var dialog = lesson8Dialog(), earned = lesson8Earned();
@@ -3381,7 +3647,11 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       frame.appendChild(pbiWindow("report0"));
       frame.appendChild(el("p", "l8-piece-cap", "חמש תצוגות בעמוד אחד: כרטיס, טבלה, שני מסננים וגרף עמודות. לפני שבונים אותן מכינים את הטבלאות ואת הקשר ביניהן."));
       canvas.appendChild(frame);
-    } else canvas.appendChild(lesson8PieceView(L8_PIECES[current], current, true));
+    } else {
+      var again = el("button", "btn ghost", "הרכיבו את החלון הזה"); again.type = "button";
+      again.addEventListener("click", function () { showLesson8Reward(L, current, false, true); });
+      canvas.appendChild(again); canvas.appendChild(lesson8PieceView(L8_PIECES[current], current, true));
+    }
     var dataList = board.querySelector(".l8-ins-data"), pbiList = board.querySelector(".l8-ins-pbi");
     dataList.replaceChildren(); pbiList.replaceChildren();
     earned.forEach(function (piece) {
@@ -3493,7 +3763,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         if (i < 14) {
           var checkpoint = el("section", "l8-checkpoint");
           checkpoint.appendChild(el("h4", "", "עוצרים להחלטה: הפעולה והסיבה"));
-          checkpoint.appendChild(el("p", "", "הרכיבו משפט תשובה בשתי השאלות, ואז לחצו על בדיקת התשובות. אפשר לתקן ולבדוק שוב ללא הגבלה."));
+          checkpoint.appendChild(el("p", "", "השלימו את שני המשפטים. אפשר לנסות כמה פעמים שצריך."));
           var checkpointStatus = el("p", "l8-checkpoint-status");
           checkpointStatus.setAttribute("role", "status");
           var batchCheck = el("button", "btn ghost l8-batch-check", "בדיקת התשובות");
@@ -3610,7 +3880,6 @@ details[open]::details-content { opacity: 1; block-size: auto; }
 
     var qSec = el("section", "qs");
     qSec.appendChild(el("h3", "sec-title", L.lesson8 ? "בדיקה לסיום ואתגר רשות" : L.n === 4 ? "בדיקת נתונים והסבר" : L.n === 5 ? "בדיקת הבנה ב-Power BI" : "בדיקת הבנה"));
-    if (L.lesson8) qSec.appendChild(el("p", "", "הרכיבו משפט תשובה בכל שאלה, ואז לחצו על בדיקת התשובות שבסוף. תשובה נכונה בבדיקת הספירה תפתח את אזור ההגשה. אפשר לתקן ולבדוק שוב ללא הגבלה; שאלת הספרייה היא רשות."));
     L.qs.forEach(function (q, i) {
       var collapsible = q.type === "choice" || q.type === "sentence";
       var box = el(collapsible ? "details" : "div", q.type === "sentence" ? "q q-choice q-sentence" : collapsible ? "q q-choice" : "q");
@@ -3620,6 +3889,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       var checkAnswer = null;
       // Any change of a lesson 8 answer hides the feedback of its pair and locks what follows until checked again.
       function lesson8Changed() {
+        if (q.frame) { updateLesson8Gates(L); return; } // locked pieces never turn wrong, so the pair stays as it is
         var peers = L.qs.filter(function(item) { return item.correct && item.checkpointAfter === q.checkpointAfter; });
         peers.forEach(function(item) {
           delete state.l8mastery[item.id];
@@ -3636,7 +3906,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         box.appendChild(sentenceTitle);
         if (L.lesson8 && state.legacyAnswers[q.id]) {
           var oldOpen = el("details", "hint");
-          oldOpen.appendChild(el("summary", "", "התשובה הפתוחה ששמרתם בעבר"));
+          oldOpen.appendChild(el("summary", "", "תשובה ששמרתם בעבר"));
           oldOpen.appendChild(el("p", "", state.legacyAnswers[q.id]));
           box.appendChild(oldOpen);
         }
@@ -3651,7 +3921,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         box.appendChild(questionTitle);
         if (L.lesson8 && state.legacyAnswers[q.id]) {
           var oldAnswer = el("details", "hint");
-          oldAnswer.appendChild(el("summary", "", "התשובה הפתוחה ששמרתם בעבר"));
+          oldAnswer.appendChild(el("summary", "", "תשובה ששמרתם בעבר"));
           oldAnswer.appendChild(el("p", "", state.legacyAnswers[q.id]));
           box.appendChild(oldAnswer);
         }
@@ -3725,7 +3995,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
           var a = state.ans[q.id];
           var right = q.type === "sentence" || q.type === "choice" ? answerRight(q, a) : q.rows.every(function (r) { return String(a[r.id]).trim() === q.correct[r.id]; });
           var miss = q.type === "sentence" ? sentenceFeedback(q, a) : (q.feedbackByOption && q.feedbackByOption[a]) || q.retry || RETRY_HINTS[q.id] || "בדקו את התוצאה ב-Power BI ונסו שנית.";
-          feedback.textContent = right ? "נכון. " + q.why : (L.lesson8 ? "עדיין לא מדויק. " : "") + miss;
+          feedback.textContent = right ? "נכון. " + q.why : miss;
           if (L.lesson8) {
             normalizeLesson8Bidi(feedback);
             if (right) state.l8mastery[q.id] = q.type === "sentence" ? normSentence(a) : a; else delete state.l8mastery[q.id];
