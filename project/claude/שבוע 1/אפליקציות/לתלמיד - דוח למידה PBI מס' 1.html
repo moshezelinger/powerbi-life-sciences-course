@@ -381,7 +381,10 @@ code { font-family: var(--mono); font-size: 0.9em; direction: ltr; unicode-bidi:
 .sentence-label { margin: 0; font-size: .9375rem; font-weight: 700; color: var(--ink-2); }
 .sentence-line, .sentence-bank { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 52px; padding: 8px; border-radius: 10px; }
 .sentence-line { border: 2px dashed var(--bar); background: var(--card); }
+.sentence-line { position: relative; }
 .sentence-bank { border: 1px solid var(--rule); }
+@media (pointer: coarse) { .sentence-line { column-gap: 16px; } }
+.word-marker { position: absolute; width: 4px; border-radius: 2px; background: var(--bar); pointer-events: none; }
 .sentence-line.drop-over, .sentence-bank.drop-over { background: var(--bar-soft); }
 .sentence-empty { color: var(--ink-3); font-weight: 400; font-size: .9375rem; }
 .word-tile { font: inherit; font-size: 1rem; font-weight: 400; background: var(--bar-soft); color: var(--ink); border: 1px solid var(--bar); border-radius: 8px; padding: 6px 10px; min-height: 40px; cursor: grab; touch-action: none; user-select: none; }
@@ -2162,8 +2165,31 @@ details[open]::details-content { opacity: 1; block-size: auto; }
 
   // Lesson 8 sentence questions. The bank is the multiset of words from all options, in a stable order per question.
   // Pointer Events cover mouse, pen and touch. Click or Enter adds a word to the end or returns it to the bank;
-  // arrow keys move a placed word. Typing mode stores the same answer string and is checked the same way.
-  var sentenceTyping = {};
+  // arrow keys move a placed word. A drop lands in the nearest gap between words, and a click between words sets
+  // the gap that the next clicked words fill (sentenceCaret). Typing mode stores the same answer string and is checked the same way.
+  var sentenceTyping = {}, sentenceCaret = {};
+  // The full instruction appears once in a lesson, above its first sentence question.
+  function sentenceHelpHere(q) {
+    var L = LESSONS.find(function (x) { return x.qs.indexOf(q) >= 0; });
+    return !L || L.qs.find(function (x) { return x.type === "sentence"; }) === q;
+  }
+  // The gap nearest to a point: first the closest row, then the order inside it (RTL, so further left is later).
+  function sentenceGap(tiles, x, y) {
+    var rects = tiles.map(function (t) { return t.getBoundingClientRect(); });
+    var best = -1, dist = Infinity;
+    rects.forEach(function (b, i) {
+      var d = y < b.top ? b.top - y : y > b.bottom ? y - b.bottom : 0;
+      if (d < dist) { dist = d; best = i; }
+    });
+    if (best < 0) return { at: 0, box: null };
+    var mid = (rects[best].top + rects[best].bottom) / 2, at = -1, last = best;
+    rects.forEach(function (b, i) {
+      if (mid < b.top || mid > b.bottom) return;
+      last = i;
+      if (at < 0 && x > b.left + b.width / 2) at = i;
+    });
+    return at < 0 ? { at: last + 1, box: rects[last], after: true } : { at: at, box: rects[at], after: false };
+  }
   function sentenceBank(q) {
     var counts = {}, order = [];
     q.options.forEach(function (o) {
@@ -2242,7 +2268,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       var tools = el("div", "sentence-tools"); tools.appendChild(back); wrap.appendChild(tools);
     } else {
       var placed = placeWords(bank, state.ans[q.id]).placed;
-      wrap.appendChild(el("p", "sentence-help", "גררו מילים מהמאגר אל המשפט, מילה אחר מילה. אפשר גם ללחוץ על מילה כדי להוסיף אותה לסוף, וללחוץ על מילה במשפט כדי להחזיר אותה. חצי המקלדת מזיזים מילה בתוך המשפט. לא כל המילים במאגר שייכות לתשובה."));
+      if (sentenceHelpHere(q)) wrap.appendChild(el("p", "sentence-help", "גררו מילים אל המשפט, או לחצו עליהן. לחיצה בין שתי מילים קובעת לאן תיכנס המילה הבאה. חלק מהמילים במאגר מיותרות."));
       wrap.appendChild(el("p", "sentence-label", "המשפט שלכם"));
       var line = el("div", "sentence-line"); line.setAttribute("role", "group"); line.setAttribute("aria-label", "המשפט שלכם");
       wrap.appendChild(line);
@@ -2251,15 +2277,47 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       wrap.appendChild(pool);
       if (!placed.length) line.appendChild(el("span", "sentence-empty", "גררו לכאן את המילה הראשונה."));
       var zones = [line, pool];
+      var caret = sentenceCaret[q.id];
+      if (!(caret >= 0 && caret < placed.length)) { caret = null; delete sentenceCaret[q.id]; }
+      var marker = el("span", "word-marker"); marker.setAttribute("aria-hidden", "true"); marker.hidden = true;
+      function lineTiles(skip) { return Array.prototype.slice.call(line.querySelectorAll(".word-tile")).filter(function (t) { return t !== skip; }); }
+      function showMarker(gap) {
+        marker.hidden = !gap || !gap.box;
+        if (marker.hidden) return;
+        var base = line.getBoundingClientRect();
+        marker.style.left = ((gap.after ? gap.box.left - 6 : gap.box.right + 2) - base.left - line.clientLeft) + "px";
+        marker.style.top = (gap.box.top - base.top - line.clientTop) + "px";
+        marker.style.height = gap.box.height + "px";
+      }
+      function showCaret() {
+        var t = caret === null ? null : lineTiles()[caret];
+        showMarker(t ? { box: t.getBoundingClientRect(), after: false } : null);
+      }
+      function setCaret(at) {
+        if (at === null || at >= placed.length) { caret = null; delete sentenceCaret[q.id]; } else { caret = at; sentenceCaret[q.id] = at; }
+        showCaret();
+      }
+      line.addEventListener("click", function (ev) {
+        var tiles = lineTiles();
+        if (ev.target.closest(".word-tile") || !tiles.length || tiles[0].disabled) return;
+        setCaret(sentenceGap(tiles, ev.clientX, ev.clientY).at);
+      });
       function makeTile(idx, inLine) {
         var tile = el("button", "word-tile", bank[idx]); tile.type = "button"; tile.dataset.idx = String(idx); tile.dir = wordDir(bank[idx]);
-        tile.setAttribute("aria-label", bank[idx] + (inLine ? ", במשפט, מקום " + (placed.indexOf(idx) + 1) + ". לחיצה מחזירה למאגר" : ", במאגר. לחיצה מוסיפה לסוף המשפט"));
+        tile.setAttribute("aria-label", bank[idx] + (inLine ? ", במשפט, מקום " + (placed.indexOf(idx) + 1) + ". לחיצה מחזירה למאגר, חצים מזיזים" : ", במאגר. לחיצה מוסיפה למשפט"));
         var suppress = false;
         tile.addEventListener("click", function () {
           if (tile.disabled) return;
           if (suppress) { suppress = false; return; }
-          if (inLine) commit(placed.filter(function (x) { return x !== idx; }), null);
-          else commit(placed.concat(idx), idx);
+          if (inLine) {
+            if (caret !== null && placed.indexOf(idx) < caret) sentenceCaret[q.id] = caret - 1;
+            commit(placed.filter(function (x) { return x !== idx; }), null);
+            return;
+          }
+          var next = placed.slice();
+          next.splice(caret === null ? next.length : caret, 0, idx);
+          if (caret !== null) sentenceCaret[q.id] = caret + 1;
+          commit(next, idx);
         });
         if (inLine) tile.addEventListener("keydown", function (ev) {
           var dir = ev.key === "ArrowRight" ? -1 : ev.key === "ArrowLeft" ? 1 : 0;
@@ -2271,51 +2329,73 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         });
         tile.addEventListener("pointerdown", function (e) {
           if (tile.disabled || (e.pointerType === "mouse" && e.button !== 0)) return;
-          var sx = e.clientX, sy = e.clientY, ghost = null;
+          var sx = e.clientX, sy = e.clientY, px = sx, py = sy, ghost = null, frame = 0;
+          var lift = e.pointerType === "touch" ? 54 : 16;
           try { tile.setPointerCapture(e.pointerId); } catch (err) { }
+          // A small margin around each area forgives a release just outside its border.
+          function zoneAt() {
+            return zones.filter(function (z) {
+              var b = z.getBoundingClientRect(), pad = z === line ? 16 : 0;
+              return px >= b.left - pad && px <= b.right + pad && py >= b.top - pad && py <= b.bottom + pad;
+            })[0];
+          }
           function clear() {
             if (ghost) ghost.remove();
+            cancelAnimationFrame(frame);
             tile.classList.remove("dragging");
             zones.forEach(function (z) { z.classList.remove("drop-over"); });
+            showCaret();
             tile.removeEventListener("pointermove", motion); tile.removeEventListener("pointerup", end); tile.removeEventListener("pointercancel", clear);
           }
+          function paint() {
+            var zone = zoneAt();
+            ghost.style.left = Math.max(4, Math.min(px - ghost.offsetWidth / 2, document.documentElement.clientWidth - ghost.offsetWidth - 4)) + "px";
+            ghost.style.top = (py - lift) + "px";
+            zones.forEach(function (z) { z.classList.toggle("drop-over", z === zone); });
+            showMarker(zone === line ? sentenceGap(lineTiles(tile), px, py) : null);
+          }
+          // Near the top or bottom of the screen the page follows the dragged word.
+          function follow() {
+            var step = py < 60 ? -8 : py > window.innerHeight - 60 ? 8 : 0;
+            if (step) { window.scrollBy({ top: step, behavior: "instant" }); paint(); }
+            frame = requestAnimationFrame(follow);
+          }
           function motion(ev) {
-            if (!ghost && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 7) return;
-            if (!ghost) { ghost = el("div", "word-ghost", bank[idx]); ghost.dir = wordDir(bank[idx]); document.body.appendChild(ghost); tile.classList.add("dragging"); }
-            ghost.style.left = (ev.clientX + 12) + "px"; ghost.style.top = (ev.clientY + 12) + "px";
-            var over = document.elementFromPoint(ev.clientX, ev.clientY);
-            zones.forEach(function (z) { z.classList.toggle("drop-over", !!over && z.contains(over)); });
+            px = ev.clientX; py = ev.clientY;
+            if (!ghost && Math.hypot(px - sx, py - sy) < 7) return;
+            if (!ghost) {
+              ghost = el("div", "word-ghost", bank[idx]); ghost.dir = wordDir(bank[idx]); document.body.appendChild(ghost); tile.classList.add("dragging");
+              frame = requestAnimationFrame(follow);
+            }
+            paint();
           }
           function end(ev) {
             var dragged = !!ghost;
+            px = ev.clientX; py = ev.clientY;
             clear();
-            if (!dragged) return;
+            if (!dragged) {
+              // Touch browsers snap a tap in the gap to the word beside it; the real position tells them apart.
+              var own = tile.getBoundingClientRect();
+              if (inLine && (px < own.left || px > own.right)) {
+                suppress = true; setTimeout(function () { suppress = false; }, 60);
+                setCaret(sentenceGap(lineTiles(), px, py).at);
+              }
+              return;
+            }
             suppress = true; setTimeout(function () { suppress = false; }, 0);
-            var hit = document.elementFromPoint(ev.clientX, ev.clientY);
-            var zone = hit && zones.filter(function (z) { return z.contains(hit); })[0];
+            var zone = zoneAt();
             if (!zone) return;
             var next = placed.filter(function (x) { return x !== idx; });
-            if (zone === line) {
-              var before = hit.closest(".word-tile");
-              var at = before && before !== tile && line.contains(before) ? next.indexOf(Number(before.dataset.idx)) : -1;
-              if (at < 0 && !before) {
-                // Dropped on an empty part of the line: place by horizontal position (RTL, so further left is later).
-                var tiles = Array.prototype.slice.call(line.querySelectorAll(".word-tile")).filter(function (t) { return t !== tile; });
-                tiles.forEach(function (t) {
-                  var r = t.getBoundingClientRect();
-                  if (at < 0 && ev.clientY < r.bottom && ev.clientY >= r.top - 8 && ev.clientX > r.left + r.width / 2) at = next.indexOf(Number(t.dataset.idx));
-                  if (at < 0 && ev.clientY < r.top - 8) at = next.indexOf(Number(t.dataset.idx));
-                });
-              }
-              if (at < 0) next.push(idx); else next.splice(at, 0, idx);
-            }
-            if (next.join() !== placed.join()) commit(next, idx);
+            if (zone === line) next.splice(sentenceGap(lineTiles(tile), px, py).at, 0, idx);
+            if (next.join() !== placed.join()) { delete sentenceCaret[q.id]; commit(next, idx); }
           }
           tile.addEventListener("pointermove", motion); tile.addEventListener("pointerup", end); tile.addEventListener("pointercancel", clear);
         });
         return tile;
       }
       placed.forEach(function (idx) { line.appendChild(makeTile(idx, true)); });
+      line.appendChild(marker);
+      wrap.sentenceReady = showCaret; // the marker is measured, so it waits until the question is on the page
       bank.forEach(function (w, idx) { if (placed.indexOf(idx) < 0) pool.appendChild(makeTile(idx, false)); });
       if (note) { var noteEl = el("p", "sentence-note", note); noteEl.setAttribute("role", "status"); wrap.appendChild(noteEl); }
       var tools = el("div", "sentence-tools");
@@ -2332,6 +2412,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     var old = box.querySelector(".sentence");
     if (old) old.replaceWith(wrap); else box.appendChild(wrap);
     normalizeLesson8Bidi(wrap);
+    if (wrap.sentenceReady) wrap.sentenceReady();
     if (focusIdx !== null && focusIdx !== undefined) {
       var target = wrap.querySelector('.word-tile[data-idx="' + focusIdx + '"]');
       if (target) target.focus();
