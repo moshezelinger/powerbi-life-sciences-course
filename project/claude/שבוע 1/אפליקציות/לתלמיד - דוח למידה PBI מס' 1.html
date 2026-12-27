@@ -161,6 +161,7 @@ html[data-board="1"] .build-jump { visibility: hidden; }
 :root[data-theme="dark"] .build-sections li[data-earned="1"] { color: #101112; }
 .l8-reward { border: 2px solid var(--bar); border-radius: 18px; background: var(--card); color: var(--ink); padding: 22px; width: min(780px, calc(100% - 24px)); max-height: calc(100dvh - 48px); overflow: auto; box-shadow: var(--shadow); }
 .l8-reward::backdrop { background: rgba(16, 17, 18, .45); }
+.l8-reward h2:focus { outline: none; }
 .l8-reward h2 { margin: 0 0 6px; font-size: 1.375rem; }
 .l8-reward-points { margin: 0 0 14px; color: var(--bar); font-weight: 700; font-size: 1.25rem; }
 .l8-reward-label { margin: 0 0 4px; font-weight: 700; }
@@ -400,12 +401,15 @@ code { font-family: var(--mono); font-size: 0.9em; direction: ltr; unicode-bidi:
 .frame-fixed { font-weight: 700; white-space: pre-wrap; }
 .frame-done { display: inline-block; line-height: 1.4; padding: 6px 10px; margin: 0 2px; border-radius: 8px; background: var(--bar); color: var(--card); font-weight: 700; vertical-align: middle; }
 .frame-done::after { content: " ✓"; }
-.frame-tip { margin: 0; min-height: 1.6em; }
+.frame-tip { display: block; }
+.frame-tip + .frame-tip { margin-top: 6px; }
 .frame-tip bdi:first-child { font-weight: 700; }
+.frame-line > .word-tile { background: var(--paper); line-height: 1.4; vertical-align: middle; margin: 0 2px; }
+.l8-learn { justify-self: start; }
 .frame-gap { font: inherit; line-height: 1.4; min-width: 92px; min-height: 40px; vertical-align: middle; border: 2px dashed var(--ink-3); border-radius: 8px; background: transparent; cursor: pointer; }
 .frame-gap[aria-pressed="true"], .l8-spot[aria-pressed="true"] { border-style: solid; border-color: var(--bar); box-shadow: 0 0 0 2px var(--bar-soft); }
 .frame-gap:focus-visible, .l8-spot:focus-visible { outline: 3px solid var(--bar); outline-offset: 2px; }
-.frame-gap.drop-over, .l8-spot.drop-over { border: 2px solid var(--bar); background: var(--bar-soft); }
+.frame-line .drop-over, .l8-spot.drop-over { border: 2px solid var(--bar); background: var(--bar-soft); }
 .l8-play { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 0 0 14px; }
 .l8-play p { margin: 0; }
 .l8-play > .btn { justify-self: start; }
@@ -2078,7 +2082,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
   var ORDER_KEY = "pbi-week1-choice-order-v1";
   var REPORT = LESSONS.length + 1;
   var CHARTS = REPORT + 1;
-  var state = { done: {}, ans: {}, sub: {}, order: {}, legacyAnswers: {}, l8mastery: {}, l8points: {}, lesson: 1, lessonCount: LESSONS.length };
+  var state = { done: {}, ans: {}, sub: {}, order: {}, legacyAnswers: {}, l8mastery: {}, l8points: {}, l8locked: {}, l8read: {}, lesson: 1, lessonCount: LESSONS.length };
   try {
     var raw = localStorage.getItem(KEY);
     if (raw) {
@@ -2089,6 +2093,8 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         state.legacyAnswers = s.legacyAnswers || {};
         state.l8mastery = s.l8mastery || {};
         state.l8points = s.l8points || {};
+        state.l8locked = s.l8locked || {};
+        state.l8read = s.l8read || Object.assign({}, state.l8points); // sections finished before this step existed stay open
         state.l8v = s.l8v || 0;
         state.sub = s.sub || {};
         state.order = {};
@@ -2116,7 +2122,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     state.l8v = 2;
   });
   // 27.12.2026: sentences became frames with a clearer wording. A correct earlier sentence turns into the new one;
-  // any other earlier sentence is kept as an old answer next to its question.
+  // any other earlier sentence stays only in the saved data and is not shown.
   LESSONS.forEach(function (lesson) {
     if (!lesson.lesson8 || state.l8v >= 3) return;
     lesson.qs.forEach(function (q) {
@@ -2367,69 +2373,102 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     });
     return best;
   }
-  // A right piece locks in place with a colour and a check mark. A wrong one goes back at once with its own feedback,
-  // and a distractor that was tried leaves the bank. The question is checked by itself when the sentence is complete.
+  // Placing a piece says nothing about it. Only the check button does: right pieces lock with a colour and a check mark,
+  // wrong ones go back with their own feedback, and a distractor that was tried leaves the bank.
   var frameTried = {};
-  function renderFrame(q, box, changed, focus) {
-    var right = frameParts(q), tried = frameTried[q.id] || (frameTried[q.id] = []);
-    var values = (frameRead(q, state.ans[q.id]) || []).map(function (v, i) { return v === right[i] ? v : null; });
-    if (!values.length) values = right.map(function () { return null; });
-    var wrap = el("div", "sentence"), gaps = [], active = -1;
-    if (sentenceHelpHere(q)) wrap.appendChild(el("p", "sentence-help", "גררו חלק למקום ריק, או לחצו עליו. חלק נכון ננעל ונצבע. שתי אפשרויות מיותרות."));
+  function frameLocks(q) {
+    return l8Mastered(q) ? frameParts(q).map(function () { return true; }) : state.l8locked[q.id] || [];
+  }
+  function frameCheck(q, box) {
+    var right = frameParts(q), values = frameRead(q, state.ans[q.id]), misses = [];
+    values.forEach(function (text, i) {
+      if (text === right[i]) return;
+      misses.push([text, q.extra[text] || "מתאים למקום אחר במשפט."]);
+      if (q.extra[text]) (frameTried[q.id] = frameTried[q.id] || []).push(text);
+      values[i] = null;
+    });
+    state.l8locked[q.id] = values.map(Boolean);
+    if (values.some(Boolean)) state.ans[q.id] = frameText(q, values); else delete state.ans[q.id];
+    if (!misses.length) state.l8mastery[q.id] = normSentence(state.ans[q.id]);
+    box._drawFrame();
+    return misses;
+  }
+  function renderFrame(q, box, changed, focusText) {
+    var values = frameRead(q, state.ans[q.id]) || frameParts(q).map(function () { return null; });
+    var locks = frameLocks(q), tried = frameTried[q.id] || [], places = [], active = -1;
+    box._drawFrame = function () { renderFrame(q, box, changed); };
+    var wrap = el("div", "sentence");
+    if (sentenceHelpHere(q)) wrap.appendChild(el("p", "sentence-help", "גררו חלק למקום ריק, או לחצו עליו. לחיצה נוספת מחזירה אותו. שתי אפשרויות מיותרות."));
     if (q.note) wrap.appendChild(el("p", "sentence-help", q.note));
     var line = el("div", "frame-line"); line.setAttribute("role", "group"); line.setAttribute("aria-label", "המשפט שלכם");
     var bank = el("div", "sentence-bank"); bank.setAttribute("role", "group"); bank.setAttribute("aria-label", "האפשרויות");
-    var tip = el("p", "frame-tip", ""); tip.setAttribute("role", "status");
-    function place(tile, text, at) {
-      if (at === null) at = right.indexOf(text) >= 0 ? right.indexOf(text) : 0;
-      if (right[at] === text) {
-        values[at] = text; state.ans[q.id] = frameText(q, values);
-        changed(); renderFrame(q, box, changed, true);
-        if (values.every(Boolean) && box._checkAnswer) box._checkAnswer();
-        return;
-      }
-      var name = el("bdi", "", text); name.dir = wordDir(text);
-      tip.replaceChildren(name, ": " + (q.extra[text] || "מתאים למקום אחר במשפט."));
-      normalizeLesson8Bidi(tip); name.dir = wordDir(text);
-      if (q.extra[text]) {
-        var next = tile.nextElementSibling || tile.previousElementSibling;
-        tried.push(text); tile.remove(); if (next) next.focus({ preventScroll: true });
-      }
+    function commit(next, focus) {
+      if (next.some(Boolean)) state.ans[q.id] = frameText(q, next); else delete state.ans[q.id];
+      changed(); renderFrame(q, box, changed, focus);
     }
-    function gapAt(x, y) {
-      var i = nearestPlace(gaps.map(function (g) { return g.node; }), x, y, 40);
-      return i < 0 ? null : gaps[i];
+    function put(text, to) {
+      var next = values.slice(), from = next.indexOf(text);
+      if (from === to) return;
+      if (from >= 0) next[from] = next[to];
+      next[to] = text; commit(next, text);
+    }
+    function takeOut(text) { commit(values.map(function (v) { return v === text ? null : v; }), text); }
+    function placeAt(x, y) {
+      var i = nearestPlace(places.map(function (p) { return p.node; }), x, y, 40);
+      return i < 0 ? null : places[i];
+    }
+    function piece(text, placed) {
+      var tile = el("button", "word-tile", text); tile.type = "button"; tile.dir = wordDir(text); tile.dataset.text = text;
+      tile.setAttribute("aria-label", text + (placed ? ", במשפט. לחיצה מחזירה, חצים מזיזים" : ". לחיצה מוסיפה למשפט"));
+      var fromDrag = dragPiece(tile, text, function (x, y) {
+        var over = x === null ? null : placeAt(x, y);
+        places.forEach(function (p) { p.node.classList.toggle("drop-over", p === over); });
+      }, function (x, y) {
+        var p = placeAt(x, y);
+        if (p) put(text, p.n); else if (placed && nearestPlace([bank], x, y, 0) === 0) takeOut(text);
+      });
+      tile.addEventListener("click", function () {
+        if (tile.disabled || fromDrag()) return;
+        if (placed) { takeOut(text); return; }
+        var to = active >= 0 ? active : values.indexOf(null);
+        if (to >= 0) put(text, to);
+      });
+      if (placed) tile.addEventListener("keydown", function (ev) {
+        var step = ev.key === "ArrowRight" ? -1 : ev.key === "ArrowLeft" ? 1 : 0;
+        if (tile.disabled || !step) return;
+        var to = values.indexOf(text) + step;
+        while (locks[to]) to += step;
+        if (to < 0 || to >= values.length) return;
+        ev.preventDefault(); put(text, to);
+      });
+      return tile;
     }
     frameSplit(q).forEach(function (part, i) {
       if (!(i % 2)) { if (part) line.appendChild(el("span", "frame-fixed", part)); return; }
-      var n = (i - 1) / 2;
-      if (values[n]) {
-        var done = el("span", "frame-done", part); done.dir = wordDir(part); line.appendChild(done); return;
+      var n = (i - 1) / 2, node;
+      if (locks[n]) { node = el("span", "frame-done", part); node.dir = wordDir(part); line.appendChild(node); return; }
+      if (values[n]) node = piece(values[n], true);
+      else {
+        node = el("button", "frame-gap"); node.type = "button";
+        node.setAttribute("aria-label", "מקום ריק " + (n + 1)); node.setAttribute("aria-pressed", "false");
+        node.addEventListener("click", function () {
+          active = active === n ? -1 : n;
+          places.forEach(function (p) { if (p.node.classList.contains("frame-gap")) p.node.setAttribute("aria-pressed", p.n === active ? "true" : "false"); });
+        });
       }
-      var node = el("button", "frame-gap"); node.type = "button";
-      node.setAttribute("aria-label", "מקום ריק " + (n + 1)); node.setAttribute("aria-pressed", "false");
-      node.addEventListener("click", function () {
-        active = active === n ? -1 : n;
-        gaps.forEach(function (g) { g.node.setAttribute("aria-pressed", g.n === active ? "true" : "false"); });
-      });
-      gaps.push({ n: n, node: node }); line.appendChild(node);
+      places.push({ n: n, node: node }); line.appendChild(node);
     });
-    if (gaps.length) shuffleFor(q, right.concat(Object.keys(q.extra))).forEach(function (text) {
-      if (values.indexOf(text) >= 0 || tried.indexOf(text) >= 0) return;
-      var tile = el("button", "word-tile", text); tile.type = "button"; tile.dir = wordDir(text);
-      var fromDrag = dragPiece(tile, text, function (x, y) {
-        var over = x === null ? null : gapAt(x, y);
-        gaps.forEach(function (g) { g.node.classList.toggle("drop-over", g === over); });
-      }, function (x, y) { var g = gapAt(x, y); if (g) place(tile, text, g.n); });
-      // Without a chosen place, a click sends a right piece to where it belongs.
-      tile.addEventListener("click", function () { if (!tile.disabled && !fromDrag()) place(tile, text, active < 0 ? null : active); });
-      bank.appendChild(tile);
+    shuffleFor(q, frameParts(q).concat(Object.keys(q.extra))).forEach(function (text) {
+      if (values.indexOf(text) < 0 && tried.indexOf(text) < 0) bank.appendChild(piece(text, false));
     });
-    wrap.appendChild(line); if (gaps.length) { wrap.appendChild(bank); wrap.appendChild(tip); }
+    wrap.appendChild(line); if (places.length) wrap.appendChild(bank);
     var old = box.querySelector(".sentence");
     if (old) old.replaceWith(wrap); else box.appendChild(wrap);
     normalizeLesson8Bidi(wrap);
-    if (focus && bank.firstChild) bank.firstChild.focus({ preventScroll: true });
+    if (focusText) {
+      var target = Array.prototype.find.call(wrap.querySelectorAll(".word-tile"), function (b) { return b.dataset.text === focusText; });
+      if (target) target.focus({ preventScroll: true });
+    }
   }
   function wordDir(w) { return /^[A-Za-z0-9]/.test(w) ? "ltr" : "rtl"; }
   function placeWords(bank, text) {
@@ -3208,11 +3247,25 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       return l8Mastered(q);
     });
   }
-  function updateLesson8Gates(L, silent) {
+  // The explanation window never opens by itself. After a right check the students read their answers,
+  // open the window when they are ready, and its continue button opens the next section.
+  function lesson8LearnButton(L, index, check, available) {
+    var button = check.parentNode.querySelector(".l8-learn"), last = index === L8_CHECKPOINTS.length;
+    var right = last ? l8Mastered(L.qs.find(function (q) { return q.id === "l8-q2"; })) : lesson8CheckpointComplete(L, L8_CHECKPOINTS[index]);
+    if (!button) {
+      button = el("button", "btn l8-learn", ""); button.type = "button";
+      button.addEventListener("click", function () { showLesson8Reward(L, index, last); });
+      var status = check.parentNode.querySelector(".l8-checkpoint-status"); status.after(button);
+    }
+    button.hidden = !available || !right; button.disabled = button.hidden;
+    button.classList.toggle("go", !state.l8read[index]); button.classList.toggle("ghost", !!state.l8read[index]);
+    button.textContent = state.l8read[index] ? "לקרוא שוב מה למדנו" : "מוכנים? ראו מה למדתם";
+  }
+  function updateLesson8Gates(L) {
     if (!L.lesson8) return;
     var available = true;
     panelEl.querySelectorAll(".l8-station").forEach(function(group, index) {
-      if (index > 0) available = available && lesson8CheckpointComplete(L, L8_CHECKPOINTS[index - 1]);
+      if (index > 0) available = available && lesson8CheckpointComplete(L, L8_CHECKPOINTS[index - 1]) && !!state.l8read[index - 1];
       group.dataset.locked = available ? "0" : "1";
       var body = group.querySelector(".l8-gate-content");
       body.hidden = !available;
@@ -3226,12 +3279,13 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       var batchCheck = group.querySelector(".l8-batch-check");
       if (batchCheck) {
         var questions = L.qs.filter(function(q) { return q.checkpointAfter === L8_CHECKPOINTS[index]; });
-        batchCheck.disabled = !available || !questions.every(answerComplete); batchCheck.hidden = questions.every(function(q) { return q.frame; });
+        batchCheck.disabled = !available || !questions.every(answerComplete); batchCheck.hidden = lesson8CheckpointComplete(L, L8_CHECKPOINTS[index]);
+        lesson8LearnButton(L, index, batchCheck, available);
       }
       var status = group.querySelector(".l8-checkpoint-status");
       if (status) {
         var complete = lesson8CheckpointComplete(L, L8_CHECKPOINTS[index]);
-        status.textContent = complete ? "המקטע הבא פתוח." : "המקטע הבא ייפתח כששני המשפטים יושלמו.";
+        status.textContent = complete ? state.l8read[index] ? "המקטע הבא פתוח." : "שני המשפטים נכונים. קראו מה הנכון בהם, ואז פתחו את ההסבר." : "השלימו את שני המשפטים ולחצו על הבדיקה.";
       }
     });
     var finalQuestions = panelEl.querySelector('[data-lesson8-final="1"]');
@@ -3241,20 +3295,21 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       var finalRequired = L.qs.filter(function(q) { return !q.checkpointAfter && !q.opt && q.correct; });
       var finalAnswered = finalRequired.every(answerComplete);
       var finalButton = finalQuestions.querySelector(".l8-final-check");
-      if (finalButton) { finalButton.disabled = !available || !finalAnswered; finalButton.hidden = finalRequired.every(function(q) { return q.frame; }); }
+      if (finalButton) { finalButton.disabled = !available || !finalAnswered; lesson8LearnButton(L, L8_CHECKPOINTS.length, finalButton, available); }
       var finalStatus = finalQuestions.querySelector(".l8-final-status");
       if (finalStatus) {
         var finalComplete = finalRequired.every(l8Mastered);
-        finalStatus.textContent = finalComplete ? "התשובות בבדיקת הספירה נכונות. אזור ההגשה פתוח." : "אזור ההגשה ייפתח כשמשפט הספירה יושלם. שאלת הספרייה היא רשות.";
+        finalStatus.textContent = finalComplete ? state.l8read[L8_CHECKPOINTS.length] ? "אזור ההגשה פתוח." : "משפט הספירה נכון. פתחו את ההסבר, וממנו ממשיכים להגשה." : "השלימו את משפט הספירה ולחצו על הבדיקה. שאלת הספרייה היא רשות.";
       }
     }
-    var canSubmit = available && L.qs.filter(function(q) { return !q.opt; }).every(l8Mastered);
+    var allRight = available && L.qs.filter(function(q) { return !q.opt; }).every(l8Mastered);
+    var canSubmit = allRight && !!state.l8read[L8_CHECKPOINTS.length];
     var submission = panelEl.querySelector(".submit");
     if (submission) {
       submission.hidden = !canSubmit;
       submission.querySelectorAll("input, button").forEach(function(control) { control.disabled = !canSubmit; });
     }
-    awardLesson8Sections(L, canSubmit, silent);
+    awardLesson8Sections(L, allRight);
     updateBuildBoard(L);
   }
 
@@ -3273,17 +3328,14 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     return L8_SECTIONS.map(function(sec, i) { return i; }).filter(function(i) { return !!state.l8points[i]; });
   }
   function lesson8Score() { return lesson8Earned().length * L8_POINTS; }
-  function awardLesson8Sections(L, canSubmit, silent) {
+  function awardLesson8Sections(L, allRight) {
     var fresh = [];
     L8_SECTIONS.forEach(function(sec, i) {
-      var complete = i < L8_CHECKPOINTS.length ? lesson8CheckpointComplete(L, L8_CHECKPOINTS[i]) : canSubmit;
+      var complete = i < L8_CHECKPOINTS.length ? lesson8CheckpointComplete(L, L8_CHECKPOINTS[i]) : allRight;
       if (complete && !state.l8points[i]) { state.l8points[i] = true; fresh.push(i); }
     });
     if (!fresh.length) return;
-    save(); updateBuildBoard(L);
-    if (silent) return;
-    var last = fresh[fresh.length - 1];
-    showLesson8Reward(L, last, lesson8Earned().length === L8_SECTIONS.length);
+    save();
   }
   function lesson8Dialog() {
     var dialog = document.getElementById("l8Reward");
@@ -3395,19 +3447,20 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       all.appendChild(insightsList(lesson8Earned())); dialog.appendChild(all);
     }
     var actions = el("div", "l8-reward-actions");
-    var next = el("button", "btn go", finished ? "להגשה" : "למקטע " + (index + 2)); next.type = "button";
+    var next = el("button", "btn go", finished ? "קראתי, להגשה" : "קראתי, למקטע " + (index + 2)); next.type = "button";
     next.addEventListener("click", function() {
+      state.l8read[index] = true; save(); updateLesson8Gates(L);
       dialog.close ? dialog.close() : dialog.removeAttribute("open");
       var target = finished ? panelEl.querySelector(".submit") : panelEl.querySelectorAll(".l8-station")[index + 1];
       if (!target) return;
       var stage = target.querySelector(".l8-stage"); if (stage) stage.open = true;
       target.scrollIntoView({block: "start", behavior: reduceMotion ? "auto" : "smooth"});
     });
-    var close = el("button", "btn ghost", "סגירה"); close.type = "button";
+    var close = el("button", "btn ghost", replay ? "סגירה" : "חזרה לתשובות"); close.type = "button";
     close.addEventListener("click", function() { dialog.close ? dialog.close() : dialog.removeAttribute("open"); });
     if (!replay) actions.appendChild(next);
     actions.appendChild(close); dialog.appendChild(actions);
-    openLesson8Dialog(dialog, replay ? close : next); dialog.scrollTop = 0;
+    title.tabIndex = -1; openLesson8Dialog(dialog, title); dialog.scrollTop = 0;
   }
   function showLesson8Insights() {
     var dialog = lesson8Dialog(), earned = lesson8Earned();
@@ -3455,6 +3508,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
   // The Power BI insight of each piece is the general insight of its section, shown also in the reward window.
   L8_PIECES.forEach(function (piece, i) { piece.pbi = L8_SECTIONS[i][1]; });
   function lesson8PieceEarned(L, piece) {
+    if (!state.l8read[L8_PIECES.indexOf(piece)]) return false; // the piece appears after its explanation was read
     if (piece.after === "final") {
       var q = L.qs.find(function (item) { return item.id === "l8-q2"; });
       return lesson8CheckpointComplete(L, 14) && l8Mastered(q);
@@ -3750,7 +3804,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         stageAccordion.appendChild(stageSummary);
         content.appendChild(stageAccordion);
         var description = el("p","expect"); description.appendChild(rich(stations[i][1])); stageAccordion.appendChild(description);
-        var locked = el("p", "l8-lock", "כדי לפתוח מקטע זה, ענו נכון על שתי שאלות הביניים במקטע הקודם.");
+        var locked = el("p", "l8-lock", "המקטע ייפתח אחרי שתענו נכון במקטע הקודם ותקראו מה למדתם בו.");
         locked.hidden = true; content.appendChild(locked);
         var unlocked = el("div", "l8-gate-content");
         var why = el("details","why");
@@ -3889,7 +3943,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       var checkAnswer = null;
       // Any change of a lesson 8 answer hides the feedback of its pair and locks what follows until checked again.
       function lesson8Changed() {
-        if (q.frame) { updateLesson8Gates(L); return; } // locked pieces never turn wrong, so the pair stays as it is
+        if (q.frame) { updateLesson8Gates(L); return; } // locked pieces never turn wrong, so the other question stays as it is
         var peers = L.qs.filter(function(item) { return item.correct && item.checkpointAfter === q.checkpointAfter; });
         peers.forEach(function(item) {
           delete state.l8mastery[item.id];
@@ -3904,12 +3958,6 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         var sentenceTitle = el("summary", "q-title"); sentenceTitle.appendChild(rich(label));
         sentenceTitle.id = "qt-" + q.id;
         box.appendChild(sentenceTitle);
-        if (L.lesson8 && state.legacyAnswers[q.id]) {
-          var oldOpen = el("details", "hint");
-          oldOpen.appendChild(el("summary", "", "תשובה ששמרתם בעבר"));
-          oldOpen.appendChild(el("p", "", state.legacyAnswers[q.id]));
-          box.appendChild(oldOpen);
-        }
         renderSentence(q, box, function () {
           feedback.textContent = "";
           if (L.lesson8) lesson8Changed();
@@ -3919,12 +3967,6 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         var questionTitle = el("summary", "q-title"); questionTitle.appendChild(rich(label));
         questionTitle.id = "qt-" + q.id;
         box.appendChild(questionTitle);
-        if (L.lesson8 && state.legacyAnswers[q.id]) {
-          var oldAnswer = el("details", "hint");
-          oldAnswer.appendChild(el("summary", "", "תשובה ששמרתם בעבר"));
-          oldAnswer.appendChild(el("p", "", state.legacyAnswers[q.id]));
-          box.appendChild(oldAnswer);
-        }
         var options = el("div", "q-options");
         options.setAttribute("role", "radiogroup");
         options.setAttribute("aria-labelledby", questionTitle.id);
@@ -3992,6 +4034,17 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         checkAnswer = function () {
           if (box.closest('[data-locked="1"]')) return;
           if (!answerComplete(q)) { feedback.textContent = "מלאו את כל חלקי השאלה לפני הבדיקה."; return; }
+          if (q.frame) {
+            if (l8Mastered(q)) return;
+            var misses = frameCheck(q, box);
+            feedback.textContent = misses.length ? "" : "נכון. " + q.why;
+            misses.forEach(function (m) {
+              var tip = el("span", "frame-tip"), name = el("bdi", "", m[0]); name.dir = wordDir(m[0]);
+              tip.append(name, ": " + m[1]); feedback.appendChild(tip);
+            });
+            normalizeLesson8Bidi(feedback); updateLesson8Gates(L); save(); updatePreview(); renderTabs();
+            return;
+          }
           var a = state.ans[q.id];
           var right = q.type === "sentence" || q.type === "choice" ? answerRight(q, a) : q.rows.every(function (r) { return String(a[r.id]).trim() === q.correct[r.id]; });
           var miss = q.type === "sentence" ? sentenceFeedback(q, a) : (q.feedbackByOption && q.feedbackByOption[a]) || q.retry || RETRY_HINTS[q.id] || "בדקו את התוצאה ב-Power BI ונסו שנית.";
@@ -4082,7 +4135,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
 
     panelEl.appendChild(pager(L.n > 1 ? L.n - 1 : 0, "לשיעור " + (L.n - 1), L.n < LESSONS.length ? L.n + 1 : REPORT, L.n < LESSONS.length ? "לשיעור " + (L.n + 1) : "לסיכום כללי"));
     updateCount();
-    if (L.lesson8) { normalizeLesson8Bidi(panelEl); updateLesson8Gates(L, true); }
+    if (L.lesson8) { normalizeLesson8Bidi(panelEl); updateLesson8Gates(L); }
   }
   function updateCount() {
     if (state.lesson === REPORT) return;
