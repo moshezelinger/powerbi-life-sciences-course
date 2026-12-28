@@ -410,9 +410,14 @@ code { font-family: var(--mono); font-size: 0.9em; direction: ltr; unicode-bidi:
 .frame-gap[aria-pressed="true"], .l8-spot[aria-pressed="true"] { border-style: solid; border-color: var(--bar); box-shadow: 0 0 0 2px var(--bar-soft); }
 .frame-gap:focus-visible, .l8-spot:focus-visible { outline: 3px solid var(--bar); outline-offset: 2px; }
 .frame-line .drop-over, .l8-spot.drop-over { border: 2px solid var(--bar); background: var(--bar-soft); }
-.l8-play { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 0 0 14px; }
+.l8-play { display: flex; flex-direction: column; gap: 10px; margin: 0 0 14px; min-width: 0; }
+.l8-play > * { min-width: 0; }
+/* The parts stay in view while the student scrolls to a place further down in the window. */
+.l8-play[data-open="1"] .l8-play-tools { position: sticky; top: -22px; z-index: 2; background: var(--card); padding-block: 8px 4px; }
+.l8-play .word-tile[aria-pressed="true"] { background: var(--bar); color: var(--card); font-weight: 700; }
+.l8-play[data-picked="1"] .l8-spot { border-style: solid; }
 .l8-play p { margin: 0; }
-.l8-play > .btn { justify-self: start; }
+.l8-play > .btn { align-self: flex-start; }
 .l8-play-ask { font-weight: 700; }
 .l8-play-status { min-height: 1.5em; }
 .l8-spot { font: inherit; font-size: 13px; font-weight: 600; width: 100%; min-height: 36px; padding: 4px 6px; border: 2px dashed #0b6a97; border-radius: 6px; background: #f3f9fc; color: #252423; cursor: pointer; }
@@ -420,6 +425,11 @@ code { font-family: var(--mono); font-size: 0.9em; direction: ltr; unicode-bidi:
 .pbi-chart > .l8-spot { min-height: 150px; }
 .pbi-dist .l8-spot { min-width: 120px; }
 .l8-end { flex: none; min-width: 34px; text-align: center; font-size: 20px; font-weight: 700; color: #252423; }
+/* On a phone, visuals that are already complete are shortened until the puzzle is solved, so the empty places come into view. */
+@media (max-width: 700px) {
+  .l8-play[data-open="1"] .pbi-table tbody tr:nth-child(n+3):not(.pbi-more), .l8-play[data-open="1"] .pbi-slicer li:nth-child(n+3) { display: none; }
+  .l8-play[data-open="1"] .pbi-chart > .l8-spot { min-height: 90px; }
+}
 .l8-reward-all { margin: 0 0 16px; }
 .l8-reward-all summary { cursor: pointer; font-weight: 700; margin-bottom: 8px; }
 @media (prefers-reduced-motion: no-preference) { .l8-filled { animation: l8-pop 260ms ease-out; } }
@@ -3386,7 +3396,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     { ask: "הרכיבו את הדשבורד המלא.", places: [L8_VISUALS.card, L8_VISUALS.table, L8_VISUALS.s1, L8_VISUALS.s2, L8_VISUALS.chart] }
   ];
   function lesson8Play(index) {
-    var play = L8_PLAY[index], box = el("div", "l8-play"), win = pbiWindow(L8_PIECES[index].view), active = -1;
+    var play = L8_PLAY[index], box = el("div", "l8-play"), win = pbiWindow(L8_PIECES[index].view), active = -1, picked = null;
     if (index === 2) {
       // The two ends of the relationship become places of their own.
       var link = win.querySelector(".pbi-link");
@@ -3394,32 +3404,39 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       link.before(el("span", "l8-end l8-end-dim", "1")); link.after(el("span", "l8-end l8-end-fact", "*"));
     }
     box.appendChild(el("p", "l8-play-ask", play.ask));
-    var bank = el("div", "sentence-bank"), status = el("p", "l8-play-status", ""); status.setAttribute("role", "status");
+    if (index === 0) box.appendChild(el("p", "", "לחצו על חלק ואז על המקום שלו, או גררו אותו לשם."));
+    var tools = el("div", "l8-play-tools"), bank = el("div", "sentence-bank"), status = el("p", "l8-play-status", ""); status.setAttribute("role", "status");
     var show = el("button", "btn ghost", "הציגו לי"); show.type = "button";
     var spots = play.places.map(function (p, i) {
       var host = win.querySelector(p.at), kept = Array.prototype.slice.call(host.childNodes);
       var gap = el("button", "l8-spot", p.hint); gap.type = "button"; gap.dir = "rtl"; gap.lang = "he";
       gap.setAttribute("aria-label", "מקום ריק: " + p.hint); gap.setAttribute("aria-pressed", "false");
       gap.addEventListener("click", function () {
-        active = i; spots.forEach(function (s, k) { s.gap.setAttribute("aria-pressed", k === i ? "true" : "false"); });
+        if (picked) place(spots[i], picked); else choose(active === i ? -1 : i, null);
       });
       host.replaceChildren(gap); host.classList.add("l8-open");
       return { gap: gap, tile: p.tile, miss: p.miss, open: true, fill: function () { host.replaceChildren.apply(host, kept); host.classList.remove("l8-open"); host.classList.add("l8-filled"); this.open = false; } };
     });
     function openSpots() { return spots.filter(function (s) { return s.open; }); }
+    // Clicking a part only marks it. The student decides where it goes, so a wrong choice gets its feedback.
+    function choose(spot, tile) {
+      active = spot; picked = tile; box.dataset.picked = tile ? "1" : "0";
+      spots.forEach(function (s, k) { s.gap.setAttribute("aria-pressed", k === spot ? "true" : "false"); });
+      bank.querySelectorAll(".word-tile").forEach(function (t) { t.setAttribute("aria-pressed", t === tile ? "true" : "false"); });
+    }
     function finish() {
-      bank.remove(); show.remove();
+      box.dataset.open = "0"; bank.remove(); show.remove();
       status.textContent = "כך זה אמור להיראות אצלכם ב-Power BI."; normalizeLesson8Bidi(status);
     }
     function place(spot, tile) {
-      if (spot.tile !== tile.dataset.text) { status.textContent = spot.miss; normalizeLesson8Bidi(status); return; }
-      spot.fill(); active = -1; status.textContent = "";
+      if (spot.tile !== tile.dataset.text) { choose(-1, tile); status.textContent = spot.miss; normalizeLesson8Bidi(status); return; }
+      spot.fill(); choose(-1, null); status.textContent = "";
       var next = tile.nextElementSibling || tile.previousElementSibling; tile.remove();
       if (openSpots().length) next.focus({ preventScroll: true });
       else { finish(); var go = box.closest("dialog") && box.closest("dialog").querySelector(".btn.go"); if (go) go.focus({ preventScroll: true }); }
     }
     play.places.map(function (p) { return p.tile; }).sort(function (a, b) { return b.localeCompare(a, "he"); }).forEach(function (text) {
-      var tile = el("button", "word-tile", text); tile.type = "button"; tile.dir = wordDir(text); tile.dataset.text = text;
+      var tile = el("button", "word-tile", text); tile.type = "button"; tile.dir = wordDir(text); tile.dataset.text = text; tile.setAttribute("aria-pressed", "false");
       function at(x, y) { var list = openSpots(); return list[nearestPlace(list.map(function (s) { return s.gap; }), x, y, 24)]; }
       var fromDrag = dragPiece(tile, text, function (x, y) {
         var over = x === null ? null : at(x, y);
@@ -3427,12 +3444,13 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       }, function (x, y) { var spot = at(x, y); if (spot) place(spot, tile); });
       tile.addEventListener("click", function () {
         if (fromDrag()) return;
-        place(active >= 0 && spots[active].open ? spots[active] : openSpots().find(function (s) { return s.tile === text; }), tile);
+        if (active >= 0) { place(spots[active], tile); return; }
+        status.textContent = ""; choose(-1, picked === tile ? null : tile);
       });
       bank.appendChild(tile);
     });
     show.addEventListener("click", function () { openSpots().forEach(function (s) { s.fill(); }); finish(); });
-    box.appendChild(bank); box.appendChild(status); box.appendChild(win); box.appendChild(show);
+    box.dataset.open = "1"; tools.appendChild(bank); tools.appendChild(status); box.appendChild(tools); box.appendChild(win); box.appendChild(show);
     return box;
   }
   function showLesson8Reward(L, index, finished, replay) {
