@@ -298,18 +298,18 @@ input[type=checkbox] { width: 24px; height: 24px; accent-color: var(--cactus) } 
   var STEPS = [
     { id: "pq", t: "Power Query", look: "צילום מסך 1", items: [
       { k: "p4.sFile", pts: 1, l: "שמות הקבצים", h: function (f) { return "\u200eEX_" + S.form + "_Portal_\u200e והשם, גם ב-pbix וגם ב-docx"; }, miss: "שמות הקבצים אינם לפי התבנית." },
-      { k: "p4.s1", pts: 2, part: "חסר בצילום שם הקובץ או חלק מהחלון", l: "צילום של כל החלון", h: "רואים את כל Applied Steps ואת שם הקובץ", miss: "בצילום Power Query צריך לראות את כל החלון, את כל Applied Steps ואת שם הקובץ.", tip: "מה שלא נראה בצילום אינו בהכרח שגוי. בקשו לראות את ה-pbix לפני שמורידים על הסעיפים הבאים." },
+      { k: "p4.s1", pts: 2, part: "חסר בצילום שם הקובץ או חלק מהחלון", l: "צילום של כל החלון", h: "רואים את כל Applied Steps ואת שם הקובץ", miss: "בצילום Power Query צריך לראות את כל החלון, את כל Applied Steps ואת שם הקובץ.", tip: "מה שלא נראה, לבדוק ב-pbix" },
       { k: "p1.cols", pts: 3, part: "עמודה אחת מיותרת או חסרה", l: "ארבע עמודות בלבד", h: "recordID, month, period, species", miss: "בטבלה צריכות להישאר ארבע עמודות בלבד." },
       { k: "p1.neg", pts: 3, part: "הוסר רק חלק מהשורות השליליות", l: "הוסרו סבבים שליליים", h: "שלב סינון על העמודה period", miss: "לא הוסרו השורות עם סבב שלילי.", why: [{ id: "clear", t: "התא נוקה והשורה נשארה", d: "בסבב שלילי צריך להסיר את כל השורה, ולא רק לנקות את התא." }] },
       { k: "p1.blank", pts: 3, part: "הוסרו גם שורות NA, או שהוסר רק חלק מהריקות", l: "הוסרו שורות בלי מין", h: "NA הוא קוד של מין, והוא נשאר", miss: "לא הוסרו השורות שבהן המין ריק.", why: [{ id: "clear", t: "התא מולא והשורה נשארה", d: "כשאין מין צריך להסיר את כל השורה, ולא למלא את התא." }] },
-      { k: "p1.types", pts: 2, part: "עמודה אחת לא מתאימה", l: "סוג הנתונים מתאים", h: "ABC בארבע העמודות. עמודה מספרית מתקבלת אם החישובים בדוח נכונים", miss: "סוג הנתונים לא מתאים בחלק מהעמודות." },
+      { k: "p1.types", pts: 2, part: "עמודה אחת לא מתאימה", l: "סוג הנתונים מתאים", h: "ABC. גם מספר מתקבל, אם החישובים נכונים", miss: "סוג הנתונים לא מתאים בחלק מהעמודות." },
       { k: "p1.names", pts: 2, part: "שניים או שלושה שמות נכונים", l: "שמות העמודות בעברית", h: "מזהה לכידה, חודש, סבב, מין", miss: "שמות העמודות אינם לפי המקרא." },
       { k: "p1.species", pts: 2, part: "רק מין אחד הוחלף נכון", l: function (f) { return f.c1 + " ו-" + f.c2 + " בשמות המלאים"; }, h: function (f) { return f.n1 + ", " + f.n2 + ". שאר הקודים לא שונו"; }, miss: function (f) { return "צריך להחליף רק את " + f.c1 + " ו-" + f.c2 + " בשמות המלאים."; },
         why: [{ id: "swap", t: "השמות התחלפו בין שני המינים", d: "השמות של שני המינים התחלפו." }, { id: "others", t: "הוחלפו גם קודים אחרים", d: "הוחלפו גם קודים של מינים אחרים." }] } ] },
     { id: "card", t: "מסנן וכרטיס", look: "צילום הדוח, החלק העליון", items: [
       { k: "p3.tTitles", pts: 5, part: "השאלה כתובה, וחסר בה מין או חלק אחר", l: "שאלת החקר בראש העמוד", h: function (f) { return "האם העונה משפיעה על מספר הלכידות של " + f.n1 + " ושל " + f.n2 + "?"; }, miss: "שאלת החקר חסרה או שגויה." },
       { k: "p2.slMonths", pts: 3, part: "החודשים נכונים והכותרת חסרה", l: function (f) { return "במסנן רק " + f.m[0] + " ו-" + f.m[1]; }, h: "כותרת: בחירת חודשים", miss: "במסנן צריך לבחור רק את שני החודשים שנדרשו ולכתוב את הכותרת.", months: 1 },
-      { k: "p2.slAll", pts: 3, part: "המסנן משפיע רק על הכרטיס או רק על הגרף", l: "המסנן משפיע על הכרטיס ועל הגרף", h: "המספרים בשניהם מתאימים לחודשים שנבחרו", miss: "מסנן החודש צריך להשפיע על הכרטיס ועל הגרף." },
+      { k: "p2.slAll", pts: 3, part: "המסנן משפיע רק על הכרטיס או רק על הגרף", l: "המסנן משפיע על הכרטיס ועל הגרף", miss: "מסנן החודש צריך להשפיע על הכרטיס ועל הגרף." },
       { k: "p2.cdRounds", pts: 8, part: "המספר נכון והכותרת חסרה, או להפך", l: function () { return "הכרטיס מציג " + rounds(); }, h: "כותרת: סבבי הדיגום בחודשים שנבחרו", miss: "מספר הסבבים בכרטיס או הכותרת שלו שגויים.", why: function (f) { var own = !S.months; return [
         { id: "page", t: (own ? f.page : "מספר קטן יותר") + ": סינון המין חל על כל העמוד", o: "p2.chLegend", ow: "page" },
         { id: "count", t: (own ? f.count : "מספר באלפים") + ": החישוב הוא Count", pts: 4, d: "בכרטיס צריך Count (Distinct), ולא Count." },
@@ -319,18 +319,18 @@ input[type=checkbox] { width: 24px; height: 24px; accent-color: var(--cactus) } 
     { id: "chart", t: "מבנה הגרף", look: "צילומי הדוח, שתי הלשוניות", items: [
       { k: "p4.s2", pts: 2, part: "חסרה תצוגה אחת, או שהצילום חתוך", l: "כל התצוגות צולמו במסך מלא", h: "רואים גרף לכל אחד משני המינים", miss: "צריך לצלם את כל התצוגות במסך מלא." },
       { k: "p2.chType", pts: 3, part: "גרף עמודות מסוג אחר", l: "גרף עמודות מקובץ", miss: "נדרש גרף עמודות מקובץ." },
-      { k: "p2.chAxes", pts: 4, part: "רק ציר אחד נכון", l: "חודש בציר X, מספר לכידות בציר Y", h: "Count ו-Count (Distinct) של מזהה הלכידה נכונים שניהם", miss: "השדות בצירים או החישוב בציר Y שגויים.", why: [{ id: "calc", t: "חישוב אחר: מיליונים (Sum) או עד 10 (סבבים)", pts: 2, d: "בציר Y צריך לספור לכידות." }, { id: "fields", t: "השדות בצירים שגויים", d: "השדות בצירים שגויים." }] },
+      { k: "p2.chAxes", pts: 4, part: "רק ציר אחד נכון", l: "חודש בציר X, מספר לכידות בציר Y", h: "Count או Count (Distinct) של מזהה לכידה", miss: "השדות בצירים או החישוב בציר Y שגויים.", why: [{ id: "calc", t: "חישוב אחר: מיליונים (Sum) או עד 10 (סבבים)", pts: 2, d: "בציר Y צריך לספור לכידות." }, { id: "fields", t: "השדות בצירים שגויים", d: "השדות בצירים שגויים." }] },
       { k: "p2.chLegend", pts: 4, part: "נכון רק באחת הלשוניות", l: "סינון המין חל על הגרף בלבד", h: function () { return "הכרטיס נשאר " + rounds() + " בשתי הלשוניות"; }, miss: "צריך לסנן את המין בגרף בלבד.", why: [{ id: "page", t: "הסינון חל על כל העמוד", d: "סינון המין חל על כל העמוד, ולכן השתנה גם הכרטיס." }, { id: "nofilter", t: "הגרף לא סונן למין", d: "הגרף לא סונן למין אחד." }] },
-      { k: "p2.chTwo", pts: 4, part: "רק בחלק מהעמודות", l: "ערכים מעל העמודות", miss: "חסרים ערכים מעל העמודות.", tip: "בשלב הבא בדקו את המספרים לפי גובה העמודות או לפי שאלה 2." } ] },
+      { k: "p2.chTwo", pts: 4, part: "רק בחלק מהעמודות", l: "ערכים מעל העמודות", miss: "חסרים ערכים מעל העמודות.", tip: "את המספרים בודקים לפי גובה העמודות" } ] },
     { id: "nums", t: "מספרים וכותרות", look: "אותם צילומים", items: [
       { k: "p2.caps1", pts: 3, part: "רק אחד משני המספרים נכון", l: function (f) { return f.n1; }, h: function (f) { return vals(f.c1); }, miss: "המספרים של המין הראשון שגויים או חסרים.", why: [NAMES, AXIS, TALL, NOCHART] },
       { k: "p2.caps2", pts: 3, part: "רק אחד משני המספרים נכון", l: function (f) { return f.n2; }, h: function (f) { return vals(f.c2); }, miss: "המספרים של המין השני שגויים או חסרים.", why: [NAMES, AXIS, TALL, NOCHART] },
       { k: "p3.tAxes", pts: 4, part: "רק ציר אחד נכון", l: "כותרות הצירים", h: function (f) { return "X: חודש (" + f.m[0] + " = " + HE[f.m[0]] + ", " + f.m[1] + " = " + HE[f.m[1]] + "). Y: מספר לכידות"; }, miss: "כותרות הצירים אינן לפי ההנחיה." },
       { k: "p3.tColors", pts: 3, part: "נכונה רק באחד הגרפים, או שחסר בה פרט", l: "כותרת הגרף מתאימה למין שמוצג", h: function (f) { return "לכידות של " + f.n1 + ", " + HE[f.m[0]] + " מול " + HE[f.m[1]] + ", 2016 עד 2026"; }, miss: "כותרת הגרף צריכה להתאים למין שמוצג בו." } ] },
     { id: "qs", t: "שאלות", look: "הסיכום בסוף המסמך", sample: 1, items: [
-      { k: "p5.q1", pts: 8, l: "שאלה 1: Count (Distinct)", h: "בודקים לפי הטקסט. סדר האפשרויות שונה אצל כל תלמיד", miss: "שאלה 1: סבב מופיע בהרבה שורות, ולכן סופרים אותו ב-Count (Distinct).", why: function () { return calcWrong() ? [{ id: "same", t: "אותה טעות כמו בכרטיס", pts: 4, d: "זו אותה טעות כמו בכרטיס, ולכן ירדה רק מחצית הניקוד." }, { id: "blank", t: "לא ענה", d: "שאלה 1 נשארה בלי תשובה." }] : []; } },
-      { k: "p6.accurate", pts: 8, lv: [[8, "ארבעת המספרים נכונים"], [6, "שלושה מספרים נכונים"], [4, "שני מספרים נכונים"], [2, "מספר אחד נכון"], [0, "אין מספרים נכונים"]], l: "שאלה 2: המספרים מדויקים", h: function (f) { return f.c1 + ": " + vals(f.c1) + ". " + f.c2 + ": " + vals(f.c2) + ". אם הדוח שגוי, משווים למספרים שבדוח של התלמיד"; }, miss: "התיאור צריך לכלול מספרים מדויקים מהדוח." },
-      { k: "p6.meaning", pts: 8, lv: [[8, "הכיוון נכון בשני המינים, וכתוב שההבדל ביניהם הפוך"], [6, "הכיוון נכון בשני המינים, בלי להשוות ביניהם"], [4, "הכיוון נכון רק במין אחד"], [2, "כתוב שיש הבדל, בלי כיוון נכון"], [0, "אין תיאור של ההבדל"]], l: "שאלה 2: מה ההבדל בין החודשים והמינים", h: function () { return S.months && S.months.length === 1 ? "נבחר חודש אחד, ולכן אין בדוח השוואה" : "משווים לדוח של התלמיד, גם אם הוא שגוי"; }, miss: "צריך לתאר את ההבדל בין החודשים ובין המינים." },
+      { k: "p5.q1", pts: 8, l: "שאלה 1: Count (Distinct)", h: "סדר האפשרויות משתנה", miss: "שאלה 1: סבב מופיע בהרבה שורות, ולכן סופרים אותו ב-Count (Distinct).", why: function () { return calcWrong() ? [{ id: "same", t: "אותה טעות כמו בכרטיס", pts: 4, d: "זו אותה טעות כמו בכרטיס, ולכן ירדה רק מחצית הניקוד." }, { id: "blank", t: "לא ענה", d: "שאלה 1 נשארה בלי תשובה." }] : []; } },
+      { k: "p6.accurate", pts: 8, lv: [[8, "ארבעת המספרים נכונים"], [6, "שלושה מספרים נכונים"], [4, "שני מספרים נכונים"], [2, "מספר אחד נכון"], [0, "אין מספרים נכונים"]], l: "שאלה 2: המספרים מדויקים", h: function (f) { return f.c1 + ": " + vals(f.c1) + ". " + f.c2 + ": " + vals(f.c2) + ". לפי הדוח שלו"; }, miss: "התיאור צריך לכלול מספרים מדויקים מהדוח." },
+      { k: "p6.meaning", pts: 8, lv: [[8, "הכיוון נכון בשני המינים, וכתוב שההבדל ביניהם הפוך"], [6, "הכיוון נכון בשני המינים, בלי להשוות ביניהם"], [4, "הכיוון נכון רק במין אחד"], [2, "כתוב שיש הבדל, בלי כיוון נכון"], [0, "אין תיאור של ההבדל"]], l: "שאלה 2: מה ההבדל בין החודשים והמינים", h: function () { return S.months && S.months.length === 1 ? "נבחר חודש אחד, ולכן אין בדוח השוואה" : "לפי הדוח שלו"; }, miss: "צריך לתאר את ההבדל בין החודשים ובין המינים." },
       { k: "p6.descriptive", pts: 6, lv: [[6, "תיאור מפורט, בלי סיבות"], [3, "תיאור מפורט שיש בו סיבה או השערה, או תיאור קצר מדי בלי סיבות"], [0, "תיאור קצר מדי שיש בו גם סיבות, או שאין תשובה"]], l: "שאלה 2: תיאור מפורט, בלי סיבות", h: "3 עד 5 משפטים", miss: "נדרש תיאור מפורט, בלי סיבות או השערות." } ] },
     { id: "bonus", t: "בונוס", look: "צילומי הדוח", bonus: 1, items: [
       { k: "bonusMatrix.layout", pts: 2, part: "השורות והעמודות התחלפו", l: "מטריצה: חודש בשורות, שני המינים בעמודות", miss: "מבנה המטריצה" },
@@ -368,13 +368,13 @@ input[type=checkbox] { width: 24px; height: 24px; accent-color: var(--cactus) } 
   var store = load(), S = store.list.filter(function (x) { return x.id === store.cur; })[0] || null;
   function save() { if (S) mark(S); try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { toast("הדפדפן לא שומר. הורידו CSV לפני שסוגרים."); } }
   // In claude.ai the students are also kept in the viewer's private area, so grading survives a browser cleanup or a change of computer.
-  var DB = null, dirty = {}, syncT, syncing = false, syncMsg = "הבדיקות נשמרות בדפדפן הזה.";
+  var DB = null, dirty = {}, syncT, syncing = false, syncMsg = "";
   function mark(s) { s.u = Date.now(); dirty[s.id] = s.del ? { del: true, id: s.id, u: s.u } : s; if (DB) { clearTimeout(syncT); syncT = setTimeout(flush, 1200); } }
   function say(t) { syncMsg = t; var e = document.getElementById("sync"); if (e) e.textContent = t; }
   async function flush() {
     if (syncing || !DB) return; syncing = true;
-    try { for (var id; (id = Object.keys(dirty)[0]);) { var x = dirty[id]; delete dirty[id]; try { await DB.db.doc(DB.path + "/" + id).set({ u: x.u, json: JSON.stringify(x) }); } catch (e) { if (!dirty[id]) dirty[id] = x; throw e; } } say("הבדיקות נשמרות גם בחשבון Claude שלכם."); }
-    catch (e) { say("השמירה בחשבון נכשלה. הבדיקות שמורות בדפדפן, וכדאי להוריד CSV."); }
+    try { for (var id; (id = Object.keys(dirty)[0]);) { var x = dirty[id]; delete dirty[id]; try { await DB.db.doc(DB.path + "/" + id).set({ u: x.u, json: JSON.stringify(x) }); } catch (e) { if (!dirty[id]) dirty[id] = x; throw e; } } say(""); }
+    catch (e) { say("השמירה בחשבון נכשלה. כדאי להוריד CSV."); }
     syncing = false;
   }
   async function connect() {
@@ -391,7 +391,7 @@ input[type=checkbox] { width: 24px; height: 24px; accent-color: var(--cactus) } 
       store.list.forEach(function (s) { if (!seen[s.id]) dirty[s.id] = s; });
       try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {}
       if (changed && !S) { var typed = document.getElementById("stName").value; draw(); document.getElementById("stName").value = typed; } flush();
-    } catch (e) { say("אין חיבור לשמירה בחשבון. הבדיקות נשמרות בדפדפן הזה."); }
+    } catch (e) { say("נשמר רק בדפדפן הזה."); }
   }
   var last = 0;
   // Active time: pauses longer than five minutes are not counted in full.
@@ -491,7 +491,7 @@ input[type=checkbox] { width: 24px; height: 24px; accent-color: var(--cactus) } 
     if (c.lv) {
       g.className = "levels";
       c.lv.forEach(function (l) { var b = add("L" + l[0], null, lvNow === l[0]); b.dataset.v = l[0] === c.pts ? "yes" : "no"; b.appendChild(el("b", null, String(l[0]))); b.appendChild(el("span", null, l[1])); });
-      var ob = add("part", null, other); ob.appendChild(el("b", null, "?")); ob.appendChild(el("span", null, "תשובה אחרת: לכתוב ולבחור ניקוד"));
+      var ob = add("part", null, other); ob.appendChild(el("b", null, "?")); ob.appendChild(el("span", null, "תשובה אחרת"));
     } else {
       add("yes", "יש " + c.pts, !!a && a.v === "yes");
       if (c.part) add("half", "חלקי " + halfPts(c), !!a && a.v === "part" && a.pts === halfPts(c) && !!a.w);
@@ -501,14 +501,14 @@ input[type=checkbox] { width: 24px; height: 24px; accent-color: var(--cactus) } 
     (c.lv ? box : top).appendChild(g); box.insertBefore(top, box.firstChild);
     var tip = S.hint && S.hint[c.k];
     if (tip && (!a || a.ai)) {
-      var ab = el("div", "ai"); ab.appendChild(el("span", null, (a ? "הצעה של Claude: " : "Claude לא הכריע: ") + tip));
+      var ab = el("div", "ai"); ab.appendChild(el("span", null, (a ? "Claude: " : "Claude לא הכריע: ") + tip));
       if (placed(c.k)) ab.appendChild(btn("btn quiet", "בצילום", function () { openMarks(c.k); }));
       if (a) ab.appendChild(btn("btn ghost small", "לאשר", function () { touch(); delete a.ai; save(); redraw(); }, "ok-" + c.k)); box.appendChild(ab);
     }
     if (!a || a.v === "yes") return box;
     var more = el("div", "more"), ws = whys(c), reason = ws.some(function (w) { return w.id === a.w; });
     if (c.months && a.v === "no") {
-      more.appendChild(el("p", "small", "אילו חודשים סומנו אצל התלמיד? המספרים בשלבים הבאים יתעדכנו לפיהם."));
+      more.appendChild(el("p", "small", "אילו חודשים נבחרו?"));
       var ms = el("div", "chips");
       for (var m = 1; m <= 12; m++) (function (m) { var on = (S.months || []).indexOf(m) >= 0, b = btn("chip num", String(m), function () { touch(); var x = (S.months || []).slice(), i = x.indexOf(m); if (i >= 0) x.splice(i, 1); else x.push(m); S.months = x.sort(function (p, q) { return p - q; }); save(); redraw(); }, "m" + m); b.setAttribute("aria-label", HE[m]); b.setAttribute("aria-pressed", String(on)); ms.appendChild(b); })(m);
       var none = btn("chip", "לא נבחר אף חודש", function () { touch(); S.months = []; save(); redraw(); }, "m0"); none.setAttribute("aria-pressed", String(!!S.months && !S.months.length)); ms.appendChild(none);
@@ -523,15 +523,15 @@ input[type=checkbox] { width: 24px; height: 24px; accent-color: var(--cactus) } 
     if (a.v === "part" && !a.w) {
       var old = [], seen = {};
       store.list.forEach(function (s) { var x = s !== S && s.a[c.k]; if (x && x.v === "part" && !x.w && x.text && x.pts != null && !seen[x.text]) { seen[x.text] = 1; old.push(x); } });
-      if (old.length) { more.appendChild(el("p", "small", "כך ניקדתם תשובות חריגות בסעיף הזה:")); var oc = el("div", "chips"); old.forEach(function (x) { var b = btn("chip", x.text, function () { set(c.k, { v: "part", pts: x.pts, text: x.text }); redraw(); }); b.appendChild(el("small", null, x.pts + " נק'")); oc.appendChild(b); }); more.appendChild(oc); }
-      var lab = el("label", "f", "מה כתב התלמיד, ולמה זה הניקוד"), ta = el("textarea"); ta.value = a.text || ""; ta.dataset.id = "text-" + c.k;
+      if (old.length) { more.appendChild(el("p", "small", "ניקוד קודם:")); var oc = el("div", "chips"); old.forEach(function (x) { var b = btn("chip", x.text, function () { set(c.k, { v: "part", pts: x.pts, text: x.text }); redraw(); }); b.appendChild(el("small", null, x.pts + " נק'")); oc.appendChild(b); }); more.appendChild(oc); }
+      var lab = el("label", "f", "מה כתב התלמיד"), ta = el("textarea"); ta.value = a.text || ""; ta.dataset.id = "text-" + c.k;
       ta.addEventListener("input", function () { touch(); a.text = ta.value; save(); side(); }); lab.appendChild(ta); more.appendChild(lab);
       var pr = el("div", "chips"); pr.setAttribute("role", "group"); pr.setAttribute("aria-label", "ניקוד");
       for (var p = 0; p <= c.pts; p++) (function (p) { var b = btn("chip num", String(p), function () { touch(); a.pts = p; save(); redraw(); }, "p" + p + c.k); b.setAttribute("aria-pressed", String(a.pts === p)); pr.appendChild(b); })(p);
-      if (a.pts == null) more.appendChild(el("p", "small", "בחרו ניקוד:")); more.appendChild(pr);
+      if (a.pts == null) more.appendChild(el("p", "small", "ניקוד:")); more.appendChild(pr);
     }
-    if (a.v === "carry") more.appendChild(el("p", "say", "טעות נגררת. הניקוד כאן מלא."));
-    if (a.auto && !a.ai) more.appendChild(el("p", "say", "סומן אוטומטית, לפי סעיף אחר שבדקתם."));
+    if (a.v === "carry") more.appendChild(el("p", "say", "טעות נגררת, לא יורד כאן"));
+    if (a.auto && !a.ai) more.appendChild(el("p", "say", "סומן לפי סעיף אחר"));
     if (c.tip && a.v === "no") more.appendChild(el("p", "say", c.tip));
     if (more.childNodes.length) box.appendChild(more);
     return box;
@@ -542,30 +542,29 @@ input[type=checkbox] { width: 24px; height: 24px; accent-color: var(--cactus) } 
     host.innerHTML = ""; host.appendChild(el("p", "score", sum(s.items) + " מתוך " + max));
     if (!s.bonus) {
       if (lost.length) { host.appendChild(el("h3", null, "על מה ירד")); var ul = el("ul"); lost.forEach(function (c) { var li = el("li"); li.appendChild(el("b", null, (c.pts - score(c)) + " נק': ")); li.appendChild(document.createTextNode(lossText(c))); ul.appendChild(li); }); host.appendChild(ul); }
-      else host.appendChild(el("p", "small", "עוד לא ירדו נקודות בשלב הזה."));
     }
     var tot = el("div", "total"); tot.appendChild(el("span", null, "נצברו " + t.total)); tot.appendChild(el("span", null, "ירדו " + t.lost)); host.appendChild(tot);
   }
   function drawStep() {
     var s = STEPS[S.step], n = left(s), wrap = el("div", "step"), card = el("section", "card"), hd = el("div");
     view.appendChild(rail());
-    hd.appendChild(el("h2", null, s.t)); hd.appendChild(el("p", "small", "מסתכלים על: " + s.look)); card.appendChild(hd);
-    if (S.months && S.step > 1) card.appendChild(el("p", "say", "המספרים כאן לפי מה שהתלמיד בחר במסנן: " + (S.months.length ? S.months.join(", ") : "כל החודשים") + "."));
+    hd.appendChild(el("h2", null, s.t)); hd.appendChild(el("p", "small", s.look)); card.appendChild(hd);
+    if (S.months && S.step > 1) card.appendChild(el("p", "say", "לפי החודשים שנבחרו: " + (S.months.length ? S.months.join(", ") : "כולם")));
     var list = el("div", "items"), first = s.items.filter(open)[0], pending = s.items.filter(pend);
     s.items.forEach(function (c) { list.appendChild(item(c, c === first)); }); card.appendChild(list);
-    if (s.id === "qs" && calcWrong() && open(ALL["p5.q1"])) card.insertBefore(el("p", "say", "בכרטיס כבר ירדו 4 נק' על החישוב. אם שאלה 1 שגויה, לחצו \"חסר\" ובחרו \"אותה טעות כמו בכרטיס\"."), list);
+    if (s.id === "qs" && calcWrong() && open(ALL["p5.q1"])) card.insertBefore(el("p", "say", "על אותה טעות כבר ירדו 4 בכרטיס"), list);
     if (s.sample) { var d = el("details"); d.appendChild(el("summary", null, "תשובה לדוגמה לשאלה 2")); d.appendChild(el("p", null, F().sample)); card.appendChild(d); }
     var nav = el("div", "row"), next = function () { go(S.step + 1); };
     if (pending.length) nav.appendChild(btn("btn", "לאשר את ההצעות (" + pending.length + ")", function () { touch(); pending.forEach(function (c) { delete S.a[c.k].ai; }); save(); if (left(s)) redraw(); else next(); }, "next"));
     else if (n) {
       nav.appendChild(btn("btn", s.bonus ? (n === s.items.length ? "אין בונוס, לסיכום" : "השאר חסר, לסיכום") : n === s.items.length ? "הכול תקין, לשלב הבא" : "השאר תקין, לשלב הבא", function () { s.items.filter(open).forEach(function (c) { if (!S.a[c.k]) set(c.k, { v: s.bonus ? "no" : "yes" }); }); if (left(s)) { redraw(); toast("נשאר סעיף בלי ניקוד."); } else next(); }, "next"));
     } else nav.appendChild(btn("btn", s.bonus ? "לסיכום" : "לשלב הבא", next, "next"));
-    if (n) nav.appendChild(btn("btn quiet", "להמשיך ולהשלים אחר כך", next, "later"));
+    if (n) nav.appendChild(btn("btn quiet", "לדלג", next, "later"));
     if (S.step) nav.appendChild(btn("btn quiet", "חזרה", function () { go(S.step - 1); }, "back"));
-    card.appendChild(nav); card.appendChild(el("p", "small", s.sample ? "הניקוד נקבע לפי השורה שמתארת הכי טוב את התשובה. אם היא בין שתי שורות, בוחרים בגבוהה." : "\"חלקי\" הוא תמיד מחצית הניקוד, מעוגלת למעלה. במקלדת: 1 יש, 2 חלקי, 3 חסר, 4 אחר."));
+    card.appendChild(nav);
     wrap.appendChild(card);
     var sd = el("aside", "card side"), box = el("div"); box.id = "side"; box.style.cssText = "display:grid;gap:10px"; sd.appendChild(box);
-    var lab = el("label", "f", "הערה חופשית לשלב הזה"), ta = el("textarea"); ta.value = S.note[s.id] || ""; ta.dataset.id = "note"; ta.addEventListener("input", function () { touch(); S.note[s.id] = ta.value; save(); }); lab.appendChild(ta); sd.appendChild(lab);
+    var lab = el("label", "f", "הערה"), ta = el("textarea"); ta.value = S.note[s.id] || ""; ta.dataset.id = "note"; ta.addEventListener("input", function () { touch(); S.note[s.id] = ta.value; save(); }); lab.appendChild(ta); sd.appendChild(lab);
     wrap.appendChild(sd); view.appendChild(wrap); side();
   }
 
@@ -590,7 +589,7 @@ input[type=checkbox] { width: 24px; height: 24px; accent-color: var(--cactus) } 
     view.appendChild(rail());
     var card = el("section", "card"), t = totals(), miss = []; STEPS.forEach(function (s, i) { if (left(s)) miss.push([i, s, left(s)]); });
     card.appendChild(el("h2", null, miss.length ? "עוד לא סיימתם" : "הבדיקה הושלמה"));
-    if (miss.length) { card.appendChild(el("p", null, "בשלבים האלה נשארו סעיפים בלי סימון או בלי אישור:")); var ch = el("div", "chips"); miss.forEach(function (m) { ch.appendChild(btn("chip", m[1].t + ": " + m[2], function () { go(m[0]); })); }); card.appendChild(ch); view.appendChild(card); return; }
+    if (miss.length) { var ch = el("div", "chips"); miss.forEach(function (m) { ch.appendChild(btn("chip", m[1].t + ": " + m[2], function () { go(m[0]); })); }); card.appendChild(ch); view.appendChild(card); return; }
     card.appendChild(el("p", "final", String(t.total))); card.appendChild(el("p", "small", "בסיס " + t.base + ", בונוס " + t.bonus + ", ירדו " + t.lost + "."));
     card.appendChild(el("h3", null, "המשוב לתלמיד")); var o = el("div", "out", feedback()); card.appendChild(o);
     var lab = el("label", "f", "הערה מסכמת"), ta = el("textarea"); ta.value = S.note.end || ""; ta.addEventListener("input", function () { touch(); S.note.end = ta.value; o.textContent = feedback(); save(); }); lab.appendChild(ta); card.appendChild(lab);
@@ -607,19 +606,19 @@ input[type=checkbox] { width: 24px; height: 24px; accent-color: var(--cactus) } 
   function timeText() {
     var done = store.list.filter(function (s) { return s.saved; }), ms = done.map(function (s) { return s.ms / 60000; }).filter(function (x) { return x >= 0.5; }).sort(function (a, b) { return a - b; });
     var med = ms.length ? (ms[(ms.length - 1) >> 1] + ms[ms.length >> 1]) / 2 : 0, n = Math.max(0, store.n - done.length);
-    if (!n) return "בדקתם את כל התלמידים.";
-    return ms.length < 3 ? "נשארו " + n + " תלמידים, בערך " + hm(n * 10) + " לפי 10 דקות לתלמיד (הערכה). אחרי שלושה תלמידים החישוב יהיה לפי הקצב שלכם." : "נשארו " + n + " תלמידים, בערך " + hm(n * med) + " לפי הקצב שלכם: " + med.toFixed(1) + " דקות לתלמיד.";
+    if (!n) return "הכול נבדק";
+    return "נשארו " + n + ", בערך " + hm(n * (ms.length < 3 ? 10 : med));
   }
   function drawHome() {
     var form = store.form || "A"; document.documentElement.dataset.form = form;
     var c = el("section", "card"); c.appendChild(el("h2", null, "תלמיד חדש"));
-    var r = el("div", "row"); r.style.alignItems = "end"; var l = el("label", "f", "קוד התלמיד"), inp = el("input"); inp.type = "text"; inp.id = "stName"; inp.autocomplete = "off"; inp.placeholder = "למשל 07"; l.appendChild(inp); r.appendChild(l);
+    var r = el("div", "row"); r.style.alignItems = "end"; var l = el("label", "f", "קוד התלמיד"), inp = el("input"); inp.type = "text"; inp.id = "stName"; inp.autocomplete = "off"; inp.placeholder = "קוד, לא שם"; l.appendChild(inp); r.appendChild(l);
     var g = el("div", "seg"); g.setAttribute("role", "group"); g.setAttribute("aria-label", "טור");
     ["A", "B"].forEach(function (f) { var b = btn("", "טור " + FORMS[f].he, function () { store.form = f; save(); document.documentElement.dataset.form = f; g.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); }); b.dataset.f = f; b.setAttribute("aria-pressed", String(f === form)); g.appendChild(b); }); r.appendChild(g);
     function start() { var name = inp.value.trim(); if (!name) { inp.focus(); toast("כתבו קוד לתלמיד."); return; } if (store.list.some(function (s) { return s.name === name; })) { toast("הקוד הזה כבר ברשימה. אפשר לפתוח אותו משם."); return; } S = blank(store.form || "A"); S.name = name; store.list.push(S); store.cur = S.id; last = Date.now(); go(0); }
     inp.addEventListener("keydown", function (e) { if (e.key === "Enter") start(); });
     r.appendChild(btn("btn", "להתחיל לבדוק", start, "start")); c.appendChild(r);
-    c.appendChild(el("p", "small", "כתבו קוד ולא שם, ושמרו אצלכם את הרשימה שמחברת בין קוד לתלמיד.")); view.appendChild(c);
+    view.appendChild(c);
     var d = el("section", "card"), h = el("div", "row between"); h.appendChild(el("h2", null, "התלמידים")); d.appendChild(h);
     var tr = el("div", "row"), nl = el("label", "row", "מספר התלמידים"), ni = el("input"); ni.type = "number"; ni.min = 1; ni.value = store.n; nl.appendChild(ni); tr.appendChild(nl); d.appendChild(tr);
     var tp = el("p", "small", timeText()); tp.id = "time"; d.appendChild(tp); ni.addEventListener("input", function () { var v = parseInt(ni.value, 10); if (v > 0) { store.n = v; save(); tp.textContent = timeText(); } });
@@ -732,18 +731,17 @@ saveFile(file, fn);
   function sync() { var M = mat(), k = document.getElementById("aiOk"), g = document.getElementById("aiGo"); if (k) k.checked = M.ok; if (g) g.disabled = !M.ok || M.imgs.length > maxImg || !(M.imgs.length || M.text.trim()); }
   function drawAI() {
     var h = document.getElementById("aiBody"); h.innerHTML = ""; if (!S) return; var M = mat(), j = jobs[S.id];
-    if (j && j.ctl) { h.appendChild(el("p", null, "Claude בודק את הצילומים. זה יכול לקחת כמה דקות, ואפשר להמשיך לבדוק בינתיים.")); h.appendChild(btn("btn ghost", "לעצור", function () { j.ctl.abort(); })); return; }
+    if (j && j.ctl) { h.appendChild(el("p", null, "Claude בודק. אפשר להמשיך בינתיים.")); h.appendChild(btn("btn ghost", "לעצור", function () { j.ctl.abort(); })); return; }
     if (j && j.msg) h.appendChild(el("p", "say", j.msg));
-    var l = el("label", "f", "קובץ ה-Word של התלמיד, או צילומים"), inp = el("input"); inp.type = "file"; inp.multiple = true; inp.accept = ".docx,image/png,image/jpeg,image/webp"; inp.id = "aiFile"; inp.addEventListener("change", function () { addFiles(inp.files); }); l.appendChild(inp); h.appendChild(l);
-    h.appendChild(el("p", "small", "אפשר גם להדביק צילום עם Ctrl+V. הקובץ נקרא כאן בדף. הצילומים עם הכיסוי נשמרים רק בדפדפן הזה, כדי לסמן עליהם." + (sample ? " אל Claude נשלחים רק הם והטקסט שלמטה." : "")));
+    var l = el("label", "f", "קובץ Word או צילומים"), inp = el("input"); inp.type = "file"; inp.multiple = true; inp.accept = ".docx,image/png,image/jpeg,image/webp"; inp.id = "aiFile"; inp.addEventListener("change", function () { addFiles(inp.files); }); l.appendChild(inp); h.appendChild(l);
     if (M.note) h.appendChild(el("p", "say", M.note.trim()));
-    if (sample && M.imgs.length > maxImg) h.appendChild(el("p", "say", "אפשר לשלוח עד " + maxImg + " צילומים, ויש כאן " + M.imgs.length + ". הסירו את המיותרים."));
-    if (M.imgs.length) h.appendChild(el("p", null, "גררו על כל מקום שבו מופיע שם. הפס העליון כבר מכוסה, כי שם הקובץ נמצא בו."));
+    if (sample && M.imgs.length > maxImg) h.appendChild(el("p", "say", "להשאיר עד " + maxImg + " צילומים"));
+    if (M.imgs.length) h.appendChild(el("p", null, "גררו כדי לכסות שמות"));
     M.imgs.forEach(function (im, i) { h.appendChild(shot(M, im, i)); });
-    var manual = btn("btn ghost", "רק לסמן בעצמי, בלי Claude", async function () { var s = S; await keepShots(s.id, await covered(M)); s.pos = {}; delete mats[s.id]; mark(s); save(); aiButton(); box.close(); openMarks(); }); manual.id = "aiManual";
+    var manual = btn("btn ghost", "לסמן בעצמי", async function () { var s = S; await keepShots(s.id, await covered(M)); s.pos = {}; delete mats[s.id]; mark(s); save(); aiButton(); box.close(); openMarks(); }); manual.id = "aiManual";
     if (!sample) { if (M.imgs.length) { manual.textContent = "לסמן על הצילומים"; h.appendChild(manual); } return; }
-    var tl = el("label", "f", "התשובות לשאלות 1 ו-2, בלי השם"), ta = el("textarea"); ta.value = M.text; ta.id = "aiText"; ta.style.minHeight = "140px"; ta.addEventListener("input", function () { M.text = ta.value; M.ok = false; sync(); }); tl.appendChild(ta); h.appendChild(tl);
-    var ck = el("label", "row"), cb = el("input"); cb.type = "checkbox"; cb.id = "aiOk"; cb.addEventListener("change", function () { M.ok = cb.checked; sync(); }); ck.appendChild(cb); ck.appendChild(el("span", null, "בדקתי: אין שם של תלמיד בצילומים ובטקסט")); h.appendChild(ck);
+    var tl = el("label", "f", "תשובות 1 ו-2"), ta = el("textarea"); ta.value = M.text; ta.id = "aiText"; ta.style.minHeight = "140px"; ta.addEventListener("input", function () { M.text = ta.value; M.ok = false; sync(); }); tl.appendChild(ta); h.appendChild(tl);
+    var ck = el("label", "row"), cb = el("input"); cb.type = "checkbox"; cb.id = "aiOk"; cb.addEventListener("change", function () { M.ok = cb.checked; sync(); }); ck.appendChild(cb); ck.appendChild(el("span", null, "אין שמות בצילומים ובטקסט")); h.appendChild(ck);
     var go1 = btn("btn", "לשלוח ל-Claude", run); go1.id = "aiGo"; var gr = el("div", "row"); gr.appendChild(go1); if (M.imgs.length) gr.appendChild(manual); h.appendChild(gr); sync();
   }
   function allowed(c) { var x = c.lv ? c.lv.map(function (l) { return "L" + l[0]; }) : ["yes", "no"]; if (c.part) x.push("half"); return x.concat(whys(c).map(function (w) { return w.id; })); }
@@ -778,7 +776,7 @@ saveFile(file, fn);
       var imgs = await covered(M);
       var o = { signal: j.ctl.signal, modelTier: "complex", cache: false }; if (imgs.length) o.images = imgs;
       var res = await sample.json(text, o); if (imgs.length) { await keepShots(s.id, imgs); s.pos = {}; } var n = withS(s, function () { return applyAI(res); });
-      delete mats[s.id]; j.msg = "Claude הציע ניקוד ל-" + n + " סעיפים. עברו על השלבים ואשרו, או פתחו את הצילומים המסומנים."; if (S === s && box.open) box.close(); toast(j.msg);
+      delete mats[s.id]; j.msg = "Claude סימן " + n + " סעיפים"; if (S === s && box.open) box.close(); toast(j.msg);
     } catch (e) { if (!e || !e.code) console.error(e); j.msg = ERR[e && e.code] || "הבדיקה לא הצליחה. אפשר לנסות שוב."; if (!(S === s && box.open)) toast(j.msg); }
     j.ctl = null; if (S && S.id === s.id && box.open) drawAI(); if (S === s) redraw(); aiButton();
   }
@@ -797,7 +795,7 @@ saveFile(file, fn);
     function chooseWhyAI(c, w) { set(c.k, w.o ? { v: "carry", w: w.id, o: w.o, ow: w.ow, op: w.op } : w.keep ? { v: "carry", w: w.id } : w.pts ? { v: "part", w: w.id, pts: w.pts } : { v: "no", w: w.id }, true); }
     items.forEach(function (x) {
       var c = x && ALL[x.k], at = x && x.at; if (c && Array.isArray(at) && at.length === 3 && at.every(Number.isFinite) && shots[S.id] && shots[S.id][at[0] - 1]) (S.pos = S.pos || {})[x.k] = { i: at[0] - 1, x: Math.max(0, Math.min(100, at[1])), y: Math.max(0, Math.min(100, at[2])) };
-      if (!c || mine[x.k] || x.k === "p4.sFile") return; S.hint[x.k] = String(x.why || "בלי הסבר").slice(0, 300); if (x.k === "p4.s1") S.hint[x.k] += " (את שם הקובץ צריך לבדוק במקור, כי הוא כוסה.)";
+      if (!c || mine[x.k] || x.k === "p4.sFile") return; S.hint[x.k] = String(x.why || "בלי הסבר").slice(0, 300); if (x.k === "p4.s1") S.hint[x.k] += " (שם הקובץ כוסה)";
       if (x.a && x.k === "p5.q1" && !/^(yes|no)$/.test(x.a)) return later.push([c, x.a]);
       if (!x.a || allowed(c).indexOf(x.a) < 0) return; var w = whys(c).filter(function (y) { return y.id === x.a; })[0]; if (w && w.o) later.push([c, x.a]); else put(c, x.a);
     });
@@ -861,12 +859,12 @@ saveFile(file, fn);
     var h = document.getElementById("marksBody"), top = h.parentNode.scrollTop; h.innerHTML = ""; if (!S || !shots[S.id]) return;
     var bar = el("div", "row between"), sz = el("div", "seg"); sz.setAttribute("role", "group"); sz.setAttribute("aria-label", "גודל הכתב בסימונים");
     [["s", "כתב קטן"], ["m", "רגיל"], ["l", "גדול"]].forEach(function (x) { var b = btn("", x[1], function () { store.size = x[0]; save(); drawMarks(); }); b.setAttribute("aria-pressed", String((store.size || "m") === x[0])); sz.appendChild(b); }); bar.appendChild(sz);
-    var n = openAll(), dl = btn("btn", "הורדת הצילומים המסומנים", exportMarks); dl.id = "marksDl"; dl.disabled = !!n; bar.appendChild(dl); h.appendChild(bar);
-    h.appendChild(el("p", "small", n ? "אפשר להוריד אחרי שכל הסעיפים מסומנים ומאושרים. נשארו " + n + ". מסגרת מקווקוות: הצעה שעוד לא אישרתם." : "גוררים סימון כדי להזיז אותו. לחיצה על סימון מציגה את הסיבה."));
+    var n = openAll(), dl = btn("btn", "הורדה", exportMarks); dl.id = "marksDl"; dl.disabled = !!n; bar.appendChild(dl); h.appendChild(bar);
+    if (n) h.appendChild(el("p", "small", "להורדה: נשארו " + n + " סעיפים לאישור"));
     var free = Object.keys(ALL).filter(function (k) { return markable(ALL[k]) && !placed(k); });
     if (picked && !ALL[picked]) picked = null;
     if (picked) {
-      var c = ALL[picked], pb = el("div", "ai"), tx = el("span"); tx.appendChild(el("b", null, short(picked) + ", " + score(c) + " מתוך " + c.pts + ". ")); tx.appendChild(document.createTextNode(placed(picked) ? (score(c) < c.pts ? lossText(c) : "ניקוד מלא.") : "לחצו על המקום המתאים בצילום.")); pb.appendChild(tx);
+      var c = ALL[picked], pb = el("div", "ai"), tx = el("span"); tx.appendChild(el("b", null, short(picked) + ", " + score(c) + " מתוך " + c.pts + ". ")); tx.appendChild(document.createTextNode(placed(picked) ? (score(c) < c.pts ? lossText(c) : "ניקוד מלא.") : "לחצו על המקום בצילום.")); pb.appendChild(tx);
       var pr = el("div", "row"); pr.appendChild(btn("btn ghost small", "לשנות ניקוד", function () { var k = picked; picked = null; mk.close(); go(ALL[k].step); })); if (placed(picked)) pr.appendChild(btn("btn ghost small", "להוריד מהצילום", function () { touch(); delete S.pos[picked]; picked = null; save(); drawMarks(); })); pb.appendChild(pr); pb.id = "pickedBar"; h.appendChild(pb);
     }
     shots[S.id].forEach(function (im, i) {
@@ -887,7 +885,7 @@ saveFile(file, fn);
       });
     });
     if (free.length) {
-      h.appendChild(el("h3", null, "סעיפים שלא מסומנים על צילום")); h.appendChild(el("p", "small", "הם יופיעו ברשימה מתחת לצילומים. כדי לשים סעיף על צילום, לחצו עליו ואז על המקום."));
+      h.appendChild(el("h3", null, "לא על הצילום"));
       var ch = el("div", "chips"); free.forEach(function (k) { var c = ALL[k], b = btn("chip " + (score(c) ? "ok" : "bad"), (score(c) ? "✓ " : "✗ ") + short(k) + " " + score(c) + "/" + c.pts, function () { picked = picked === k ? null : k; drawMarks(); h.parentNode.scrollTop = 0; }, "free-" + k); b.setAttribute("aria-pressed", String(picked === k)); ch.appendChild(b); }); h.appendChild(ch);
     }
     h.parentNode.scrollTop = top; if (focus) { var ft = h.querySelector('[data-id="mark-' + focus + '"]'); if (ft) ft.focus({ preventScroll: true }); }
