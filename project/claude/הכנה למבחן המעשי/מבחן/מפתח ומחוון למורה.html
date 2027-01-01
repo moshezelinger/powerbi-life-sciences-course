@@ -4,88 +4,97 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>מבחן Portal 2: מפתח ומחוון למורה</title>
-<meta name="claude:search" content="מחוון אינטראקטיבי ומפתח תשובות למורה למבחן מעשי ב-Power BI על נתוני מכרסמים, בשני טורים. לחצן לכל רכיב ניקוד, סימון טעויות נפוצות, הערה חופשית בכל חלק, משוב אוטומטי להעתקה ורשימת תלמידים שנבדקו. מתחת למחוון: המספרים הנכונים, התשובות ותשובה לדוגמה.">
+<meta name="claude:search" content="טופס בדיקה למורה למבחן מעשי ב-Power BI על נתוני מכרסמים, בשני טורים. עובר על מסמך התלמיד בשבעה שלבים, מחשב ציון, מטפל בטעויות נגררות ובתשובות חריגות וכותב משוב. כולל מפתח תשובות מלא.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Secular+One&display=swap">
 <style>
-:root { color-scheme: light dark; --bg: light-dark(#f6f6f8, #121214); --card: light-dark(#fff, #1b1b1e); --ink: light-dark(#2b2829, #f1efef); --ink2: light-dark(#4a4748, #cfcccc); --rule: light-dark(#d5d8db, #3a3a3d); --warn: light-dark(#a3471a, #f0a57c); --warn-soft: light-dark(rgba(163,71,26,.08), rgba(240,165,124,.14)); }
-:root[data-form=A] { --lead: light-dark(#3e3597, #a5a0f0); --fill: light-dark(#4f46b8, #a5a0f0); --on: light-dark(#fff, #0e0e0f); --soft: light-dark(rgba(79,70,184,.09), rgba(165,160,240,.15)); }
-:root[data-form=B] { --lead: light-dark(#8f1d4b, #f29cbf); --fill: light-dark(#b0275e, #f29cbf); --on: light-dark(#fff, #0e0e0f); --soft: light-dark(rgba(176,39,94,.08), rgba(242,156,191,.15)); }
+/* Arizona palette, same variables as the exam page (skills/pbi-exam-builder/references/design-system.md) */
+:root { color-scheme: light; --paper: #f5ebdd; --paper-line: rgba(86,62,42,.035); --card: #fffbf5; --ink: #302820; --ink-2: #51463b; --ink-3: #665747; --rule: #d7c7b3; --chip: #ecdfcd; --heading: #9c452f; --turquoise: #236d75; --turquoise-soft: rgba(35,109,117,.09); --cactus: #47634c; --cactus-soft: rgba(71,99,76,.09); --on-cactus: #fff; --tape: #e3b65b; --tape-ink: #70501c; --tape-soft: rgba(227,182,91,.2); --shadow: 0 1px 2px rgba(86,62,42,.08), 0 6px 18px rgba(86,62,42,.07); --fa: #9c452f; --fb: #236d75; --on-lead: #fff; --soft-a: rgba(156,69,47,.09); --soft-b: rgba(35,109,117,.09) }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { color-scheme: dark; --paper: #241f1b; --paper-line: rgba(245,235,221,.025); --card: #332b25; --ink: #f5ebdd; --ink-2: #e0cfbb; --ink-3: #c5b39f; --rule: #615143; --chip: #44382e; --heading: #e6a080; --turquoise: #8dc4c7; --turquoise-soft: rgba(141,196,199,.12); --cactus: #a5c29b; --cactus-soft: rgba(165,194,155,.12); --on-cactus: #241f1b; --tape-ink: #e3b65b; --tape-soft: rgba(227,182,91,.13); --shadow: none; --fa: #e6a080; --fb: #8dc4c7; --on-lead: #241f1b; --soft-a: rgba(230,160,128,.12); --soft-b: rgba(141,196,199,.12) } }
+:root { --lead: var(--fa); --soft: var(--soft-a); --fill: var(--lead); --on: var(--on-lead); --ink2: var(--ink-2); --bg: var(--paper) }
+:root[data-form=B] { --lead: var(--fb); --soft: var(--soft-b) }
 * { box-sizing: border-box; min-width: 0 }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 'Assistant', Arial, sans-serif; border-top: 10px solid var(--fill); overflow-x: clip }
-main { max-width: 980px; margin: 0 auto; padding: 24px 16px 80px; display: grid; gap: 20px }
-h1, h2, h3 { font-family: 'Secular One', 'Assistant', sans-serif; font-weight: 400; margin: 0; line-height: 1.2 }
-h1 { font-size: clamp(28px, 5vw, 38px) } h2 { font-size: 23px; color: var(--lead) } h3 { font-size: 18px }
-p { margin: 0 } ul { margin: 0; padding-inline-start: 22px; display: grid; gap: 6px }
-code { font-family: inherit; font-weight: 700; direction: ltr; unicode-bidi: isolate }
-.lede { color: var(--ink2) }
-.card { background: var(--card); border: 1px solid var(--rule); border-radius: 14px; padding: 16px 18px; display: grid; gap: 12px }
-.controls { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: end }
-.controls label { display: grid; gap: 4px; font-weight: 700; font-size: 15px }
-input[type=text], textarea { font: inherit; color: var(--ink); background: var(--card); border: 1.5px solid var(--rule); border-radius: 10px; padding: 8px 12px }
-input[type=text]:focus, textarea:focus { outline: none; border-color: var(--fill); box-shadow: 0 0 0 3px var(--soft) }
-textarea { width: 100%; min-height: 64px; resize: vertical }
-.seg { display: inline-flex; border: 1.5px solid var(--rule); border-radius: 999px; overflow: hidden }
-.seg button { font: inherit; font-weight: 700; border: 0; background: transparent; color: var(--ink); padding: 7px 18px; cursor: pointer }
-.seg button[data-f=A][aria-pressed=true] { background: light-dark(#4f46b8, #a5a0f0); color: light-dark(#fff, #0e0e0f) }
-.seg button[data-f=B][aria-pressed=true] { background: light-dark(#b0275e, #f29cbf); color: light-dark(#fff, #0e0e0f) }
-.btn { font: inherit; font-weight: 700; border-radius: 999px; border: 1.5px solid var(--fill); background: var(--fill); color: var(--on); padding: 7px 16px; cursor: pointer }
-.btn.ghost { background: transparent; color: var(--lead) }
-.btn.small { font-size: 14px; padding: 3px 12px }
-.sticky { position: sticky; top: 0; z-index: 5; background: var(--card); border: 2px solid var(--fill); border-radius: 14px; padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; box-shadow: 0 4px 14px rgba(0,0,0,.06) }
-.sticky .total { font-family: 'Secular One', sans-serif; font-size: 26px; color: var(--lead) }
-.sticky .parts { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; color: var(--ink2) }
-.part-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px }
-.sub { font-family: 'Secular One', sans-serif; font-size: 20px; color: var(--lead) }
-.comps { display: grid; gap: 8px }
-.comp { font: inherit; text-align: start; display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: center; width: 100%; border: 1.5px solid var(--rule); background: var(--card); color: var(--ink); border-radius: 12px; padding: 9px 12px; cursor: pointer }
-.comp .box { width: 24px; height: 24px; border: 2px solid var(--rule); border-radius: 7px; display: grid; place-items: center; font-weight: 700 }
-.comp .pts { font-weight: 700; color: var(--ink2); font-size: 15px; white-space: nowrap }
-.comp[aria-pressed=true] { border-color: var(--fill); background: var(--soft) }
-.comp[aria-pressed=true] .box { background: var(--fill); border-color: var(--fill); color: var(--on) }
-.comp[aria-pressed=true] .box::after { content: "✓" }
-.errs { display: grid; gap: 6px; border-top: 1px dashed var(--rule); padding-top: 10px }
-.errs > p { font-weight: 700; font-size: 15px; color: var(--warn) }
-.err { display: flex; gap: 10px; align-items: flex-start; padding: 6px 10px; border-radius: 10px; cursor: pointer }
-.err input { width: 20px; height: 20px; margin-top: 4px; accent-color: var(--warn); flex: none }
-.err:has(input:checked) { background: var(--warn-soft) }
-.fb { border-radius: 10px; padding: 10px 12px; background: var(--soft); font-size: 15.5px; display: grid; gap: 4px }
-.fb.ok { border-inline-start: 4px solid var(--fill) }
-.fb b { color: var(--lead) }
-.out { white-space: pre-wrap; background: var(--bg); border: 1px solid var(--rule); border-radius: 10px; padding: 12px; font-size: 15.5px }
+[hidden] { display: none !important }
+body { margin: 0; background-color: var(--paper); background-image: linear-gradient(var(--paper-line) 1px, transparent 1px), linear-gradient(90deg, var(--paper-line) 1px, transparent 1px); background-size: 24px 24px; color: var(--ink); font: 18px/1.6 'Assistant', 'Segoe UI', Arial, sans-serif; border-top: 10px solid var(--lead) }
+main { max-width: 1060px; margin: 0 auto; padding: 18px 16px 60px; display: grid; gap: 16px }
+h1, h2, h3 { font-family: 'Secular One', 'Assistant', sans-serif; font-weight: 400; margin: 0; line-height: 1.2; color: var(--heading) }
+h1 { font-size: clamp(26px, 4.5vw, 34px) } h2 { font-size: 26px } h3 { font-size: 18px }
+h2:focus { outline: none }
+p { margin: 0 } ul { margin: 0; padding-inline-start: 22px; display: grid; gap: 8px } li::marker { color: var(--lead) }
+code { font: inherit; font-weight: 700; direction: ltr; unicode-bidi: isolate }
+:focus-visible { outline: 3px solid var(--turquoise); outline-offset: 2px }
+.card { background: var(--card); border: 1px solid var(--rule); border-radius: 14px; box-shadow: var(--shadow); padding: 18px 20px; display: grid; gap: 14px; align-content: start }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center }
-.status { color: var(--lead); font-weight: 700 }
+.between { justify-content: space-between }
+.small { font-size: 16px; color: var(--ink-2) }
+.btn { font: inherit; font-weight: 700; border-radius: 999px; border: 1.5px solid var(--lead); background: var(--lead); color: var(--on-lead); padding: 8px 20px; cursor: pointer; min-height: 44px }
+.btn.ghost { background: transparent; color: var(--lead) }
+.btn.quiet { background: transparent; border-color: transparent; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; padding-inline: 8px }
+.btn:disabled { opacity: .5; cursor: default }
+input[type=text], input[type=number], textarea { font: inherit; color: var(--ink); background: var(--paper); border: 1.5px solid var(--rule); border-radius: 10px; padding: 8px 12px; width: 100% }
+input[type=number] { width: 90px }
+textarea { min-height: 76px; resize: vertical }
+label.f { display: grid; gap: 4px; font-weight: 700 }
+label.f > * { font-weight: 400 }
+.seg { display: inline-flex; border: 1.5px solid var(--rule); border-radius: 999px; overflow: hidden }
+.seg button { font: inherit; font-weight: 700; border: 0; background: transparent; color: var(--ink); padding: 8px 22px; cursor: pointer; min-height: 44px }
+.seg button[aria-pressed=true] { background: var(--lead); color: var(--on-lead) }
+
+/* Step rail */
+.rail { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px }
+.rail button { font: inherit; font-size: 15px; line-height: 1.3; width: 100%; height: 100%; text-align: start; border: 1.5px solid var(--rule); background: var(--card); color: var(--ink-2); border-radius: 10px; padding: 6px 10px; cursor: pointer; display: grid; align-content: start }
+.rail b { font-weight: 700; color: var(--ink) }
+.rail .done { background: linear-gradient(var(--cactus-soft), var(--cactus-soft)), var(--card) } .rail .done span { color: var(--cactus); font-weight: 700 }
+.rail .todo span { color: var(--tape-ink); font-weight: 700 }
+.rail [aria-current=step] { border-color: var(--lead); box-shadow: inset 0 0 0 1px var(--lead) }
+@media (max-width: 760px) { .rail { grid-template-columns: repeat(7, minmax(36px, 1fr)) } .rail button { text-align: center; padding: 6px 2px } .rail b em { display: none } .rail span { font-size: 12px } }
+.rail em { font-style: normal }
+
+/* One grading step: criteria beside the running score and note */
+.step { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 16px; align-items: start }
+@media (max-width: 860px) { .step { grid-template-columns: minmax(0, 1fr) } }
+.items { display: grid; gap: 10px }
+.item { border: 1.5px solid var(--rule); border-radius: 12px; padding: 10px 14px; display: grid; gap: 8px }
+.item.now { border-color: var(--lead); box-shadow: inset 0 0 0 1px var(--lead) }
+.item.yes { background: var(--cactus-soft) } .item.no, .item.part { background: var(--tape-soft) } .item.carry { background: var(--turquoise-soft) }
+.item-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; align-items: center }
+@media (max-width: 560px) { .item-top { grid-template-columns: minmax(0, 1fr) } }
+.item-top b { font-size: 19px; font-weight: 700 }
+.hint { display: block; font-size: 16px; line-height: 1.45; color: var(--ink-2) }
+.pts { font-weight: 700; color: var(--lead); font-size: 16px; white-space: nowrap; display: inline-block; margin-inline-start: 10px }
+.ans { display: flex; gap: 6px }
+.ans button { font: inherit; font-weight: 700; min-width: 58px; min-height: 44px; border: 1.5px solid var(--rule); border-radius: 10px; background: var(--card); color: var(--ink); cursor: pointer; padding: 4px 10px }
+.ans [data-v=yes][aria-pressed=true] { background: var(--cactus); border-color: var(--cactus); color: var(--on-cactus) }
+.ans [data-v=no][aria-pressed=true], .ans [data-v=part][aria-pressed=true] { background: var(--tape); border-color: var(--tape); color: #302820 }
+.more { display: grid; gap: 8px; border-top: 1px dashed var(--rule); padding-top: 8px }
+.chips { display: flex; flex-wrap: wrap; gap: 8px }
+.chip { font: inherit; font-size: 16px; line-height: 1.35; text-align: start; border: 1.5px solid var(--rule); background: var(--card); color: var(--ink); border-radius: 10px; padding: 6px 12px; cursor: pointer; min-height: 40px }
+.chip small { display: block; font-size: 14.5px; color: var(--ink-2) }
+.chip[aria-pressed=true] { border-color: var(--lead); box-shadow: inset 0 0 0 1px var(--lead); background: var(--soft) }
+.chip.num { min-width: 42px; text-align: center; font-weight: 700 }
+.say { font-size: 16px; color: var(--turquoise); font-weight: 600 }
+.side .score { font-family: 'Secular One', sans-serif; font-size: 30px; color: var(--heading); line-height: 1.1 }
+.side ul { padding: 0; list-style: none; font-size: 16px; line-height: 1.4 }
+.side li b { color: var(--tape-ink) }
+.total { border-top: 1px solid var(--rule); padding-top: 10px; display: flex; justify-content: space-between; font-weight: 700 }
+.out { white-space: pre-wrap; background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; padding: 14px; font-size: 17px }
+.final { font-family: 'Secular One', sans-serif; font-size: 44px; color: var(--heading); line-height: 1 }
 .scroll { overflow-x: auto }
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums }
-th, td { text-align: start; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--rule) }
-th { background: var(--soft); font-size: 14px }
-td.n { font-weight: 700 }
-.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 18px }
-.ref { display: grid; gap: 10px; border-top: 3px solid var(--fill); padding-top: 12px }
-.tag { display: inline-block; font-size: 13px; font-weight: 700; border-radius: 999px; padding: 0 10px; color: #fff }
-.tag.A { background: #4f46b8 } .tag.B { background: #b0275e }
-.box2 { background: var(--soft); border-radius: 10px; padding: 12px 14px; display: grid; gap: 6px }
-.small { font-size: 14.5px; color: var(--ink2) }
-
-.rules { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)) }
-.rule { font: inherit; text-align: start; border: 1.5px solid var(--rule); border-radius: 12px; background: var(--card); color: var(--ink); padding: 8px 12px; cursor: pointer; display: grid; gap: 2px; align-content: start }
-.rule small { color: var(--ink2); font-size: 14px }
-.rule[aria-pressed=true] { border-color: var(--warn); background: var(--warn-soft) }
-.how { border-inline-start: 4px solid var(--warn); background: var(--warn-soft); border-radius: 10px; padding: 10px 14px; display: grid; gap: 4px }
-.comp .carry { display: block; font-size: 14.5px; color: var(--warn); font-weight: 600 }
-.comp.fixed { border-color: var(--warn); border-style: dashed }
-.comp.fixed .pts { color: var(--warn) }
-.odd { display: grid; gap: 8px; border: 1.5px dashed var(--fill); border-radius: 12px; padding: 10px 12px }
-.odd label { display: grid; gap: 4px; font-weight: 700; font-size: 15px }
-.odd select { font: inherit; width: 100%; color: var(--ink); background: var(--card); border: 1.5px solid var(--rule); border-radius: 10px; padding: 7px 10px }
-summary { cursor: pointer; font-weight: 700; color: var(--lead) }
+th, td { text-align: start; vertical-align: top; padding: 7px 8px; border-bottom: 1px solid var(--rule) }
+th { background: var(--chip); font-size: 15px } td.n { font-weight: 700 }
+summary { cursor: pointer; font-weight: 700; color: var(--turquoise) }
 details > * + * { margin-top: 10px }
-input[type=number] { font: inherit; width: 90px; color: var(--ink); background: var(--card); border: 1.5px solid var(--rule); border-radius: 10px; padding: 6px 10px }
-/* Collapsed by default: a small centered score pill, clear of the checkboxes and points, so the grading rows stay visible */
-.sticky.min { justify-self: center; padding: 3px 12px; gap: 10px; border-width: 1.5px; border-radius: 999px }
-.sticky.min .total { font-size: 18px }
-.sticky.min .parts { display: none }
-@media print { .sticky { position: static } .no-print { display: none } }
+dialog { width: min(980px, 94vw); max-height: 90vh; border: 1px solid var(--rule); border-radius: 14px; background: var(--card); color: var(--ink); padding: 0 }
+dialog::backdrop { background: rgba(36,31,27,.55) }
+.key-head { position: sticky; top: 0; z-index: 2; background: var(--card); border-bottom: 1px solid var(--rule); padding: 12px 20px; display: flex; justify-content: space-between; align-items: center }
+.key-body { padding: 16px 20px 30px; display: grid; gap: 12px }
+.ref { border: 1px solid var(--rule); border-radius: 12px; padding: 10px 14px }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 18px }
+.tag { display: inline-block; font-size: 14px; font-weight: 700; border-radius: 999px; padding: 0 10px; color: var(--on-lead) } .tag.A { background: var(--fa) } .tag.B { background: var(--fb) }
+.box2 { background: var(--chip); border-radius: 10px; padding: 12px 14px; display: grid; gap: 6px }
+#toast { position: fixed; z-index: 5; top: 20px; inset-inline: 0; margin: auto; width: fit-content; max-width: 90vw; background: var(--ink); color: var(--paper); border-radius: 10px; padding: 8px 18px; font-weight: 700 }
 
+/* Illustrations in the key */
 .mk-cols { display: grid; gap: 18px }
 .mk-wrap { display: grid; gap: 8px }
 .mk-page { background: light-dark(#eef0f3, #26262a); border: 1px solid var(--rule); border-radius: 10px; padding: 12px; display: grid; gap: 10px;
@@ -108,81 +117,27 @@ input[type=number] { font: inherit; width: 90px; color: var(--ink); background: 
 </head>
 <body>
 <main>
-  <header class="card" style="border:0;background:transparent;padding:0">
-    <h1>מבחן Portal 2: מפתח ומחוון למורה</h1>
-    <p class="lede">בוחרים טור, כותבים את שם התלמיד ולוחצים על כל רכיב שבוצע נכון. הציון מצטבר, והמשוב נכתב לבד: מה חסר, אילו טעויות סימנתם והערה חופשית. הבדיקות נשמרות רק בדפדפן הזה. המפתח המלא נמצא מתחת למחוון. בדף התלמיד יש תקציר חובה ורשות וניקוד ליד הסעיפים; מטריצת הבונוס משולבת בפרק הדוח, ושני הגרפים נבחרים כאפשרות חלופית לגרף אחד. העיצוב מאוחד באקורדיון אחד בסוף.</p>
+  <header class="row between">
+    <div><h1 id="title">בדיקת מבחן Portal 2</h1><p class="small" id="who"></p></div>
+    <div class="row"><button type="button" class="btn ghost" id="openKey">המפתח המלא</button><button type="button" class="btn ghost" id="goHome">כל התלמידים</button></div>
   </header>
-
-  <section class="card no-print" aria-label="פרטי התלמיד">
-    <div class="controls">
-      <label>שם התלמיד<input type="text" id="stName" autocomplete="off" placeholder="Cohen_Noa"></label>
-      <div><p style="font-weight:700;font-size:15px;margin-bottom:4px">טור</p>
-        <div class="seg" role="group" aria-label="טור"><button type="button" data-f="A">טור א</button><button type="button" data-f="B">טור ב</button></div></div>
-      <button type="button" class="btn ghost" id="newSt">תלמיד חדש</button>
-    </div>
-  </section>
-
-  <div class="sticky" aria-live="polite"><span class="total" id="total">0 / 100</span><button type="button" class="btn ghost small no-print" id="barToggle" aria-controls="partSums"></button>
-    <span class="parts" id="partSums"></span></div>
-
-  <section class="card" aria-label="טעויות נגררות">
-    <div class="part-head"><h2>טעויות נגררות</h2><b class="small">טיוטה, ממתינה לאישור המורה</b></div>
-    <p><b>העיקרון:</b> מורידים על טעות פעם אחת, במקום שבו היא נוצרה. אחר כך בודקים את ההמשך לפי התוצאה של התלמיד, ולא לפי המפתח.</p>
-    <p class="small">מצאתם טעות? לחצו עליה. ההורדה תירשם לבד, וליד כל רכיב שהושפע יופיע איך לבדוק אותו. אם ההמשך נכון לפי התוצאה של התלמיד, סמנו אותו כרגיל.</p>
-    <div class="rules" id="rules"></div>
-    <div id="ruleHow" style="display:grid;gap:8px" aria-live="polite"></div>
-    <details><summary>כל הכללים בטבלה, לקריאה לפני האישור</summary><div class="scroll"><table><thead><tr><th>מה רואים</th><th>מורידים</th><th>לא מורידים שוב על</th><th>איך בודקים את ההמשך</th></tr></thead><tbody id="ruleRows"></tbody></table></div></details>
-    <details><summary>מה לא נגרר</summary><ul>
-      <li>ניקוי חסר (סבב שלילי או שורות בלי מין): המספרים בכרטיס ובגרפים לא משתנים. מורידים רק בפרק 1.</li>
-      <li>חסר גרף של אחד המינים, או שהגרף לא סונן למין: זה תוצר חסר. מורידים על כל רכיב שלא מופיע.</li>
-      <li>נבחר רק חודש אחד: המספרים נבדקים לפי החודש שנבחר, אבל אין השוואה, ולכן שאלה 2 לא מקבלת ניקוד על ההשוואה.</li>
-      <li>הכרטיס נכון ושאלה 1 שגויה: מורידים על שאלה 1.</li>
-      <li>הצעת סיבות או השערות בשאלה 2: מורידים, בלי קשר לדוח.</li>
-    </ul></details>
-    <details><summary>טבלת עזר: המספרים הנכונים לכל חודש</summary><p class="small">לבדיקת תלמיד שבחר חודש אחר או מין אחר. בכרטיס: סכום הסבבים של החודשים שנבחרו. בלי בחירת חודש: 107.</p><div class="scroll"><table><thead><tr id="monthHead"></tr></thead><tbody id="monthRows"></tbody></table></div></details>
-  </section>
-  <section class="card no-print" aria-label="זמן הבדיקה">
-    <h2>כמה זמן תיקח הבדיקה</h2>
-    <div class="controls"><label>מספר תלמידים<input type="number" id="tN" min="1" max="200"></label><label>דקות לתלמיד<input type="number" id="tM" min="1" max="60" step="0.5"></label></div>
-    <p id="tOut"></p>
-    <p class="small" id="tReal"></p>
-  </section>
-  <div id="parts" style="display:grid;gap:16px"></div>
-
-  <section class="card" aria-label="משוב לתלמיד">
-    <h2>משוב לתלמיד</h2>
-    <div class="out" id="out"></div>
-    <div class="row no-print">
-      <button type="button" class="btn" id="copy">העתקת המשוב</button>
-      <button type="button" class="btn ghost" id="save">שמירה ברשימה</button>
-      <span class="status" id="status" role="status"></span>
-    </div>
-  </section>
-
-  <section class="card no-print" aria-label="תלמידים שנבדקו">
-    <div class="part-head"><h2>תלמידים שנבדקו</h2>
-      <div class="row"><button type="button" class="btn ghost small" id="csv">הורדה כ-CSV</button><button type="button" class="btn ghost small" id="clearAll">מחיקת הרשימה</button></div></div>
-    <div class="scroll"><table><thead><tr><th>שם</th><th>טור</th><th>בסיס</th><th>בונוס</th><th>ציון</th><th></th></tr></thead><tbody id="savedRows"></tbody></table></div>
-    <p class="small" id="savedNote"></p>
-  </section>
-
-  <section class="card" aria-label="תשובות חריגות שהוכרעו" id="oddCard" hidden>
-    <h2>תשובות חריגות שכבר הכרעתם</h2>
-    <p class="small">כדי לתת אותו ניקוד לאותה תשובה אצל כל התלמידים. הרשימה נאספת מהתלמידים ששמרתם.</p>
-    <div class="scroll"><table><thead><tr><th>רכיב</th><th>מה הופיע אצל התלמיד</th><th>ניקוד</th><th>תלמיד</th></tr></thead><tbody id="oddRows"></tbody></table></div>
-  </section>
-  <section class="ref">
-    <h2>מפתח: הכנת הנתונים, זהה בשני הטורים</h2>
+  <div id="view" style="display:grid;gap:16px"></div>
+</main>
+<div id="toast" role="status" hidden></div>
+<dialog id="key" aria-labelledby="keyTitle">
+  <div class="key-head"><h2 id="keyTitle">המפתח המלא</h2><button type="button" class="btn ghost" id="closeKey">חזרה לבדיקה</button></div>
+  <div class="key-body">
+  <details class="ref"><summary>המספרים הנכונים לכל חודש</summary><p class="small">בכרטיס מופיע סכום הסבבים של החודשים שנבחרו. בלי בחירה: 107.</p><div class="scroll"><table><thead><tr id="monthHead"></tr></thead><tbody id="monthRows"></tbody></table></div></details>
+<details class="ref"><summary>מפתח: הכנת הנתונים, זהה בשני הטורים</summary>
     <ul>
       <li>15,120 שורות בקובץ. 99 שורות עם סבב שלילי, 541 בלי קוד מין, ו-12 מהן גם וגם. נשארות <b>14,492</b> שורות. בדף המבחן לא כתוב המספר, רק "בדקו אם משהו השתנה בטבלה".</li>
       <li>ארבע עמודות: <code>recordID</code>, <code>month</code>, <code>period</code>, <code>species</code>, בשמות מזהה לכידה, חודש, סבב, מין. השמות לא כתובים בהנחיה, והתלמיד לוקח אותם ממקרא העמודות.</li>
       <li>סוג הנתונים: ההנחיה אומרת לשנות את ארבע העמודות ל-Text, ואת <code>period</code> רק אחרי הסרת הערכים השליליים. מקבלים גם עמודות מספריות אם החישובים נכונים, נבחרו שני החודשים הנדרשים והחודשים מוצגים כנדרש בגרפים ובמטריצה אם נבנתה. חודש מספרי באזור Rows של מטריצה עדיין מגדיר קבוצות; אין להוריד נקודות רק מפני שנשאר מספר.</li>
       <li>Replace Values רק לשני קודי המינים של הטור. השמות לא כתובים בהנחיה, והתלמיד לוקח אותם ממקרא המינים. אין קודים אחרים שמכילים את הצירופים האלה, כך שההחלפה לא פוגעת בקודים אחרים.</li>
     </ul>
-  </section>
+  </details>
 
-  <section class="ref">
-    <h2>מפתח: המספרים בדוח</h2>
+  <details class="ref"><summary>מפתח: המספרים בדוח</summary>
     <div class="cols">
       <div class="scroll">
         <h3><span class="tag A">טור א</span> פברואר (2) מול ספטמבר (9)</h3>
@@ -213,9 +168,9 @@ input[type=number] { font: inherit; width: 90px; color: var(--ink); background: 
     </div>
     <p>בונוס מטריצה: חודש ב-Rows, מין ב-Columns, ו-Count או Count (Distinct) של מזהה לכידה ב-Values. מסננים במטריצה בלבד את שני המינים. אין סבבי דיגום במטריצה.</p>
     <p>כרטיס: ערך יחיד מהעמודה סבב, בחישוב Count (Distinct). ללא סינון מין בכרטיס, בעמוד או בדוח. בודקים ללא בחירה בתא במטריצה או בעמודה בגרפים: 10 בכל חודש בנפרד ו-20 בשניהם. Count רגיל סופר רשומות לכידה ואינו נכון לכרטיס. שם הערך: כמות סבבי דיגום כוללת. תצוגת מספר מקוצרת מתקבלת ללא הורדת נקודות. בחירת האגרגציה נשארת להערכה בשאלה 1.</p>
-  </section>
+  </details>
 
-<section class="ref"><h2>דוגמה לתוצר הבסיס</h2><p>מסנן חודש, כרטיס וגרף אחד בכל לשונית. משכפלים את לשונית הדוח ונותנים לכל לשונית את שם המין המוצג בה. מתעדים את כל התצוגות במסך מלא.</p>    <div class="mk-cols"><div class="mk-wrap"><h3><span class="tag A">טור א</span> פברואר (2) מול ספטמבר (9)</h3>
+<details class="ref"><summary>דוגמה לתוצר הבסיס</summary><p>מסנן חודש, כרטיס וגרף אחד בכל לשונית. משכפלים את לשונית הדוח ונותנים לכל לשונית את שם המין המוצג בה. מתעדים את כל התצוגות במסך מלא.</p>    <div class="mk-cols"><div class="mk-wrap"><h3><span class="tag A">טור א</span> פברואר (2) מול ספטמבר (9)</h3>
 <div class="mk-page" style='grid-template-areas:"q q" "sl card" "ch ch"' dir="rtl">
   <div class="mk-q">האם העונה משפיעה על מספר הלכידות של עכבר הכיס המדברי ושל עכבר הקציר המערבי?</div>
   <div class="mk-v mk-sl"><p class="mk-t">בחירת חודשים</p><ul><li class=""><span class="mk-cb"></span>1</li><li class=""><span class="mk-cb"></span>10</li><li class=""><span class="mk-cb"></span>11</li><li class=""><span class="mk-cb"></span>12</li><li class="on"><span class="mk-cb"></span>2</li><li class=""><span class="mk-cb"></span>3</li><li class=""><span class="mk-cb"></span>4</li><li class=""><span class="mk-cb"></span>5</li><li class=""><span class="mk-cb"></span>6</li><li class=""><span class="mk-cb"></span>7</li><li class=""><span class="mk-cb"></span>8</li><li class="on"><span class="mk-cb"></span>9</li></ul></div>
@@ -231,9 +186,8 @@ input[type=number] { font: inherit; width: 90px; color: var(--ink); background: 
     <div class="mk-kpis"><div><b>20</b><span>כמות סבבי דיגום כוללת</span></div></div></div>
 
 <div class="mk-v mk-ch" style="grid-template-columns:1fr"><div><p class="mk-t">לכידות של עכבר הכיס של ביילי, ינואר מול ספטמבר, 2016 עד 2026</p><svg viewBox="0 0 460 250" class="mk-svg" role="img" aria-label="עכבר הכיס של ביילי"><line x1="55" x2="445" y1="198.0" y2="198.0" class="mk-grid"/><text x="48" y="202.0" text-anchor="end" class="mk-ax">0</text><line x1="55" x2="445" y1="153.0" y2="153.0" class="mk-grid"/><text x="48" y="157.0" text-anchor="end" class="mk-ax">50</text><line x1="55" x2="445" y1="108.0" y2="108.0" class="mk-grid"/><text x="48" y="112.0" text-anchor="end" class="mk-ax">100</text><line x1="55" x2="445" y1="63.0" y2="63.0" class="mk-grid"/><text x="48" y="67.0" text-anchor="end" class="mk-ax">150</text><line x1="55" x2="445" y1="18.0" y2="18.0" class="mk-grid"/><text x="48" y="22.0" text-anchor="end" class="mk-ax">200</text><rect x="125" y="122.4" width="50" height="75.6" fill="#0e7c72"/><text x="150" y="116.4" text-anchor="middle" class="mk-lbl">84</text><text x="150" y="218" text-anchor="middle" class="mk-ax">1</text><rect x="315" y="24.30000000000001" width="50" height="173.7" fill="#0e7c72"/><text x="340" y="18.30000000000001" text-anchor="middle" class="mk-lbl">193</text><text x="340" y="218" text-anchor="middle" class="mk-ax">9</text><text x="250" y="243" text-anchor="middle" class="mk-at">חודש</text><text transform="translate(14 110) rotate(-90)" text-anchor="middle" class="mk-at">מספר לכידות</text></svg></div></div>
-</div></div></div></section>
-  <section class="ref">
-    <h2>דוגמה לעמוד עם מטריצה וגרף נוסף (בונוס)</h2>
+</div></div></div></details>
+  <details class="ref"><summary>דוגמה לעמוד עם מטריצה וגרף נוסף (בונוס)</summary>
     <p>המחשה של עמוד גמור, אחרי הבחירה במסנן. ההמחשה אינה צילום מתוך Power BI, והגרסה עם המטריצה ממתינה להתנסות המורה בתוכנה. המספרים הם המספרים הנכונים. המיקום והגודל של הרכיבים אינם תנאי לניקוד הבסיס; יישור והגדלת כתב נבדקים בבונוס העיצוב בלבד, ובמסנן מופיעים החודשים בסדר של טקסט (1, 10, 11, 12, 2...). ערכים מעל העמודות הם חובה. מטריצה וגרף נוסף הם בונוס, 5 נקודות לכל אחד. עיצוב הוא בונוס עד 5 נקודות: גבולות, יישור ומרווחים, והגדלת כתב הערכים. לכל גרף קנה מידה משלו, המתחיל באפס; אין להשוות גובה בין הגרפים. במטריצה Power BI מוסיף שורת Total מעצמו, וזה בסדר.</p>
     <div class="mk-cols"><div class="mk-wrap"><h3><span class="tag A">טור א</span> פברואר (2) מול ספטמבר (9)</h3>
 <div class="mk-page" dir="rtl">
@@ -255,23 +209,20 @@ input[type=number] { font: inherit; width: 90px; color: var(--ink); background: 
 <div class="mk-v mk-ch"><div><p class="mk-t">לכידות של עכבר הכיס של ביילי, ינואר מול ספטמבר, 2016 עד 2026</p><svg viewBox="0 0 460 250" class="mk-svg" role="img" aria-label="עכבר הכיס של ביילי"><line x1="55" x2="445" y1="198.0" y2="198.0" class="mk-grid"/><text x="48" y="202.0" text-anchor="end" class="mk-ax">0</text><line x1="55" x2="445" y1="153.0" y2="153.0" class="mk-grid"/><text x="48" y="157.0" text-anchor="end" class="mk-ax">50</text><line x1="55" x2="445" y1="108.0" y2="108.0" class="mk-grid"/><text x="48" y="112.0" text-anchor="end" class="mk-ax">100</text><line x1="55" x2="445" y1="63.0" y2="63.0" class="mk-grid"/><text x="48" y="67.0" text-anchor="end" class="mk-ax">150</text><line x1="55" x2="445" y1="18.0" y2="18.0" class="mk-grid"/><text x="48" y="22.0" text-anchor="end" class="mk-ax">200</text><rect x="125" y="122.4" width="50" height="75.6" fill="#0e7c72"/><text x="150" y="116.4" text-anchor="middle" class="mk-lbl">84</text><text x="150" y="218" text-anchor="middle" class="mk-ax">1</text><rect x="315" y="24.30000000000001" width="50" height="173.7" fill="#0e7c72"/><text x="340" y="18.30000000000001" text-anchor="middle" class="mk-lbl">193</text><text x="340" y="218" text-anchor="middle" class="mk-ax">9</text><text x="250" y="243" text-anchor="middle" class="mk-at">חודש</text><text transform="translate(14 110) rotate(-90)" text-anchor="middle" class="mk-at">מספר לכידות</text></svg></div><div><p class="mk-t">לכידות של חולדת הקנגורו של אורד, ינואר מול ספטמבר, 2016 עד 2026</p><svg viewBox="0 0 460 250" class="mk-svg" role="img" aria-label="חולדת הקנגורו של אורד"><line x1="55" x2="445" y1="198.0" y2="198.0" class="mk-grid"/><text x="48" y="202.0" text-anchor="end" class="mk-ax">0</text><line x1="55" x2="445" y1="153.0" y2="153.0" class="mk-grid"/><text x="48" y="157.0" text-anchor="end" class="mk-ax">25</text><line x1="55" x2="445" y1="108.0" y2="108.0" class="mk-grid"/><text x="48" y="112.0" text-anchor="end" class="mk-ax">50</text><line x1="55" x2="445" y1="63.0" y2="63.0" class="mk-grid"/><text x="48" y="67.0" text-anchor="end" class="mk-ax">75</text><line x1="55" x2="445" y1="18.0" y2="18.0" class="mk-grid"/><text x="48" y="22.0" text-anchor="end" class="mk-ax">100</text><rect x="125" y="34.19999999999999" width="50" height="163.8" fill="#d9822b"/><text x="150" y="28.19999999999999" text-anchor="middle" class="mk-lbl">91</text><text x="150" y="218" text-anchor="middle" class="mk-ax">1</text><rect x="315" y="99.0" width="50" height="99.0" fill="#d9822b"/><text x="340" y="93.0" text-anchor="middle" class="mk-lbl">55</text><text x="340" y="218" text-anchor="middle" class="mk-ax">9</text><text x="250" y="243" text-anchor="middle" class="mk-at">חודש</text><text transform="translate(14 110) rotate(-90)" text-anchor="middle" class="mk-at">מספר לכידות</text></svg></div></div>
 </div></div></div>
     <p>הדוגמה כוללת את שני בונוסי התוכן. בגרסת הבסיס נדרשים מסנן, כרטיס וגרף אחד בכל לשונית, עם צילום לכל מין בלשונית הנושאת את שמו. אין להוריד מציון הבסיס כשאין מטריצה או גרף נוסף. בדוגמה: במטריצה שני מינים ובכל גרף המין המתאים. הכרטיס מציג סבבי דיגום בלבד, ללא סינון מין. אם מוצגים בו 17, 9, 19 או 18 במקום 20, בדקו סינון מין או בחירת תא במטריצה או עמודה בגרף.</p>
-  </section>
+  </details>
 
-  <section class="ref">
-    <h2>מפתח: צילומי הדוח</h2>
+  <details class="ref"><summary>מפתח: צילומי הדוח</summary>
     <p>נדרש צילום Power Query ותיעוד כל התצוגות במסך מלא. אין מספר קבוע של צילומי דוח. כישלון בבונוס אינו מפחית נקודות בסיס. הבסיס 100, הבונוס עד 15 (מטריצה 5, גרף נוסף 5, עיצוב 5), והציון המרבי 100.</p>
-  </section>
+  </details>
 
-  <section class="ref">
-    <h2>מפתח: שאלה 1 (8 נקודות)</h2>
+  <details class="ref"><summary>מפתח: שאלה 1 (8 נקודות)</summary>
     <ul>
       <li>שאלה 1: <b>Count (Distinct)</b>. כל סבב מופיע בהרבה שורות. Count נותן את מספר השורות (948 בפברואר או בינואר), ו-Sum נותן מספר חסר משמעות.</li>
     </ul>
     <p>בדף המבחן סדר האפשרויות מעורבב לכל תלמיד. בודקים לפי הטקסט שבסיכום, לא לפי האות.</p>
-  </section>
+  </details>
 
-  <section class="ref">
-    <h2>מפתח: שאלה 2, תשובה לדוגמה (22 נקודות)</h2>
+  <details class="ref"><summary>מפתח: שאלה 2, תשובה לדוגמה (22 נקודות)</summary>
     <p>התשובה מתארת רק את הנתונים שבדוח, בלי להציע סיבות או השערות. אין דרישה נפרדת לחישוב פי כמה, לדירוג עוצמת ההשפעה או לנימוק הוגנות ההשוואה. רכיבים אלו מתקבלים אם נכתבו נכון, אך אינם תנאי לניקוד מלא.</p>
     <div class="cols">
       <div class="box2">
@@ -283,356 +234,351 @@ input[type=number] { font: inherit; width: 90px; color: var(--ink); background: 
         <p>בשני המינים נרשמו הבדלים במספר הלכידות בין ינואר לספטמבר, אך בכיוונים הפוכים. עכבר הכיס של ביילי נלכד 84 פעמים בינואר ו-193 פעמים בספטמבר, ולכן נרשמו לו יותר לכידות בחודש הקיץ שנבדק. חולדת הקנגורו של אורד נלכדה 91 פעמים בינואר ו-55 פעמים בספטמבר, ולכן נרשמו לה יותר לכידות בחודש החורף שנבדק. שני המינים אינם מציגים אותו דפוס של הבדל בין החודשים.</p>
       </div>
     </div>
-  </section>
+  </details>
 
-  <section class="ref">
-    <h2>מפתח: דברים שבסדר</h2>
+  <details class="ref"><summary>מפתח: דברים שבסדר</summary>
     <ul>
       <li>בשני הגרפים החודש המוקדם מופיע לפני המאוחר וציר Y מתחיל באפס. אין חובה לקנה מידה זהה בשני הגרפים.</li>
       <li>Count של <code>recordID</code> ו-Count (Distinct) של <code>recordID</code> נותנים אותו מספר. שניהם נכונים.</li>
       <li>אם תלמיד החליף את הקודים לפני שינוי השמות, או בסדר אחר, זה בסדר כל עוד כל הצעדים נמצאים.</li>
     </ul>
-  </section>
-</main>
+  </details>
 
+  </div>
+</dialog>
 <script>
 (function () {
   "use strict";
   var FORMS = {
-    A: { he: "א", c1: "PP", c2: "RM", n1: "עכבר הכיס המדברי", n2: "עכבר הקציר המערבי", m1: 2, m2: 9, w1: "פברואר", w2: "ספטמבר",
-         v1: ["96", "1,164"], v2: ["88", "5"], r1: "פי 12.1", r2: "פי 17.6", dir1: "ספטמבר", dir2: "פברואר", strong: "עכבר הקציר המערבי" },
-    B: { he: "ב", c1: "PB", c2: "DO", n1: "עכבר הכיס של ביילי", n2: "חולדת הקנגורו של אורד", m1: 1, m2: 9, w1: "ינואר", w2: "ספטמבר",
-         v1: ["84", "193"], v2: ["91", "55"], r1: "פי 2.3", r2: "פי 1.7", dir1: "ספטמבר", dir2: "ינואר", strong: "עכבר הכיס של ביילי" }
+    A: { he: "א", c1: "PP", c2: "RM", n1: "עכבר הכיס המדברי", n2: "עכבר הקציר המערבי", m: [2, 9], page: "17, 9 או 19", count: "2,816 או 2,908", sum: "1,397,211",
+      sample: "עכבר הכיס המדברי נלכד 96 פעמים בפברואר ו-1,164 פעמים בספטמבר. עכבר הקציר המערבי נלכד 88 פעמים בפברואר ורק 5 פעמים בספטמבר. ההבדל בין החודשים הפוך בשני המינים." },
+    B: { he: "ב", c1: "PB", c2: "DO", n1: "עכבר הכיס של ביילי", n2: "חולדת הקנגורו של אורד", m: [1, 9], page: "19 או 18", count: "2,816 או 2,900", sum: "1,396,270",
+      sample: "עכבר הכיס של ביילי נלכד 84 פעמים בינואר ו-193 פעמים בספטמבר. חולדת הקנגורו של אורד נלכדה 91 פעמים בינואר ו-55 פעמים בספטמבר. ההבדל בין החודשים הפוך בשני המינים." }
   };
-  // Each part: small components worth points (label for the teacher, miss for the student) and common mistakes.
-  var PARTS = [
-    { id: "p1", title: "פרק 1: הכנת הנתונים", max: 15, comps: [
-      { id: "cols", pts: 3, label: "ארבע עמודות בלבד", miss: "בטבלה נשארו עמודות מעבר לארבע הנדרשות." },
-      { id: "neg", pts: 3, label: "אין ערכים שליליים בעמודה \"סבב\"", miss: "השורות עם סבב שלילי לא הוסרו." },
-      { id: "blank", pts: 3, label: "אין שורות בלי מין", miss: "השורות שבהן המין ריק לא הוסרו." },
-      { id: "types", pts: 2, label: "סוג נתונים מתאים לכל עמודה", miss: "סוג הנתונים לא מתאים בחלק מהעמודות." },
-      { id: "names", pts: 2, label: "שמות העמודות בעברית לפי המקרא", miss: "שמות העמודות לא שונו לשמות בעברית שבמקרא." },
-      { id: "species", pts: 2, label: function (f) { return f.c1 + " ו-" + f.c2 + " בשמות המלאים, ושאר הקודים לא שונו"; },
-        miss: function (f) { return "צריך להחליף רק את " + f.c1 + " ו-" + f.c2 + " בשמות המלאים בעברית, ולהשאיר את שאר הקודים."; } }
-    ], errs: [
-      "השורות עם סבב שלילי או בלי מין לא הוסרו: התא נוקה או הוחלף, והשורה נשארה.",
-      "הוחלפו גם קודים של מינים אחרים.",
-      "שמות העמודות לא כתובים כמו במקרא (שגיאת כתיב או שם אחר)."
-    ] },
-    { id: "p2", title: "פרק 2: עמוד הדוח", max: 35, comps: [
-      { id: "slMonths", pts: 3, label: function (f) { return "מסנן: רק " + f.m1 + " ו-" + f.m2 + ", וכותרת בחירת חודשים"; }, miss: "יש לבחור במסנן רק את שני החודשים שנדרשו." },
-      { id: "slAll", pts: 3, label: "מסנן החודש משפיע על רכיבי החובה", miss: "מסנן החודש צריך להשפיע על הכרטיס והגרף." },
-      { id: "cdRounds", pts: 8, label: "כרטיס: 20 סבבי דיגום וכותרת לפי ההנחיה", miss: "בכרטיס מספר הסבבים שגוי (צריך 20) או שכותרתו אינה לפי ההנחיה." },
-      { id: "chType", pts: 3, label: "גרף עמודות מקובץ", miss: "נדרש גרף עמודות מקובץ." },
-      { id: "chAxes", pts: 4, label: "חודש בציר X וספירת לכידות בציר Y", miss: "שדות הצירים או חישוב מספר הלכידות שגויים." },
-      { id: "caps1", pts: 3, label: function (f) { return f.n1 + ": " + f.v1.join(", "); }, miss: "ערכי הלכידות של המין הראשון שגויים או אינם נראים." },
-      { id: "caps2", pts: 3, label: function (f) { return f.n2 + ": " + f.v2.join(", "); }, miss: "ערכי הלכידות של המין השני שגויים או אינם נראים." },
-      { id: "chLegend", pts: 4, label: "סינון המין חל על הגרף בלבד", miss: "יש לסנן מין בגרף בלבד, בלי לשנות את מספר סבבי הדיגום בכרטיס." },
-      { id: "chTwo", pts: 4, label: "ערכים מעל העמודות", miss: "יש להציג את מספר הלכידות מעל העמודות." }
-    ], errs: [
-      "סינון המין הוחל על כל העמוד ולכן מספר סבבי הדיגום בכרטיס השתנה.",
-      "מספר הסבבים חושב ב-Count במקום ב-Count (Distinct)."
-    ] },
-    { id: "p3", title: "שאלת החקר (5), כותרות ושמות (10)", max: 15, comps: [
-      { id: "tTitles", pts: 5, label: "שאלת החקר בתיבת טקסט", miss: "שאלת החקר חסרה או שגויה." },
-      { id: "tAxes", pts: 4, label: "כותרות צירי הגרף", miss: "כותרות הצירים אינן לפי ההנחיות." },
-      { id: "tNames", pts: 3, label: "שם הערך בכרטיס: כמות סבבי דיגום כוללת", miss: "שם הערך בכרטיס אינו לפי ההנחיה." },
-      { id: "tColors", pts: 3, label: "כותרת הגרף תואמת למין המוצג בכל צילום", miss: "יש לעדכן את כותרת הגרף לפי המין שנבחר." }
-    ], errs: [] },
-    { id: "p4", title: "צילומי מסך ושמות הקבצים", max: 5, comps: [
-      { id: "sFile", pts: 1, label: "שמות הקבצים האישיים (pbix ו-docx)", miss: "שם הקובץ או שם המסמך אינו לפי התבנית האישית." },
-      { id: "s1", pts: 2, label: "צילום 1: כל חלון Power Query, עם Applied Steps ושם הקובץ", miss: "צילום מסך 1 צריך להראות את כל חלון Power Query, את כל Applied Steps ואת שם הקובץ." },
-      { id: "s2", pts: 2, label: "תיעוד כל התצוגות במסך מלא", miss: "יש לתעד את כל התצוגות במסך מלא." },
-    ], errs: [
-      "צילום חלקי ולא של כל החלון.",
-      "שם הקובץ לא נראה בצילום Power Query."
-    ] },
-    { id: "p5", title: "פרק 3: שאלה 1", max: 8, comps: [
-      { id: "q1", pts: 8, label: "שאלה 1: Count (Distinct)", miss: "שאלה 1: כל סבב מופיע בהרבה שורות, ולכן סופרים אותו ב-Count (Distinct)." },
-    ], errs: [] },
-    { id: "p6", title: "פרק 3: שאלה 2", max: 22, comps: [
-      { id: "accurate", pts: 8, label: "נתונים מספריים מדויקים ורלוונטיים מהדוח", miss: "נדרש תיאור מפורט המבוסס על נתונים מדויקים מהדוח." },
-      { id: "meaning", pts: 8, label: "תיאור ממצאים ומשמעותם, לרבות ההבדלים בין המינים והחודשים", miss: "יש לתאר את הנתונים ואת משמעות ההבדלים הנראים בהם." },
-      { id: "descriptive", pts: 6, label: "תיאור מפורט ללא הצעת סיבות והשערות", miss: "נדרש תיאור מפורט, בלי להציע סיבות או השערות." }
-    ], errs: ["הסבר סיבתי או השערה במקום תיאור הממצאים.", "נתונים או השוואות שאינם תואמים לדוח."] },
-    { id: "p7", title: "בונוס: עיצוב שמקל על הקריאה", max: 5, bonus: true, comps: [
-      { id: "b1", pts: 1, label: "גבולות סביב רכיבי הדוח", miss: "גבולות סביב רכיבי הדוח." },
-      { id: "b2", pts: 2, label: "יישור רכיבים ומרווחים אחידים", miss: "יישור רכיבים ומרווחים אחידים." },
-      { id: "b3", pts: 2, label: "גודל כתב מוגדל של הערכים ברכיבים שנבנו", miss: "גודל כתב מוגדל של הערכים בכרטיס, בגרף ובמטריצה אם נוספה." }
-    ], errs: [] },
-    { id: "bonusMatrix", title: "בונוס: מטריצה", max: 5, bonus: true, comps: [
-      { id: "layout", pts: 2, label: "חודש בשורות, שני המינים בעמודות, ספירת לכידות בערכים", miss: "הגדרת שדות המטריצה והסינון הנפרד שלה." },
-      { id: "values", pts: 3, label: "ארבעת ערכי הלכידות נכונים וכותרת מתאימה", miss: "ארבעת ערכי הלכידות במטריצה וכותרת מתאימה." }
-    ], errs: [] },
-    { id: "bonusChart", title: "בונוס: גרף נוסף", max: 5, bonus: true, comps: [
-      { id: "filter", pts: 2, label: "שני גרפים עם סינון נפרד למין המתאים", miss: "סינון נפרד לכל גרף, בלי לסנן את הכרטיס לפי מין." },
-      { id: "values", pts: 3, label: "בגרף הנוסף: שדות, מספרים, תוויות וכותרות נכונים", miss: "שדות, מספרים, תוויות וכותרות בגרף הנוסף." }
-    ], errs: [] }
-  ];
-  // Carried-error rules. lose: fixed points for the component where the error started. carry: components judged by the student's own result.
-  var CARD_BY = { A: "17 בלשונית של PP, 9 בלשונית של RM, או 19 אם סוננו שני המינים יחד", B: "19 בלשונית של PB, 18 בלשונית של DO, או 19 אם סוננו שני המינים יחד" };
-  var CNT = { A: "Count נותן 2,816 (או 2,908 אם נשארו שורות בלי מין). Sum נותן 1,397,211", B: "Count נותן 2,816 (או 2,900 אם נשארו שורות בלי מין). Sum נותן 1,396,270" };
-  var ROUNDS_Y = { A: "7 ו-10 אצל PP, 8 ו-1 אצל RM", B: "9 ו-10 אצל PB, 9 ו-9 אצל DO" };
-  var RULES = [
-    { id: "page", t: "סינון המין הוחל על כל העמוד", see: function (f, k) { return "בכרטיס: " + CARD_BY[k] + "."; },
-      lose: { "p2.chLegend": 0 }, carry: ["p2.cdRounds"], how: "הכרטיס נכון אם החישוב והכותרת נכונים, והמספר תואם לסינון: בטור א 17, 9 או 19, ובטור ב 19 או 18.", fb: "סינון המין הוחל על כל העמוד במקום על הגרף בלבד." },
-    { id: "calc", t: "חישוב שגוי בכרטיס, שאלה 1 נכונה", see: function (f, k) { return CNT[k] + "."; },
-      lose: { "p2.cdRounds": 4 }, carry: [], how: "התלמיד יודע איזה חישוב נכון וטעה בביצוע. שאלה 1 מקבלת ניקוד מלא.", fb: "בכרטיס נבחר חישוב שגוי, ולכן ירדה מחצית הניקוד." },
-    { id: "calcq", t: "חישוב שגוי בכרטיס וגם בשאלה 1", see: function (f, k) { return CNT[k] + "."; },
-      lose: { "p2.cdRounds": 4, "p5.q1": 4 }, carry: [], how: "זו אותה אי הבנה פעמיים, ולכן יורדת מחצית הניקוד בכל מקום. אם התלמיד לא ענה על שאלה 1, השתמשו בכלל הקודם.", fb: "החישוב הנכון לספירת סבבים הוא Count (Distinct). הטעות חוזרת בכרטיס ובשאלה 1, ולכן ירדה רק מחצית הניקוד בכל אחד." },
-    { id: "month", t: "נבחרו חודשים שגויים, או שלא נבחרו", see: function (f) { return "במסנן לא מסומנים בדיוק " + f.m1 + " ו-" + f.m2 + "."; },
-      lose: { "p2.slMonths": 0 }, carry: ["p2.cdRounds", "p2.caps1", "p2.caps2", "p3.tAxes", "p3.tColors", "p6.accurate", "p6.meaning", "bonusMatrix.values", "bonusChart.values"], how: "השוו לטבלת העזר לפי החודשים שהתלמיד בחר. בכותרות מקבלים את החודשים שבדוח וגם את הנוסח שבהנחיה.", fb: "במסנן לא נבחרו שני החודשים שנדרשו. שאר הדוח נבדק לפי החודשים שבחרת." },
-    { id: "ycalc", t: "חישוב שגוי בציר Y של הגרף", see: function (f, k) { return "מיליונים: Sum של מזהה הלכידה. מספרים קטנים (" + ROUNDS_Y[k] + "): נספרו סבבים במקום לכידות."; },
-      lose: { "p2.chAxes": 0 }, carry: ["p2.caps1", "p2.caps2", "p6.accurate", "p6.meaning", "bonusChart.values"], how: "המספרים תואמים לחישוב שנבחר, והתיאור בשאלה 2 תואם לגרף.", fb: "בציר Y נבחר חישוב שאינו סופר לכידות. ההמשך נבדק לפי המספרים שהתקבלו אצלך." },
-    { id: "names", t: "שמות המינים התחלפו או שגויים", see: function (f) { return "למשל המספרים של " + f.c1 + " מופיעים תחת השם של " + f.c2 + "."; },
-      lose: { "p1.species": 0 }, carry: ["p2.caps1", "p2.caps2", "p3.tColors", "p6.accurate", "p6.meaning", "bonusMatrix.values", "bonusChart.values"], how: "המספרים נכונים לקוד המקורי, והכותרת והתיאור תואמים לשם שהתלמיד נתן.", fb: "שמות המינים לא הותאמו לקודים. ההמשך נבדק לפי השמות שנתת." },
-    { id: "labels", t: "אין ערכים מעל העמודות", see: function () { return "הגרף מוצג, אבל בלי מספרים."; },
-      lose: { "p2.chTwo": 0 }, carry: ["p2.caps1", "p2.caps2", "p6.accurate"], how: "גובה העמודות מתאים למפתח לפי ציר Y, או שהמספרים כתובים נכון בשאלה 2. קירוב סביר מתקבל.", fb: "חסרים ערכים מעל העמודות." },
-    { id: "shot", t: "צילום Power Query חלקי", see: function () { return "חלק מהחלון, מהשלבים או מהעמודות לא נראה."; },
-      lose: { "p4.s1": 0 }, carry: ["p1.cols", "p1.neg", "p1.blank", "p1.types", "p1.names", "p1.species"], how: "מה שלא נראה אינו בהכרח שגוי. בקשו לראות את קובץ pbix לפני שמורידים בפרק 1.", fb: "צילום Power Query אינו מלא." },
-    { id: "click", t: "עמודה או תא נשארו מסומנים", see: function () { return "חלק מהעמודות דהויות, והמספר בכרטיס קטן מהצפוי, למשל 10."; },
-      lose: {}, carry: ["p2.cdRounds"], how: "אין הורדה. הכרטיס נכון אם החישוב והכותרת נכונים.", fb: "לפני צילום צריך לבטל בחירה בעמודות, כי היא משנה את הכרטיס." },
-    { id: "other", t: "מספר שגוי בדוח מסיבה אחרת", see: function () { return "המספר בשאלה 2 שגוי, אבל זהה למספר שבדוח."; },
-      lose: {}, carry: ["p6.accurate", "p6.meaning"], how: "מורידים ברכיב השגוי בדוח. בשאלה 2 בודקים רק שהתיאור תואם לדוח של התלמיד.", fb: "שאלה 2 נבדקה לפי המספרים שבדוח שלך." }
-  ];
+  var HE = ["", "ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"];
+  // Computed from Portal_rodents_2016_2026.xlsx after cleaning.
   var ROUNDS = [10, 10, 8, 10, 11, 9, 8, 8, 10, 9, 8, 9];
   var MONTHS = { PP: [105, 96, 241, 682, 770, 996, 748, 541, 1164, 500, 233, 163], RM: [53, 88, 83, 58, 29, 15, 5, 0, 5, 13, 15, 25], PB: [84, 82, 70, 115, 155, 213, 123, 65, 193, 140, 105, 101], DO: [91, 81, 54, 75, 85, 76, 39, 35, 55, 36, 46, 35],
     DM: [406, 410, 388, 392, 366, 299, 179, 162, 262, 285, 259, 285], OT: [68, 43, 46, 54, 62, 57, 29, 31, 98, 122, 119, 58], PE: [73, 64, 62, 59, 56, 40, 12, 13, 41, 56, 72, 37], NA: [17, 12, 2, 7, 13, 13, 4, 4, 13, 13, 10, 6] };
-  // Planning assumptions in minutes, not measurements: reading and approving, decisions after the pilot, final pass, and a slower first three.
-  var PLAN = { approve: 20, decide: 15, review: 20, pilotN: 3, pilotEach: 15 };
-  var KEY = "pbi-exam2-key-v1";
-  function blank(form) { return { name: "", form: form || "A", on: {}, err: {}, note: {}, rule: {}, odd: [] }; }
-  var store = load();
-  var S = store.cur;
-  function activeRules() { return RULES.filter(function (r) { return S.rule && S.rule[r.id]; }); }
-  // Points for one component: the lowest value fixed by an active rule, otherwise full points when marked.
-  function compScore(p, c) {
-    var k = p.id + "." + c.id, fixed = null, o = oddFor(k);
-    if (o) return o.pts;
-    activeRules().forEach(function (r) { if (k in r.lose) fixed = fixed == null ? r.lose[k] : Math.min(fixed, r.lose[k]); });
-    return fixed != null ? fixed : (S.on[k] ? c.pts : 0);
+  var PARTS = { p1: ["פרק 1: הכנת הנתונים", 15], p2: ["פרק 2: עמוד הדוח", 35], p3: ["פרק 2: שאלת החקר, כותרות ושמות", 15], p4: ["צילומים ושמות קבצים", 5], p5: ["פרק 3: שאלה 1", 8], p6: ["פרק 3: שאלה 2", 22], p7: ["בונוס: עיצוב", 5], bonusMatrix: ["בונוס: מטריצה", 5], bonusChart: ["בונוס: גרף נוסף", 5] };
+
+  // Criteria in the order they appear in the student's document.
+  // why: what happened. o = the error started in another criterion, so points come off only there. keep = no deduction. pts = partial score.
+  var OWN = { id: "own", t: "תואם לדוח של התלמיד, והדוח שגוי", keep: 1 };
+  var NAMES = { id: "names", t: "המספרים התחלפו בין שני המינים", o: "p1.species", ow: "swap" };
+  var AXIS = { id: "axis", t: "המספר שגוי בגלל החישוב בציר Y", o: "p2.chAxes", ow: "calc" };
+  var TALL = { id: "tall", t: "המספר לא כתוב, אבל גובה העמודות מתאים", o: "p2.chTwo" };
+  var NOCHART = { id: "none", t: "אין גרף למין הזה", d: "חסר גרף לאחד המינים." };
+  var STEPS = [
+    { id: "pq", t: "Power Query", look: "צילום מסך 1", items: [
+      { k: "p4.sFile", pts: 1, l: "שמות הקבצים", h: function (f) { return "EX_" + S.form + "_Portal_ והשם, גם ב-pbix וגם ב-docx"; }, miss: "שמות הקבצים אינם לפי התבנית." },
+      { k: "p4.s1", pts: 2, l: "צילום של כל החלון", h: "רואים את כל Applied Steps ואת שם הקובץ", miss: "בצילום Power Query צריך לראות את כל החלון, את כל Applied Steps ואת שם הקובץ.", tip: "מה שלא נראה בצילום אינו בהכרח שגוי. בקשו לראות את ה-pbix לפני שמורידים על הסעיפים הבאים." },
+      { k: "p1.cols", pts: 3, l: "ארבע עמודות בלבד", h: "recordID, month, period, species", miss: "בטבלה צריכות להישאר ארבע עמודות בלבד." },
+      { k: "p1.neg", pts: 3, l: "הוסרו סבבים שליליים", h: "שלב סינון על העמודה period", miss: "לא הוסרו השורות עם סבב שלילי.", why: [{ id: "clear", t: "התא נוקה והשורה נשארה", d: "בסבב שלילי צריך להסיר את כל השורה, ולא רק לנקות את התא." }] },
+      { k: "p1.blank", pts: 3, l: "הוסרו שורות בלי מין", h: "NA הוא קוד של מין, והוא נשאר", miss: "לא הוסרו השורות שבהן המין ריק.", why: [{ id: "clear", t: "התא מולא והשורה נשארה", d: "כשאין מין צריך להסיר את כל השורה, ולא למלא את התא." }] },
+      { k: "p1.types", pts: 2, l: "סוג הנתונים מתאים", h: "ABC בארבע העמודות. עמודה מספרית מתקבלת אם החישובים בדוח נכונים", miss: "סוג הנתונים לא מתאים בחלק מהעמודות." },
+      { k: "p1.names", pts: 2, l: "שמות העמודות בעברית", h: "מזהה לכידה, חודש, סבב, מין", miss: "שמות העמודות אינם לפי המקרא." },
+      { k: "p1.species", pts: 2, l: function (f) { return f.c1 + " ו-" + f.c2 + " בשמות המלאים"; }, h: function (f) { return f.n1 + ", " + f.n2 + ". שאר הקודים לא שונו"; }, miss: function (f) { return "צריך להחליף רק את " + f.c1 + " ו-" + f.c2 + " בשמות המלאים."; },
+        why: [{ id: "swap", t: "השמות התחלפו בין שני המינים", d: "השמות של שני המינים התחלפו." }, { id: "others", t: "הוחלפו גם קודים אחרים", d: "הוחלפו גם קודים של מינים אחרים." }] } ] },
+    { id: "card", t: "מסנן וכרטיס", look: "צילום הדוח, החלק העליון", items: [
+      { k: "p3.tTitles", pts: 5, l: "שאלת החקר בראש העמוד", h: function (f) { return "האם העונה משפיעה על מספר הלכידות של " + f.n1 + " ושל " + f.n2 + "?"; }, miss: "שאלת החקר חסרה או שגויה." },
+      { k: "p2.slMonths", pts: 3, l: function (f) { return "במסנן רק " + f.m[0] + " ו-" + f.m[1]; }, h: "כותרת: בחירת חודשים", miss: "במסנן צריך לבחור רק את שני החודשים שנדרשו ולכתוב את הכותרת.", months: 1 },
+      { k: "p2.slAll", pts: 3, l: "המסנן משפיע על הכרטיס ועל הגרף", h: "המספרים בשניהם מתאימים לחודשים שנבחרו", miss: "מסנן החודש צריך להשפיע על הכרטיס ועל הגרף." },
+      { k: "p2.cdRounds", pts: 8, l: function () { return "הכרטיס מציג " + rounds(); }, h: "כותרת: סבבי הדיגום בחודשים שנבחרו", miss: "מספר הסבבים בכרטיס או הכותרת שלו שגויים.", why: function (f) { var own = !S.months; return [
+        { id: "page", t: (own ? f.page : "מספר קטן יותר") + ": סינון המין חל על כל העמוד", o: "p2.chLegend", ow: "page" },
+        { id: "count", t: (own ? f.count : "מספר באלפים") + ": החישוב הוא Count", pts: 4, d: "בכרטיס צריך Count (Distinct), ולא Count." },
+        { id: "sum", t: (own ? f.sum : "מספר גדול מאוד") + ": החישוב הוא Sum", pts: 4, d: "בכרטיס צריך Count (Distinct), ולא Sum." },
+        { id: "click", t: "חלק מהעמודות דהויות, והמספר קטן", keep: 1, d: "לפני הצילום צריך לבטל בחירה בעמודות, כי היא משנה את הכרטיס." }]; } },
+      { k: "p3.tNames", pts: 3, l: "שם הערך בכרטיס", h: "כמות סבבי דיגום כוללת", miss: "שם הערך בכרטיס אינו לפי ההנחיה." } ] },
+    { id: "chart", t: "מבנה הגרף", look: "צילומי הדוח, שתי הלשוניות", items: [
+      { k: "p4.s2", pts: 2, l: "כל התצוגות צולמו במסך מלא", h: "רואים גרף לכל אחד משני המינים", miss: "צריך לצלם את כל התצוגות במסך מלא." },
+      { k: "p2.chType", pts: 3, l: "גרף עמודות מקובץ", miss: "נדרש גרף עמודות מקובץ." },
+      { k: "p2.chAxes", pts: 4, l: "חודש בציר X, מספר לכידות בציר Y", h: "Count ו-Count (Distinct) של מזהה הלכידה נכונים שניהם", miss: "השדות בצירים או החישוב בציר Y שגויים.", why: [{ id: "calc", t: "חישוב אחר: מיליונים (Sum) או עד 10 (סבבים)", d: "בציר Y צריך לספור לכידות." }, { id: "fields", t: "השדות בצירים שגויים", d: "השדות בצירים שגויים." }] },
+      { k: "p2.chLegend", pts: 4, l: "סינון המין חל על הגרף בלבד", h: function () { return "הכרטיס נשאר " + rounds() + " בשתי הלשוניות"; }, miss: "צריך לסנן את המין בגרף בלבד.", why: [{ id: "page", t: "הסינון חל על כל העמוד", d: "סינון המין חל על כל העמוד, ולכן השתנה גם הכרטיס." }, { id: "nofilter", t: "הגרף לא סונן למין", d: "הגרף לא סונן למין אחד." }] },
+      { k: "p2.chTwo", pts: 4, l: "ערכים מעל העמודות", miss: "חסרים ערכים מעל העמודות.", tip: "בשלב הבא בדקו את המספרים לפי גובה העמודות או לפי שאלה 2." } ] },
+    { id: "nums", t: "מספרים וכותרות", look: "אותם צילומים", items: [
+      { k: "p2.caps1", pts: 3, l: function (f) { return f.n1; }, h: function (f) { return vals(f.c1); }, miss: "המספרים של המין הראשון שגויים או חסרים.", why: [NAMES, AXIS, TALL, NOCHART] },
+      { k: "p2.caps2", pts: 3, l: function (f) { return f.n2; }, h: function (f) { return vals(f.c2); }, miss: "המספרים של המין השני שגויים או חסרים.", why: [NAMES, AXIS, TALL, NOCHART] },
+      { k: "p3.tAxes", pts: 4, l: "כותרות הצירים", h: function (f) { return "X: חודש (" + f.m[0] + " = " + HE[f.m[0]] + ", " + f.m[1] + " = " + HE[f.m[1]] + "). Y: מספר לכידות"; }, miss: "כותרות הצירים אינן לפי ההנחיה." },
+      { k: "p3.tColors", pts: 3, l: "כותרת הגרף מתאימה למין שמוצג", h: function (f) { return "לכידות של " + f.n1 + ", " + HE[f.m[0]] + " מול " + HE[f.m[1]] + ", 2016 עד 2026"; }, miss: "כותרת הגרף צריכה להתאים למין שמוצג בו." } ] },
+    { id: "qs", t: "שאלות", look: "הסיכום בסוף המסמך", sample: 1, items: [
+      { k: "p5.q1", pts: 8, l: "שאלה 1: Count (Distinct)", h: "בודקים לפי הטקסט. סדר האפשרויות שונה אצל כל תלמיד", miss: "שאלה 1: סבב מופיע בהרבה שורות, ולכן סופרים אותו ב-Count (Distinct).", why: function () { return calcWrong() ? [{ id: "same", t: "אותה טעות כמו בכרטיס", pts: 4, d: "זו אותה טעות כמו בכרטיס, ולכן ירדה רק מחצית הניקוד." }, { id: "blank", t: "לא ענה", d: "שאלה 1 נשארה בלי תשובה." }] : []; } },
+      { k: "p6.accurate", pts: 8, l: "שאלה 2: המספרים מדויקים", h: function (f) { return f.c1 + ": " + vals(f.c1) + ". " + f.c2 + ": " + vals(f.c2); }, miss: "התיאור צריך לכלול מספרים מדויקים מהדוח.", why: [OWN, { id: "nonum", t: "אין מספרים בתשובה", d: "בתשובה חסרים מספרים מהדוח." }] },
+      { k: "p6.meaning", pts: 8, l: "שאלה 2: מה ההבדל בין החודשים והמינים", h: function () { return S.months && S.months.length === 1 ? "נבחר חודש אחד, ולכן אין בדוח השוואה" : "הכיוון של כל מין, וההבדל ביניהם"; }, miss: "צריך לתאר את ההבדל בין החודשים ובין המינים.", why: [OWN, { id: "one", t: "תיאר רק מין אחד", d: "התשובה מתארת רק מין אחד." }, { id: "nocmp", t: "אין השוואה בין החודשים", d: "חסרה השוואה בין החודשים." }] },
+      { k: "p6.descriptive", pts: 6, l: "שאלה 2: תיאור מפורט, בלי סיבות", h: "3 עד 5 משפטים", miss: "נדרש תיאור מפורט, בלי סיבות או השערות.", why: [{ id: "cause", t: "הציע סיבה או השערה", d: "התשובה מציעה סיבה או השערה, והשאלה ביקשה תיאור בלבד." }, { id: "short", t: "התיאור קצר מדי", d: "התיאור קצר מדי." }] } ] },
+    { id: "bonus", t: "בונוס", look: "צילומי הדוח", bonus: 1, items: [
+      { k: "bonusMatrix.layout", pts: 2, l: "מטריצה: חודש בשורות, שני המינים בעמודות", miss: "מבנה המטריצה" },
+      { k: "bonusMatrix.values", pts: 3, l: "מטריצה: המספרים והכותרת", h: function (f) { return f.c1 + ": " + vals(f.c1) + ". " + f.c2 + ": " + vals(f.c2); }, miss: "המספרים והכותרת במטריצה", why: [OWN] },
+      { k: "bonusChart.filter", pts: 2, l: "גרף נוסף: סינון נפרד לכל מין", miss: "סינון נפרד לכל גרף" },
+      { k: "bonusChart.values", pts: 3, l: "גרף נוסף: שדות, מספרים וכותרות", miss: "השדות, המספרים והכותרות בגרף הנוסף", why: [OWN] },
+      { k: "p7.b1", pts: 1, l: "עיצוב: גבולות סביב הרכיבים", miss: "גבולות סביב הרכיבים" },
+      { k: "p7.b2", pts: 2, l: "עיצוב: יישור ומרווחים אחידים", miss: "יישור ומרווחים אחידים" },
+      { k: "p7.b3", pts: 2, l: "עיצוב: כתב מוגדל לערכים", miss: "כתב מוגדל לערכים" } ] },
+    { id: "end", t: "סיכום", items: [] }
+  ];
+  var ALL = {}; STEPS.forEach(function (s, i) { s.items.forEach(function (c) { c.step = i; c.bonus = !!s.bonus; ALL[c.k] = c; }); });
+
+  /* ---------- storage ---------- */
+  var KEY = "pbi-exam2-key-v2", OLD = "pbi-exam2-key-v1";
+  function blank(form) { return { id: String(Date.now()) + Math.random().toString(36).slice(2, 6), name: "", form: form || "A", a: {}, months: null, note: {}, step: 0, ms: 0 }; }
+  // Students graded in the previous version of this page keep their marks; the parts they did not mark count as missing.
+  function fromOld(o, finished) {
+    var n = blank(o.form); n.name = o.name || "";
+    Object.keys(ALL).forEach(function (k) { if (o.on && o.on[k]) n.a[k] = { v: "yes" }; else if (finished) n.a[k] = { v: "no" }; });
+    (o.odd || []).forEach(function (x) { if (ALL[x.k]) n.a[x.k] = { v: "part", pts: x.pts, text: x.text }; });
+    var txt = Object.keys(o.note || {}).map(function (p) { return o.note[p]; }).join(" "); if (txt) n.note.end = txt;
+    return n;
   }
-  // An unexpected answer the teacher scored by hand. It overrides both the mark and the rules.
-  function oddFor(k) { return (S.odd || []).filter(function (o) { return o.k === k; })[0]; }
-  function oddBlock(p, f) {
-    var box = el("div", "comps");
-    (S.odd || []).filter(function (o) { return o.k.split(".")[0] === p.id; }).forEach(function (o) {
-      var c = p.comps.filter(function (x) { return p.id + "." + x.id === o.k; })[0], d = el("div", "odd");
-      var l1 = el("label", null, "הרכיב"), sel = document.createElement("select");
-      p.comps.forEach(function (x) { var k = p.id + "." + x.id; if (k !== o.k && oddFor(k)) return; var op = el("option", null, T(x.label, f)); op.value = k; op.selected = k === o.k; sel.appendChild(op); });
-      sel.addEventListener("change", function () { o.k = sel.value; var n = p.comps.filter(function (x) { return p.id + "." + x.id === o.k; })[0]; o.pts = Math.min(o.pts, n.pts); save(); render(); });
-      l1.appendChild(sel); d.appendChild(l1);
-      var l2 = el("label", null, "מה הופיע אצל התלמיד, ולמה זה הניקוד"), ta = document.createElement("textarea"); ta.value = o.text;
-      ta.addEventListener("input", function () { o.text = ta.value; save(); update(); }); l2.appendChild(ta); d.appendChild(l2);
-      var row = el("div", "row"), l3 = el("label", null, "ניקוד, מתוך " + c.pts), num = document.createElement("input"); num.type = "number"; num.min = 0; num.max = c.pts; num.step = 0.5; num.value = o.pts;
-      num.addEventListener("input", function () { o.pts = Math.max(0, Math.min(c.pts, parseFloat(num.value) || 0)); save(); update(); });
-      num.addEventListener("change", function () { num.value = o.pts; render(); });
-      l3.appendChild(num); row.appendChild(l3);
-      var rm = el("button", "btn ghost small", "הסרה"); rm.type = "button"; rm.addEventListener("click", function () { S.odd.splice(S.odd.indexOf(o), 1); save(); render(); }); row.appendChild(rm);
-      d.appendChild(row); box.appendChild(d);
-    });
-    var free = p.comps.filter(function (c) { return !oddFor(p.id + "." + c.id); });
-    if (free.length) {
-      var add = el("button", "btn ghost small no-print", "תשובה חריגה"); add.type = "button"; add.style.justifySelf = "start"; add.dataset.odd = p.id;
-      add.addEventListener("click", function () {
-        touch(); S.odd = S.odd || []; var c = free.filter(function (x) { return compScore(p, x) < x.pts; })[0] || free[0];
-        S.odd.push({ k: p.id + "." + c.id, pts: compScore(p, c), text: "" }); save(); render();
-        var tas = document.querySelectorAll(".odd textarea"); for (var i = 0; i < tas.length; i++) if (!tas[i].value) { tas[i].focus(); break; }
-      });
-      box.appendChild(add);
+  function load() {
+    try { var x = JSON.parse(localStorage.getItem(KEY)); if (x && x.list) return x; } catch (e) {}
+    var fresh = { list: [], cur: null, n: 23 };
+    try { var o = JSON.parse(localStorage.getItem(OLD)); if (o) {
+      fresh.list = (o.saved || []).map(function (r) { var n = fromOld(r.state, true); n.saved = true; n.ms = (r.mins || 0) * 60000; return n; });
+      if (o.cur && Object.keys(o.cur.on || {}).length && !(o.saved || []).some(function (r) { return r.name === o.cur.name && r.form === o.cur.form; })) fresh.list.push(fromOld(o.cur, false));
+      if (o.plan) fresh.n = o.plan.n;
+    } } catch (e) {}
+    return fresh;
+  }
+  var store = load(), S = store.list.filter(function (x) { return x.id === store.cur; })[0] || null;
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { toast("הדפדפן לא שומר. הורידו CSV לפני שסוגרים."); } }
+  var last = 0;
+  // Active time: pauses longer than five minutes are not counted in full.
+  function touch() { var now = Date.now(); if (last && S) S.ms += Math.min(now - last, 300000); last = now; }
+
+  /* ---------- scoring ---------- */
+  function F() { return FORMS[S.form]; }
+  function T(x) { return typeof x === "function" ? x(F()) : x || ""; }
+  function num(n) { return n.toLocaleString("en-US"); }
+  function rounds() { if (!S.months) return 20; return S.months.length ? S.months.reduce(function (s, m) { return s + ROUNDS[m - 1]; }, 0) : 107; }
+  function vals(code) { var ms = S.months && S.months.length ? S.months : F().m; return ms.map(function (m) { return "ב" + HE[m] + " " + num(MONTHS[code][m - 1]); }).join(", "); }
+  function calcWrong() { var a = S.a["p2.cdRounds"]; return !!a && (a.w === "count" || a.w === "sum"); }
+  function whys(c) { return (typeof c.why === "function" ? c.why(F()) : c.why) || []; }
+  function why(c) { var a = S.a[c.k]; return a && a.w ? whys(c).filter(function (w) { return w.id === a.w; })[0] : null; }
+  function score(c) { var a = S.a[c.k]; if (!a) return 0; return a.v === "yes" || a.v === "carry" ? c.pts : a.v === "part" ? a.pts || 0 : 0; }
+  function open(c) { var a = S.a[c.k]; return !a || (a.v === "part" && a.pts == null); }
+  function left(s) { return s.items.filter(open).length; }
+  function sum(items) { return items.reduce(function (t, c) { return t + score(c); }, 0); }
+  function totals() { var base = 0, bonus = 0, lost = 0; Object.keys(ALL).forEach(function (k) { var c = ALL[k], x = score(c); if (c.bonus) bonus += x; else { base += x; if (!open(c)) lost += c.pts - x; } }); return { base: base, bonus: bonus, lost: lost, total: Math.min(100, base + bonus) }; }
+  function openAll() { return STEPS.reduce(function (t, s) { return t + left(s); }, 0); }
+  function lossText(c) { var a = S.a[c.k], w = why(c); if (a.v === "part" && a.text) return a.text.trim(); return w && w.d ? w.d : T(c.miss); }
+
+  // An error that started elsewhere is charged once, at its origin. Undoing the last item that points there restores the origin.
+  function release(k) {
+    var a = S.a[k]; if (!a || !a.o) return; var o = a.o; delete a.o;
+    if (Object.keys(S.a).some(function (x) { return S.a[x].o === o; })) return;
+    var x = S.a[o]; if (x && x.auto) { if (x.prev) S.a[o] = x.prev; else delete S.a[o]; }
+  }
+  function set(k, next) {
+    touch(); release(k);
+    if (next) S.a[k] = next; else delete S.a[k];
+    if (next && next.o) {
+      var cur = S.a[next.o];
+      if (!cur || cur.v === "yes") { S.a[next.o] = { v: "no", w: next.ow, auto: true, prev: cur || null }; toast("ירדו " + ALL[next.o].pts + " נק' על: " + T(ALL[next.o].l)); }
     }
+    if (k === "p2.slMonths" && (!next || next.v !== "no")) S.months = null;
+    save();
+  }
+  function choose(c, v) {
+    var a = S.a[c.k];
+    if (v === "part") set(c.k, { v: "part", pts: null, text: a && a.text || "" });
+    else set(c.k, { v: v });
+  }
+  function chooseWhy(c, w) {
+    var a = S.a[c.k];
+    if (a && a.w === w.id) return set(c.k, { v: "no" });
+    if (w.o) set(c.k, { v: "carry", w: w.id, o: w.o, ow: w.ow });
+    else if (w.keep) set(c.k, { v: "carry", w: w.id });
+    else if (w.pts) set(c.k, { v: "part", w: w.id, pts: w.pts });
+    else set(c.k, { v: "no", w: w.id });
+  }
+
+  /* ---------- small DOM helpers ---------- */
+  var view = document.getElementById("view"), tt;
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function btn(cls, text, fn, id) { var b = el("button", cls, text); b.type = "button"; b.addEventListener("click", fn); if (id) b.dataset.id = id; return b; }
+  function toast(t) { var x = document.getElementById("toast"); x.textContent = t; x.hidden = false; clearTimeout(tt); tt = setTimeout(function () { x.hidden = true; }, 3500); }
+  function redraw() { var id = document.activeElement && document.activeElement.dataset.id; draw(); if (id) { var b = view.querySelector('[data-id="' + id + '"]'); if (b) b.focus({ preventScroll: true }); } }
+  function go(i) { touch(); S.step = i; save(); draw(); window.scrollTo(0, 0); var h = view.querySelector("h2"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
+
+  /* ---------- one grading step ---------- */
+  function rail() {
+    var ol = el("ol", "rail");
+    STEPS.forEach(function (s, i) {
+      var n = s.id === "end" ? openAll() : left(s), b = btn(n ? "todo" : "done", null, function () { go(i); }, "step" + i), t = el("b");
+      if (s.id === "end") b.className = S.saved ? "done" : "";
+      t.appendChild(document.createTextNode(i + 1)); t.appendChild(el("em", null, ". " + s.t)); b.appendChild(t);
+      b.appendChild(el("span", null, s.id === "end" ? (S.saved ? "נשמר" : "") : n === 0 ? "✓ " + sum(s.items) + " נק'" : n === s.items.length ? "" : "נשארו " + n));
+      b.setAttribute("aria-label", "שלב " + (i + 1) + ", " + s.t + (s.id === "end" ? "" : n ? ", נשארו " + n : ", הושלם"));
+      if (i === S.step) b.setAttribute("aria-current", "step");
+      var li = el("li"); li.appendChild(b); ol.appendChild(li);
+    });
+    return ol;
+  }
+  function effect(c, w) { if (w.o) return "יורד רק על: " + T(ALL[w.o].l) + " (" + ALL[w.o].pts + " נק')"; if (w.keep) return "לא יורד"; return "יורדות " + (c.pts - (w.pts || 0)) + " נק'"; }
+  function item(c, now) {
+    var a = S.a[c.k], box = el("div", "item" + (a ? " " + a.v : "") + (now ? " now" : "")), top = el("div", "item-top"), txt = el("div");
+    var head = el("div"); head.appendChild(el("b", null, T(c.l))); head.appendChild(el("span", "pts", a && !open(c) && score(c) !== c.pts ? score(c) + " מתוך " + c.pts : c.pts === 1 ? "נקודה" : c.pts + " נק'")); txt.appendChild(head);
+    if (c.h) txt.appendChild(el("span", "hint", T(c.h))); top.appendChild(txt);
+    var g = el("div", "ans"); g.setAttribute("role", "group"); g.setAttribute("aria-label", T(c.l));
+    [["yes", "יש"], ["no", "חסר"], ["part", "אחר"]].forEach(function (x) {
+      var b = btn("", x[1], function () { choose(c, x[0]); redraw(); if (x[0] === "part") { var t = view.querySelector('[data-id="text-' + c.k + '"]'); if (t) t.focus({ preventScroll: true }); } }, x[0] + "-" + c.k);
+      b.dataset.v = x[0]; b.setAttribute("aria-pressed", String(!!a && a.v === x[0] && !(x[0] === "part" && a.w))); g.appendChild(b);
+    });
+    top.appendChild(g); box.appendChild(top);
+    if (!a || a.v === "yes") return box;
+    var more = el("div", "more"), ws = whys(c);
+    if (c.months && a.v === "no") {
+      more.appendChild(el("p", "small", "אילו חודשים סומנו אצל התלמיד? המספרים בשלבים הבאים יתעדכנו לפיהם."));
+      var ms = el("div", "chips");
+      for (var m = 1; m <= 12; m++) (function (m) { var on = (S.months || []).indexOf(m) >= 0, b = btn("chip num", String(m), function () { touch(); var x = (S.months || []).slice(), i = x.indexOf(m); if (i >= 0) x.splice(i, 1); else x.push(m); S.months = x.sort(function (p, q) { return p - q; }); save(); redraw(); }, "m" + m); b.setAttribute("aria-label", HE[m]); b.setAttribute("aria-pressed", String(on)); ms.appendChild(b); })(m);
+      var none = btn("chip", "לא נבחר אף חודש", function () { touch(); S.months = []; save(); redraw(); }, "m0"); none.setAttribute("aria-pressed", String(!!S.months && !S.months.length)); ms.appendChild(none);
+      more.appendChild(ms);
+    }
+    if (ws.length && !(a.v === "part" && !a.w)) {
+      var ch = el("div", "chips");
+      // Once a reason is chosen only it stays visible; pressing it again brings the others back.
+      ws.filter(function (w) { return !a.w || w.id === a.w; }).forEach(function (w) { var b = btn("chip", w.t, function () { chooseWhy(c, w); redraw(); }, "w-" + c.k + "-" + w.id); b.appendChild(el("small", null, effect(c, w))); b.setAttribute("aria-pressed", String(a.w === w.id)); ch.appendChild(b); });
+      more.appendChild(ch);
+    }
+    if (a.v === "part" && !a.w) {
+      var old = [], seen = {};
+      store.list.forEach(function (s) { var x = s !== S && s.a[c.k]; if (x && x.v === "part" && !x.w && x.text && x.pts != null && !seen[x.text]) { seen[x.text] = 1; old.push(x); } });
+      if (old.length) { more.appendChild(el("p", "small", "כך ניקדתם תשובות חריגות בסעיף הזה:")); var oc = el("div", "chips"); old.forEach(function (x) { var b = btn("chip", x.text, function () { set(c.k, { v: "part", pts: x.pts, text: x.text }); redraw(); }); b.appendChild(el("small", null, x.pts + " נק'")); oc.appendChild(b); }); more.appendChild(oc); }
+      var lab = el("label", "f", "מה כתב התלמיד, ולמה זה הניקוד"), ta = el("textarea"); ta.value = a.text || ""; ta.dataset.id = "text-" + c.k;
+      ta.addEventListener("input", function () { touch(); a.text = ta.value; save(); side(); }); lab.appendChild(ta); more.appendChild(lab);
+      var pr = el("div", "chips"); pr.setAttribute("role", "group"); pr.setAttribute("aria-label", "ניקוד");
+      for (var p = 0; p <= c.pts; p++) (function (p) { var b = btn("chip num", String(p), function () { touch(); a.pts = p; save(); redraw(); }, "p" + p + c.k); b.setAttribute("aria-pressed", String(a.pts === p)); pr.appendChild(b); })(p);
+      if (a.pts == null) more.appendChild(el("p", "small", "בחרו ניקוד:")); more.appendChild(pr);
+    }
+    if (a.v === "carry") more.appendChild(el("p", "say", "טעות נגררת. הניקוד כאן מלא."));
+    if (a.auto) more.appendChild(el("p", "say", "סומן אוטומטית, לפי סעיף אחר שבדקתם."));
+    if (c.tip && a.v === "no") more.appendChild(el("p", "say", c.tip));
+    if (more.childNodes.length) box.appendChild(more);
     return box;
   }
-  function renderOdd() {
-    var tb = document.getElementById("oddRows"), n = 0; tb.innerHTML = "";
-    store.saved.forEach(function (x) { (x.state.odd || []).forEach(function (o) {
-      n++; var tr = el("tr"); [compTitle(o.k, FORMS[x.form]), o.text || "(לא נכתב)", String(o.pts), x.name || "(בלי שם)"].forEach(function (v) { tr.appendChild(el("td", null, v)); }); tb.appendChild(tr);
-    }); });
-    document.getElementById("oddCard").hidden = !n;
+  function side() {
+    var s = STEPS[S.step], host = document.getElementById("side"); if (!host) return;
+    var t = totals(), max = s.items.reduce(function (x, c) { return x + c.pts; }, 0), lost = s.items.filter(function (c) { return !open(c) && score(c) < c.pts; });
+    host.innerHTML = ""; host.appendChild(el("p", "score", sum(s.items) + " מתוך " + max));
+    if (!s.bonus) {
+      if (lost.length) { host.appendChild(el("h3", null, "על מה ירד")); var ul = el("ul"); lost.forEach(function (c) { var li = el("li"); li.appendChild(el("b", null, (c.pts - score(c)) + " נק': ")); li.appendChild(document.createTextNode(lossText(c))); ul.appendChild(li); }); host.appendChild(ul); }
+      else host.appendChild(el("p", "small", "עוד לא ירדו נקודות בשלב הזה."));
+    }
+    var tot = el("div", "total"); tot.appendChild(el("span", null, "נצברו " + t.total)); tot.appendChild(el("span", null, "ירדו " + t.lost)); host.appendChild(tot);
   }
-  function isFixed(k) { return activeRules().some(function (r) { return k in r.lose; }); }
-  function touch() { if (!S.t0) S.t0 = Date.now(); }
-  function compTitle(k, f) { var a = k.split("."), p = PARTS.filter(function (x) { return x.id === a[0]; })[0]; return T(p.comps.filter(function (c) { return c.id === a[1]; })[0].label, f) + (p.bonus ? " (" + p.title + ")" : ""); }
-  function loseText(r, f) {
-    var ks = Object.keys(r.lose); if (!ks.length) return "אין הורדה בכלל הזה";
-    return ks.map(function (k) { var a = k.split("."), c = PARTS.filter(function (x) { return x.id === a[0]; })[0].comps.filter(function (x) { return x.id === a[1]; })[0]; return (c.pts - r.lose[k]) + " נק' על: " + T(c.label, f); }).join("; ");
+  function drawStep() {
+    var s = STEPS[S.step], n = left(s), wrap = el("div", "step"), card = el("section", "card"), hd = el("div");
+    view.appendChild(rail());
+    hd.appendChild(el("h2", null, s.t)); hd.appendChild(el("p", "small", "מסתכלים על: " + s.look)); card.appendChild(hd);
+    if (S.months && S.step > 1) card.appendChild(el("p", "say", "המספרים כאן לפי מה שהתלמיד בחר במסנן: " + (S.months.length ? S.months.join(", ") : "כל החודשים") + "."));
+    var list = el("div", "items"), first = s.items.filter(open)[0];
+    s.items.forEach(function (c) { list.appendChild(item(c, c === first)); }); card.appendChild(list);
+    if (s.id === "qs" && calcWrong() && open(ALL["p5.q1"])) card.insertBefore(el("p", "say", "בכרטיס כבר ירדו 4 נק' על החישוב. אם שאלה 1 שגויה, לחצו \"חסר\" ובחרו \"אותה טעות כמו בכרטיס\"."), list);
+    if (s.sample) { var d = el("details"); d.appendChild(el("summary", null, "תשובה לדוגמה לשאלה 2")); d.appendChild(el("p", null, F().sample)); card.appendChild(d); }
+    var nav = el("div", "row"), next = function () { go(S.step + 1); };
+    if (n) {
+      nav.appendChild(btn("btn", s.bonus ? (n === s.items.length ? "אין בונוס, לסיכום" : "השאר חסר, לסיכום") : n === s.items.length ? "הכול תקין, לשלב הבא" : "השאר תקין, לשלב הבא", function () { s.items.filter(open).forEach(function (c) { if (!S.a[c.k]) set(c.k, { v: s.bonus ? "no" : "yes" }); }); if (left(s)) { redraw(); toast("נשאר סעיף בלי ניקוד."); } else next(); }, "next"));
+      nav.appendChild(btn("btn quiet", "להמשיך ולהשלים אחר כך", next, "later"));
+    } else nav.appendChild(btn("btn", s.bonus ? "לסיכום" : "לשלב הבא", next, "next"));
+    if (S.step) nav.appendChild(btn("btn quiet", "חזרה", function () { go(S.step - 1); }, "back"));
+    card.appendChild(nav); card.appendChild(el("p", "small", "במקלדת: 1 יש, 2 חסר, 3 אחר. הסעיף הבא בתור מוקף בקו."));
+    wrap.appendChild(card);
+    var sd = el("aside", "card side"), box = el("div"); box.id = "side"; box.style.cssText = "display:grid;gap:10px"; sd.appendChild(box);
+    var lab = el("label", "f", "הערה חופשית לשלב הזה"), ta = el("textarea"); ta.value = S.note[s.id] || ""; ta.dataset.id = "note"; ta.addEventListener("input", function () { touch(); S.note[s.id] = ta.value; save(); }); lab.appendChild(ta); sd.appendChild(lab);
+    wrap.appendChild(sd); view.appendChild(wrap); side();
   }
-  function renderRules() {
-    var f = FORMS[S.form], host = document.getElementById("rules"), how = document.getElementById("ruleHow"), rows = document.getElementById("ruleRows");
-    host.innerHTML = ""; how.innerHTML = ""; rows.innerHTML = "";
-    RULES.forEach(function (r) {
-      var b = el("button", "rule"); b.type = "button"; b.dataset.rule = r.id; b.setAttribute("aria-pressed", String(!!(S.rule && S.rule[r.id])));
-      b.appendChild(el("b", null, r.t)); b.appendChild(el("small", null, r.see(f, S.form)));
-      b.addEventListener("click", function () {
-        touch(); S.rule = S.rule || {}; var on = !S.rule[r.id];
-        if (on) { S.rule[r.id] = true; if (r.id === "calc") delete S.rule.calcq; if (r.id === "calcq") delete S.rule.calc; } else delete S.rule[r.id];
-        save(); render(); var again = document.querySelector('[data-rule="' + r.id + '"]'); if (again) again.focus({ preventScroll: true });
-      });
-      host.appendChild(b);
-      var carry = r.carry.map(function (k) { return compTitle(k, f); }).join("; ") || "אין";
-      var tr = el("tr"), first = el("td"); first.appendChild(el("b", null, r.t)); first.appendChild(el("div", "small", r.see(f, S.form))); tr.appendChild(first);
-      [loseText(r, f), carry, r.how].forEach(function (x) { tr.appendChild(el("td", null, x)); }); rows.appendChild(tr);
-    });
-    activeRules().forEach(function (r) { var d = el("div", "how"); d.appendChild(el("b", null, r.t)); d.appendChild(el("span", null, "מורידים: " + loseText(r, f) + ".")); d.appendChild(el("span", null, "בהמשך: " + r.how)); how.appendChild(d); });
-    var mh = document.getElementById("monthHead"), mr = document.getElementById("monthRows"); mh.innerHTML = ""; mr.innerHTML = "";
-    ["חודש"].concat(ROUNDS.map(function (x, i) { return String(i + 1); })).forEach(function (x) { mh.appendChild(el("th", null, x)); });
-    [["סבבים", ROUNDS]].concat([f.c1, f.c2].concat(Object.keys(MONTHS).filter(function (c) { return c !== f.c1 && c !== f.c2; })).map(function (c) { return [c, MONTHS[c]]; })).forEach(function (x) {
-      var tr = el("tr"); tr.appendChild(el("th", null, x[0])); x[1].forEach(function (v, i) { tr.appendChild(el("td", i + 1 === f.m1 || i + 1 === f.m2 ? "n" : null, v.toLocaleString("en-US"))); }); mr.appendChild(tr);
-    });
-  }
-  function hm(m) { m = Math.round(m); var h = Math.floor(m / 60), r = m % 60, hs = h === 1 ? "שעה" : h === 2 ? "שעתיים" : h + " שעות"; return !h ? r + " דקות" : hs + (r ? " ו-" + r + " דקות" : ""); }
-  function renderTime() {
-    store.plan = store.plan || { n: 23, m: 10 };
-    var n = store.plan.n, m = store.plan.m, pilot = Math.min(PLAN.pilotN, n), rest = n - pilot;
-    var total = PLAN.approve + PLAN.decide + PLAN.review + pilot * PLAN.pilotEach + rest * m;
-    document.getElementById("tOut").textContent = "סך הכול בערך " + hm(total) + ": אישור הכללים " + PLAN.approve + " דקות, " + pilot + " מבחנים ראשונים " + pilot * PLAN.pilotEach + " דקות, הכרעות אחריהם " + PLAN.decide + " דקות, שאר המבחנים " + hm(rest * m) + ", ומעבר מסכם " + PLAN.review + " דקות.";
-    var t = store.saved.map(function (x) { return x.mins; }).filter(function (x) { return x > 0; }).sort(function (a, b) { return a - b; });
-    var med = t.length ? (t[(t.length - 1) >> 1] + t[t.length >> 1]) / 2 : 0;
-    document.getElementById("tReal").textContent = t.length < 3 ? "זו הערכה, לא מדידה. הדף מודד זמן מהסימון הראשון ועד השמירה ברשימה. אחרי שלושה תלמידים יופיע כאן הזמן שלכם."
-      : "הזמן החציוני שנמדד אצלכם: " + med.toFixed(1) + " דקות לתלמיד (" + t.length + " תלמידים). לפי הקצב הזה נותרו בערך " + hm(Math.max(0, n - store.saved.length) * med + PLAN.review) + ", כולל המעבר המסכם.";
-  }
-  function load() { try { var x = JSON.parse(localStorage.getItem(KEY)); if (x && x.cur) return x; } catch (e) {} return { cur: blank("A"), saved: [] }; }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
-  function T(x, f) { return typeof x === "function" ? x(f) : x; }
-  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-  function partScore(p) { var s = 0; p.comps.forEach(function (c) { s += compScore(p, c); }); return s; }
-  function totals() { var base = 0, bonus = 0; PARTS.forEach(function (p) { if (p.bonus) bonus += partScore(p); else base += partScore(p); }); return { base: base, bonus: bonus, total: Math.min(100, base + bonus) }; }
 
-  var fbHosts = {}, subHosts = {};
-  function render() {
-    var f = FORMS[S.form];
-    document.documentElement.dataset.form = S.form;
-    document.querySelectorAll(".seg button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.f === S.form)); });
-    document.getElementById("stName").value = S.name;
-    var host = document.getElementById("parts"); host.innerHTML = ""; renderRules();
-    PARTS.forEach(function (p) {
-      var card = el("section", "card"); card.setAttribute("aria-label", p.title);
-      var hd = el("div", "part-head"); hd.appendChild(el("h2", null, p.title));
-      var right = el("div", "row"); var sub = el("span", "sub"); subHosts[p.id] = sub; right.appendChild(sub);
-      var all = el("button", "btn ghost small no-print", "הכול תקין"); all.type = "button";
-      all.addEventListener("click", function () { touch(); p.comps.forEach(function (c) { S.on[p.id + "." + c.id] = true; }); save(); render(); });
-      var none = el("button", "btn ghost small no-print", "ניקוי"); none.type = "button";
-      none.addEventListener("click", function () { p.comps.forEach(function (c) { delete S.on[p.id + "." + c.id]; }); p.errs.forEach(function (x, i) { delete S.err[p.id + "." + i]; }); delete S.note[p.id]; save(); render(); });
-      right.appendChild(all); right.appendChild(none); hd.appendChild(right); card.appendChild(hd);
-      var list = el("div", "comps");
-      p.comps.forEach(function (c) {
-        var k = p.id + "." + c.id;
-        var b = el("button", "comp"); b.type = "button"; b.setAttribute("aria-pressed", String(!!S.on[k]));
-        var odd = oddFor(k), fixed = !!odd || isFixed(k); if (fixed) { b.disabled = true; b.classList.add("fixed"); b.setAttribute("aria-pressed", "false"); }
-        b.appendChild(el("span", "box")); var lab0 = el("span", null, T(c.label, f)); b.appendChild(lab0);
-        if (fixed) lab0.appendChild(el("span", "carry", odd ? "תשובה חריגה. הניקוד נקבע ידנית למטה." : "כאן נוצרה הטעות. הניקוד נקבע לפי הכלל."));
-        else activeRules().forEach(function (r) { if (r.carry.indexOf(k) >= 0) lab0.appendChild(el("span", "carry", "נגרר (" + r.t + "): " + r.how)); }); b.appendChild(el("span", "pts", fixed ? compScore(p, c) + " מתוך " + c.pts : c.pts === 1 ? "נקודה" : c.pts + " נק'"));
-        b.addEventListener("click", function () { touch(); S.on[k] = !S.on[k]; if (!S.on[k]) delete S.on[k]; b.setAttribute("aria-pressed", String(!!S.on[k])); save(); update(); });
-        list.appendChild(b);
-      });
-      card.appendChild(list); card.appendChild(oddBlock(p, f));
-      if (p.errs.length) {
-        var er = el("div", "errs"); er.appendChild(el("p", null, "טעויות נפוצות"));
-        p.errs.forEach(function (t, i) {
-          var k = p.id + "." + i; var lab = el("label", "err"); var cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!S.err[k];
-          cb.addEventListener("change", function () { if (cb.checked) S.err[k] = true; else delete S.err[k]; save(); update(); });
-          lab.appendChild(cb); lab.appendChild(el("span", null, t)); er.appendChild(lab);
-        });
-        card.appendChild(er);
-      }
-      var ta = document.createElement("textarea"); ta.placeholder = "הערה חופשית לחלק הזה"; ta.value = S.note[p.id] || ""; ta.setAttribute("aria-label", "הערה חופשית: " + p.title);
-      ta.addEventListener("input", function () { if (ta.value.trim()) S.note[p.id] = ta.value; else delete S.note[p.id]; save(); update(); });
-      card.appendChild(ta);
-      var fb = el("div", "fb"); fbHosts[p.id] = fb; card.appendChild(fb);
-      host.appendChild(card);
+  /* ---------- summary ---------- */
+  function feedback() {
+    var t = totals(), out = ["מבחן Portal 2, טור " + F().he + (S.name ? ", " + S.name : ""), "ציון: " + t.total + " מתוך 100" + (t.bonus ? " (בסיס " + t.base + ", בונוס " + t.bonus + ")" : "") + "."];
+    Object.keys(PARTS).forEach(function (p) {
+      var cs = Object.keys(ALL).filter(function (k) { return k.split(".")[0] === p; }).map(function (k) { return ALL[k]; }), got = sum(cs), bonus = cs[0].bonus;
+      if (bonus) { if (got) out.push("", PARTS[p][0] + ": " + got + " מתוך " + PARTS[p][1] + "."); return; }
+      out.push("", PARTS[p][0] + ": " + got + " מתוך " + PARTS[p][1] + ".");
+      cs.forEach(function (c) { var a = S.a[c.k], w = why(c); if (!a || open(c)) return;
+        if (score(c) < c.pts) out.push("ירדו " + (c.pts - score(c)) + " נק': " + lossText(c));
+        else if (a.v === "part" && a.text) out.push(a.text.trim());
+        else if (a.v === "carry") out.push((typeof c.l === "function" && p === "p2" && c.k !== "p2.cdRounds" ? T(c.l) : c.k === "p2.cdRounds" ? "הכרטיס" : T(c.l)) + ": נבדק לפי הדוח שלך, ולא ירדו נקודות נוספות." + (w && w.d ? " " + w.d : "")); });
     });
-    update();
-  }
-  function partLines(p, f) {
-    var got = partScore(p), missing = p.comps.filter(function (c) { var o = oddFor(p.id + "." + c.id); return compScore(p, c) < c.pts && !(o && o.text.trim()); });
-    var errs = p.errs.filter(function (x, i) { return S.err[p.id + "." + i]; });
-    var lines = [];
-    if (p.bonus) {
-      var done = p.comps.filter(function (c) { return compScore(p, c) > 0; });
-      if (done.length) lines.push("ביצעת: " + done.map(function (c) { return T(c.miss, f).replace(/\.$/, ""); }).join("; ") + ".");
-    } else if (missing.length) lines.push("מה לתקן: " + missing.map(function (c) { return T(c.miss, f); }).join(" "));
-    if (errs.length) lines.push("טעויות: " + errs.join(" "));
-    (S.odd || []).forEach(function (o) { if (o.k.split(".")[0] === p.id && o.text.trim()) lines.push("תשובה חריגה (" + compTitle(o.k, f) + ", " + o.pts + " נק'): " + o.text.trim()); });
-    if (S.note[p.id]) lines.push("הערה: " + S.note[p.id].trim());
-    return { got: got, lines: lines, full: got === p.max };
-  }
-  function feedbackText() {
-    var f = FORMS[S.form], t = totals(), out = [];
-    out.push("מבחן Portal 2, טור " + f.he + (S.name ? ", " + S.name : ""));
-    out.push("ציון: " + t.total + " מתוך 100" + (t.bonus ? " (בסיס " + t.base + ", בונוס " + t.bonus + ")" : "") + ".");
-    var ar = activeRules();
-    if (ar.length) { out.push(""); out.push("טעויות שהשפיעו על ההמשך, ולא נספרו פעמיים:"); ar.forEach(function (r) { out.push(r.fb); }); }
-    PARTS.forEach(function (p) {
-      var r = partLines(p, f);
-      if (p.bonus && !r.got && !r.lines.length) return;
-      out.push("");
-      out.push(p.title + ": " + r.got + " מתוך " + p.max + "." + (r.full && !p.bonus && !r.lines.length ? " מלא." : ""));
-      r.lines.forEach(function (l) { out.push(l); });
-    });
+    if (S.months) out.push("", "המספרים בדוח נבדקו לפי החודשים שבחרת.");
+    var notes = STEPS.filter(function (s) { return (S.note[s.id] || "").trim(); });
+    if (notes.length) { out.push("", "הערות:"); notes.forEach(function (s) { out.push((s.id === "end" ? "" : s.t + ": ") + S.note[s.id].trim()); }); }
     return out.join("\n");
   }
-  function update() {
-    var f = FORMS[S.form], t = totals();
-    document.getElementById("total").textContent = t.total + " / 100" + (t.bonus ? "  (בונוס " + t.bonus + ")" : "");
-    var ps = document.getElementById("partSums"); ps.innerHTML = "";
-    PARTS.forEach(function (p) { ps.appendChild(el("span", null, p.title.replace(/^פרק \d: /, "") + " " + partScore(p) + "/" + p.max)); });
-    PARTS.forEach(function (p) {
-      var r = partLines(p, f); subHosts[p.id].textContent = r.got + " / " + p.max;
-      var fb = fbHosts[p.id]; fb.innerHTML = ""; fb.className = "fb" + (r.full ? " ok" : "");
-      var head = el("p"); head.appendChild(el("b", null, "משוב: ")); head.appendChild(document.createTextNode(r.got + " מתוך " + p.max + (r.full && !p.bonus ? ", מלא." : ".")));
-      fb.appendChild(head); r.lines.forEach(function (l) { fb.appendChild(el("p", null, l)); });
-    });
-    document.getElementById("out").textContent = feedbackText();
+  function drawEnd() {
+    view.appendChild(rail());
+    var card = el("section", "card"), t = totals(), miss = []; STEPS.forEach(function (s, i) { if (left(s)) miss.push([i, s, left(s)]); });
+    card.appendChild(el("h2", null, miss.length ? "עוד לא סיימתם" : "הבדיקה הושלמה"));
+    if (miss.length) { card.appendChild(el("p", null, "בשלבים האלה נשארו סעיפים בלי סימון:")); var ch = el("div", "chips"); miss.forEach(function (m) { ch.appendChild(btn("chip", m[1].t + ": " + m[2], function () { go(m[0]); })); }); card.appendChild(ch); view.appendChild(card); return; }
+    card.appendChild(el("p", "final", String(t.total))); card.appendChild(el("p", "small", "בסיס " + t.base + ", בונוס " + t.bonus + ", ירדו " + t.lost + "."));
+    card.appendChild(el("h3", null, "המשוב לתלמיד")); var o = el("div", "out", feedback()); card.appendChild(o);
+    var lab = el("label", "f", "הערה מסכמת"), ta = el("textarea"); ta.value = S.note.end || ""; ta.addEventListener("input", function () { touch(); S.note.end = ta.value; o.textContent = feedback(); save(); }); lab.appendChild(ta); card.appendChild(lab);
+    var nav = el("div", "row");
+    nav.appendChild(btn("btn", "סיום, לתלמיד הבא", function () { touch(); S.saved = true; var n = S.name || "התלמיד"; store.cur = null; store.form = S.form; S = null; last = 0; save(); draw(); window.scrollTo(0, 0); toast("הבדיקה של " + n + " נשמרה."); }, "finish"));
+    nav.appendChild(btn("btn ghost", "העתקת המשוב", function () { (navigator.clipboard ? navigator.clipboard.writeText(feedback()) : Promise.reject()).then(function () { toast("המשוב הועתק."); }, function () { var r = document.createRange(); r.selectNodeContents(o); var s = getSelection(); s.removeAllRanges(); s.addRange(r); toast("המשוב מסומן. העתיקו עם Ctrl+C."); }); }, "copy"));
+    card.appendChild(nav); view.appendChild(card);
   }
-  function renderSaved() {
-    renderTime(); renderOdd();
-    var tb = document.getElementById("savedRows"); tb.innerHTML = "";
-    store.saved.forEach(function (r, i) {
-      var tr = document.createElement("tr");
-      [r.name || "(בלי שם)", "טור " + FORMS[r.form].he, r.base, r.bonus, r.total].forEach(function (v) { tr.appendChild(el("td", null, String(v))); });
-      var td = el("td", "no-print"); var ld = el("button", "btn ghost small", "פתיחה"); ld.type = "button";
-      ld.addEventListener("click", function () { store.cur = JSON.parse(JSON.stringify(r.state)); S = store.cur; save(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); });
-      var dl = el("button", "btn ghost small", "מחיקה"); dl.type = "button";
-      dl.addEventListener("click", function () { if (confirm("למחוק את " + (r.name || "התלמיד") + " מהרשימה?")) { store.saved.splice(i, 1); save(); renderSaved(); } });
-      td.appendChild(ld); td.appendChild(document.createTextNode(" ")); td.appendChild(dl); tr.appendChild(td); tb.appendChild(tr);
-    });
-    var n = store.saved.length; document.getElementById("savedNote").textContent = n ? n + " תלמידים ברשימה. שמירה בשם שכבר קיים באותו טור מעדכנת אותו." : "עוד לא נשמרו תלמידים.";
-  }
-  function flash(t) { var s = document.getElementById("status"); s.textContent = t; setTimeout(function () { s.textContent = ""; }, 2500); }
 
-  document.querySelectorAll(".seg button").forEach(function (b) { b.addEventListener("click", function () { S.form = b.dataset.f; save(); render(); }); });
-  document.getElementById("stName").addEventListener("input", function (e) { touch(); S.name = e.target.value.trim(); save(); update(); });
-  document.getElementById("newSt").addEventListener("click", function () { store.cur = blank(S.form); S = store.cur; save(); render(); document.getElementById("stName").focus(); });
-  document.getElementById("copy").addEventListener("click", function () {
-    var t = feedbackText();
-    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { flash("המשוב הועתק."); }, function () {
-      var r = document.createRange(); r.selectNodeContents(document.getElementById("out")); var s = getSelection(); s.removeAllRanges(); s.addRange(r); flash("סמנתי את המשוב. העתיקו עם Ctrl+C.");
-    });
-  });
-  document.getElementById("save").addEventListener("click", function () {
-    var mins = S.t0 ? Math.max(0.1, (Date.now() - S.t0) / 60000) : null; delete S.t0;
-    var t = totals(), rec = { mins: mins, rules: activeRules().map(function (r) { return r.t; }), name: S.name, form: S.form, base: t.base, bonus: t.bonus, total: t.total, parts: PARTS.map(partScore), feedback: feedbackText(), state: JSON.parse(JSON.stringify(S)) };
-    var i = store.saved.findIndex(function (r) { return r.name && r.name === S.name && r.form === S.form; });
-    if (i >= 0) { rec.mins = store.saved[i].mins || mins; store.saved[i] = rec; } else store.saved.push(rec);
-    save(); renderSaved(); flash(i >= 0 ? "עודכן ברשימה." : "נשמר ברשימה.");
-  });
-  document.getElementById("csv").addEventListener("click", function () {
-    var q = function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; };
-    var head = ["שם", "טור"].concat(PARTS.map(function (p) { return p.title; }), ["בסיס", "בונוס", "ציון", "טעויות נגררות", "דקות בדיקה", "משוב"]);
-    var rows = [head.map(q).join(",")].concat(store.saved.map(function (r) { return [r.name, FORMS[r.form].he].concat(r.parts, [r.base, r.bonus, r.total, (r.rules || []).join("; "), r.mins ? r.mins.toFixed(1) : "", r.feedback]).map(q).join(","); }));
-    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + rows.join("\r\n")], { type: "text/csv;charset=utf-8" }));
-    a.download = "ציוני מבחן Portal 2.csv"; document.body.appendChild(a); a.click(); a.remove();
-  });
-  document.getElementById("clearAll").addEventListener("click", function () { if (store.saved.length && confirm("למחוק את כל הרשימה?")) { store.saved = []; save(); renderSaved(); } });
-  render(); renderSaved();
-  function renderBar() {
-    var open = !!store.barOpen, b = document.getElementById("barToggle");
-    b.closest(".sticky").classList.toggle("min", !open);
-    b.textContent = open ? "צמצום" : "פירוט"; b.setAttribute("aria-expanded", String(open));
+  /* ---------- student list ---------- */
+  function withS(s, fn) { var k = S; S = s; try { return fn(); } finally { S = k; } }
+  function hm(m) { m = Math.round(m / 5) * 5; var h = Math.floor(m / 60), r = m % 60, hs = h === 1 ? "שעה" : h === 2 ? "שעתיים" : h + " שעות"; return !h ? r + " דקות" : hs + (r ? " ו-" + r + " דקות" : ""); }
+  function timeText() {
+    var done = store.list.filter(function (s) { return s.saved; }), ms = done.map(function (s) { return s.ms / 60000; }).filter(function (x) { return x >= 0.5; }).sort(function (a, b) { return a - b; });
+    var med = ms.length ? (ms[(ms.length - 1) >> 1] + ms[ms.length >> 1]) / 2 : 0, n = Math.max(0, store.n - done.length);
+    if (!n) return "בדקתם את כל התלמידים.";
+    return ms.length < 3 ? "נשארו " + n + " תלמידים, בערך " + hm(n * 10) + " לפי 10 דקות לתלמיד (הערכה). אחרי שלושה תלמידים החישוב יהיה לפי הקצב שלכם." : "נשארו " + n + " תלמידים, בערך " + hm(n * med) + " לפי הקצב שלכם: " + med.toFixed(1) + " דקות לתלמיד.";
   }
-  document.getElementById("barToggle").addEventListener("click", function () { store.barOpen = !store.barOpen; save(); renderBar(); });
-  renderBar();
-  [["tN", "n"], ["tM", "m"]].forEach(function (x) { var i = document.getElementById(x[0]); i.value = store.plan[x[1]]; i.addEventListener("input", function () { var v = parseFloat(i.value); if (v > 0) { store.plan[x[1]] = x[1] === "n" ? Math.round(v) || 1 : v; save(); renderTime(); } }); });
+  function drawHome() {
+    var form = store.form || "A"; document.documentElement.dataset.form = form;
+    var c = el("section", "card"); c.appendChild(el("h2", null, "תלמיד חדש"));
+    var r = el("div", "row"); r.style.alignItems = "end"; var l = el("label", "f", "שם התלמיד"), inp = el("input"); inp.type = "text"; inp.id = "stName"; inp.autocomplete = "off"; l.appendChild(inp); r.appendChild(l);
+    var g = el("div", "seg"); g.setAttribute("role", "group"); g.setAttribute("aria-label", "טור");
+    ["A", "B"].forEach(function (f) { var b = btn("", "טור " + FORMS[f].he, function () { store.form = f; save(); document.documentElement.dataset.form = f; g.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); }); b.dataset.f = f; b.setAttribute("aria-pressed", String(f === form)); g.appendChild(b); }); r.appendChild(g);
+    function start() { var name = inp.value.trim(); if (!name) { inp.focus(); toast("כתבו שם או מספר."); return; } if (store.list.some(function (s) { return s.name === name; })) { toast("השם הזה כבר ברשימה. אפשר לפתוח אותו משם."); return; } S = blank(store.form || "A"); S.name = name; store.list.push(S); store.cur = S.id; last = Date.now(); go(0); }
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") start(); });
+    r.appendChild(btn("btn", "להתחיל לבדוק", start, "start")); c.appendChild(r);
+    c.appendChild(el("p", "small", "הבדיקה עוברת על המסמך לפי הסדר, שלב אחרי שלב. הכול נשמר תוך כדי, רק בדפדפן הזה.")); view.appendChild(c);
+    var d = el("section", "card"), h = el("div", "row between"); h.appendChild(el("h2", null, "התלמידים")); d.appendChild(h);
+    var tr = el("div", "row"), nl = el("label", "row", "מספר התלמידים"), ni = el("input"); ni.type = "number"; ni.min = 1; ni.value = store.n; nl.appendChild(ni); tr.appendChild(nl); d.appendChild(tr);
+    var tp = el("p", "small", timeText()); tp.id = "time"; d.appendChild(tp); ni.addEventListener("input", function () { var v = parseInt(ni.value, 10); if (v > 0) { store.n = v; save(); tp.textContent = timeText(); } });
+    if (store.list.length) {
+      var sc = el("div", "scroll"), tb = el("table"), th = el("tr"); ["שם", "טור", "ציון", "מצב", ""].forEach(function (x) { th.appendChild(el("th", null, x)); }); tb.appendChild(th);
+      store.list.forEach(function (s) { var x = withS(s, function () { return { t: totals(), n: openAll() }; }), row = el("tr");
+        row.appendChild(el("td", "n", s.name || "(בלי שם)")); row.appendChild(el("td", null, FORMS[s.form].he)); row.appendChild(el("td", null, x.n ? "" : String(x.t.total))); row.appendChild(el("td", null, x.n ? "נשארו " + x.n + " סעיפים" : s.saved ? "נבדק" : "ממתין לסיום"));
+        var td = el("td"); td.appendChild(btn("btn quiet", x.n ? "להמשיך" : "לפתוח", function () { S = s; store.cur = s.id; last = Date.now(); var i = STEPS.findIndex(function (y) { return left(y); }); go(i < 0 ? 6 : i); })); td.appendChild(btn("btn quiet", "למחוק", function () { if (confirm("למחוק את הבדיקה של " + (s.name || "התלמיד") + "?")) { store.list.splice(store.list.indexOf(s), 1); save(); draw(); } })); row.appendChild(td); tb.appendChild(row); });
+      sc.appendChild(tb); d.appendChild(sc); var cr = el("div", "row"); cr.appendChild(btn("btn ghost", "הורדת הציונים (CSV)", csv, "csv")); d.appendChild(cr);
+    }
+    view.appendChild(d);
+  }
+  function csv() {
+    var q = function (v) { v = String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }, ps = Object.keys(PARTS);
+    var rows = [["שם", "טור"].concat(ps.map(function (p) { return PARTS[p][0]; }), ["בסיס", "בונוס", "ציון", "סעיפים שנשארו", "דקות בדיקה", "משוב"])].concat(store.list.map(function (s) { return withS(s, function () { var t = totals(); return [s.name, F().he].concat(ps.map(function (p) { return sum(Object.keys(ALL).filter(function (k) { return k.split(".")[0] === p; }).map(function (k) { return ALL[k]; })); }), [t.base, t.bonus, t.total, openAll(), (s.ms / 60000).toFixed(1), feedback()]); }); }));
+    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + rows.map(function (r) { return r.map(q).join(","); }).join("\r\n")], { type: "text/csv;charset=utf-8" })); a.download = "ציוני מבחן Portal 2.csv"; document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  function draw() {
+    view.innerHTML = ""; document.getElementById("goHome").hidden = !S;
+    document.getElementById("who").textContent = S ? S.name + ", טור " + F().he : "";
+    if (!S) return drawHome();
+    document.documentElement.dataset.form = S.form;
+    if (STEPS[S.step].id === "end") drawEnd(); else drawStep();
+  }
+  document.getElementById("goHome").addEventListener("click", function () { touch(); S = null; store.cur = null; last = 0; save(); draw(); });
+  var dlg = document.getElementById("key");
+  document.getElementById("openKey").addEventListener("click", function () {
+    var f = FORMS[S ? S.form : store.form || "A"], mh = document.getElementById("monthHead"), mr = document.getElementById("monthRows"); mh.innerHTML = ""; mr.innerHTML = "";
+    ["חודש"].concat(ROUNDS.map(function (x, i) { return String(i + 1); })).forEach(function (x) { mh.appendChild(el("th", null, x)); });
+    [["סבבים", ROUNDS]].concat([f.c1, f.c2].concat(Object.keys(MONTHS).filter(function (c) { return c !== f.c1 && c !== f.c2; })).map(function (c) { return [c, MONTHS[c]]; })).forEach(function (x) { var tr = el("tr"); tr.appendChild(el("th", null, x[0])); x[1].forEach(function (v, i) { tr.appendChild(el("td", f.m.indexOf(i + 1) >= 0 ? "n" : null, num(v))); }); mr.appendChild(tr); });
+    dlg.showModal();
+  });
+  document.getElementById("closeKey").addEventListener("click", function () { dlg.close(); });
+  document.addEventListener("keydown", function (e) {
+    if (!S || dlg.open || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    var v = { 1: "yes", 2: "no", 3: "part" }[e.key], c = STEPS[S.step].items.filter(open)[0]; if (!v || !c) return;
+    e.preventDefault(); choose(c, v); draw();
+    var t = v === "part" ? view.querySelector('[data-id="text-' + c.k + '"]') : null; if (t) t.focus(); var n = view.querySelector(".item.now"); if (n && !t) n.scrollIntoView({ block: "nearest" });
+  });
+  last = S ? Date.now() : 0; draw();
 })();
 </script>
 </body>
