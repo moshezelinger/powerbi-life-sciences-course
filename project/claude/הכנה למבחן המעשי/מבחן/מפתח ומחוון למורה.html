@@ -677,7 +677,6 @@ input[type=checkbox] { width: 24px; height: 24px; accent-color: var(--cactus) } 
     return text.replace(/\n{3,}/g, "\n\n").trim();
   }
   async function addImage(M, blob) {
-    if (M.imgs.length >= maxImg) { M.note = "אפשר לשלוח עד " + maxImg + " תמונות. השאר לא נוספו."; return; }
     var bmp = await createImageBitmap(blob), c = document.createElement("canvas"); c.width = bmp.width; c.height = bmp.height; c.getContext("2d").drawImage(bmp, 0, 0);
     M.imgs.push({ src: c, w: bmp.width, h: bmp.height, r: [[0, 0, bmp.width, Math.round(bmp.height * 0.05)]] });
   }
@@ -713,7 +712,7 @@ input[type=checkbox] { width: 24px; height: 24px; accent-color: var(--cactus) } 
     row.appendChild(btn("btn quiet", "לבטל כיסוי אחרון", function () { im.r.pop(); M.ok = false; paint(c, im); sync(); })); row.appendChild(btn("btn quiet", "להסיר את הצילום", function () { M.imgs.splice(i, 1); M.ok = false; drawAI(); }));
     d.appendChild(row); d.appendChild(c); return d;
   }
-  function sync() { var M = mat(), k = document.getElementById("aiOk"), g = document.getElementById("aiGo"); if (k) k.checked = M.ok; if (g) g.disabled = !M.ok || !(M.imgs.length || M.text.trim()); }
+  function sync() { var M = mat(), k = document.getElementById("aiOk"), g = document.getElementById("aiGo"); if (k) k.checked = M.ok; if (g) g.disabled = !M.ok || M.imgs.length > maxImg || !(M.imgs.length || M.text.trim()); }
   function drawAI() {
     var h = document.getElementById("aiBody"); h.innerHTML = ""; if (!S) return; var M = mat(), j = jobs[S.id];
     if (j && j.ctl) { h.appendChild(el("p", null, "Claude בודק את הצילומים. זה יכול לקחת כמה דקות, ואפשר להמשיך לבדוק בינתיים.")); h.appendChild(btn("btn ghost", "לעצור", function () { j.ctl.abort(); })); return; }
@@ -721,6 +720,7 @@ input[type=checkbox] { width: 24px; height: 24px; accent-color: var(--cactus) } 
     var l = el("label", "f", "קובץ ה-Word של התלמיד, או צילומים"), inp = el("input"); inp.type = "file"; inp.multiple = true; inp.accept = ".docx,image/png,image/jpeg,image/webp"; inp.id = "aiFile"; inp.addEventListener("change", function () { addFiles(inp.files); }); l.appendChild(inp); h.appendChild(l);
     h.appendChild(el("p", "small", "אפשר גם להדביק צילום עם Ctrl+V. הקובץ נקרא כאן בדף. ל-Claude נשלחים רק הצילומים עם הכיסוי והטקסט שלמטה, והם לא נשמרים בדף."));
     if (M.note) h.appendChild(el("p", "say", M.note.trim()));
+    if (M.imgs.length > maxImg) h.appendChild(el("p", "say", "אפשר לשלוח עד " + maxImg + " צילומים, ויש כאן " + M.imgs.length + ". הסירו את המיותרים."));
     if (M.imgs.length) h.appendChild(el("p", null, "גררו על כל מקום שבו מופיע שם. הפס העליון כבר מכוסה, כי שם הקובץ נמצא בו."));
     M.imgs.forEach(function (im, i) { h.appendChild(shot(M, im, i)); });
     var tl = el("label", "f", "התשובות לשאלות 1 ו-2, בלי השם"), ta = el("textarea"); ta.value = M.text; ta.id = "aiText"; ta.style.minHeight = "140px"; ta.addEventListener("input", function () { M.text = ta.value; M.ok = false; sync(); }); tl.appendChild(ta); h.appendChild(tl);
