@@ -55,7 +55,7 @@ const cut = p => p.evaluate(() => {
       ok(/סיימתם/.test(await p.locator('.case-count').textContent()), 'חמשת המקרים'); ok(!(await cut(p)).length, 'תרגול הגרפים ברוחב טלפון');
     },
     async () => {
-      const p = await phone(REPORT); await p.locator('#tab-10').tap(); await p.waitForTimeout(900);
+      const p = await phone(REPORT); await p.locator('#picker summary').tap(); await p.locator('#tab-10').tap(); await p.waitForTimeout(900);
       const f = p.frames().find(x => /research-question/.test(x.url())); await chartGame(p, f, 'בתוך הדוח');
       const bad = await f.locator('a[href^=http]').evaluateAll(a => a.filter(x => x.target !== '_blank').length); ok(!bad, 'מקורות נפתחים בלשונית חדשה');
     },
@@ -81,21 +81,37 @@ const cut = p => p.evaluate(() => {
       const p = await phone(REPORT); await p.evaluate(a => localStorage.setItem('pbi-week1-student-v1', JSON.stringify({ ans: a, l8mastery: a, l8v: 3, l8read: { 0: true, 1: true, 2: true, 3: true }, l8points: {}, lesson: 8, lessonCount: 8 })), ans);
       await p.reload(); await p.waitForTimeout(900);
       const D = p.locator('#l8Reward'), tile = t => D.locator('.word-tile', { hasText: t }), spots = D.locator('.l8-spot');
-      const openWindow = async k => { await p.locator('.l8-station').nth(k).evaluate(e => { e.querySelector('.l8-stage').open = true; }); await p.locator('.l8-station').nth(k).locator('.l8-learn').tap(); await p.waitForTimeout(400); };
+      const stage = k => p.locator('#stageBar button').nth(k), goBtn = p.locator('#l8Go');
+      ok(await stage(4).getAttribute('aria-current') === 'step' && await p.locator('.l8-station:visible').count() === 1, 'שיעור 8: התקדמות שמורה נפתחת בשלב הבא, ורק הוא מוצג');
+      ok(await p.locator('.btn.go:visible').count() === 1, 'כפתור ראשי אחד בלבד');
+      const openWindow = async k => { await stage(k).tap(); await p.waitForTimeout(200); await (await p.locator('#l8Again').isVisible() ? p.locator('#l8Again') : goBtn).tap(); await p.waitForTimeout(400); };
       await openWindow(0);
       await tile('L08_DimSpecies').tap(); ok(await spots.count() === 2 && await tile('L08_DimSpecies').getAttribute('aria-pressed') === 'true', 'שיעור 8: לחיצה על חלק רק מסמנת אותו');
       await spots.nth(1).tap(); ok(await spots.count() === 2 && /לכידה/.test(await D.locator('.l8-play-status').textContent()), 'מקום שגוי מציג משוב');
       await spots.nth(0).tap(); await spots.first().tap(); await tile('L08_FactCaptures').tap(); ok(/כך זה אמור/.test(await D.locator('.l8-play-status').textContent()), 'חלק ואז מקום, או מקום ואז חלק');
       await p.keyboard.press('Escape'); await openWindow(4);
-      const box = await D.boundingBox(), low = await spots.evaluateAll(a => a.map(e => e.getBoundingClientRect().top + 24)); ok(low.every(y => y < box.y + box.height), 'מקטע 5: המקומות הריקים נראים בלי גלילה');
+      const box = await D.boundingBox(), low = await spots.evaluateAll(a => a.map(e => e.getBoundingClientRect().top + 24)); ok(low.every(y => y < box.y + box.height), 'שלב 5: המקומות הריקים נראים בלי גלילה');
       await D.evaluate(e => { e.scrollTop = 300; }); await p.waitForTimeout(100); const t = await tile('מסנן סיווג').boundingBox(); ok(t.y >= box.y && t.y < box.y + 80, 'החלקים נשארים על המסך בזמן גלילה');
       await p.drag(await mid(tile('גרף עמודות')), await mid(spots.last())); ok(await spots.count() === 1, 'גרירה למקום אחרי גלילה');
+    },
+    async () => {
+      // אחרי ניקוי אפשר לענות שוב. קודם המשפטים נשארו נעולים בלי תשובה מאחוריהם.
+      const p = await phone(REPORT), a = 'לפתוח את Power Query בעזרת הפקודה Transform data.';
+      await p.evaluate(a => localStorage.setItem('pbi-week1-student-v1', JSON.stringify({ ans: { 'l8-next-tool': a }, l8mastery: { 'l8-next-tool': a }, l8locked: { 'l8-next-tool': [true, true] }, l8v: 3, l8read: {}, lesson: 8, lessonCount: 8 })), a);
+      await p.reload(); await p.waitForTimeout(700); await p.locator('#resetBtn').tap(); await p.locator('#confirmYes').tap(); await p.waitForTimeout(300);
+      ok(await p.locator('[data-question-id="l8-next-tool"] .frame-gap').count() === 2, 'שיעור 8: אחרי ניקוי אפשר לענות מחדש');
     },
     async () => {
       const p = await phone('games/portal-quest/index.html'); await p.evaluate(() => { busy = 0; puzzleWet(); }); await p.waitForTimeout(900);
       const first = await p.locator('#wetCard').innerText();
       for (let i = 0; i < 3 && await p.locator('#wetCard').innerText() === first; i++) { await p.drag(await mid(p.locator('#wetCard')), await mid(p.locator('.bin').nth(i))); await p.waitForTimeout(950); }
       ok(await p.locator('#wetCard').innerText() !== first, 'Portal Quest: מיון כרטיס באצבע');
+    },
+    async () => {
+      for (const [w, h] of [[320, 568], [844, 390], [768, 1024], [1024, 768], [1366, 768], [1920, 1080]]) {
+        const p = await phone(REPORT); await p.setViewportSize({ width: w, height: h });
+        for (const n of [5, 8]) { await p.evaluate(n => document.getElementById('tab-' + n).click(), n); await p.waitForTimeout(200); const c = await cut(p); ok(!c.length, 'שיעור ' + n + ' ברוחב ' + w + ' ' + c); }
+      }
     },
     async () => { for (const u of ['practice/legend-portal.html', 'practice/legend-brfss.html', 'practice/semantic-consistency.html', 'practice/correct-display.html']) { const p = await phone(u), c = await cut(p); ok(!c.length, u + ' ברוחב טלפון ' + c); } },
     async () => {
