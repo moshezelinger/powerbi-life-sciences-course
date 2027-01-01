@@ -80,6 +80,10 @@ td.n { font-weight: 700 }
 summary { cursor: pointer; font-weight: 700; color: var(--lead) }
 details > * + * { margin-top: 10px }
 input[type=number] { font: inherit; width: 90px; color: var(--ink); background: var(--card); border: 1.5px solid var(--rule); border-radius: 10px; padding: 6px 10px }
+/* Collapsed by default: a small centered score pill, clear of the checkboxes and points, so the grading rows stay visible */
+.sticky.min { justify-self: center; padding: 3px 12px; gap: 10px; border-width: 1.5px; border-radius: 999px }
+.sticky.min .total { font-size: 18px }
+.sticky.min .parts { display: none }
 @media print { .sticky { position: static } .no-print { display: none } }
 
 .mk-cols { display: grid; gap: 18px }
@@ -118,7 +122,8 @@ input[type=number] { font: inherit; width: 90px; color: var(--ink); background: 
     </div>
   </section>
 
-  <div class="sticky" aria-live="polite"><span class="total" id="total">0 / 100</span><span class="parts" id="partSums"></span></div>
+  <div class="sticky" aria-live="polite"><span class="total" id="total">0 / 100</span><button type="button" class="btn ghost small no-print" id="barToggle" aria-controls="partSums"></button>
+    <span class="parts" id="partSums"></span></div>
 
   <section class="card" aria-label="טעויות נגררות">
     <div class="part-head"><h2>טעויות נגררות</h2><b class="small">טיוטה, ממתינה לאישור המורה</b></div>
@@ -620,6 +625,13 @@ input[type=number] { font: inherit; width: 90px; color: var(--ink); background: 
   });
   document.getElementById("clearAll").addEventListener("click", function () { if (store.saved.length && confirm("למחוק את כל הרשימה?")) { store.saved = []; save(); renderSaved(); } });
   render(); renderSaved();
+  function renderBar() {
+    var open = !!store.barOpen, b = document.getElementById("barToggle");
+    b.closest(".sticky").classList.toggle("min", !open);
+    b.textContent = open ? "צמצום" : "פירוט"; b.setAttribute("aria-expanded", String(open));
+  }
+  document.getElementById("barToggle").addEventListener("click", function () { store.barOpen = !store.barOpen; save(); renderBar(); });
+  renderBar();
   [["tN", "n"], ["tM", "m"]].forEach(function (x) { var i = document.getElementById(x[0]); i.value = store.plan[x[1]]; i.addEventListener("input", function () { var v = parseFloat(i.value); if (v > 0) { store.plan[x[1]] = x[1] === "n" ? Math.round(v) || 1 : v; save(); renderTime(); } }); });
 })();
 </script>
