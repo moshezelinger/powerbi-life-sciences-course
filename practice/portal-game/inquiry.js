@@ -68,7 +68,7 @@ function whyHTML(id){ return '<p class="why"><b>למה עכשיו?</b> '+esc(INQ
 function predictStep(P, state){
   var I=INQUIRY[P.id];
   return {skill:'השערה לפני בדיקה', render:function(api){
-    html(api, whyHTML(P.id)+'<p class="big">'+esc(P.q)+'</p><p><b>לפני הגרף, מה את משערת?</b> '+esc(I.ask)+'</p><p class="small">זו השערה ולא מבחן. אין כאן ניקוד ואין טעות. בסוף נשווה אותה לנתונים.</p>');
+    html(api, whyHTML(P.id)+'<p class="big">'+esc(P.q)+'</p><p><b>לפני הגרף, מה את משערת?</b> '+esc(I.ask)+'</p><p class="small">זו השערה ולא מבחן. אין כאן ניקוד ואין טעות. בסוף נשווה אותה לנתונים.</p><p class="small">'+esc(labSub(P))+'</p>');
     api.say(P.giver, P.intro);
     var w=el('div','opts'); I.opts.forEach(function(t,i){ var b=el('button',null,esc(t)); b.type='button'; b.onclick=function(){
       state.guess=i; state.hypothesis=t; w.querySelectorAll('button').forEach(function(x){ x.disabled=true; }); b.classList.add('pick'); api.ok('רשמתי. עכשיו בונים גרף שיבדוק את זה.', P.helper, 'לבניית הגרף'); }; w.appendChild(b); });

@@ -302,14 +302,21 @@ function startEncounter(){
   var g=G.guide[sp.c]||{seen:0,ok:0}; g.seen++; G.guide[sp.c]=g;
   // the scene advances in drawEncounter: in, then measure (lift out, weigh, foot, tail, sex, tag), then ask
 }
+// The measured row comes first, and every candidate is a row under it: number against number in the same column.
 function showEncPanel(){
-  var e=enc, p=$('encPanel'); p.hidden=false;
-  p.innerHTML = '<p class="enc-h">מלכודת אימון. מי זה?</p>'+
-    '<p class="enc-m"><b>'+e.wgt+'</b> גרם · כף רגל אחורית <b>'+e.hfl+'</b> מ"מ'+(TOES[e.sp.c]? ', <b>'+TOES[e.sp.c]+'</b> אצבעות' : '')+' · זנב <b>'+esc(e.tail)+'</b></p>'+
-    '<div class="enc-o">'+e.opts.map(function(s,i){ return '<button data-i="'+i+'"><span>'+esc(s.he)+' <i>'+s.c+'</i></span><small class="en">'+esc(spEn(s.c))+'</small><small>ממוצע בעמק: '+s.w+' גרם · '+s.h+' מ"מ</small><small class="mk">'+esc(s.marks)+'</small></button>'; }).join('')+'</div>';
-  var bs=p.querySelectorAll('button'); bs[0].focus();
+  var e=enc, p=$('encPanel'); p.hidden=false; document.querySelector('.scr').classList.add('ask'); $('game').classList.add('asking');
+  var toes=TOES[e.sp.c]? TOES[e.sp.c]+' אצבעות, ' : '';
+  p.innerHTML = '<div class="enc-r hd"><p class="enc-h">מלכודת אימון. מי זה?</p><span>משקל, גרם</span><span>כף רגל, מ"מ</span><span class="mk">סימן מזהה</span></div>'+
+    '<div class="enc-r me"><b>מה מדדת</b><span>'+e.wgt+'</span><span>'+e.hfl+'</span><span class="mk">'+toes+'זנב '+esc(e.tail)+'</span></div>'+
+    '<p class="enc-avg">המינים האפשריים, לפי ממוצע בעמק:</p>'+
+    e.opts.map(function(s,i){ return '<button class="enc-r" data-i="'+i+'"><span class="nm"><b>'+esc(s.he)+'</b><bdi class="en" dir="ltr">'+esc(spEn(s.c))+', '+s.c+'</bdi></span><span>'+s.w+'</span><span>'+s.h+'</span><span class="mk">'+esc(s.marks)+'</span></button>'; }).join('');
+  var bs=p.querySelectorAll('button'); bs[0].focus({preventScroll:true});
   bs.forEach(function(b){ b.onclick=function(){ pickEnc(+b.getAttribute('data-i')); }; });
+  encInView();
 }
+// On a small screen the scene and the rows may not fit under the header: bring them into view once.
+function encInView(){ var s=document.querySelector('.scr'), r=s.getBoundingClientRect(); s.scrollTop=0; if (r.bottom>innerHeight || r.top<0) s.scrollIntoView({block: r.height>innerHeight-20? 'start' : 'end'}); }
+function closeEncPanel(){ $('encPanel').hidden=true; document.querySelector('.scr').classList.remove('ask'); $('game').classList.remove('asking'); }
 // The capture as it would be written in the class file. A walk between traps is not one of the official surveys, so its period is negative.
 function encRow(e){
   return '<div class="scroll"><table class="row1"><tr><th>period</th><th>species</th><th>sex</th><th>hfl</th><th>wgt</th><th>tag</th></tr><tr><td class="hot">שלילי</td><td>'+e.sp.c+'</td><td>'+e.sex+'</td><td>'+e.hfl+'</td><td>'+e.wgt+'</td><td>'+e.tag+'</td></tr></table></div>';
@@ -322,8 +329,8 @@ function pickEnc(i){
   p.innerHTML = '<p class="enc-h">'+(ok?'נכון! ':(close?'כמעט. המשקל והאורך חופפים, ולכן מחפשים סימן נוסף. ':'לא הפעם. '))+esc(e.sp.he)+', <bdi>'+esc(spEn(e.sp.c))+' ('+e.sp.c+')</bdi>.</p>'+
     '<p class="enc-m"><b>סימן מזהה:</b> '+esc(e.sp.marks)+'.</p><p class="enc-m">'+esc(e.sp.fact)+'</p>'+
     '<p class="enc-m small">כך הלכידה נרשמת. הלילה אינו סבב רשמי, ולכן מספר הסבב (period) שלילי:</p>'+encRow(e)+'<button class="go" id="encGo">שחרור</button>';
-  $('encGo').focus();
-  $('encGo').onclick=function(){ p.hidden=true; blur(); enc.phase='out'; enc.t=0; setTimeout(function(){ enc=null; busy--; if (ok) coin(first?2:1, first?'מין חדש במגדיר':'זיהוי'); else save(); }, 700); };
+  $('encGo').focus({preventScroll:true}); encInView();
+  $('encGo').onclick=function(){ closeEncPanel(); blur(); enc.phase='out'; enc.t=0; setTimeout(function(){ enc=null; busy--; if (ok) coin(first?2:1, first?'מין חדש במגדיר':'זיהוי'); else save(); }, 700); };
 }
 function drawEncounter(dt){
   prepareEncLabels();
@@ -468,7 +475,7 @@ function drawEncScene(e){
     cx.restore();
   }
   if (t>0 && t<1.3) encHand(X+A.back.x, Y+A.back.y-2 - 40*(1-encEase(encSeg(t,0,.25))) - 46*encEase(encSeg(t,Q.weigh[0],1.25)));
-  if (ph==='out') return;
+  if (ph==='out' || ph==='ask') return; // the table under the scene holds the measurements
   function active(k){ return t>=Q[k][0] && t<Q[k][1]+(k==='tag'?0:.12); }
   function prog(k){ return encEase(encSeg(t,Q[k][0],Q[k][0]+(Q[k][1]-Q[k][0])*.7)); }
   if (active('foot')){
@@ -485,7 +492,7 @@ function drawEncScene(e){
   if (active('sex')) encChip(X+A.belly.x-14,FEET+20,e.sex==='M'?'זכר':'נקבה');
   if (t>=Q.tag[0]){
     var sw=encEase(encSeg(t,Q.tag[0],Q.tag[0]+.6)), lit=t>=Q.tag[0]+.65, rx=X+A.back.x+14, ry=Y+A.back.y-26+26*0-18*(1-sw);
-    if (ph==='measure'||ph==='ask'){ encReader(Math.min(188,rx),Math.max(2,Math.round(ry)),lit,lit? e.tag.slice(0,Math.max(1,Math.ceil(encSeg(t,Q.tag[0]+.65,Q.tag[1]-.2)*6))) : '');
+    if (ph==='measure'){ encReader(Math.min(188,rx),Math.max(2,Math.round(ry)),lit,lit? e.tag.slice(0,Math.max(1,Math.ceil(encSeg(t,Q.tag[0]+.65,Q.tag[1]-.2)*6))) : '');
       if (lit && t<Q.tag[0]+1.1){ cx.strokeStyle='rgba(255,217,160,.9)'; cx.lineWidth=1; for (var q=1;q<4;q++){ cx.beginPath(); cx.arc(X+A.back.x+6,Y+A.back.y+2,q*4+((clock*20)%4),2.2,4.1); cx.stroke(); } if (!e.snd.beep){ e.snd.beep=1; sfx('beep'); } } }
   }
   encCard(e,t);
@@ -590,11 +597,10 @@ function menuTab(t){
       '<p>חברי הצוות איתך: '+(G.party.length? G.party.map(function(p){return esc(NAMES[p]);}).join(', ') : 'אף אחד עדיין')+'.</p>'+
       '<p class="keys">חצים או WASD: הליכה · רווח או Enter: דיבור והבא · X או Esc: היומן · בחלונות: חצים כדי לעבור בין כפתורים, Enter לבחירה, ומספר בוחר תשובה</p>';
   } else if (t==='guide'){
-    var seen=Object.keys(G.guide).length;
-    h = '<h3>המגדיר: '+seen+' מתוך '+SPECIES.length+' מינים</h3><div class="guide">'+SPECIES.map(function(s){ var g=G.guide[s.c];
-      if (!g) return '<div class="sp unk"><b>??</b><span>עוד לא נצפה</span></div>';
-      var max=Math.log(6239), wd=Math.max(4, Math.log(s.n+1)/max*100);
-      return '<div class="sp"><canvas data-sp="'+s.c+'" width="96" height="80"></canvas><div><b>'+esc(s.he)+' <i>'+s.c+'</i></b><span class="en">'+esc(spEn(s.c))+'</span><span><i>'+esc(s.sci)+'</i></span><span>ממוצע '+s.w+' גרם · כף רגל '+s.h+' מ"מ · זוהה נכון '+g.ok+' מתוך '+g.seen+'</span><span class="bar"><i style="width:'+wd.toFixed(0)+'%"></i></span><span>'+s.n.toLocaleString('en-US')+' לכידות 2016 עד 2026</span><span>סימן מזהה: '+esc(s.marks)+'</span><span>'+esc(s.fact)+'</span></div></div>'; }).join('')+'</div>';
+    var seen=SPECIES.filter(function(s){ return G.guide[s.c]; });
+    if (!G.guide[guideSel]) guideSel=null;
+    h = '<div class="guide"><div class="g-list"><h3>נצפו '+seen.length+' מתוך '+SPECIES.length+' מינים</h3><div class="g-grid">'+SPECIES.map(function(s){ var on=G.guide[s.c];
+      return '<'+(on? 'button type="button" data-g="'+s.c+'"' : 'div')+' class="g-sp'+(on?'':' unk')+'"><canvas data-sp="'+s.c+'" width="96" height="80" aria-hidden="true"></canvas><span>'+(on? esc(s.he) : 'עוד לא נצפה')+'</span></'+(on?'button':'div')+'>'; }).join('')+'</div></div><div class="g-side"></div></div>';
   } else if (t==='arch'){
     var own = ARCHIVE.filter(function(a){ return G.unlocked[a.id]; });
     h = '<h3>הארכיון שלך: '+own.length+' מתוך '+ARCHIVE.length+'</h3><p>פותחים פריטים חדשים בלוח הסוגיות שבמחנה, ליד בניין התחנה.</p>'+
@@ -606,16 +612,46 @@ function menuTab(t){
   } else if (t==='skills'){
     h = skillsTab();
   } else if (t==='opt'){
-    h = '<h3>הגדרות</h3><div class="arch"><button id="optMute">'+(muted?'הפעלת קולות':'השתקת קולות')+'</button><button id="optReset">התחלה מחדש</button></div><p class="small">המשחק נשמר בדפדפן הזה בלבד.</p>'+
-      '<h3>יומן ניסיונות למורה</h3><p class="small">המשחק רושם בדפדפן הזה כל רמז, טעות והצלחה. היומן לא נמחק בהתחלה מחדש. כדי להגיש, כתבו את שמכם והורידו קובץ.</p><label class="small" for="optName">שם להגשה</label> <input id="optName" autocomplete="name" maxlength="60"> <button id="optExport">הורדת היומן</button> <span id="optExported" class="small" aria-live="polite"></span>';
+    h = '<h3>הגשה למורה</h3><p>היומן רושם בדפדפן הזה כל רמז, טעות והצלחה, והוא לא נמחק בהתחלה מחדש. כדי להגיש, כתבו את שמכם והורידו קובץ.</p>'+
+      '<div class="submit"><label for="optName">שם להגשה</label><input id="optName" autocomplete="name" maxlength="60"><button class="go" id="optExport">הורדת היומן</button></div><p id="optExported" aria-live="polite"></p>'+
+      '<h3>הגדרות</h3><div class="plain"><button id="optMute">'+(muted?'הפעלת קולות':'השתקת קולות')+'</button><button id="optReset">התחלה מחדש</button></div><p class="small">המשחק נשמר בדפדפן הזה בלבד.</p>';
   }
-  body.innerHTML=h;
-  body.querySelectorAll('canvas[data-sp]').forEach(function(c){ var s=speciesBy(c.getAttribute('data-sp')), x=c.getContext('2d'); x.imageSmoothingEnabled=false; x.drawImage(rodentArt(s),0,0); });
+  body.innerHTML=h; body.scrollTop=0; body.className='body tab-'+t;
+  body.querySelectorAll('canvas[data-sp]').forEach(paintSpecies);
+  if (t==='guide') guideBind(body);
   body.querySelectorAll('[data-a]').forEach(function(b){ b.onclick=function(){ readArchive(b.getAttribute('data-a')); }; });
   body.querySelectorAll('[data-lab]').forEach(function(b){ b.onclick=function(){ var id=b.getAttribute('data-lab'); closeMenu(); labOpen(id).then(function(){ openMenu('lab'); }); }; });
   if (t==='map') drawMini();
   if (t==='opt'){ $('optExport').onclick=function(){ var n=$('optName').value.trim(); if (!n){ $('optExported').textContent='כתבו קודם שם.'; $('optName').focus(); return; } $('optExported').textContent='הורד קובץ עם '+TRACK.exportFile(n)+' רשומות.'; }; $('optMute').onclick=function(){ muted=!muted; menuTab('opt'); }; $('optReset').onclick=function(){ $('optReset').textContent='בטוח? לחצי שוב'; $('optReset').onclick=function(){ try{localStorage.removeItem(SAVE_KEY);}catch(e){} location.reload(); }; }; }
 }
+// A species that was not seen yet is drawn as a silhouette.
+function paintSpecies(c){
+  var s=speciesBy(c.getAttribute('data-sp')), x=c.getContext('2d'); x.imageSmoothingEnabled=false; x.drawImage(rodentArt(s),0,0);
+  if (!G.guide[s.c]){ x.globalCompositeOperation='source-in'; x.fillStyle='#8b7a5e'; x.fillRect(0,0,c.width,c.height); x.globalCompositeOperation='source-over'; }
+}
+// The field guide: every species in one grid. Details open at the side, or under the tapped row on a phone.
+var guideSel=null, guideWide=null;
+function guideBind(body){
+  guideWide = window.matchMedia('(min-width:900px),(orientation:landscape) and (min-width:640px)').matches;
+  if (!guideSel && guideWide){ var f=SPECIES.filter(function(s){ return G.guide[s.c]; })[0]; if (f) guideSel=f.c; }
+  body.querySelectorAll('[data-g]').forEach(function(b){ b.onclick=function(){ var c=b.getAttribute('data-g'); guideSel = (!guideWide && guideSel===c)? null : c; guideShow(body, true); }; });
+  guideShow(body);
+}
+function guideShow(body, move){
+  var old=body.querySelector('.g-info'), side=body.querySelector('.g-side'); if (old) old.remove();
+  body.querySelectorAll('[data-g]').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-g')===guideSel); });
+  if (!guideSel){ side.innerHTML='<p class="g-none">מין שתמצאי במלכודת אימון יופיע כאן בצבע, עם המידות והסימנים שלו.</p>'; return; }
+  side.innerHTML='';
+  var s=speciesBy(guideSel), g=G.guide[guideSel], d=document.createElement('div'); d.className='g-info'; d.setAttribute('aria-live','polite');
+  function row(k,v){ return '<div><dt>'+k+'</dt><dd>'+v+'</dd></div>'; }
+  d.innerHTML='<canvas data-sp="'+s.c+'" width="96" height="80" aria-hidden="true"></canvas><div class="g-tx"><h3>'+esc(s.he)+'</h3><p class="g-en"><bdi dir="ltr">'+esc(spEn(s.c))+', '+s.c+'</bdi><bdi dir="ltr"><em>'+esc(s.sci)+'</em></bdi></p><dl>'+
+    row('משקל ממוצע', s.w+' גרם')+row('כף רגל אחורית', s.h+' מ"מ')+row('לכידות, 2016 עד 2026', s.n.toLocaleString('en-US'))+row('זיהית נכון', g.ok+' מתוך '+g.seen)+'</dl>'+
+    '<p><b>סימן מזהה:</b> '+esc(s.marks)+'.</p><p>'+esc(s.fact)+'</p></div>';
+  if (guideWide) side.appendChild(d); else { var b=body.querySelector('[data-g="'+guideSel+'"]'); b.parentNode.insertBefore(d, b.nextSibling); }
+  paintSpecies(d.querySelector('canvas'));
+  if (move && !guideWide) d.scrollIntoView({block:'nearest'});
+}
+window.addEventListener('resize', function(){ var b=document.querySelector('#menuBody.tab-guide'); if (b && !$('menu').hidden && b.querySelector('.guide')) guideBind(b); });
 function drawMini(){
   var c=$('mini'), x=c.getContext('2d'), col={};
   col[T.SAND]='#e9c88f'; col[T.GRASS]='#c2b05c'; col[T.WATER]='#4f7ea6'; col[T.GRAVEL]='#cdb79a'; col[T.PATH]='#d9a66a'; col[T.CLIFF]='#c4572c'; col[T.CLIFFTOP]='#e07c46'; col[T.PINE]='#2e5d3b'; col[T.MEADOW]='#86a552'; col[T.FLOWER]='#86a552'; col[T.CREEK]='#5c9ec3'; col[T.SYC]='#62853a';
@@ -628,7 +664,7 @@ function drawMini(){
 /* ---------- archive: the board at the camp ---------- */
 function openArchive(){
   busy++; $('menu').hidden=false; document.querySelectorAll('#menuTabs button').forEach(function(b){ b.setAttribute('aria-selected','false'); });
-  var body=$('menuBody'), kinds={story:'סיפור',issue:'סוגיה',scenario:'תרחיש'};
+  var body=$('menuBody'); body.className='body tab-arch'; body.scrollTop=0; var kinds={story:'סיפור',issue:'סוגיה',scenario:'תרחיש'};
   body.innerHTML = '<h3>לוח הסוגיות והסיפורים</h3><p>יש לך <b>'+G.coins+'</b> מטבעות ידע. כל פריט שפותחים נשמר בארכיון, ואפשר לחזור אליו מהיומן.</p><div class="board">'+
     ARCHIVE.map(function(a){ var own=G.unlocked[a.id];
       return '<button data-b="'+a.id+'" class="'+(own?'own':'')+'"><span class="kind">'+kinds[a.kind]+'</span><b>'+esc(a.title)+'</b><span>'+(own?'פתוח · לקריאה':'עולה '+a.cost+' מטבעות')+'</span></button>'; }).join('')+'</div>';

@@ -62,9 +62,9 @@ function wordEditor(parent, labels, words){
   return {root:root, lines:function(){return lanes.map(function(l){return Array.from(l.children).map(function(b){return b.textContent;});});}, lock:function(){locked=true;root.querySelectorAll('button').forEach(function(b){b.disabled=true;});}, feedback:feedback};
 }
 function conclusionTileStep(P,state){return {hints:['תארי רק מה שמופיע בגרף.','משפט שני: גבול המסקנה והסיבה להסתייגות.','בתצפית קשר אינו מוכיח סיבה. בניסוי הגדרות יש גם התערבות והשוואה.'],render:function(api){
-  html(api,'<div class="wb-out">'+drawRes(state.res,state.cfg)+'</div>');
-  var spec=CONCLUSIONS[P.id],words=Array.from(new Set(spec.show.concat(spec.limit,[spec.wrong,'גורם ל','משפיע על','טמפרטורת האוויר']))),editor=wordEditor(api.body,['מה הגרף מראה','מה אסור להסיק ממנו'],words),go=el('button','go','בדיקת המסקנה');api.body.appendChild(go);
-  go.onclick=function(){var lines=editor.lines(),issue=sentenceIssue(lines,spec);if(issue){editor.feedback.textContent=issue;api.fail(issue);return;}state.sentences=lines.map(joinTiles);editor.lock();go.disabled=true;html(api,'<div class="word-example"><b>ניסוח לדוגמה</b><p>'+esc(joinTiles(spec.show))+'.</p><p>'+esc(joinTiles(spec.limit))+'.</p></div>');api.ok('המסקנה וההסתייגות מתאימות לראיות.');};
+  var ask=besideChart(api,state.res,state.cfg);
+  var spec=CONCLUSIONS[P.id],words=Array.from(new Set(spec.show.concat(spec.limit,[spec.wrong,'גורם ל','משפיע על','טמפרטורת האוויר']))),editor=wordEditor(ask,['מה הגרף מראה','מה אסור להסיק ממנו'],words),go=el('button','go','בדיקת המסקנה');api.act(go);
+  go.onclick=function(){var lines=editor.lines(),issue=sentenceIssue(lines,spec);if(issue){editor.feedback.textContent=issue;api.fail(issue);return;}state.sentences=lines.map(joinTiles);editor.lock();var ex=el('div','word-example','<b>ניסוח לדוגמה</b><p>'+esc(joinTiles(spec.show))+'.</p><p>'+esc(joinTiles(spec.limit))+'.</p>');ask.appendChild(ex);if(ex.scrollIntoView)ex.scrollIntoView({block:'nearest'});api.ok('המסקנה וההסתייגות מתאימות לראיות.');};
 }};}
 var QUESTION_WORDS=['האם','משקל','קשור ל','אורך כף הרגל','משפיע על','טמפרטורת האוויר','אני משערת ש','ככל שהמשקל גבוה יותר כך כף הרגל ארוכה יותר','אין קשר בין משקל לבין אורך כף הרגל','ככל שהמשקל גבוה יותר כך כף הרגל קצרה יותר'];
 function questionIssue(lines){
@@ -75,7 +75,7 @@ function questionIssue(lines){
   return null;
 }
 function questionTileStep(P,state){return {hints:['במאגר שני משתנים שנמדדו בכל לכידה: משקל ואורך כף הרגל האחורית.','זו תצפית. אפשר לבדוק קשר, בלי להוכיח השפעה.','התחילי ב״האם״, בחרי משתנה, קשר ומשתנה נוסף; ואז השערה.'],render:function(api){
-  html(api,whyHTML(P.id)+'<p class="big">הפעם את בונה את שאלת החקר.</p><p>בטבלת הלכידות נמדדו משקל הגוף ואורך כף הרגל האחורית. בחרי שני משתנים, נסחי את הקשר שתרצי לבדוק והרכיבי השערה. לאחר מכן תבני גרף.</p>');
-  var editor=wordEditor(api.body,['שאלת החקר שלי','ההשערה שלי'],QUESTION_WORDS),go=el('button','go','בדיקת השאלה וההשערה');api.body.appendChild(go);
-  go.onclick=function(){var lines=editor.lines(),issue=questionIssue(lines);if(issue){editor.feedback.textContent=issue;api.fail(issue);return;}state.question=joinTiles(lines[0])+'?';state.hypothesis=joinTiles(lines[1]);editor.lock();go.disabled=true;api.ok('שאלה שניתן לבדוק בנתונים. ההשערה נרשמה; עכשיו בונים גרף ובודקים.');};
+  html(api,whyHTML(P.id)+'<p class="big">הפעם את בונה את שאלת החקר.</p><p>בטבלת הלכידות נמדדו משקל הגוף ואורך כף הרגל האחורית. בחרי שני משתנים, נסחי את הקשר שתרצי לבדוק והרכיבי השערה. לאחר מכן תבני גרף.</p><p class="small">'+esc(labSub(P))+'</p>');
+  var editor=wordEditor(api.body,['שאלת החקר שלי','ההשערה שלי'],QUESTION_WORDS),go=el('button','go','בדיקת השאלה וההשערה');api.act(go);
+  go.onclick=function(){var lines=editor.lines(),issue=questionIssue(lines);if(issue){editor.feedback.textContent=issue;api.fail(issue);return;}state.question=joinTiles(lines[0])+'?';state.hypothesis=joinTiles(lines[1]);editor.lock();api.ok('שאלה שניתן לבדוק בנתונים. ההשערה נרשמה; עכשיו בונים גרף ובודקים.');};
 }};}

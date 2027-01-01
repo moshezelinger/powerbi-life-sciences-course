@@ -205,11 +205,11 @@ function legendHTML(items){
   if (gray.length>1){ items=items.filter(function(it){ return it.col!==OTHER_COL; }).concat([{col:OTHER_COL, label:'עוד '+gray.length+' מינים'}]); }
   return '<div class="legend">'+items.map(function(it){ return '<span><i style="background:'+it.col+'"></i><bdi>'+esc(it.label)+'</bdi></span>'; }).join('')+'</div>';
 }
-// Fewer drawing units on a phone, so the axis text stays readable.
-function narrow(){ return typeof innerWidth==='number' && innerWidth<=600; }
+// Fewer drawing units in a narrow box, so the axis text stays readable.
+function narrow(){ var w=CHART_W || (typeof innerWidth==='number'? innerWidth : 900); return w<=560; }
 function drawScatter(res, cfg){
   var pts=res.pts; if (!pts.length) return '<p class="small">אין נקודות להציג. אולי הסינון או הניקוי הוציאו הכול?</p>';
-  var Wd=narrow()?390:640, Ht=narrow()?320:360, L=58, Rm=14, T=12, B=46, xs=0, ys=0;
+  var Wd=narrow()?390:640, Ht=plotHeight(Wd, narrow()?320:360, cfg.c && cfg.c!=='none'), L=58, Rm=14, T=12, B=46, xs=0, ys=0;
   pts.forEach(function(p){ xs=Math.max(xs,p.x); ys=Math.max(ys,p.y); });
   var xm=niceMax(xs), ym=niceMax(ys), sx=function(v){ return L+(v/xm)*(Wd-L-Rm); }, sy=function(v){ return Ht-B-(v/ym)*(Ht-T-B); };
   var g='<svg class="plot" viewBox="0 0 '+Wd+' '+Ht+'" role="img" aria-label="גרף פיזור">';
@@ -241,7 +241,7 @@ function drawScatter(res, cfg){
   return g+leg+note;
 }
 function drawLine(res, cfg){
-  var rows=res.rows, Wd=narrow()?390:640, Ht=narrow()?290:330, L=52, Rm=14, T=12, B=40, mx=0;
+  var rows=res.rows, Wd=narrow()?390:640, Ht=plotHeight(Wd, narrow()?290:330, res.series.length>1), L=52, Rm=14, T=12, B=40, mx=0;
   rows.forEach(function(r){ r.vals.forEach(function(v){ if (v!=null) mx=Math.max(mx,v); }); });
   var ym=niceMax(mx), n=rows.length, sx=function(i){ return n<2? (L+Wd-Rm)/2 : L+12+i*(Wd-L-Rm-24)/(n-1); }, sy=function(v){ return Ht-B-(v/ym)*(Ht-T-B); };
   var g='<svg class="plot" viewBox="0 0 '+Wd+' '+Ht+'" role="img" aria-label="גרף קו">';
@@ -256,10 +256,12 @@ function drawLine(res, cfg){
   g+='</svg>';
   return g + (res.series.length>1? legendHTML(res.series.slice(0,12)) : '');
 }
+// Three bars fill the space; long names sit above their bar when the box is narrow.
+function barClass(labels){ var long=labels.some(function(l){ return String(l).length>8; }); return (labels.length<=6? ' few' : '')+(narrow() && long? ' above' : ''); }
 function drawBars(res, cfg){
   var mx=0; res.rows.forEach(function(r){ r.vals.forEach(function(v){ if (v!=null) mx=Math.max(mx,v); }); });
-  var h='<div class="chart wide"><p class="small">'+esc(measHe(cfg.v,cfg.g))+'</p>'+res.rows.map(function(r){
-    return '<div class="row"><span><bdi>'+esc(r.label)+'</bdi></span><div>'+r.vals.map(function(v,si){ return '<i style="background:'+res.series[si].col+';width:'+(v? Math.max(1,v/mx*100):0).toFixed(1)+'%;'+(res.series.length>1?'height:8px':'')+'"></i>'; }).join('')+'</div><b>'+r.vals.map(fmt).join(' · ')+'</b></div>'; }).join('')+'</div>';
+  var h='<div class="chart wide'+barClass(res.rows.map(function(r){ return r.label; }))+'"><p class="small">'+esc(measHe(cfg.v,cfg.g))+'</p>'+res.rows.map(function(r){
+    return '<div class="row"><span><bdi>'+esc(r.label)+'</bdi></span><div>'+r.vals.map(function(v,si){ return '<i style="background:'+res.series[si].col+';width:'+(v? Math.max(1,v/mx*100):0).toFixed(1)+'%;'+(res.series.length>1?'height:'+(res.rows.length<=6?'14px':'8px'):'')+'"></i>'; }).join('')+'</div><b>'+r.vals.map(fmt).join(' · ')+'</b></div>'; }).join('')+'</div>';
   return h + (res.series.length>1? legendHTML(res.series.slice(0,12)) : '');
 }
 function drawPie(res, cfg){
@@ -302,14 +304,14 @@ function drawHist(res, cfg){
 function drawBox(res, cfg){
   var mx=0; res.boxes.forEach(function(b){ mx=Math.max(mx, b.max, b.out.length? b.out[b.out.length-1] : 0); }); mx=niceMax(mx);
   var X=function(v){ return (v/mx*100).toFixed(1)+'%'; };
-  return '<div class="chart wide box"><p class="small">'+esc(VAL_HE[cfg.x])+'. הקופסה: רבע עד שלושה רבעים מהחיות, הקו בתוכה: החציון, הנקודות: ערכים רחוקים מהרוב. ליד כל קופסה: החציון · מספר הערכים הרחוקים.</p>'+res.boxes.map(function(b){
+  return '<div class="chart wide box'+(narrow()?' above':'')+'"><p class="small">'+esc(VAL_HE[cfg.x])+'. הקופסה: רבע עד שלושה רבעים מהחיות, הקו בתוכה: החציון, הנקודות: ערכים רחוקים מהרוב. ליד כל קופסה: החציון · מספר הערכים הרחוקים.</p>'+res.boxes.map(function(b){
     var outs=b.out.filter(function(v,i,a){ return a.indexOf(v)===i; }).map(function(v){ return '<em style="inset-inline-start:'+X(v)+'"></em>'; }).join('');
     return '<div class="row"><span><bdi>'+esc(b.label)+'</bdi></span><div class="bx" role="img" aria-label="'+esc(b.label+': חציון '+fmt(b.med)+', רבעונים '+fmt(b.q1)+' ו-'+fmt(b.q3)+', '+b.out.length+' ערכים רחוקים')+'">'+
       '<s style="inset-inline-start:'+X(b.min)+';width:calc('+X(b.max)+' - '+X(b.min)+')"></s><u style="inset-inline-start:'+X(b.q1)+';width:calc('+X(b.q3)+' - '+X(b.q1)+')"></u><q style="inset-inline-start:'+X(b.med)+'"></q>'+outs+
       '</div><b>'+fmt(b.med)+' · '+b.out.length+'</b></div>'; }).join('')+'<p class="small">הסקאלה: 0 בצד ימין, '+fmt(mx)+' בצד שמאל.</p></div>';
 }
 function drawStack(res, cfg){
-  return '<div class="chart wide stack"><p class="small">חלק מכלל הלכידות בכל '+esc(DIMS[cfg.g].he)+' (100%). בסוגריים: מספר הלכידות. אחוז מדויק: מעבר עכבר על צבע.</p>'+res.rows.map(function(r){
+  return '<div class="chart wide stack'+(narrow()?' above':'')+'"><p class="small">חלק מכלל הלכידות בכל '+esc(DIMS[cfg.g].he)+' (100%). בסוגריים: מספר הלכידות. אחוז מדויק: מעבר עכבר על צבע.</p>'+res.rows.map(function(r){
     var al=r.label+': '+res.series.map(function(se,si){ return se.label+' '+Math.round(r.vals[si])+'%'; }).join(', ');
     return '<div class="row"><span><bdi>'+esc(r.label)+'</bdi> <small>('+r.n.toLocaleString('en-US')+')</small></span><div class="st" role="img" aria-label="'+esc(al)+'">'+r.vals.map(function(v,si){ return '<i style="background:'+res.series[si].col+';width:'+v.toFixed(1)+'%" title="'+esc(res.series[si].label+': '+Math.round(v)+'%')+'"></i>'; }).join('')+'</div><b></b></div>'; }).join('')+'</div>'+legendHTML(res.series);
 }
@@ -342,40 +344,105 @@ function chipRow(list, isOn, onTap){
   function sync(){ d.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', !!isOn(b._v)); }); }
   sync(); d.sync=sync; return d;
 }
-// Move the companion's latest line next to the controls, so it is seen on a phone too.
-function pullTalk(box){ box.innerHTML=''; var t=$('pzTalk'); while (t.firstChild) box.appendChild(t.firstChild); }
+// One riddle screen: the chart stays in view, and one decision is open at a time.
+// On a wide window finished decisions shrink to a row with "change"; on a phone they are tabs under the chart (index.html decides which).
+var CHART_W = 0; // width of the box a chart is drawn in, so its text keeps a readable size
+var CHART_H = 0; // height left for it in its pane; 0 when the pane grows with its content
+function drawInto(box, res, cfg){
+  var see=box.closest('.see'); CHART_W=box.clientWidth;
+  CHART_H = see && getComputedStyle(see).overflowY==='auto' && !box.closest('.empty')? see.clientHeight-(box.getBoundingClientRect().top-see.getBoundingClientRect().top+see.scrollTop) : 0;
+  box.innerHTML=drawRes(res, cfg);
+}
+// Drawing units for the height, so that the axis and the key are in view without scrolling.
+function plotHeight(Wd, normal, key){ if (!CHART_H || !CHART_W) return normal; return Math.round(Math.max(Wd*.5, Math.min(normal*1.15, (CHART_H-(key? 62 : 26))*Wd/CHART_W))); }
+// Draw now, and again when the phone is turned or the window is resized.
+function liveChart(box, draw){
+  function again(){ if (!box.isConnected) return window.removeEventListener('resize', again); draw(); }
+  window.addEventListener('resize', again); draw();
+}
+function dimHe(k){ return DIMS[k]? DIMS[k].he : k; }
+function fieldsText(cfg){
+  var by=cfg.g? dimHe(cfg.g) : '', col=cfg.c && cfg.c!=='none'? ', בצבעים לפי '+dimHe(cfg.c) : '';
+  if (cfg.chart==='scatter') return measHe(cfg.x,cfg.g)+' מול '+measHe(cfg.y,cfg.g)+', נקודה לכל '+by+col;
+  if (cfg.chart==='card') return measHe(cfg.v,null);
+  if (cfg.chart==='hist') return VAL_HE[cfg.x]+', בטווחים של '+cfg.bin;
+  if (cfg.chart==='box') return VAL_HE[cfg.x]+', לפי '+by;
+  if (cfg.chart==='stack') return 'חלקים לפי '+dimHe(cfg.c)+', עמודה לכל '+by;
+  return measHe(cfg.v,cfg.g)+', לפי '+by+col;
+}
+function filterText(cfg, keys){
+  var all={sp:'כל המינים', pt:'כל החלקות', yr:'כל השנים'}, many={sp:' מינים', pt:' סוגי חלקות', yr:' שנים'}, name={sp:spName, pt:function(t){ return PT_HE[t]; }, yr:String};
+  return keys.map(function(k){ var a=cfg.f[k]; return !a.length? all[k] : (a.length<3? a.map(name[k]).join(' ו') : a.length+many[k]); }).join(', ');
+}
+// "להוציא שורות בלי מין (חלקה ריקה)" becomes a name and an explanation under it.
+function cleanParts(label){ var m=/^(?:להוציא )?(.*?)(?: \((.*)\))?$/.exec(label); return {name:m[1], why:m[2]||''}; }
 function bench(api, P, state){
-  var cfg=state.cfg, root=el('div','wb'), fieldsBox=el('div'), out=el('div','wb-out'), info=el('p','small rows'), fb=el('div','wb-fb');
-  fb.setAttribute('aria-live','polite');
-  api.body.appendChild(root);
-  var total=fieldRows().length;
-  function changed(){ state.res=build(cfg); out.innerHTML=drawRes(state.res, cfg); info.textContent='אחרי הניקוי והסינון: '+state.res.n.toLocaleString('en-US')+' '+(P.unit||'שורות')+' מתוך '+total.toLocaleString('en-US')+'.'; }
-  root.appendChild(el('h4',null,'1. מה הגרף צריך להראות?'));
-  root.appendChild(chipRow(KINDS, function(v){ return cfg.kind===v; }, function(v){ cfg.kind=v; rest.hidden=false; }));
-  var rest=el('div'); rest.hidden=!cfg.kind; root.appendChild(rest);
-  var add=function(n){ rest.appendChild(n); return n; };
-  add(el('h4',null,'2. איזה גרף מראה את זה?'));
-  add(chipRow((P.charts? CHARTS.concat(CHARTS_NEW) : CHARTS).map(function(c){ return [c[0], c[1], '<span class="ico '+({cols:'cols',line:'line',scatter:'dots',pie:'pie',card:'kpi',table:'table',hist:'cols',box:'table',stack:'cols'})[c[0]]+'"></span>'+esc(c[1])]; }),
-    function(v){ return cfg.chart===v; }, function(v){ cfg.chart=v; fields(); changed(); }));
-  add(fieldsBox);
+  var cfg=state.cfg, total=fieldRows().length, fkeys=P.filters||['sp','pt','yr'], cleanList=P.clean||CLEAN;
+  var root=el('div','bench'), see=el('div','see'), tabs=el('div','tabs'), dec=el('div','dec'), out=el('div','wb-out'), info=el('p','small rows');
+  see.appendChild(el('p','big',esc(state.question||P.q)));
+  see.appendChild(el('p','small','ההשערה שלך: '+esc(state.hypothesis)));
+  var src=null; if (P.preview){ src=el('details','src','<summary>הטבלה שממנה בונים</summary>'+P.preview()); src.open=true; see.appendChild(src); }
+  see.appendChild(out); see.appendChild(info);
+  root.appendChild(see); root.appendChild(tabs); root.appendChild(dec); api.body.appendChild(root);
+  tabs.setAttribute('role','group'); tabs.setAttribute('aria-label','ההחלטות על הגרף');
+
+  var go=el('button','go'); go.type='button'; api.act(go);
+  var secs=[], cur=0, reached=0, FIELDS=2, locked=false;
+  function ready(){ return !!(state.res && (state.res.ok || state.res.tooMany)); }
+  function sec(tab, title, text, ok){
+    var box=el('section','dsec'), row=el('button','d-row'), open=el('div','d-open'), i=secs.length, t=el('button',null,'<span>'+tab+'</span>');
+    row.type=t.type='button'; row.onclick=t.onclick=function(){ show(i, true); };
+    open.appendChild(el('h3',null,title)); box.appendChild(row); box.appendChild(open); dec.appendChild(box); tabs.appendChild(t);
+    secs.push({box:box, row:row, open:open, tab:t, name:tab, title:title, text:text, ok:ok}); return open;
+  }
+  function paint(){
+    secs.forEach(function(s,i){
+      var isCur=i===cur, done=i<reached && s.ok();
+      s.box.hidden=i>reached; s.box.classList.toggle('cur',isCur); s.row.hidden=isCur; s.open.hidden=!isCur;
+      s.row.innerHTML='<span>'+s.title+'</span><b>'+esc(s.ok()? s.text() : 'עוד לא נבחר')+'</b><i>שינוי</i>';
+      s.tab.disabled=locked||i>reached; s.tab.classList.toggle('done',done&&!isCur); s.tab.setAttribute('aria-pressed',isCur);
+    });
+    var last=reached===secs.length-1;
+    go.textContent= last? 'זה עונה על השאלה' : 'המשך ל'+secs[cur+1].name;
+    go.disabled= last? false : !secs[cur].ok();
+  }
+  function show(i, focus){
+    cur=i; reached=Math.max(reached,i); paint(); dec.scrollTop=0;
+    if (focus){ var b=(secs[i].ok() && secs[i].open.querySelector('[aria-pressed=true]'))||secs[i].open.querySelector('button,summary'); if (b) b.focus({preventScroll:true}); }
+    if (secs[i].box.scrollIntoView) secs[i].box.scrollIntoView({block:'nearest'});
+  }
+  function changed(){ state.res=build(cfg); root.classList.toggle('empty',!cfg.chart); drawInto(out, state.res, cfg);
+    info.textContent=state.res.n.toLocaleString('en-US')+' '+(P.unit||'שורות')+' מתוך '+total.toLocaleString('en-US')+' אחרי הסינון והניקוי'; paint(); }
+
+  // A choice was made, so the remark about the previous chart no longer applies.
+  root.addEventListener('click', function(e){ if (e.target.closest('.d-open button') && !locked) $('pzTalk').innerHTML=''; });
+
+  // 1. The purpose comes before the chart.
+  var o=sec('מטרה','מה הגרף צריך להראות?', function(){ return KINDS.filter(function(k){ return k[0]===cfg.kind; })[0][1]; }, function(){ return !!cfg.kind; });
+  var kinds=chipRow(KINDS, function(v){ return cfg.kind===v; }, function(v){ cfg.kind=v; show(reached>1? reached : 1, true); }); kinds.className='pickrows'; o.appendChild(kinds);
+  // 2. The chart.
+  var list=P.charts? CHARTS.concat(CHARTS_NEW) : CHARTS, ico={cols:'cols',line:'line',scatter:'dots',pie:'pie',card:'kpi',table:'table',hist:'cols',box:'table',stack:'cols'};
+  o=sec('גרף','איזה גרף מראה את זה?', function(){ return list.filter(function(c){ return c[0]===cfg.chart; })[0][1]; }, function(){ return !!cfg.chart; });
+  var charts=chipRow(list.map(function(c){ return [c[0], c[1], '<span class="ico '+ico[c[0]]+'"></span>'+esc(c[1])]; }), function(v){ return cfg.chart===v; },
+    function(v){ cfg.chart=v; if (src) src.open=false; fields(); changed(); show(FIELDS, true); }); charts.className='pickcharts'; o.appendChild(charts);
+  // 3. What goes into it.
+  var fieldsBox=el('div'); sec('שדות','מה נכנס לגרף?', function(){ return fieldsText(cfg); }, ready).appendChild(fieldsBox);
+  function group(label, row){ fieldsBox.appendChild(el('h4',null,label)); fieldsBox.appendChild(row); }
   function pick(label, opts, key){
-    fieldsBox.appendChild(el('h5',null,label));
-    fieldsBox.appendChild(chipRow(opts.map(function(o){ return [o, o==='none'?'בלי':(DIMS[o]? DIMS[o].he : measHe(o, key==='g'?null:cfg.g))]; }), function(v){ return cfg[key]===v; }, function(v){ cfg[key]=v; if (key==='g') fields(); changed(); }));
+    group(label, chipRow(opts.map(function(o){ return [o, o==='none'?'בלי':(DIMS[o]? DIMS[o].he : measHe(o, key==='g'?null:cfg.g))]; }), function(v){ return cfg[key]===v; }, function(v){ cfg[key]=v;
+      if (key==='g'){ fields(); var b=fieldsBox.querySelector('[aria-pressed=true]'); if (b) b.focus({preventScroll:true}); } changed(); }));
   }
   function fields(){
     fieldsBox.innerHTML='';
     if (!cfg.chart) return;
-    fieldsBox.appendChild(el('h4',null,'3. מה נכנס לגרף?'));
     var dims=P.dims, meas=P.meas, colors=['none'].concat(P.colors||['species','ptype']);
     var col = colors.length>1? pick : function(){};
     if (cfg.chart==='scatter'){ pick('כל נקודה היא', dims, 'g'); pick('ציר אופקי', meas, 'x'); pick('ציר אנכי', meas, 'y'); col('צבע לפי', colors, 'c'); }
     else if (cfg.chart==='card'){ pick('המספר בכרטיס', meas, 'v'); }
     else if (cfg.chart==='hist'||cfg.chart==='box'){
       if (cfg.chart==='box') pick('קופסה לכל', dims.filter(function(d){ return d!=='capture'; }), 'g');
-      fieldsBox.appendChild(el('h5',null, cfg.chart==='hist'? 'הערך שמחלקים לטווחים' : 'הערך בקופסה'));
-      fieldsBox.appendChild(chipRow(['wgt','hfl'].map(function(o){ return [o, VAL_HE[o]]; }), function(v){ return cfg.x===v; }, function(v){ cfg.x=v; changed(); }));
-      if (cfg.chart==='hist'){ fieldsBox.appendChild(el('h5',null,'רוחב כל טווח'));
-        fieldsBox.appendChild(chipRow([5,10,20,50].map(function(o){ return [o, String(o)]; }), function(v){ return cfg.bin===v; }, function(v){ cfg.bin=v; changed(); })); }
+      group(cfg.chart==='hist'? 'הערך שמחלקים לטווחים' : 'הערך בקופסה', chipRow(['wgt','hfl'].map(function(o){ return [o, VAL_HE[o]]; }), function(v){ return cfg.x===v; }, function(v){ cfg.x=v; changed(); }));
+      if (cfg.chart==='hist') group('רוחב כל טווח', chipRow([5,10,20,50].map(function(o){ return [o, String(o)]; }), function(v){ return cfg.bin===v; }, function(v){ cfg.bin=v; changed(); }));
     }
     else if (cfg.chart==='stack'){ pick('עמודה לכל', dims.filter(function(d){ return d!=='capture'; }), 'g'); pick('חלקים לפי', ['species','ptype'], 'c'); }
     else if (cfg.chart==='pie'){ pick('פרוסות לפי', dims, 'g'); pick('גודל הפרוסה', meas, 'v'); }
@@ -383,47 +450,53 @@ function bench(api, P, state){
     else { pick(cfg.chart==='line'?'ציר אופקי':'פס לכל', dims, 'g'); pick(cfg.chart==='line'?'גובה הקו':'אורך הפס', meas, 'v'); col(cfg.chart==='line'?'קו נפרד לכל':'פסים בצבעים לפי', colors, 'c'); }
   }
   fields();
-  // filters
-  var flt=el('div','flt'), fkeys=P.filters||['sp','pt','yr']; if (fkeys.length) add(el('h4',null,'4. על מי השאלה? (סינון)'));
-  function fgroup(title, key, list){
-    var det=el('details'), sum=el('summary'); det.appendChild(sum);
-    function label(){ var a=cfg.f[key]; sum.textContent=title+': '+(a.length? a.length+' נבחרו' : 'הכול'); }
-    det.appendChild(chipRow(list, function(v){ return cfg.f[key].indexOf(v)>=0; }, function(v){ var a=cfg.f[key], i=a.indexOf(v); if (i>=0) a.splice(i,1); else a.push(v); label(); changed(); }));
-    var clr=el('button','link','לבטל סינון'); clr.type='button'; clr.onclick=function(){ cfg.f[key]=[]; label(); det.querySelector('.chips').sync(); changed(); }; det.appendChild(clr);
-    label(); flt.appendChild(det);
+  // 4. Filters, for the riddles that have them.
+  if (fkeys.length){
+    var flt=el('div','flt'); sec('סינון','על מי השאלה? <small>(סינון)</small>', function(){ return filterText(cfg, fkeys); }, function(){ return true; }).appendChild(flt);
+    var fgroup=function(title, key, list){
+      var det=el('details'), sum=el('summary'); det.appendChild(sum);
+      function label(){ var a=cfg.f[key]; sum.innerHTML='<span>'+title+'</span><b>'+(a.length? a.length+' נבחרו' : 'הכול')+'</b>'; clr.hidden=!a.length; }
+      det.appendChild(chipRow(list, function(v){ return cfg.f[key].indexOf(v)>=0; }, function(v){ var a=cfg.f[key], i=a.indexOf(v); if (i>=0) a.splice(i,1); else a.push(v); label(); changed(); }));
+      var clr=el('button','link','לבטל סינון'); clr.type='button'; clr.onclick=function(){ cfg.f[key]=[]; label(); det.querySelector('.chips').sync(); changed(); sum.focus(); }; det.appendChild(clr);
+      label(); flt.appendChild(det);
+    };
+    if (has(fkeys,'sp')) fgroup('מינים', 'sp', (P.spList||MAIN_SP).map(function(c){ return [c, spLabel(c), esc(spName(c))+' <i>'+c+'</i>']; }));
+    if (has(fkeys,'pt')) fgroup('סוג חלקה', 'pt', ['control','exclosure','removal'].map(function(t){ return [t, PT_HE[t]]; }));
+    if (has(fkeys,'yr')) fgroup('שנים', 'yr', YEARS.map(function(y){ return [y, String(y)]; }));
   }
-  if (has(fkeys,'sp')) fgroup('מינים', 'sp', (P.spList||MAIN_SP).map(function(c){ return [c, spLabel(c), esc(spName(c))+' <i>'+c+'</i>']; }));
-  if (has(fkeys,'pt')) fgroup('סוג חלקה', 'pt', ['control','exclosure','removal'].map(function(t){ return [t, PT_HE[t]]; }));
-  if (has(fkeys,'yr')) fgroup('שנים', 'yr', YEARS.map(function(y){ return [y, String(y)]; }));
-  add(flt);
-  add(el('h4',null,(fkeys.length?'5':'4')+'. אילו שורות לא שייכות לבדיקה? (ניקוי)'));
-  var cl=chipRow((P.clean||CLEAN).map(function(c){ return [c[0], c[1]]; }), function(v){ return cfg.clean[v]; }, function(v){ cfg.clean[v]=!cfg.clean[v]; changed(); }); cl.classList.add('clean'); add(cl);
-  add(info);
-  add(out);
-  var go=el('button','go','זה עונה על השאלה'); go.type='button';
+  // 5. Cleaning.
+  o=sec('ניקוי','אילו שורות להוציא מהבדיקה? <small>(ניקוי)</small>', function(){ var n=cleanList.filter(function(c){ return cfg.clean[c[0]]; }).map(function(c){ return cleanParts(c[1]).name; }); return n.length? n.join(', ') : 'לא הוצאו שורות'; }, function(){ return true; });
+  var cl=chipRow(cleanList.map(function(c){ var p=cleanParts(c[1]); return [c[0], c[1], '<span class="box"></span><span><b>'+esc(p.name)+'</b>'+(p.why? '<small>'+esc(p.why)+'</small>' : '')+'</span>']; }), function(v){ return cfg.clean[v]; }, function(v){ cfg.clean[v]=!cfg.clean[v]; changed(); }); cl.className='checks'; o.appendChild(cl);
+
   go.onclick=function(){
-    if (!cfg.kind){ api.fail('קודם כול: מה הגרף צריך להראות?'); return pullTalk(fb); }
-    if (P.kind.indexOf(cfg.kind)<0){ api.fail('עוד לפני הגרף: '+P.kindHint); return pullTalk(fb); }
-    if (!state.res || (!state.res.ok && !state.res.tooMany)){ api.fail(missingMsg(cfg)); return pullTalk(fb); }
+    if (reached<secs.length-1) return show(cur+1, true);
+    if (P.kind.indexOf(cfg.kind)<0) return api.fail('עוד לפני הגרף: '+P.kindHint);
+    if (!ready()) return api.fail(missingMsg(cfg));
     var issue=P.check(cfg, state.res);
-    if (issue){ api.fail(issue[0], issue[1]); return pullTalk(fb); }
-    go.disabled=true; root.querySelectorAll('button').forEach(function(b){ b.disabled=true; });
-    api.ok(P.win, P.helper, 'מה רואים בגרף?'); pullTalk(fb);
+    if (issue) return api.fail(issue[0], issue[1]);
+    locked=true; paint(); root.querySelectorAll('button').forEach(function(b){ b.disabled=true; }); root.classList.add('locked');
+    api.ok(P.win, P.helper, 'מה רואים בגרף?');
   };
-  add(fb);
-  add(go);
-  changed();
+  liveChart(out, changed); show(0);
+}
+// Reading and concluding keep the chart in the same place the learner built it.
+function besideChart(api, res, cfg){
+  var root=el('div','split'), see=el('div','see'), out=el('div','wb-out'), ask=el('div','askp');
+  see.appendChild(out); root.appendChild(see); root.appendChild(ask); api.body.appendChild(root);
+  liveChart(out, function(){ drawInto(out, res, cfg); });
+  return ask;
 }
 function readStep(P, q, state){
   return { hints:q.hints, render:function(api){
     // q.alt: show a variation of the learner's chart (same choices, one thing changed) instead of the chart itself.
-    var cfg=q.alt? q.alt(JSON.parse(JSON.stringify(state.cfg))) : state.cfg, res=q.alt? build(cfg) : state.res;
-    html(api, (q.lead? '<p>'+esc(q.lead)+'</p>' : '')+'<div class="wb-out">'+drawRes(res, cfg)+'</div><p><b>'+esc(q.ask)+'</b></p>');
-    var w=el('div','opts'), fb=el('div','wb-fb'); fb.setAttribute('aria-live','polite');
+    var cfg=q.alt? q.alt(JSON.parse(JSON.stringify(state.cfg))) : state.cfg, res=q.alt? build(cfg) : state.res, ask=besideChart(api, res, cfg);
+    if (q.lead) ask.appendChild(el('p',null,esc(q.lead)));
+    ask.appendChild(el('p','big',esc(q.ask)));
+    var w=el('div','opts');
     q.opts.forEach(function(t,i){ var b=el('button'); b.type='button'; b.innerHTML='<bdi>'+esc(t)+'</bdi>'; b.onclick=function(){
-      if (i===q.ok){ b.classList.add('ok'); w.querySelectorAll('button').forEach(function(x){ x.disabled=true; }); api.body.insertBefore(fb, null); api.ok(q.fb[i], q.who||P.helper); pullTalk(fb); var g=api.body.querySelector('button.go'); if (g) api.body.appendChild(g); }
-      else { b.classList.add('no'); api.fail(q.fb[i], q.who||P.helper); pullTalk(fb); } }; w.appendChild(b); });
-    api.body.appendChild(w); api.body.appendChild(fb);
+      if (i===q.ok){ b.classList.add('ok'); w.querySelectorAll('button').forEach(function(x){ x.disabled=true; }); api.ok(q.fb[i], q.who||P.helper); }
+      else { b.classList.add('no'); api.fail(q.fb[i], q.who||P.helper); } }; w.appendChild(b); });
+    ask.appendChild(w);
   }};
 }
 
@@ -765,6 +838,7 @@ var LAB = [
 ];
 
 /* ---------- board and flow ---------- */
+function labSub(P){ return P.sub||'מחברת הקשרים של סהר. הנתונים: כל 15,120 השורות של קובץ הכיתה.'; }
 var LAB_LADDER = [50, 100, 160];
 function labOpen(id){
   var P=LAB.filter(function(p){ return p.id===id; })[0], state={cfg:newCfg(), res:null};
@@ -772,14 +846,13 @@ function labOpen(id){
   if (P.clean){ state.cfg.clean={}; P.clean.forEach(function(c){ state.cfg.clean[c[0]]=false; }); }
   // Every riddle runs the same way: a question or a guess, building the graph, reading it, a conclusion with its limit, and what is already known.
   var first = id==='feet'? questionTileStep(P, state) : predictStep(P, state);
-  first.skill = first.skill || 'ניסוח שאלת חקר';
-  var steps=[first, { skill:'בחירת גרף', hints:P.hints, render:function(api){
-      html(api, '<p class="big">'+esc(state.question||P.q)+'</p><p class="small">ההשערה שלך: '+esc(state.hypothesis)+'</p>'+(P.preview? P.preview() : ''));
-      api.say(P.helper, state.question? 'השאלה וההשערה שלך נרשמו. עכשיו בחרי גרף שיבדוק אותן.' : 'איזה גרף יראה אם ההשערה שלך נכונה?');
+  first.skill = first.skill || 'ניסוח שאלת חקר'; first.stage=0;
+  var steps=[first, { stage:1, skill:'בחירת גרף', hints:P.hints, render:function(api){
       bench(api, P, state);
-    }}].concat(P.reads.map(function(q){ var s=readStep(P, q, state); s.skill='קריאת גרף'; return s; }));
-  var end=conclusionTileStep(P, state); end.skill='הסקת מסקנה'; steps.push(end, knownStep(P, state));
-  return puzzle({ track:'lab:'+id, title:'חידה: '+P.title, sub:P.sub||'מחברת הקשרים של סהר. הנתונים: כל 15,120 השורות של קובץ הכיתה.', helper:P.helper, ladder:LAB_LADDER,
+      api.say(P.helper, state.question? 'השאלה וההשערה שלך נרשמו. עכשיו בחרי גרף שיבדוק אותן.' : 'איזה גרף יראה אם ההשערה שלך נכונה?');
+    }}].concat(P.reads.map(function(q){ var s=readStep(P, q, state); s.skill='קריאת גרף'; s.stage=2; return s; }));
+  var end=conclusionTileStep(P, state); end.skill='הסקת מסקנה'; end.stage=3; var known=knownStep(P, state); known.stage=4; steps.push(end, known);
+  return puzzle({ track:'lab:'+id, title:P.title, stages:['השערה','גרף','קריאה','מסקנה','מה כבר ידוע'], sub:labSub(P), helper:P.helper, ladder:LAB_LADDER,
     praise:({kaf:'הופ! לבד, בלי רמז אחד. בונוס!', sahar:'לבד ובלי רמז. רשמתי לך בונוס ביומן.', dor:'בלי רמז. גם הקורא שלי מתרשם. בונוס.', eli:'בלי רמז. כמו צפרית ותיקה. בונוס.'})[P.helper]||'לבד, בלי רמז. בונוס.',
     steps:steps,
     reward:function(fails, hints, alone){
@@ -820,7 +893,7 @@ function labTab(){
   LAB_STORY_ORDER.forEach(function(id){
     var p=LAB.find(function(riddle){ return riddle.id===id; }), entry=LAB_STORY[id], ok=G.lab[id], open=labUnlocked(id);
     var label=entry.unlock? 'חידת עלילה' : 'חידת רשות';
-    var detail=!open? 'נפתחת '+entry.where : (ok? '★ '+ok.pts+' נקודות'+(ok.alone?' · לבד':'') : INQUIRY[id].why);
+    var detail=!open? 'נפתחת '+entry.where : (ok? ok.pts+' נקודות'+(ok.alone?' · לבד':'') : INQUIRY[id].why);
     var unlock=entry.unlock? '<span>'+esc(entry.unlock)+(ok?' · הושלם':'')+'</span>' : '';
     h+='<button data-lab="'+id+'" class="'+(ok?'own':'')+'"'+(open?'':' disabled')+'><span class="kind">'+label+' · '+esc(NAMES[p.giver])+'</span><b>'+esc(p.title)+'</b><span>'+esc(detail)+'</span>'+unlock+'</button>';
   });

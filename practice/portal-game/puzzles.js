@@ -6,7 +6,9 @@ var LADDER = [15, 30, 48];
 function puzzle(def){
   return new Promise(function(done){
     busy++; var pz=$('pz'), body=$('pzBody'), hint=$('pzHint'), si=0, level=0, tStep=0, lastLevelAt=-99, fails=0, hintsUsed=0, solved=false, timer=null, trk=TRACK.start(def);
-    pz.hidden=false; $('pzTitle').textContent=def.title; $('pzWho').textContent=def.sub||'';
+    pz.hidden=false; $('pzTitle').textContent=def.title; $('pzWho').textContent=def.sub||''; pz.classList.toggle('lab', !!def.stages);
+    function stages(){ var n=def.steps[si].stage||0; $('pzStages').hidden=!def.stages; if (!def.stages) return;
+      $('pzStages').innerHTML='<li class="count">שלב '+(n+1)+' מתוך '+def.stages.length+'</li>'+def.stages.map(function(t,i){ return '<li'+(i===n?' aria-current="step"':(i<n?' class="done"':''))+'>'+t+'</li>'; }).join(''); }
     function face(who){ var c=document.createElement('canvas'); c.width=48; c.height=48; c.getContext('2d').drawImage(portrait(who,''),0,0); return c; }
     function bubble(who, text, off){ var d=document.createElement('div'); d.className='bub'+(off?' off':''); d.appendChild(face(who)); var p=document.createElement('p'); p.innerHTML='<b>'+esc(NAMES[who])+(off?' · מחוץ לתמונה':'')+'</b>'+esc(text); d.appendChild(p); return d; }
     function showHint(){ var st=def.steps[si], h=st.hints&&st.hints[level-1]; if (!h) return; hintsUsed++; TRACK.ev(trk,'hint',si,{level:level}); hint.innerHTML='';
@@ -16,17 +18,19 @@ function puzzle(def){
     var lad=def.ladder||LADDER; timer=setInterval(function(){ if (solved || pz.hidden) return; tStep+=.25; for (var i=0;i<3;i++) if (tStep>=lad[i] && level<i+1) setLevel(i+1); }, 250);
     var api = {
       body: body,
-      say: function(who, text, off){ var b=bubble(who,text,off); $('pzTalk').innerHTML=''; $('pzTalk').appendChild(b); var v=VOICE[who]; if (v&&v[0]) tone(v[0],v[1],.1); },
+      // The one button that moves the step forward sits in the footer, always in view.
+      act: function(b){ $('pzAct').innerHTML=''; $('pzAct').appendChild(b); },
+      say: function(who, text, off){ $('pzFoot').classList.remove('idle'); var b=bubble(who,text,off); $('pzTalk').innerHTML=''; $('pzTalk').appendChild(b); var v=VOICE[who]; if (v&&v[0]) tone(v[0],v[1],.1); },
       fail: function(msg, who){ fails++; TRACK.ev(trk,'fail',si,{err:msg? String(msg).slice(0,140) : ''}); sfx('bad'); if (msg) api.say(who||def.helper, msg); body.classList.remove('shake'); void body.offsetWidth; body.classList.add('shake'); if (tStep-lastLevelAt>=5 || level===0) setLevel(level+1); },
-      ok: function(msg, who, btn){ solved=true; TRACK.ev(trk,'ok',si); sfx('ok'); if (msg) api.say(who||def.helper, msg); var b=document.createElement('button'); b.className='go'; b.textContent=btn||'המשך'; b.onclick=next; body.appendChild(b); b.focus(); },
+      ok: function(msg, who, btn){ solved=true; TRACK.ev(trk,'ok',si); sfx('ok'); hint.innerHTML=''; $('pzTalk').innerHTML=''; if (msg) api.say(who||def.helper, msg); var b=document.createElement('button'); b.className='go'; b.textContent=btn||'המשך'; b.onclick=next; body.querySelectorAll('button.go').forEach(function(x){ x.hidden=true; }); api.act(b); b.focus({preventScroll:true}); },
       next: function(){ next(); }
     };
     function next(){ si++; if (si>=def.steps.length) return finish(); run(); }
-    function run(){ solved=false; level=0; tStep=0; lastLevelAt=-99; hint.innerHTML=''; $('pzTalk').innerHTML=''; body.innerHTML=''; body.scrollTop=0; def.steps[si].render(api); var f=body.querySelector('button'); if (f) f.focus(); }
+    function run(){ solved=false; level=0; tStep=0; lastLevelAt=-99; hint.innerHTML=''; $('pzTalk').innerHTML=''; $('pzAct').innerHTML=''; body.innerHTML=''; stages(); def.steps[si].render(api); $('pzFoot').classList.add('idle'); body.parentNode.scrollTop=0; var f=Array.prototype.find.call(body.querySelectorAll('button'), function(x){ return x.offsetParent; }); if (f) f.focus({preventScroll:true}); }
     function finish(){ clearInterval(timer); var alone = fails===0 && hintsUsed===0; TRACK.ev(trk,'done',def.steps.length-1,{fails:fails, hints:hintsUsed, alone:alone});
       body.innerHTML=''; hint.innerHTML=''; $('pzTalk').innerHTML='';
       if (alone && def.praise){ api.say(def.helper, def.praise); }
-      var b=document.createElement('button'); b.className='go'; b.textContent='סגירה'; body.appendChild(b); b.focus();
+      var b=document.createElement('button'); b.className='go'; b.textContent='סגירה'; api.act(b); b.focus();
       b.onclick=function(){ pz.hidden=true; busy--; blur(); var rw = def.reward ? def.reward(fails, hintsUsed, alone) : {coins:5+(alone?2:0), pts:Math.max(20, 60-10*fails-5*hintsUsed)+(alone?20:0), why: alone? 'פתרת לבד':'חידה'}; coin(rw.coins, rw.why, rw.pts); done({alone:alone, fails:fails}); };
       if (!def.praise || !alone) b.click();
     }
