@@ -49,16 +49,6 @@ canvas#encLabels{position:absolute;inset:0;width:100%;height:100%;pointer-events
 #title p{margin:0 0 12px;font-size:clamp(13px,2.4vw,16px)}
 #title .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .big-btn.alt{background:var(--paper);color:var(--ink);box-shadow:0 3px 0 var(--caseD)}
-.pad{display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:14px;direction:ltr}
-.dpad{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,58px);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-.dpad button{background:var(--ink);color:#f0dcb4;border:0;font-size:20px;touch-action:none;user-select:none;-webkit-user-select:none;pointer-events:none}
-.ab button{-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-.dpad button.on,.ab button.on{filter:brightness(1.5);transform:scale(.94)}
-.dpad .u{grid-area:1/2;border-radius:10px 10px 0 0}.dpad .l{grid-area:2/1;border-radius:10px 0 0 10px}.dpad .r{grid-area:2/3;border-radius:0 10px 10px 0}.dpad .d{grid-area:3/2;border-radius:0 0 10px 10px}.dpad .c{grid-area:2/2;background:var(--ink);pointer-events:none}
-.ab{display:flex;gap:14px;align-items:center;direction:rtl}
-.ab button{width:64px;height:64px;border-radius:50%;border:0;background:var(--red);color:#fff;font-weight:700;font-size:14px;box-shadow:0 4px 0 #8c3518;touch-action:none;user-select:none}
-.ab button.b{width:54px;height:54px;background:var(--teal);box-shadow:0 4px 0 var(--tealD)}
-@media (hover:hover) and (pointer:fine){.pad{display:none}}
 /* panels */
 .panel[hidden]{display:none}
 #pzBody.shake{animation:shake .3s}
@@ -151,7 +141,7 @@ body.fs .keys-hint{display:none}
 /* ===== who is it: the scene stays above the rows ===== */
 .scr.ask{aspect-ratio:auto;background:#fff;overflow:hidden}
 .scr.ask #screen{height:clamp(150px,calc(100vh - 540px),330px);object-fit:cover;object-position:50% 46%}
-.scr.ask #encLabels,.asking .pad{display:none}
+.scr.ask #encLabels{display:none}
 #encPanel{padding:10px 16px 12px;background:#fff}
 .enc-r{display:grid;grid-template-columns:minmax(0,1.15fr) 88px 104px minmax(0,1.35fr);gap:2px 14px;align-items:center;padding:8px 10px;text-align:start}
 .enc-r>span:not(.nm):not(.mk){text-align:center;font-variant-numeric:tabular-nums}
@@ -178,7 +168,6 @@ button.enc-r{width:100%;background:none;border:0;border-top:1px solid var(--line
 body.fs .bezel{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
 body.fs .scr{width:min(100%,calc((100dvh - 120px) * 1.5));max-height:100%}
 body.fs .scr.ask{width:min(100%,860px);overflow:auto}
-@media (hover:none),(pointer:coarse){body.fs .scr{width:min(100%,calc((100dvh - 320px) * 1.5))}}
 @media (orientation:landscape) and (max-height:540px){
  main{max-width:none;padding:6px}.top{display:none}
  .case,body.fs .case{position:relative;display:block;border-radius:14px;padding:6px}
@@ -191,13 +180,6 @@ body.fs .scr.ask{width:min(100%,860px);overflow:auto}
  .scr.ask #screen{height:100%;object-position:72% 50%}
  #encPanel{overflow:auto;padding:8px}
  .asking .bezel{width:auto}
-}
-@media (orientation:landscape) and (max-height:540px) and (any-pointer:coarse){
- .scr:not(.ask),body.fs .scr:not(.ask){max-width:calc(100vw - 284px)}
- .pad{position:absolute;inset:auto 8px 12px;margin:0;pointer-events:none}.pad>*{pointer-events:auto}
- .dpad{grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,46px)}
- .ab{flex-direction:column;width:84px}
- .case:has(.pad) .bezel{transform:translateX(24px)}.asking .bezel{transform:none!important}
 }
 
 /* ===== the window over the game ===== */
@@ -399,6 +381,31 @@ table.row1 td.sp,.sampling td:last-child{white-space:normal;direction:rtl;min-wi
 .word-example{margin-top:12px;padding:12px 16px;border-radius:4px;background:#e1efdc}.word-example p{margin:4px 0 0}
 @media (orientation:landscape) and (max-height:540px){#encGo{display:block;position:sticky;bottom:0;margin-inline-start:auto}}
 @media (orientation:landscape) and (max-height:540px) and (max-width:720px){.hud .stats{gap:0}.hud .stat{padding:0 4px;gap:4px}.hud .jbtn{padding:0 10px}}
+
+/* ===== touch: the game fills the screen, with a joystick on it ===== */
+body.tp{overflow:hidden;overscroll-behavior:none}
+body.tp .top,body.tp .credit{display:none}
+body.tp main{max-width:none;padding:0}
+body.tp .case{display:flex;flex-direction:column;height:100vh;height:100dvh;border-radius:0;box-shadow:none;padding:6px;padding-top:max(6px,env(safe-area-inset-top));padding-bottom:max(6px,env(safe-area-inset-bottom))}
+body.tp .hud{flex:none;padding:0 6px 6px}
+body.tp .bezel{flex:1;min-height:0;display:block;width:auto;margin:0;padding:4px;border-radius:10px}
+body.tp .scr.scr{width:100%;max-width:none;height:100%;max-height:none;aspect-ratio:auto;border-radius:6px}
+body.tp .scr.enc{background:#625c7c}body.tp .scr.ask{background:#fff}
+body.tp .scr.enc:not(.ask) canvas#screen,body.tp .scr.enc:not(.ask) canvas#encLabels{width:100%;height:auto;aspect-ratio:3/2;inset:0 0 auto}
+body.tp .scr.ask{overflow:auto;overscroll-behavior:contain}
+body.tp #screen{touch-action:none}
+body.tp .dlg{min-height:0}
+body.tp #choices{position:absolute;inset:auto 3% calc(var(--dh,120px) + 3% + 10px);max-width:none}
+#stick,#act{position:absolute;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#stick{left:18px;bottom:18px;width:124px;height:124px;border-radius:50%;background:rgba(42,29,20,.38);border:2px solid rgba(251,241,220,.65);pointer-events:none}
+#stick i{position:absolute;inset:0;margin:auto;width:56px;height:56px;border-radius:50%;background:var(--paper);border:2px solid var(--ink)}
+#act{right:20px;bottom:36px;width:84px;height:84px;border-radius:50%;border:2px solid rgba(251,241,220,.65);background:var(--red);color:#fff;font-weight:700;touch-action:none}
+#act.on{background:#8c3518}
+.for-touch{display:none}body.tp .for-touch{display:block}body.tp .for-keys{display:none}
+@media (orientation:landscape){
+ body.tp .scr.enc:not(.ask) canvas#screen,body.tp .scr.enc:not(.ask) canvas#encLabels{width:auto;height:100%;margin:0 auto;inset:0}
+ body.tp .hud{flex-wrap:nowrap}body.tp .hud .task{flex:1}body.tp .hud .stats{flex:none}
+}
 </style>
 </head>
 <body>
@@ -417,6 +424,8 @@ table.row1 td.sp,.sampling td:last-child{white-space:normal;direction:rtl;min-wi
       <div class="scr">
         <canvas id="screen" width="240" height="160" aria-label="מסך המשחק"></canvas>
         <canvas id="encLabels" width="240" height="160" aria-hidden="true" hidden></canvas>
+        <div id="stick" aria-hidden="true" hidden><i></i></div>
+        <button id="act" tabindex="-1" hidden>פעולה</button>
         <div class="dlg" id="dlg" hidden><canvas id="face" width="48" height="48"></canvas><div class="tx"><span id="dlgName"></span><p id="dlgText" aria-live="polite"></p></div><span id="dlgNext" hidden>▼</span></div>
         <div id="choices" hidden></div>
         <div id="encPanel" hidden></div>
@@ -431,10 +440,6 @@ table.row1 td.sp,.sampling td:last-child{white-space:normal;direction:rtl;min-wi
           </div>
         </div>
       </div>
-    </div>
-    <div class="pad">
-      <div class="dpad"><button class="u" data-k="u" aria-label="למעלה">▲</button><button class="l" data-k="l" aria-label="שמאלה">◀</button><span class="c"></span><button class="r" data-k="r" aria-label="ימינה">▶</button><button class="d" data-k="d" aria-label="למטה">▼</button></div>
-      <div class="ab"><button class="a" data-k="A">פעולה</button><button class="b" data-k="B">יומן</button></div>
     </div>
   </div>
   <section class="credit" aria-labelledby="data-credit-title">

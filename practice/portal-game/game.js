@@ -145,7 +145,7 @@ function keyOf(e){ return CODEMAP[e.code] || KEYMAP[e.key] || null; }
 function press(k){ if (!keys[k]) pressed[k]=true; keys[k]=true;
   if (DIRS[k]){ held=held.filter(function(x){ return x!==k; }); held.push(k); queued=k; } }
 function release(k){ keys[k]=false; if (DIRS[k]) held=held.filter(function(x){ return x!==k; }); }
-function releaseAll(){ keys={}; held=[]; queued=null; queuedA=false; padDir(null); document.querySelectorAll('.ab button.on').forEach(function(b){ b.classList.remove('on'); }); }
+function releaseAll(){ keys={}; held=[]; queued=null; queuedA=false; stickReset(); }
 function heldDir(){ return held.length ? held[held.length-1] : null; }
 window.addEventListener('blur', releaseAll);
 document.addEventListener('visibilitychange', function(){ if (document.hidden) releaseAll(); });
@@ -202,33 +202,73 @@ document.addEventListener('keyup', function(e){ var k=keyOf(e); if (k) release(k
   // the key may have been typed with one layout and released with another
   var k2=KEYMAP[e.key]; if (k2 && k2!==k) release(k2); });
 
-// The d-pad is one touch surface: the direction follows the finger, so sliding from one arrow to another turns at once.
-var padKey=null, padPtr=null;
+// Touch: a joystick that comes to the finger. Put a finger anywhere on the picture and drag; a short tap is the action button.
+// A touch that starts on the resting joystick uses it where it stands, so pressing its edge takes one step.
+var padKey=null, stickPtr=null, stick={x:0,y:0,sx:0,sy:0,t:0,drag:false,rest:false}, STICK_R=46;
 function padDir(k){
   if (k===padKey) return;
   if (padKey) release(padKey);
   padKey=k; if (k) press(k);
-  document.querySelectorAll('.dpad button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-k')===k); });
 }
-function padPoint(pad, e){
-  var r=pad.getBoundingClientRect(), dx=e.clientX-(r.left+r.width/2), dy=e.clientY-(r.top+r.height/2);
-  if (Math.abs(dx)<10 && Math.abs(dy)<10) return padKey; // the middle keeps the current direction
-  return Math.abs(dx)>Math.abs(dy) ? (dx<0?'l':'r') : (dy<0?'u':'d');
+// Four directions. Near a diagonal the current direction is kept, so the walk does not flicker.
+function stickDir(dx, dy, cur){
+  var ax=Math.abs(dx), ay=Math.abs(dy); if (Math.max(ax,ay)<11) return null;
+  var horiz = (cur==='l'||cur==='r')? ax*1.35>ay : ((cur==='u'||cur==='d')? ax>ay*1.35 : ax>ay);
+  return horiz? (dx<0?'l':'r') : (dy<0?'u':'d');
 }
+function stickReset(){ stickPtr=null; padDir(null); var s=$('stick'); if (!s) return; s.style.cssText=''; s.firstChild.style.transform=''; s.classList.remove('on'); }
 function bindPad(){
-  var pad=document.querySelector('.dpad');
-  if (pad){
-    pad.addEventListener('pointerdown', function(e){ e.preventDefault(); audio(); padPtr=e.pointerId; try { pad.setPointerCapture(e.pointerId); } catch(_){} padDir(padPoint(pad,e)); });
-    pad.addEventListener('pointermove', function(e){ if (e.pointerId!==padPtr) return; e.preventDefault(); padDir(padPoint(pad,e)); });
-    function end(e){ if (e.pointerId!==padPtr) return; padPtr=null; padDir(null); }
-    ['pointerup','pointercancel','lostpointercapture'].forEach(function(ev){ pad.addEventListener(ev, end); });
-    pad.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+  var s=$('stick'), act=$('act'), scr=document.querySelector('.scr');
+  function draw(e){ var dx=e.clientX-stick.x, dy=e.clientY-stick.y, d=Math.hypot(dx,dy), k=d>STICK_R? STICK_R/d : 1;
+    if (d>STICK_R && !stick.rest){ stick.x+=dx*(1-k); stick.y+=dy*(1-k); placeStick(); } // the base follows a finger that went too far
+    s.firstChild.style.transform='translate('+(dx*k).toFixed(1)+'px,'+(dy*k).toFixed(1)+'px)';
+    padDir(stickDir(dx,dy,padKey)); }
+  function placeStick(){ var r=scr.getBoundingClientRect(); s.style.left=(stick.x-r.left-62)+'px'; s.style.top=(stick.y-r.top-62)+'px'; s.style.bottom='auto'; }
+  cv.addEventListener('pointerdown', function(e){
+    if (e.pointerType==='mouse' || mode!=='play' || enc || stickPtr!==null) return;
+    e.preventDefault(); audio();
+    if (dlg.on){ press('A'); release('A'); return; }
+    if (busy) return;
+    stickPtr=e.pointerId; try { cv.setPointerCapture(e.pointerId); } catch(_){}
+    var b=s.getBoundingClientRect(), cx0=b.left+b.width/2, cy0=b.top+b.height/2;
+    stick.rest=b.width>0 && Math.hypot(e.clientX-cx0,e.clientY-cy0)<=b.width/2+8;
+    stick.sx=e.clientX; stick.sy=e.clientY; stick.t=Date.now(); stick.drag=stick.rest;
+    stick.x=stick.rest? cx0 : e.clientX; stick.y=stick.rest? cy0 : e.clientY;
+    s.classList.add('on'); if (stick.rest) draw(e);
+  });
+  cv.addEventListener('pointermove', function(e){ if (e.pointerId!==stickPtr) return; e.preventDefault();
+    if (!stick.drag){ if (Math.hypot(e.clientX-stick.sx,e.clientY-stick.sy)<9) return; stick.drag=true; placeStick(); }
+    draw(e); });
+  function end(e){ if (e.pointerId!==stickPtr) return; var tap=e.type==='pointerup' && !stick.drag && Date.now()-stick.t<350; stickReset(); if (tap && !busy){ press('A'); release('A'); } }
+  ['pointerup','pointercancel','lostpointercapture'].forEach(function(ev){ cv.addEventListener(ev, end); });
+  [cv,act].forEach(function(x){ x.addEventListener('contextmenu', function(e){ e.preventDefault(); }); });
+  var ptr=null;
+  act.addEventListener('pointerdown', function(e){ e.preventDefault(); audio(); ptr=e.pointerId; try { act.setPointerCapture(e.pointerId); } catch(_){} press('A'); act.classList.add('on'); });
+  ['pointerup','pointercancel','lostpointercapture'].forEach(function(ev){ act.addEventListener(ev, function(e){ if (e.pointerId!==ptr) return; ptr=null; release('A'); act.classList.remove('on'); }); });
+  // the answers sit above the dialogue, whatever its height
+  if (window.ResizeObserver){ new ResizeObserver(function(){ scr.style.setProperty('--dh', $('dlg').offsetHeight+'px'); }).observe($('dlg')); new ResizeObserver(function(){ viewKey=''; }).observe(scr); }
+}
+// On a touch screen the picture takes all the space under the top bar, and shows as much of the valley as fits.
+// The trap scene is always drawn 240 by 160.
+var answersOpen=false, answersAt=0, viewKey='', VIEW_AREA=67600;
+function viewSize(w, h){ var s=Math.sqrt(w*h/VIEW_AREA); return [Math.round(w/s), Math.round(h/s)]; }
+function fitView(){
+  var tp=mode==='play' && window.matchMedia('(hover:none),(pointer:coarse)').matches, scr=cv.parentNode, key=tp+'|'+!!enc+'|'+innerWidth+'x'+innerHeight;
+  if (key!==viewKey){
+    document.body.classList.toggle('tp',tp); scr.classList.toggle('enc',!!enc); if (tp) scrollTo(0,0);
+    var v = tp && !enc && scr.clientWidth && scr.clientHeight? viewSize(scr.clientWidth, scr.clientHeight) : [240,160];
+    if (cv.width!==v[0] || cv.height!==v[1]){ W=cv.width=v[0]; H=cv.height=v[1]; cx.imageSmoothingEnabled=false; NIGHT_CV=null; }
+    viewKey=key;
   }
-  document.querySelectorAll('.ab [data-k]').forEach(function(b){ var k=b.getAttribute('data-k'), ptr=null;
-    function on(e){ e.preventDefault(); audio(); ptr=e.pointerId; try { b.setPointerCapture(e.pointerId); } catch(_){} press(k); b.classList.add('on'); }
-    function off(e){ if (e.pointerId!==ptr) return; ptr=null; release(k); b.classList.remove('on'); }
-    b.addEventListener('pointerdown', on); ['pointerup','pointercancel','lostpointercapture'].forEach(function(ev){ b.addEventListener(ev, off); });
-    b.addEventListener('contextmenu', function(e){ e.preventDefault(); }); });
+  var open=!$('encPanel').hidden || !$('choices').hidden; if (open && !answersOpen) answersAt=Date.now(); answersOpen=open;
+  var free=tp && !enc && !busy && !dlg.on; $('act').hidden=!free; $('stick').hidden=!free && stickPtr===null;
+  if (!free && stickPtr!==null && tp) stickReset();
+  if (!tp && stickPtr!==null) $('stick').hidden=!stick.drag;
+}
+// The tap that skips the scene or finishes a line must not also pick an answer that has just appeared under the finger.
+function guardAnswers(){ ['encPanel','choices'].forEach(function(id){ $(id).addEventListener('click', function(e){ if (e.detail && (!answersOpen || Date.now()-answersAt<400)){ e.stopPropagation(); e.preventDefault(); } }, true); }); }
+function bindRest(){
+  guardAnswers();
   $('dlg').addEventListener('click', function(){ audio(); dlgAdvance(); });
   $('skip').addEventListener('click', function(){ G.skip=true; if (dlg.on && !dlg.choices){ closeDlg(); var r=dlg.resolve; dlg.resolve=null; if(r) r(); } });
 }
@@ -571,6 +611,7 @@ function drawOver(a, sx, sy, id){
 function frame(ts){
   var dt = Math.min(.05, (ts - (t0||ts))/1000); t0=ts; clock+=dt;
   if (mode==='play'){
+    fitView();
     if (enc && enc.phase==='measure' && pressed.A) skipMeasure();
     var wasDlg=dlg.on; updatePlayer(dt); updateFollowers(dt); dlgTick(dt);
     if (pressed.A && wasDlg && dlg.on) dlgAdvance();
@@ -595,7 +636,8 @@ function menuTab(t){
       '<p>מטבעות ידע: <b>'+G.coins+'</b>. מקבלים אותם על חידות, על זיהוי מכרסמים במלכודות ועל שלטים בנוף. בלוח הסוגיות שבמחנה הם פותחים סיפורים, סוגיות ותרחישים.</p>'+
       '<p>נקודות: <b>'+(G.score||0).toLocaleString('en-US')+'</b> · '+esc(rank().name)+'. נקודות לא מבזבזים: הן מצטברות על כל פרק, חידה, זיהוי ושלט.</p>'+
       '<p>חברי הצוות איתך: '+(G.party.length? G.party.map(function(p){return esc(NAMES[p]);}).join(', ') : 'אף אחד עדיין')+'.</p>'+
-      '<p class="keys">חצים או WASD: הליכה · רווח או Enter: דיבור והבא · X או Esc: היומן · בחלונות: חצים כדי לעבור בין כפתורים, Enter לבחירה, ומספר בוחר תשובה</p>';
+      '<p class="keys for-touch">גררי את הג׳ויסטיק, או כל מקום על המסך: הליכה · הקשה קצרה או ״פעולה״: דיבור והבא</p>'+
+      '<p class="keys for-keys">חצים או WASD: הליכה · רווח או Enter: דיבור והבא · X או Esc: היומן · בחלונות: חצים כדי לעבור בין כפתורים, Enter לבחירה, ומספר בוחר תשובה</p>';
   } else if (t==='guide'){
     var seen=SPECIES.filter(function(s){ return G.guide[s.c]; });
     if (!G.guide[guideSel]) guideSel=null;
@@ -703,7 +745,7 @@ function start(cont){
   if (!G.f.started) STORY.prologue();
 }
 window.addEventListener('load', function(){
-  cv=$('screen'); cx=cv.getContext('2d'); cx.imageSmoothingEnabled=false; buildAtlas(); bindPad();
+  cv=$('screen'); cx=cv.getContext('2d'); cx.imageSmoothingEnabled=false; buildAtlas(); bindPad(); bindRest();
   encCv=$('encLabels'); encCx=encCv.getContext('2d');
   cv.addEventListener('pointerdown', function(){ skipMeasure(); });
   var s=load(); if (s && s.f && s.f.started){ $('btnCont').hidden=false; }
