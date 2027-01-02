@@ -109,6 +109,7 @@ dialog { width: min(980px, 94vw); max-height: 92vh; border: 0; border-radius: 8p
 @media (max-width: 560px) { .item-top { grid-template-columns: minmax(0, 1fr) } .ans { grid-auto-columns: 1fr } th:nth-child(2), td:nth-child(2) { padding-inline: 4px } }
 @media (prefers-reduced-motion: no-preference) { .ans button, .levels button, .chip, .btn { transition: background-color .12s } }
 select { font: inherit; color: inherit; background: var(--paper); border: 1px solid #8d7c6c; border-radius: 4px; min-height: 44px; padding: 4px 10px } #odd b { font-weight: 600 }
+.rail .miss { background: var(--half) } .rail .miss[aria-current=step] { background: var(--paper) }
 
 /* Illustrations in the key */
 .mk-cols { display: grid; gap: 18px }
@@ -152,7 +153,9 @@ select { font: inherit; color: inherit; background: var(--paper); border: 1px so
 <details class="ref"><summary>הכנת הנתונים</summary>
 <p>בקובץ 15,120 שורות. אחרי הניקוי נשארות <b>14,492</b>.</p>
 <table><tbody><tr><th>סבב שלילי</th><td>99 שורות</td></tr><tr><th>בלי קוד מין</th><td>541 שורות, 12 מהן גם עם סבב שלילי</td></tr></tbody></table>
-<p>Replace Values חל רק על שני קודי המינים של הטור.</p></details>
+<p>Replace Values חל רק על שני קודי המינים של הטור.</p>
+<p><b>בדיקת הניקוי ב-pbix.</b> בלי מסננים, כרטיס עם Count של מזהה לכידה:</p>
+<table><thead><tr><th>התוצאה</th><th>מה קרה</th><th>כרטיס הסבבים</th></tr></thead><tbody><tr><td class="n">14,492</td><td>נוקה כנדרש</td><td>107</td></tr><tr><td class="n">14,579</td><td>נשארו סבבים שליליים</td><td>108</td></tr><tr><td class="n">15,021</td><td>נשארו שורות בלי מין</td><td>107</td></tr><tr><td class="n">15,120</td><td>לא נוקה</td><td>108</td></tr><tr><td class="n">14,378</td><td>הוסר גם NA</td><td>107</td></tr></tbody></table></details>
 <details class="ref"><summary>המספרים בדוח</summary><div class="cols">
       <div class="scroll">
         <h3><span class="tag A">טור א</span> פברואר (2) מול ספטמבר (9)</h3>
@@ -251,9 +254,9 @@ select { font: inherit; color: inherit; background: var(--paper); border: 1px so
       { k: "p4.sFile", pts: 1, l: "שמות הקבצים", h: function (f) { return "\u200eEX_" + S.form + "_Portal_\u200e והשם, גם ב-pbix וגם ב-docx"; }, miss: "שמות הקבצים אינם לפי התבנית." },
       { k: "p4.s1", pts: 2, part: "חסר בצילום שם הקובץ או חלק מהחלון", l: "צילום של כל החלון", h: "רואים את כל Applied Steps ואת שם הקובץ", miss: "בצילום Power Query חסרים חלק מהחלון, Applied Steps או שם הקובץ.", tip: "מה שלא נראה, לבדוק ב-pbix" },
       { k: "p1.cols", pts: 3, part: "עמודה אחת מיותרת או חסרה", l: "ארבע עמודות בלבד", h: "recordID, month, period, species", miss: "בטבלה לא נשארו ארבע העמודות שנדרשו." },
-      { k: "p1.neg", pts: 3, part: "הוסר רק חלק מהשורות השליליות", l: "הוסרו סבבים שליליים", h: "שלב סינון על העמודה period", miss: "לא הוסרו השורות עם סבב שלילי.", why: [{ id: "clear", t: "התא נוקה והשורה נשארה", d: "כשהסבב שלילי מסירים את כל השורה." }] },
-      { k: "p1.blank", pts: 3, part: "הוסרו גם שורות NA, או שהוסר רק חלק מהריקות", l: "הוסרו שורות בלי מין", h: "NA הוא קוד של מין, והוא נשאר", miss: "לא הוסרו השורות שבהן המין ריק.", why: [{ id: "clear", t: "התא מולא והשורה נשארה", d: "כשאין מין מסירים את כל השורה." }] },
-      { k: "p1.types", pts: 2, part: "עמודה אחת לא מתאימה", l: "סוג הנתונים מתאים", h: "ABC. גם מספר מתקבל, אם החישובים נכונים", miss: "סוג הנתונים לא מתאים בחלק מהעמודות." },
+      { k: "p1.neg", pts: 3, part: "הוסר רק חלק מהשורות השליליות", l: "הוסרו סבבים שליליים", h: "Filtered Rows על period. ב-pbix, בלי בחירת חודש: 107 בכרטיס תקין, 108 לא נוקה", miss: "לא הוסרו השורות עם סבב שלילי.", why: [{ id: "clear", t: "התא נוקה והשורה נשארה", d: "כשהסבב שלילי מסירים את כל השורה." }] },
+      { k: "p1.blank", pts: 3, part: "הוסרו גם שורות NA, או שהוסר רק חלק מהריקות", l: "הוסרו שורות בלי מין", h: "NA נשאר. ב-pbix, Count של מזהה לכידה בלי מסננים: 14,492", miss: "לא הוסרו השורות שבהן המין ריק.", why: [{ id: "clear", t: "התא מולא והשורה נשארה", d: "כשאין מין מסירים את כל השורה." }] },
+      { k: "p1.types", pts: 2, part: "עמודה אחת לא מתאימה", l: "סוג הנתונים מתאים", h: "ABC. בדוח: החודשים במסנן מסודרים 1, 10, 11, 12, 2. גם מספר מתקבל, אם החישובים נכונים", miss: "סוג הנתונים לא מתאים בחלק מהעמודות." },
       { k: "p1.names", pts: 2, part: "שניים או שלושה שמות נכונים", l: "שמות העמודות בעברית", h: "מזהה לכידה, חודש, סבב, מין", miss: "שמות העמודות אינם לפי המקרא." },
       { k: "p1.species", pts: 2, part: "רק מין אחד הוחלף נכון", l: function (f) { return f.c1 + " ו-" + f.c2 + " בשמות המלאים"; }, h: function (f) { return f.n1 + ", " + f.n2 + ". שאר הקודים לא שונו"; }, miss: function (f) { return "צריך להחליף רק את " + f.c1 + " ו-" + f.c2 + " בשמות המלאים."; },
         why: [{ id: "swap", t: "השמות התחלפו בין שני המינים", d: "השמות של שני המינים התחלפו." }, { id: "others", t: "הוחלפו גם קודים אחרים", d: "הוחלפו גם קודים של מינים אחרים." }] } ] },
@@ -395,7 +398,7 @@ select { font: inherit; color: inherit; background: var(--paper); border: 1px so
     var a = S.a[c.k];
     if (v === "half") set(c.k, { v: "part", w: "half", pts: halfPts(c) });
     else if (/^L/.test(v)) { var p = +v.slice(1); set(c.k, p === c.pts ? { v: "yes" } : p ? { v: "part", w: v, pts: p } : { v: "no" }); }
-    else if (v === "part") set(c.k, { v: "part", pts: null, text: a && a.v === "part" && a.text || "" });
+    else if (v === "part") set(c.k, { v: "part", pts: null, text: a && a.v === "part" && a.text || S.draft && S.draft[c.k] || "" });
     else set(c.k, { v: v });
   }
   function chooseWhy(c, w) {
@@ -413,17 +416,17 @@ select { font: inherit; color: inherit; background: var(--paper); border: 1px so
   function btn(cls, text, fn, id) { var b = el("button", cls, text); b.type = "button"; b.addEventListener("click", fn); if (id) b.dataset.id = id; return b; }
   function toast(t) { var x = document.getElementById("toast"); x.textContent = t; x.hidden = false; clearTimeout(tt); tt = setTimeout(function () { x.hidden = true; }, 3500); }
   function redraw() { var id = document.activeElement && document.activeElement.dataset.id; draw(); if (id) { var b = view.querySelector('[data-id="' + id + '"]'); if (b) b.focus({ preventScroll: true }); } }
-  function go(i) { touch(); S.step = i; save(); draw(); window.scrollTo(0, 0); var h = view.querySelector("h2"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
+  function go(i) { touch(); var was = STEPS[S.step]; if (i !== S.step && was.items.length) (S.seen = S.seen || {})[was.id] = 1; S.step = i; save(); draw(); window.scrollTo(0, 0); var h = view.querySelector("h2"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
 
   /* ---------- one grading step ---------- */
   function rail() {
     var ol = el("ol", "rail");
     STEPS.forEach(function (s, i) {
-      var n = s.id === "end" ? openAll() : left(s), b = btn(n ? "todo" : "done", null, function () { go(i); }, "step" + i), t = el("b");
+      var n = s.id === "end" ? openAll() : left(s), b = btn(n ? "todo" + (S.seen && S.seen[s.id] && i !== S.step ? " miss" : "") : "done", null, function () { go(i); }, "step" + i), t = el("b");
       if (s.id === "end") b.className = S.saved ? "done" : "";
       t.appendChild(document.createTextNode(i + 1)); t.appendChild(el("em", null, ". " + s.t)); b.appendChild(t);
-      b.appendChild(el("span", null, s.id === "end" ? (S.saved ? "נשמר" : "") : n === 0 ? sum(s.items) + " נק'" : n === s.items.length ? "" : "נשארו " + n));
-      b.setAttribute("aria-label", "שלב " + (i + 1) + ", " + s.t + (s.id === "end" ? "" : n ? ", נשארו " + n : ", הושלם"));
+      b.appendChild(el("span", null, s.id === "end" ? (S.saved ? "נשמר" : "") : n === 0 ? sum(s.items) + " נק'" : n === s.items.length && !(S.seen && S.seen[s.id]) ? "" : "חסרים " + n));
+      b.setAttribute("aria-label", "שלב " + (i + 1) + ", " + s.t + (s.id === "end" ? "" : n ? ", חסרים " + n : ", הושלם"));
       if (i === S.step) b.setAttribute("aria-current", "step");
       var li = el("li"); li.appendChild(b); ol.appendChild(li);
     });
@@ -432,11 +435,14 @@ select { font: inherit; color: inherit; background: var(--paper); border: 1px so
   function effect(c, w) { if (w.o) return "יורד רק על: " + T(ALL[w.o].l) + " (" + lossOf(w) + " נק')"; if (w.keep) return "לא יורד"; return "יורדות " + (c.pts - (w.pts || 0)) + " נק'"; }
   function item(c, now) {
     var a = S.a[c.k], box = el("div", "item" + (a ? " " + a.v : "") + (now ? " now" : "")), top = el("div", "item-top"), txt = el("div");
-    var head = el("div"); head.appendChild(el("b", null, T(c.l))); if (a && a.v === "part" && !a.w && a.pts != null) head.appendChild(el("span", "pts", a.pts + " מתוך " + c.pts)); txt.appendChild(head);
+    var head = el("div"); head.appendChild(el("b", null, T(c.l))); if (a && a.v === "part" && !a.w && a.pts != null) head.appendChild(el("span", "pts", a.pts + " מתוך " + c.pts)); if (blankAns(c) && S.seen && S.seen[STEPS[c.step].id]) head.appendChild(el("span", "pts", "לא סומן")); txt.appendChild(head);
     if (c.h) txt.appendChild(el("span", "hint", T(c.h))); top.appendChild(txt);
     var g = el("div", "ans"); g.setAttribute("role", "group"); g.setAttribute("aria-label", T(c.l));
     function add(v, text, on) {
-      var b = btn("", text, function () { choose(c, v); redraw(); if (v === "part") { var t = view.querySelector('[data-id="text-' + c.k + '"]'); if (t) t.focus({ preventScroll: true }); } }, v + "-" + c.k);
+      var b = btn("", text, function () {
+        if (on && a.ai) { touch(); delete a.ai; save(); redraw(); return; }
+        if (on) { if (a.text) { S.draft = S.draft || {}; S.draft[c.k] = a.text; } set(c.k, null); redraw(); return; }
+        choose(c, v); redraw(); if (v === "part") { var t = view.querySelector('[data-id="text-' + c.k + '"]'); if (t) t.focus({ preventScroll: true }); } }, v + "-" + c.k);
       b.dataset.v = v; b.setAttribute("aria-pressed", String(on)); g.appendChild(b); return b;
     }
     var other = !!a && a.v === "part" && !a.w, lvNow = !a || other ? null : score(c);
@@ -542,7 +548,7 @@ select { font: inherit; color: inherit; background: var(--paper); border: 1px so
     view.appendChild(rail());
     var card = el("section", "card"), t = totals(), miss = []; STEPS.forEach(function (s, i) { if (left(s)) miss.push([i, s, left(s)]); });
     card.appendChild(el("h2", null, miss.length ? "עוד לא סיימתם" : "ציון "));
-    if (miss.length) { var ch = el("div", "chips"); miss.forEach(function (m) { ch.appendChild(btn("chip", m[1].t + ": " + m[2], function () { go(m[0]); })); }); card.appendChild(ch); view.appendChild(card); return; }
+    if (miss.length) { miss.forEach(function (m) { card.appendChild(el("h3", null, m[1].t)); var ch = el("div", "chips"); m[1].items.filter(open).forEach(function (c) { ch.appendChild(btn("chip", T(c.l) + (pend(c) ? " (לאשר)" : ""), function () { go(m[0]); var b = view.querySelector('[data-id$="-' + c.k + '"]'); if (b) { b.scrollIntoView({ block: "center" }); b.focus({ preventScroll: true }); } }, "miss-" + c.k)); }); card.appendChild(ch); }); view.appendChild(card); return; }
     card.firstChild.appendChild(el("span", "final", String(t.total))); card.appendChild(el("p", "small", "בסיס " + t.base + ", בונוס " + t.bonus + ", ירדו " + t.lost + "."));
     card.appendChild(el("h3", null, "המשוב לתלמיד")); var o = el("div", "out", feedback()); card.appendChild(o);
     var lab = el("label", "f", "הערה מסכמת"), ta = el("textarea"); ta.value = S.note.end || ""; ta.addEventListener("input", function () { touch(); S.note.end = ta.value; o.textContent = feedback(); save(); }); lab.appendChild(ta); card.appendChild(lab);
