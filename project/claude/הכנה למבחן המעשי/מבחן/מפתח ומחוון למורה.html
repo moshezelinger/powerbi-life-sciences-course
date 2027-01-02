@@ -332,7 +332,7 @@ select { font: inherit; color: inherit; background: var(--paper); border: 1px so
     return fresh;
   }
   var store = load(), S = store.list.filter(function (x) { return x.id === store.cur; })[0] || null;
-  function save() { if (S) mark(S); try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { toast("הדפדפן לא שומר. הורידו CSV לפני שסוגרים."); } }
+  function save() { if (S) mark(S); try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { toast("הדפדפן לא שומר. הורידו את הציונים לפני שסוגרים."); } }
   // In claude.ai the students are also kept in the viewer's private area, so grading survives a browser cleanup or a change of computer.
   var DB = null, dirty = {}, syncT, syncing = false, syncMsg = "";
   function mark(s) { s.u = Date.now(); dirty[s.id] = s.del ? { del: true, id: s.id, u: s.u } : s; if (DB) { clearTimeout(syncT); syncT = setTimeout(flush, 1200); } }
@@ -340,7 +340,7 @@ select { font: inherit; color: inherit; background: var(--paper); border: 1px so
   async function flush() {
     if (syncing || !DB) return; syncing = true;
     try { for (var id; (id = Object.keys(dirty)[0]);) { var x = dirty[id]; delete dirty[id]; try { await DB.db.doc(DB.path + "/" + id).set({ u: x.u, json: JSON.stringify(x) }); } catch (e) { if (!dirty[id]) dirty[id] = x; throw e; } } say(""); }
-    catch (e) { say("השמירה בחשבון נכשלה. כדאי להוריד CSV."); }
+    catch (e) { say("השמירה בחשבון נכשלה. כדאי להוריד את הציונים."); }
     syncing = false;
   }
   async function connect() {
@@ -639,7 +639,7 @@ select { font: inherit; color: inherit; background: var(--paper); border: 1px so
       store.list.forEach(function (s) { var x = withS(s, function () { return { t: totals(), n: openAll() }; }), row = el("tr");
         row.appendChild(el("td", "n", s.name || "(בלי שם)")); row.appendChild(el("td", null, FORMS[s.form].he)); row.appendChild(el("td", null, x.n ? "" : String(x.t.total))); row.appendChild(el("td", null, x.n ? "נשארו " + x.n + " סעיפים" : s.saved ? "נבדק" : "ממתין לסיום"));
         var td = el("td"); td.appendChild(btn("btn quiet", x.n ? "להמשיך" : "לפתוח", function () { S = s; store.cur = s.id; last = Date.now(); var i = STEPS.findIndex(function (y) { return left(y); }); go(i < 0 ? 6 : i); })); td.appendChild(btn("btn quiet", "למחוק", function (e) { var b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "ללחוץ שוב למחיקה"; return; } store.list.splice(store.list.indexOf(s), 1); dropShots(s.id); mark({ id: s.id, del: true }); save(); draw(); })); row.appendChild(td); tb.appendChild(row); });
-      sc.appendChild(tb); d.appendChild(sc); var cr = el("div", "row"); cr.appendChild(btn("btn ghost", "הורדת הציונים (CSV)", csv, "csv")); d.appendChild(cr);
+      sc.appendChild(tb); d.appendChild(sc); var cr = el("div", "row"); cr.appendChild(btn("btn ghost", "הורדת הציונים לאקסל", excel, "csv")); d.appendChild(cr);
     }
     var sy = el("p", "small", syncMsg); sy.id = "sync"; d.appendChild(sy); view.appendChild(d); drawOdd();
   }
@@ -648,11 +648,50 @@ select { font: inherit; color: inherit; background: var(--paper); border: 1px so
     if (dl) { try { await dl.save({ filename: fn, data: file }); } catch (e) { toast("הקובץ לא נשמר."); } return; }
     var a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = fn; document.body.appendChild(a); a.click(); a.remove();
   }
-  async function csv() {
-    var q = function (v) { v = String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }, ps = Object.keys(PARTS);
-    var rows = [["קוד", "טור"].concat(ps.map(function (p) { return PARTS[p][0]; }), ["בסיס", "בונוס", "ציון", "סעיפים שנשארו", "דקות בדיקה", "משוב"])].concat(store.list.map(function (s) { return withS(s, function () { var t = totals(); return [s.name, F().he].concat(ps.map(function (p) { return sum(Object.keys(ALL).filter(function (k) { return k.split(".")[0] === p; }).map(function (k) { return ALL[k]; })); }), [t.base, t.bonus, t.total, openAll(), (s.ms / 60000).toFixed(1), feedback()]); }); }));
-    var file = new Blob(["\ufeff" + rows.map(function (r) { return r.map(q).join(","); }).join("\r\n")], { type: "text/csv;charset=utf-8" }), fn = "ציוני מבחן Portal 2.csv";
-saveFile(file, fn);
+  // Workbook: grades with live totals, points per criterion, every deduction, feedback, and recurring unusual answers.
+  async function excel() {
+    try { await lib("ExcelJS", "https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js", "sha384-Pqp51FUN2/qzfxZxBCtF0stpc9ONI6MYZpVqmo8m20SoaQCzf+arZvACkLkirlPz"); } catch (e) { toast("הקובץ לא נוצר. בדקו את החיבור לאינטרנט ונסו שוב."); return; }
+    var wb = new ExcelJS.Workbook(), ps = Object.keys(PARTS), base = ps.filter(function (p) { return !/^(p7|bonus)/.test(p); }), bon = ps.filter(function (p) { return base.indexOf(p) < 0; });
+    var list = store.list.slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name), "he", { numeric: true }); }), KS = Object.keys(ALL);
+    var COMMON = { "p1.species": "שני המינים בשמות המלאים", "p2.slMonths": "במסנן רק שני החודשים", "p2.cdRounds": "הכרטיס: מספר הסבבים וכותרת", "p2.caps1": "המספרים של המין הראשון", "p2.caps2": "המספרים של המין השני" };
+    function of(p) { return KS.filter(function (k) { return k.split(".")[0] === p; }).map(function (k) { return ALL[k]; }); }
+    function L(n) { var x = ""; for (; n > 0; n = Math.floor((n - 1) / 26)) x = String.fromCharCode(65 + (n - 1) % 26) + x; return x; }
+    function fill(c) { return { type: "pattern", pattern: "solid", fgColor: { argb: "FF" + c } }; }
+    function sheet(name, heads, widths, split) {
+      var w = wb.addWorksheet(name, { views: [{ rightToLeft: true, state: "frozen", xSplit: split || 0, ySplit: 1 }], pageSetup: { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
+      w.columns = widths.map(function (x) { return { width: x, style: { font: { name: "Arial", size: 11 }, alignment: { vertical: "top", horizontal: "right", readingOrder: "rtl", wrapText: true } } }; });
+      var h = w.addRow(heads); h.height = 48; h.eachCell(function (c) { c.font = { name: "Arial", size: 11, bold: true, color: { argb: "FFFFFFFF" } }; c.fill = fill("9C452F"); c.alignment = { vertical: "middle", horizontal: "center", wrapText: true, readingOrder: "rtl" }; });
+      return w;
+    }
+    function mid(c) { c.alignment = { vertical: "middle", horizontal: "center" }; }
+    var order = base.concat(bon), n = order.length, B = 4, last = L(B + n - 1), b0 = L(B), b1 = L(B + base.length - 1), c0 = L(B + base.length);
+    var g = sheet("ציונים", ["קוד", "טור", "ציון"].concat(order.map(function (p) { return PARTS[p][0] + " (" + PARTS[p][1] + ")"; }), ["בסיס", "בונוס", "מצב", "דקות בדיקה"]), [9, 7, 9].concat(order.map(function () { return 13; }), [9, 9, 20, 10]), 3), R = 2;
+    list.forEach(function (s) { withS(s, function () {
+      var t = totals(), left0 = openAll(), sb = L(B + n), so = L(B + n + 1), row = g.addRow([s.name, F().he, left0 ? "" : { formula: "MIN(100," + sb + R + "+" + so + R + ")", result: t.total }].concat(order.map(function (p) { return of(p).some(blankAns) ? "" : sum(of(p)); }), [{ formula: "SUM(" + b0 + R + ":" + b1 + R + ")", result: t.base }, { formula: "SUM(" + c0 + R + ":" + last + R + ")", result: t.bonus }, left0 ? "נשארו " + left0 + " סעיפים" : s.saved ? "נבדק" : "ממתין לסיום", s.ms ? Math.round(s.ms / 6000) / 10 : ""]));
+      row.eachCell(mid); row.getCell(3).font = { name: "Arial", size: 12, bold: true }; row.getCell(3).fill = fill("F4EDE3");
+      order.forEach(function (p, i) { var c = row.getCell(B + i); if (base.indexOf(p) >= 0 && c.value !== "" && c.value < PARTS[p][1]) c.fill = fill("FAEFD6"); }); R++;
+    }); });
+    if (list.length) { var av = g.addRow(["ממוצע", ""].concat([3].concat(order.map(function (p, i) { return B + i; }), [B + n, B + n + 1]).map(function (c) { var v = []; for (var q = 2; q < R; q++) { var x = g.getCell(q, c).value; x = x && typeof x === "object" ? x.result : x; if (typeof x === "number" && g.getCell(q, 3).value) v.push(x); } var l = L(c); return { formula: "IFERROR(AVERAGEIFS(" + l + "2:" + l + (R - 1) + ",C2:C" + (R - 1) + ",\">=0\"),\"\")", result: v.length ? v.reduce(function (a, b) { return a + b; }, 0) / v.length : "" }; }))); av.eachCell(function (c) { mid(c); c.font = { name: "Arial", size: 11, bold: true }; c.numFmt = "0.0"; c.border = { top: { style: "medium", color: { argb: "FF9C452F" } } }; }); }
+    g.autoFilter = "A1:" + L(B + n + 3) + Math.max(1, R - 1);
+
+    var d = sheet("לפי סעיף", ["שלב", "סעיף", "מתוך", "ממוצע"].concat(list.map(function (s) { return s.name; })), [18, 40, 8, 9].concat(list.map(function () { return 8; })), 4);
+    KS.forEach(function (k) {
+      var c = ALL[k], v = list.map(function (s) { return withS(s, function () { return blankAns(c) ? "" : score(c); }); }), nums = v.filter(function (x) { return x !== ""; }), q = d.rowCount + 1;
+      var row = d.addRow([STEPS[c.step].t, COMMON[k] || (typeof c.l === "string" ? c.l : ""), c.pts, { formula: "IFERROR(AVERAGE(E" + q + ":" + L(Math.max(5, 4 + list.length)) + q + "),\"\")", result: nums.length ? nums.reduce(function (a, b) { return a + b; }, 0) / nums.length : "" }].concat(v));
+      row.getCell(4).numFmt = "0.0"; for (var z = 3; z <= 4 + v.length; z++) mid(row.getCell(z));
+      if (!c.bonus) v.forEach(function (x, i) { if (x !== "" && x < c.pts) row.getCell(5 + i).fill = fill(x ? "FAEFD6" : "F3D3CC"); });
+    });
+
+    var m = sheet("הורדות", ["קוד", "טור", "שלב", "סעיף", "ירדו", "מתוך", "סיבה"], [9, 7, 18, 38, 8, 8, 60], 1);
+    list.forEach(function (s) { withS(s, function () { KS.forEach(function (k) { var c = ALL[k]; if (c.bonus || blankAns(c) || score(c) >= c.pts) return; var row = m.addRow([s.name, F().he, STEPS[c.step].t, T(c.l), c.pts - score(c), c.pts, lossText(c)]); [1, 2, 5, 6].forEach(function (i) { mid(row.getCell(i)); }); }); }); });
+    m.autoFilter = "A1:G" + Math.max(1, m.rowCount);
+
+    var f = sheet("משוב", ["קוד", "ציון", "משוב לתלמיד"], [9, 9, 100], 1);
+    list.forEach(function (s) { withS(s, function () { var t = feedback(), row = f.addRow([s.name, openAll() ? "" : totals().total, t]); mid(row.getCell(1)); mid(row.getCell(2)); row.height = Math.min(400, 16 * t.split("\n").reduce(function (a, l) { return a + Math.max(1, Math.ceil(l.length / 95)); }, 0)); }); });
+
+    var odd = oddCases();
+    if (odd.length) { var o = sheet("מקרים חריגים", ["מקרה", "סעיף", "תלמידים", "קודים", "ניקוד", "מתוך"], [50, 38, 10, 24, 12, 8]); odd.forEach(function (x) { var row = o.addRow([x.text, withS(x.who[0], function () { return T(ALL[x.k].l); }), x.who.length, x.who.map(function (s) { return s.name; }).join(", "), x.pts.length > 1 ? "לא אחיד" : x.pts[0] == null ? "לא הוכרע" : x.pts[0], ALL[x.k].pts]); [3, 5, 6].forEach(function (i) { mid(row.getCell(i)); }); }); }
+    saveFile(new Blob([await wb.xlsx.writeBuffer()], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), "ציוני מבחן Portal 2.xlsx");
   }
 
   function draw() {
@@ -691,10 +730,11 @@ saveFile(file, fn);
     aiButton();
   }
   function mat() { return mats[S.id] = mats[S.id] || { imgs: [], text: "", ok: false, note: "" }; }
-  function zip() {
-    if (window.JSZip) return Promise.resolve();
-    return new Promise(function (ok, no) { var t = document.createElement("script"); t.src = "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"; t.integrity = "sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG"; t.crossOrigin = "anonymous"; t.onload = ok; t.onerror = no; document.head.appendChild(t); });
+  function lib(global, src, hash) {
+    if (window[global]) return Promise.resolve();
+    return new Promise(function (ok, no) { var t = document.createElement("script"); t.src = src; t.integrity = hash; t.crossOrigin = "anonymous"; t.onload = ok; t.onerror = function () { t.remove(); no(new Error("load")); }; document.head.appendChild(t); });
   }
+  function zip() { return lib("JSZip", "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js", "sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG"); }
   // Drops the name line and the data block the exam page adds, and replaces the name wherever it appears.
   function anonymize(text, fileName) {
     var names = [], m = /שם:\s*([^\n,]+)/.exec(text), re = /EX_[AB]_Portal_([^\s.`]+)/g, x;
