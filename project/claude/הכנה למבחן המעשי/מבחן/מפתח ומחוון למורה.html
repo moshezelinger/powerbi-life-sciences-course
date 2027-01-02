@@ -108,6 +108,7 @@ dialog { width: min(980px, 94vw); max-height: 92vh; border: 0; border-radius: 8p
 @media (max-width: 860px) { .step { grid-template-columns: minmax(0, 1fr); gap: 20px } .side { position: static; border-top: 1px solid var(--rule); padding-top: 16px } main, .band > div { padding-inline: 16px } .rail { margin-inline: -16px } .rail button { text-align: center; padding: 6px 2px } .rail b em { display: none } .rail span { font-size: 13px } }
 @media (max-width: 560px) { .item-top { grid-template-columns: minmax(0, 1fr) } .ans { grid-auto-columns: 1fr } th:nth-child(2), td:nth-child(2) { padding-inline: 4px } }
 @media (prefers-reduced-motion: no-preference) { .ans button, .levels button, .chip, .btn { transition: background-color .12s } }
+select { font: inherit; color: inherit; background: var(--paper); border: 1px solid #8d7c6c; border-radius: 4px; min-height: 44px; padding: 4px 10px } #odd b { font-weight: 600 }
 
 /* Illustrations in the key */
 .mk-cols { display: grid; gap: 18px }
@@ -474,9 +475,8 @@ dialog { width: min(980px, 94vw); max-height: 92vh; border: 0; border-radius: 8p
       more.appendChild(ch);
     }
     if (a.v === "part" && !a.w) {
-      var old = [], seen = {};
-      store.list.forEach(function (s) { var x = s !== S && s.a[c.k]; if (x && x.v === "part" && !x.w && x.text && x.pts != null && !seen[x.text]) { seen[x.text] = 1; old.push(x); } });
-      if (old.length) { more.appendChild(el("p", "small", "ניקוד קודם:")); var oc = el("div", "chips"); old.forEach(function (x) { var b = btn("chip", x.text, function () { set(c.k, { v: "part", pts: x.pts, text: x.text }); redraw(); }); b.appendChild(el("small", null, x.pts + " נק'")); oc.appendChild(b); }); more.appendChild(oc); }
+      var old = oddCases(c.k).filter(function (x) { return x.text !== (a.text || "").trim(); });
+      if (old.length) { more.appendChild(el("p", "small", "מקרים קודמים:")); var oc = el("div", "chips"); old.forEach(function (x) { var p = x.pts.length === 1 ? x.pts[0] : null, b = btn("chip", x.text, function () { set(c.k, { v: "part", pts: p, text: x.text }); redraw(); }); b.appendChild(el("small", null, (p == null ? "לא הוכרע" : p + " נק'") + ", " + (x.who.length === 1 ? "תלמיד אחד" : x.who.length + " תלמידים"))); oc.appendChild(b); }); more.appendChild(oc); }
       var lab = el("label", "f", "מה כתב התלמיד"), ta = el("textarea"); ta.value = a.text || ""; ta.dataset.id = "text-" + c.k;
       ta.addEventListener("input", function () { touch(); a.text = ta.value; save(); side(); }); lab.appendChild(ta); more.appendChild(lab);
       var pr = el("div", "chips"); pr.setAttribute("role", "group"); pr.setAttribute("aria-label", "ניקוד");
@@ -556,6 +556,26 @@ dialog { width: min(980px, 94vw); max-height: 92vh; border: 0; border-radius: 8p
   /* ---------- student list ---------- */
   function withS(s, fn) { var k = S; S = s; try { return fn(); } finally { S = k; } }
   function hm(m) { m = Math.round(m / 5) * 5; var h = Math.floor(m / 60), r = m % 60, hs = h === 1 ? "שעה" : h === 2 ? "שעתיים" : h + " שעות"; return !h ? r + " דקות" : hs + (r ? " ו-" + r + " דקות" : ""); }
+  function oddCases(only) {
+    var m = {};
+    store.list.forEach(function (s) { Object.keys(s.a).forEach(function (k) { var a = s.a[k], t = (a.text || "").trim(); if (!ALL[k] || (only && only !== k) || a.v !== "part" || a.w || !t) return; var id = k + "|" + t, c = m[id] = m[id] || { k: k, text: t, pts: [], who: [] }; c.who.push(s); if (c.pts.indexOf(a.pts) < 0) c.pts.push(a.pts); }); });
+    return Object.keys(m).map(function (x) { return m[x]; }).sort(function (a, b) { return b.who.length - a.who.length; });
+  }
+  function drawOdd() {
+    var cs = oddCases(); if (!cs.length) return;
+    var d = el("section", "card"), sc = el("div", "scroll"), tb = el("table"), th = el("tr"); d.id = "odd"; d.appendChild(el("h2", null, "מקרים חריגים"));
+    ["מקרה", "תלמידים", "ניקוד"].forEach(function (x) { th.appendChild(el("th", null, x)); }); tb.appendChild(th);
+    cs.forEach(function (c) {
+      var tr = el("tr"), t1 = el("td"), t3 = el("td"), sel = el("select"), one = c.pts.length === 1 && c.pts[0] != null; t1.appendChild(el("b", null, c.text)); t1.appendChild(el("span", "hint", withS(c.who[0], function () { return T(ALL[c.k].l); }))); tr.appendChild(t1);
+      tr.appendChild(el("td", null, c.who.length + " (" + c.who.map(function (s) { return s.name; }).join(", ") + ")"));
+      if (!one) { var o0 = el("option", null, c.pts.length > 1 ? "לא אחיד" : "לא הוכרע"); o0.value = ""; sel.appendChild(o0); }
+      for (var p = 0; p <= ALL[c.k].pts; p++) { var o = el("option", null, p + " מתוך " + ALL[c.k].pts); o.value = p; sel.appendChild(o); }
+      sel.value = one ? c.pts[0] : ""; sel.setAttribute("aria-label", "ניקוד: " + c.text);
+      sel.addEventListener("change", function () { if (sel.value === "") return; c.who.forEach(function (s) { s.a[c.k].pts = +sel.value; mark(s); }); save(); draw(); toast("הניקוד עודכן אצל " + (c.who.length === 1 ? "תלמיד אחד" : c.who.length + " תלמידים")); });
+      t3.appendChild(sel); tr.appendChild(t3); tb.appendChild(tr);
+    });
+    sc.appendChild(tb); d.appendChild(sc); view.appendChild(d);
+  }
   function timeText() {
     var done = store.list.filter(function (s) { return s.saved; }), ms = done.map(function (s) { return s.ms / 60000; }).filter(function (x) { return x >= 0.5; }).sort(function (a, b) { return a - b; });
     var med = ms.length ? (ms[(ms.length - 1) >> 1] + ms[ms.length >> 1]) / 2 : 0, n = Math.max(0, store.n - done.length);
@@ -582,7 +602,7 @@ dialog { width: min(980px, 94vw); max-height: 92vh; border: 0; border-radius: 8p
         var td = el("td"); td.appendChild(btn("btn quiet", x.n ? "להמשיך" : "לפתוח", function () { S = s; store.cur = s.id; last = Date.now(); var i = STEPS.findIndex(function (y) { return left(y); }); go(i < 0 ? 6 : i); })); td.appendChild(btn("btn quiet", "למחוק", function (e) { var b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "ללחוץ שוב למחיקה"; return; } store.list.splice(store.list.indexOf(s), 1); dropShots(s.id); mark({ id: s.id, del: true }); save(); draw(); })); row.appendChild(td); tb.appendChild(row); });
       sc.appendChild(tb); d.appendChild(sc); var cr = el("div", "row"); cr.appendChild(btn("btn ghost", "הורדת הציונים (CSV)", csv, "csv")); d.appendChild(cr);
     }
-    var sy = el("p", "small", syncMsg); sy.id = "sync"; d.appendChild(sy); view.appendChild(d);
+    var sy = el("p", "small", syncMsg); sy.id = "sync"; d.appendChild(sy); view.appendChild(d); drawOdd();
   }
   async function saveFile(file, fn) {
     var dl = window.claude && claude.use ? await claude.use("downloads") : null;
