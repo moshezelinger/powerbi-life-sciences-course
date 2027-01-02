@@ -1,14 +1,22 @@
 <!doctype html><html lang="he" dir="rtl"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* Lesson 8 illustrations and download links inherit the course colors and text sizes. */
-.l8-hero { margin: 0; }
-.l8-hero img { display: block; width: 100%; height: auto; max-height: none; object-fit: contain; border-radius: 5px; }
-.l8-hero figcaption, .l8-part figcaption { font-size: 1rem; margin-top: 6px; color: var(--ink-3); }
 .l8-downloads { display: flex; flex-wrap: wrap; gap: 0 22px; }
 .l8-downloads a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; color: var(--bar); font-weight: 700; text-decoration: none; }
 .l8-downloads a:hover { text-decoration: underline; }
 .l8-downloads svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.l8-part figure { margin: 0; }
-.l8-part img { display: block; width: 100%; height: auto; border: 1px solid #b8c0c7; }
+.l8-fig { margin: 0; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: flex-start; }
+.l8-fig figcaption { flex: 1 1 13rem; font-size: 1rem; color: var(--ink-3); }
+.l8-thumb { position: relative; flex: none; width: 210px; height: 132px; padding: 0; border: 1px solid var(--edge); border-radius: 5px; overflow: hidden; background: #fff; cursor: zoom-in; }
+.l8-thumb img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.l8-thumb span { position: absolute; inset-inline-start: 6px; bottom: 6px; background: #0b6a97; color: #fff; border-radius: 4px; padding: 4px 12px; font: 700 1rem/1.4 var(--body); }
+.l8-zoom { border: 0; padding: 0; width: fit-content; max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); background: var(--bg); color: var(--ink); border-radius: 6px; overflow: hidden; font-size: 1rem; }
+.l8-zoom[open] { display: flex; flex-direction: column; }
+.l8-zoom::backdrop { background: rgba(16, 17, 18, .75); }
+.zoom-head { display: flex; gap: 10px; padding: 10px 12px; flex: none; }
+.zoom-view { overflow: auto; min-height: 0; background: #fff; overscroll-behavior: contain; }
+.zoom-view img { display: block; margin: auto; max-width: 100%; max-height: calc(100dvh - 150px); min-width: min(640px, calc(100vw - 24px)); object-fit: contain; }
+.l8-zoom[data-full="1"] .zoom-view img { max-width: none; max-height: none; width: max(1100px, 150vw); }
+.l8-zoom p { padding: 10px 12px; flex: none; max-width: 70ch; }
 .l8-table { width: 100%; border-collapse: collapse; }
 .l8-table th, .l8-table td { padding: .6rem; border-bottom: 1px solid #9ba6ad; text-align: right; overflow-wrap: anywhere; }
 @media (max-width:620px) { .l8-table th, .l8-table td { padding: .35rem; } }
@@ -303,9 +311,10 @@ html[data-wide="1"] .stage-now { display: none; }
 .l8-opened { display: grid; gap: 10px; cursor: default; }
 .l8-part { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; background: var(--paper); border-radius: 5px; padding: 12px 14px; font-size: 1rem; }
 .l8-part ul, .l8-part ol { margin: 0; padding-inline-start: 22px; display: grid; gap: 6px; }
-.l8-opened:not(:has(.l8-part:not([hidden]))) { display: none; }
+.l8-toggle[aria-expanded="true"] { text-decoration: underline; text-underline-offset: 5px; }
+.l8-shut { justify-self: start; }
 .l8-acts { margin-top: 10px; }
-.l8-act > .l8-more { grid-column: 2; }
+.l8-act > .l8-more, .l8-act > .l8-opened { grid-column: 2; }
 .l8-checkpoint { border-top: 1px solid var(--rule); padding-top: 20px; display: grid; gap: 8px; scroll-margin-top: 96px; }
 .q-sentence:not(.q-choice) { padding-top: 12px; scroll-margin-top: 96px; }
 .q-sentence h4 { margin: 0; font-size: 1.0625rem; }
@@ -333,7 +342,7 @@ html[data-wide="1"] .l8-side { position: sticky; top: 76px; padding-block: 24px;
 html[data-wide="1"] .l8-act { grid-template-columns: 26px minmax(0, 1fr) auto; }
 html[data-wide="1"] .l8-act > .l8-more { grid-column: 3; flex-direction: column; min-width: 92px; }
 html[data-wide="1"] .l8-act .l8-toggle { min-height: 32px; }
-html[data-wide="1"] .l8-opened { margin-top: 6px; }
+html[data-wide="1"] .l8-act > .l8-opened { grid-column: 2 / -1; }
 @media print { .band-tools, .l8-aside, .stages { display: none; } }
 
 /* Helper accordions */
@@ -3224,7 +3233,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
 
   function lesson8About(L) {
     var box = el("div", "l8-about");
-    box.innerHTML = '<figure class="l8-hero"><a href="images/lesson8/portal-fieldwork.png" target="_blank" rel="noopener" aria-label="פתיחת איור המחקר בגודל מלא בחלון חדש"><img src="images/lesson8/portal-fieldwork.png" alt="איור של מכרסמים ליד ציוד מחקר במדבר" width="1672" height="941" loading="lazy"></a><figcaption>לחצו על התמונה לפתיחה בגודל מלא. איור שנוצר בבינה מלאכותית להמחשת ההקשר של מחקר השדה.</figcaption></figure>';
+    box.appendChild(lesson8Figure({ src: "images/lesson8/portal-fieldwork.png", alt: "איור של מכרסמים ליד ציוד מחקר במדבר", caption: "איור שנוצר בבינה מלאכותית להמחשת ההקשר של מחקר השדה." }));
     box.appendChild(el("p", "", L.sub + "."));
     box.appendChild(el("p", "", L.intro));
     var map = el("ol", "");
@@ -3252,17 +3261,32 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       '<p>שמות הקבצים מתחילים ב־<bdi>L08</bdi>. אחרי הייבוא תתנו לטבלאות את השמות שמופיעים כאן.</p>';
     return box;
   }
-  // A Microsoft screenshot that opens in full size, with its credit link.
+  // Pictures are small inside the step. The button on the picture enlarges it over the page, so the place in the page is kept.
   function lesson8Figure(s) {
-    var fig = el("figure", "");
+    var fig = el("figure", "l8-fig"), open = el("button", "l8-thumb"); open.type = "button";
     var img = document.createElement("img"); img.src = "images/lesson8/" + s.image; img.alt = s.alt || s.caption; img.loading = "lazy";
-    var full = el("a", ""); full.href = img.src; full.target = "_blank"; full.rel = "noopener";
-    full.setAttribute("aria-label", "פתיחת צילום Microsoft בגודל מלא בחלון חדש");
-    full.appendChild(img); fig.appendChild(full);
-    var cap = el("figcaption", "", s.caption + " לחצו על התמונה להגדלה בחלון חדש. ");
-    var a = el("a", "", "למדריך המקורי"); a.href = s.source; a.target = "_blank"; a.rel = "noopener";
-    cap.appendChild(a); fig.appendChild(cap);
+    if (s.src) img.src = s.src;
+    open.appendChild(img); open.appendChild(el("span", "", "הגדלה")); open.setAttribute("aria-label", "הגדלת התמונה: " + (s.alt || s.caption));
+    open.addEventListener("click", function () { lesson8Zoom(img, s); });
+    fig.appendChild(open);
+    var cap = el("figcaption", "", s.caption + " ");
+    if (s.source) { var a = el("a", "", "למדריך המקורי"); a.href = s.source; a.target = "_blank"; a.rel = "noopener"; cap.appendChild(a); }
+    fig.appendChild(cap);
     return fig;
+  }
+  function lesson8Zoom(img, s) {
+    var d = document.createElement("dialog"), head = el("div", "zoom-head"), big = document.createElement("img"), view = el("div", "zoom-view");
+    d.className = "l8-zoom"; d.dir = "rtl"; d.lang = "he"; d.setAttribute("aria-label", "תמונה מוגדלת");
+    var size = el("button", "btn ghost", "להגדיל עוד"), close = el("button", "btn", "סגירה"); size.type = close.type = "button";
+    head.appendChild(close); head.appendChild(size);
+    big.src = img.src; big.alt = img.alt; view.appendChild(big); d.appendChild(head); d.appendChild(view); d.appendChild(el("p", "", s.caption));
+    size.addEventListener("click", function () {
+      var on = d.dataset.full !== "1"; d.dataset.full = on ? "1" : "0"; size.textContent = on ? "להתאים למסך" : "להגדיל עוד";
+    });
+    close.addEventListener("click", function () { d.close(); });
+    d.addEventListener("click", function (ev) { if (ev.target === d) d.close(); });
+    d.addEventListener("close", function () { d.remove(); });
+    document.body.appendChild(d); normalizeLesson8Bidi(d); d.showModal(); close.focus({ preventScroll: true });
   }
   function lesson8ModelExample() {
     var box = el("div", "");
@@ -3289,18 +3313,35 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     design.appendChild(dl);
     return design;
   }
-  // Extra material stays closed next to its step: a row of small buttons, and the opened part under the text.
+  // Extra material stays closed next to its step: a row of small buttons, and the opened part right under that row.
+  // One part is open at a time. Opening and closing never move the button that was pressed; the close button at the
+  // end of a part returns to the button that opened it.
   function lesson8More(items) {
-    var bar = el("div", "l8-more"), panels = el("div", "l8-opened");
+    var bar = el("div", "l8-more"), panels = el("div", "l8-opened"), all = [];
+    function show(pick) {
+      all.forEach(function (x) { var on = x === pick; x.part.hidden = !on; x.b.setAttribute("aria-expanded", String(on)); });
+      panels.hidden = !pick;
+    }
+    function still(button, change) {
+      var before = button.getBoundingClientRect().top; change();
+      window.scrollBy({ top: button.getBoundingClientRect().top - before, behavior: "instant" });
+    }
     items.forEach(function (item) {
-      var b = el("button", "l8-toggle " + (item.cls || "")), part = el("div", "l8-part");
-      b.type = "button"; b.setAttribute("aria-expanded", "false");
-      b.innerHTML = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+      var x = { b: el("button", "l8-toggle " + (item.cls || "")), part: el("div", "l8-part") }, b = x.b;
+      b.type = "button"; b.innerHTML = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
       b.appendChild(document.createTextNode(item.label));
-      item.nodes.forEach(function (n) { part.appendChild(n); }); part.hidden = true;
-      b.addEventListener("click", function () { part.hidden = !part.hidden; b.setAttribute("aria-expanded", String(!part.hidden)); });
-      bar.appendChild(b); panels.appendChild(part);
+      item.nodes.forEach(function (n) { x.part.appendChild(n); });
+      var shut = el("button", "link-btn l8-shut", "סגירה"); shut.type = "button"; shut.setAttribute("aria-label", "סגירה: " + item.label);
+      shut.addEventListener("click", function () {
+        show(null); b.focus({ preventScroll: true });
+        var top = b.getBoundingClientRect().top, edge = document.documentElement.dataset.wide === "1" ? stageBar.offsetHeight + 24 : 24;
+        if (top < edge) window.scrollBy({ top: top - edge, behavior: "instant" });
+      });
+      x.part.appendChild(shut);
+      b.addEventListener("click", function () { still(b, function () { show(x.part.hidden ? x : null); }); });
+      all.push(x); bar.appendChild(b); panels.appendChild(x.part);
     });
+    show(items[0].open ? all[0] : null);
     return { bar: bar, panels: panels };
   }
 
@@ -3856,7 +3897,10 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     }
     panelEl.querySelectorAll(".l8-piece[data-piece]").forEach(function (slot) {
       var i = Number(slot.dataset.piece), on = i < count;
-      if (on && slot.dataset.shown !== "1") { slot.replaceChildren(); slot.appendChild(el("h3", "", "חלון הקובץ שלכם אחרי השלב")); slot.appendChild(lesson8PieceView(L8_PIECES[i], i, false)); }
+      if (on && slot.dataset.shown !== "1") { slot.replaceChildren(); 
+        // The finished window is long, so it waits closed. Before the submission it is open, for comparing.
+        var w = lesson8More([{ label: "חלון הקובץ שלכם אחרי השלב", open: i === L8_LAST, nodes: [lesson8PieceView(L8_PIECES[i], i, false)] }]);
+        slot.appendChild(w.bar); slot.appendChild(w.panels); }
       if (!on) slot.replaceChildren();
       slot.dataset.shown = on ? "1" : "0"; slot.hidden = !on;
     });
@@ -4014,7 +4058,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         body.appendChild(settings);
       }
       li.appendChild(cb); li.appendChild(body);
-      if (L.lesson8) { li.classList.add("l8-act"); if (more.length) { var m = lesson8More(more); body.appendChild(m.panels); li.appendChild(m.bar); } }
+      if (L.lesson8) { li.classList.add("l8-act"); if (more.length) { var m = lesson8More(more); li.appendChild(m.bar); li.appendChild(m.panels); } }
       function set(on) {
         if (on) state.done[s.id] = true; else delete state.done[s.id];
         cb.checked = on; li.dataset.done = on ? "1" : "0";

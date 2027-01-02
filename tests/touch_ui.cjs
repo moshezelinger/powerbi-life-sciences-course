@@ -108,6 +108,14 @@ const cut = p => p.evaluate(() => {
       ok(await p.locator('#wetCard').innerText() !== first, 'Portal Quest: מיון כרטיס באצבע');
     },
     async () => {
+      // פתיחה וסגירה לא מזיזות את הלחצן, והגדלת צילום מחזירה לאותו מקום
+      const p = await phone(REPORT); await p.evaluate(() => document.getElementById('tab-8').click()); await p.waitForTimeout(300);
+      const t = p.locator('.l8-act .l8-toggle', { hasText: 'צילום' }).first(), y = async () => Math.round((await t.boundingBox()).y); await t.scrollIntoViewIfNeeded(); await p.waitForTimeout(100);
+      const a = await y(); await t.tap(); await p.waitForTimeout(150); const o = await y(); await t.tap(); await p.waitForTimeout(150); ok(a === o && o === await y(), 'שיעור 8: הלחצן נשאר במקומו בפתיחה ובסגירה');
+      await t.tap(); await p.locator('.l8-thumb:visible').first().tap(); await p.waitForTimeout(300); const s = await p.evaluate(() => scrollY);
+      ok(await p.locator('.l8-zoom').isVisible(), 'הצילום נפתח בהגדלה'); await p.locator('.zoom-head .btn').first().tap(); await p.waitForTimeout(200); ok(!await p.locator('.l8-zoom').count() && s === await p.evaluate(() => scrollY), 'סגירת ההגדלה חוזרת לאותו מקום');
+    },
+    async () => {
       for (const [w, h] of [[320, 568], [844, 390], [768, 1024], [1024, 768], [1366, 768], [1920, 1080]]) {
         const p = await phone(REPORT); await p.setViewportSize({ width: w, height: h });
         for (const n of [5, 8]) { await p.evaluate(n => document.getElementById('tab-' + n).click(), n); await p.waitForTimeout(200); const c = await cut(p); ok(!c.length, 'שיעור ' + n + ' ברוחב ' + w + ' ' + c); }
