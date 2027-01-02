@@ -1,27 +1,31 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html lang="he" dir="rtl"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* Lesson 8 illustrations and download links inherit the course colors and text sizes. */
-.l8-overview { margin: 1.2rem 0; padding: 1rem; border: 1px solid var(--bar); border-radius: 14px; }
-.l8-overview p { margin: .7em 0; }
-.l8-hero { margin: 0 0 1rem; }
-.l8-hero img { display: block; width: 100%; height: auto; max-height: none; object-fit: contain; border-radius: 10px; }
-.l8-overview figcaption, .l8-visual figcaption { font-size: .88em; margin-top: .5rem; }
-.l8-downloads { display: flex; flex-wrap: wrap; gap: .7rem; margin: 1rem 0; }
-.l8-downloads a { overflow-wrap: anywhere; max-width: 100%; }
-.l8-visual { margin-top: .8rem; grid-column: 1 / -1; min-width: 0; }
-.l8-visual summary { cursor: pointer; color: var(--bar); font-weight: 700; }
-.l8-visual figure { margin: .8rem 0 0; padding: .7rem; background: #fff; color: #242424; border-radius: 8px; }
-.l8-visual a:focus-visible { outline: 3px solid #0b6a97; outline-offset: 4px; }
-.l8-visual img { display: block; width: 100%; height: auto; border: 1px solid #b8c0c7; }
-.l8-visual a { color: #07587e; text-decoration: underline; }
+.l8-downloads { display: flex; flex-wrap: wrap; gap: 0 22px; }
+.l8-downloads a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; color: var(--bar); font-weight: 700; text-decoration: none; }
+.l8-downloads a:hover { text-decoration: underline; }
+.l8-downloads svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.l8-fig { margin: 0; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: flex-start; }
+.l8-fig figcaption { flex: 1 1 13rem; font-size: 1rem; color: var(--ink-3); }
+.l8-thumb { position: relative; flex: none; width: 210px; height: 132px; padding: 0; border: 1px solid var(--edge); border-radius: 5px; overflow: hidden; background: #fff; cursor: zoom-in; }
+.l8-thumb img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.l8-thumb span { position: absolute; inset-inline-start: 6px; bottom: 6px; background: #0b6a97; color: #fff; border-radius: 4px; padding: 4px 12px; font: 700 1rem/1.4 var(--body); }
+.l8-zoom { border: 0; padding: 0; width: fit-content; max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); background: var(--bg); color: var(--ink); border-radius: 6px; overflow: hidden; font-size: 1rem; }
+.l8-zoom[open] { display: flex; flex-direction: column; }
+.l8-zoom::backdrop { background: rgba(16, 17, 18, .75); }
+.zoom-head { display: flex; gap: 10px; padding: 10px 12px; flex: none; }
+.zoom-view { overflow: auto; min-height: 0; background: #fff; overscroll-behavior: contain; }
+.zoom-view img { display: block; margin: auto; max-width: 100%; max-height: calc(100dvh - 150px); min-width: min(640px, calc(100vw - 24px)); object-fit: contain; }
+.l8-zoom[data-full="1"] .zoom-view img { max-width: none; max-height: none; width: max(1100px, 150vw); }
+.l8-zoom p { padding: 10px 12px; flex: none; max-width: 70ch; }
 .l8-table { width: 100%; border-collapse: collapse; }
 .l8-table th, .l8-table td { padding: .6rem; border-bottom: 1px solid #9ba6ad; text-align: right; overflow-wrap: anywhere; }
-@media (max-width:620px) { .l8-downloads { flex-direction: column; } .l8-table th, .l8-table td { padding: .35rem; } }
-</style><style>#tabs{grid-template-columns:repeat(auto-fit,minmax(76px,1fr))}#tab-10 .t-n{font-size:1em}</style><style>
+@media (max-width:620px) { .l8-table th, .l8-table td { padding: .35rem; } }
+</style><style>
 /* Progressive lesson dashboard: all achievements derive from existing step ids. */
-.build-board { border: 1px solid var(--bar); border-radius: 14px; background: var(--paper); padding: 14px; min-width: 0; scroll-margin-top: 16px; }
-.build-board > summary { cursor: pointer; font-weight: 700; display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; }
+.build-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.build-count { margin: 4px 0 0; font-weight: 700; color: var(--bar); }
 .build-board progress { width: 100%; height: 10px; accent-color: var(--bar); display: block; margin-block: 12px; }
-.build-note { font-size: .9375rem; color: var(--ink-3); margin-block: 10px; }
+.build-note { font-size: 1rem; color: var(--ink-3); margin-block: 10px; }
 .build-canvas { display: grid; gap: 12px; grid-template-columns: repeat(2,minmax(0,1fr)); }
 .build-tile { border: 1px solid var(--rule); border-radius: 10px; padding: 12px; background: var(--card); min-width: 0; overflow-wrap: anywhere; }
 .build-tile h4 { margin: 0 0 8px; font: inherit; font-weight: 700; }
@@ -42,25 +46,21 @@
 .build-insights { margin-top: 12px; }
 .build-insights summary { cursor: pointer; font-weight: 700; }
 .build-insights ul { padding-inline-start: 22px; margin-bottom: 0; display: grid; gap: 10px; }
-.build-jump { position: fixed; inset-inline-end: 16px; bottom: calc(16px + env(safe-area-inset-bottom,0px)); z-index: 8; max-width: calc(100% - 32px); background: var(--bar); color: var(--card); border: 2px solid var(--card); border-radius: 16px; padding: 10px 16px; font: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; box-shadow: var(--shadow); }
-:root[data-theme="dark"] .build-jump { color: #101112; }
-body:has(.build-jump:not([hidden])) .toast { bottom: calc(82px + env(safe-area-inset-bottom,0px)); }
-html[data-board="1"] .build-jump { visibility: hidden; }
 @keyframes build-grow { from { transform: scaleY(.1); opacity: .3; } to { transform: scaleY(1); opacity: 1; } }
 .l8-pieces { list-style: none; padding: 0; margin: 0 0 12px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
-.l8-piece-btn { width: 100%; height: 100%; display: grid; gap: 4px; justify-items: start; text-align: start; padding: 8px 10px; border-radius: 10px; border: 2px dashed var(--rule); background: transparent; color: var(--ink-3); font: inherit; font-size: .9375rem; cursor: default; }
+.l8-piece-btn { width: 100%; height: 100%; display: grid; gap: 2px; align-content: start; text-align: start; padding: 8px 10px; border: 0; border-radius: 5px; background: var(--paper); color: var(--ink-3); font: inherit; font-size: 1rem; cursor: default; }
 .l8-piece-btn b { font-size: 1.125rem; }
-.l8-piece-btn[data-on="1"] { border-style: solid; border-color: var(--bar); background: var(--bar-soft); color: inherit; cursor: pointer; }
+.l8-piece-btn[data-on="1"] { background: var(--bar-soft); color: inherit; cursor: pointer; }
 .l8-piece-btn[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--bar); }
 .l8-piece-btn:focus-visible { outline: 3px solid var(--bar); outline-offset: 2px; }
-.build-board .build-canvas { display: block; }
+.build-board .build-canvas { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; margin-top: 18px; }
+.build-board .l8-piece-view { width: 100%; }
 .l8-piece-view { display: grid; gap: 8px; min-width: 0; }
 .l8-piece-kicker { margin: 0; font-weight: 700; color: var(--bar); }
-.l8-piece-cap { margin: 0; font-size: .9375rem; color: var(--ink-3); }
-.l8-piece-ins { display: grid; gap: 6px; border-inline-start: 4px solid var(--bar); padding-inline-start: 12px; }
+.l8-piece-cap { margin: 0; font-size: 1rem; color: var(--ink-3); }
+.l8-piece-ins { display: grid; gap: 6px; }
 .l8-piece-ins p { margin: 0; }
-.l8-piece { display: grid; gap: 8px; border: 2px solid var(--bar); border-radius: 12px; padding: 12px; min-width: 0; animation: build-grow 350ms ease-out; transform-origin: top; }
-.l8-piece h4 { margin: 0; }
+.l8-piece { display: grid; gap: 10px; border-top: 1px solid var(--rule); padding-top: 18px; margin-top: 18px; min-width: 0; }
 .l8-piece[hidden] { display: none !important; }
 .l8-ins-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .l8-ins-cols h4 { margin: 10px 0 4px; }
@@ -68,10 +68,9 @@ html[data-board="1"] .build-jump { visibility: hidden; }
 .l8-quality ul { padding-inline-start: 22px; display: grid; gap: 8px; margin: 8px 0 0; }
 .l8-quality summary { cursor: pointer; font-weight: 700; }
 .l8-quality small { display: block; color: var(--ink-3); }
-.l8-titles { display: grid; gap: 8px; border: 1px solid var(--bar); border-radius: 10px; padding: 10px 12px; background: var(--bar-soft); min-width: 0; }
+.l8-titles { display: grid; gap: 6px; background: var(--paper); border-radius: 5px; padding: 12px 14px; min-width: 0; }
 .l8-titles p { margin: 0; }
 .l8-title-text { font-size: 1.0625rem; }
-.l8-design ul { padding-inline-start: 22px; display: grid; gap: 8px; margin: 0; }
 /* Power BI window mock: always light, like the program itself */
 .pbi-win { --pb-ink: #252423; --pb-mute: #605e5c; --pb-line: #e1dfdd; --pb-blue: #118dff; color: var(--pb-ink); background: #fff; border: 1px solid #c8c6c4; border-radius: 8px; overflow: hidden; font-family: "Segoe UI", Arial, sans-serif; font-size: 12px; line-height: 1.35; text-align: left; box-shadow: 0 4px 16px rgba(0,0,0,.12); min-width: 0; }
 .pbi-win [dir="rtl"] { font-family: Assistant, Arial, sans-serif; }
@@ -150,22 +149,20 @@ html[data-board="1"] .build-jump { visibility: hidden; }
   .pbi-link { transform: rotate(90deg); width: 70px; margin: 18px 0; }
   .pbi-nolink { transform: none; width: auto; margin: 8px 0; }
 }
-@media (prefers-reduced-motion: reduce) { .l8-piece { animation: none; } }
-@media(max-width:620px) { .build-canvas { grid-template-columns: minmax(0,1fr); } .build-jump { font-size: .9375rem; } }
+@media(max-width:620px) { .build-canvas { grid-template-columns: minmax(0,1fr); } }
 @media(prefers-reduced-motion:reduce) { .build-bar { animation: none; } }
-@media print { .build-jump { display: none; } }
 .build-score { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
 .build-sections { display: flex; gap: 6px; padding: 0; margin: 0; list-style: none; }
-.build-sections li { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--bar); display: grid; place-items: center; font-size: .875rem; font-weight: 700; color: var(--bar); }
+.build-sections li { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--bar); display: grid; place-items: center; font-size: 1rem; font-weight: 700; color: var(--bar); }
 .build-sections li[data-earned="1"] { background: var(--bar); color: var(--card); }
 :root[data-theme="dark"] .build-sections li[data-earned="1"] { color: #101112; }
-.l8-reward { border: 2px solid var(--bar); border-radius: 18px; background: var(--card); color: var(--ink); padding: 22px; width: min(780px, calc(100% - 24px)); max-height: calc(100dvh - 48px); overflow: auto; box-shadow: var(--shadow); }
-.l8-reward::backdrop { background: rgba(16, 17, 18, .45); }
+.l8-reward { border: 0; border-radius: 6px; background: var(--bg); color: var(--ink); padding: 22px; width: min(820px, calc(100% - 24px)); max-height: calc(100dvh - 48px); overflow: auto; font-size: 1.0625rem; }
+.l8-reward::backdrop { background: rgba(16, 17, 18, .6); }
 .l8-reward h2:focus { outline: none; }
 .l8-reward h2 { margin: 0 0 6px; font-size: 1.375rem; }
 .l8-reward-points { margin: 0 0 14px; color: var(--bar); font-weight: 700; font-size: 1.25rem; }
 .l8-reward-label { margin: 0 0 4px; font-weight: 700; }
-.l8-reward-insight { margin: 0 0 16px; padding: 12px 14px; border-inline-start: 4px solid var(--bar); background: var(--bar-soft); border-radius: 8px; line-height: 1.6; }
+.l8-reward-insight { margin: 0 0 16px; padding: 12px 14px; background: var(--bar-soft); border-radius: 5px; line-height: 1.6; }
 .l8-reward ol { padding-inline-start: 22px; margin: 0 0 16px; display: grid; gap: 10px; line-height: 1.6; }
 .l8-reward-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 @media (prefers-reduced-motion: no-preference) { .l8-reward[open] { animation: l8-pop 260ms ease-out; } }
@@ -175,14 +172,17 @@ html[data-board="1"] .build-jump { visibility: hidden; }
 <title>לתלמיד - מבוא ל-PBI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Secular+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700&family=Secular+One&display=swap">
 <style>
 /* Palette: design system "מגמת מידע ונתונים" (tokens.json, 5.10.2026). Colors only: yellow = action and attention, blue = links, labels and done. */
-/* Layout: a lab worksheet for one lesson at a time. Lesson tabs, a goal card, short checkable steps, questions, and a submission card for Moodle. */
+/* Layout (design-system/digital-lessons.md): a blue header with the lesson and its goal, one menu of lessons, flat rows with thin lines.
+   Lesson 8 shows one stage at a time. Yellow is only the one main button. */
 :root {
   --paper: #f3f5f6;
-  --paper-line: rgba(43, 40, 41, 0.045);
+  --bg: #ffffff;
   --card: #ffffff;
+  --edge: #6f6b6c;
+  --down: #b3261e;
   --ink: #2b2829;
   --ink-2: #3a3738;
   --ink-3: #4d4a4b;
@@ -201,11 +201,10 @@ html[data-board="1"] .build-jump { visibility: hidden; }
   --fw: 500;
   --display: 'Secular One', 'Assistant', system-ui, sans-serif;
   --body: 'Assistant', 'Segoe UI', Arial, sans-serif;
-  --mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper: #0e0e0f; --paper-line: rgba(244, 242, 242, 0.04); --card: #1b1b1d;
+    --bg: #0e0e0f; --edge: #8f8b8c; --down: #ff8a80; --paper: #1b1b1d; --card: #1b1b1d;
     --ink: #f4f2f2; --ink-2: #d9d6d6; --ink-3: #bdbabb; --rule: #3a3a3d; --fw: 400;
     --bar: #25aae2; --bar-soft: rgba(37, 170, 226, 0.16);
     --tape: #ffca08; --tape-ink: #ffca08; --tape-soft: rgba(255, 202, 8, 0.14); --on-tape: #1f1d1e;
@@ -216,7 +215,7 @@ html[data-board="1"] .build-jump { visibility: hidden; }
   }
 }
 :root[data-theme="dark"] {
-  --paper: #0e0e0f; --paper-line: rgba(244, 242, 242, 0.04); --card: #1b1b1d;
+  --bg: #0e0e0f; --edge: #8f8b8c; --down: #ff8a80; --paper: #1b1b1d; --card: #1b1b1d;
   --ink: #f4f2f2; --ink-2: #d9d6d6; --ink-3: #bdbabb; --rule: #3a3a3d; --fw: 400;
   --bar: #25aae2; --bar-soft: rgba(37, 170, 226, 0.16);
   --tape: #ffca08; --tape-ink: #ffca08; --tape-soft: rgba(255, 202, 8, 0.14); --on-tape: #1f1d1e;
@@ -228,146 +227,193 @@ html[data-board="1"] .build-jump { visibility: hidden; }
 
 * { box-sizing: border-box; }
 body {
-  background-color: var(--paper);
-  background-image:
-    linear-gradient(var(--paper-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--paper-line) 1px, transparent 1px);
-  background-size: 24px 24px;
+  background-color: var(--bg);
   color: var(--ink);
   font-family: var(--body);
-  font-size: 1.1875rem;
-  line-height: 1.65;
+  font-size: 1.0625rem;
+  line-height: 1.6;
   font-weight: var(--fw);
 }
-.app { max-width: 860px; margin: 0 auto; padding-inline: 20px; padding-block: 26px 80px; display: grid; gap: 22px; }
-@media (max-width: 480px) { .app { padding-inline: 16px; } body { font-size: 1.125rem; } }
+.app { max-width: 860px; margin: 0 auto; padding-inline: 20px; padding-block: 26px 80px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; }
+@media (max-width: 480px) { .app { padding-inline: 18px; } }
 h1, h2, h3 { font-family: var(--display); font-weight: 400; margin: 0; line-height: 1.2; text-wrap: balance; }
-h1 { font-size: clamp(1.875rem, 6vw, 2.625rem); }
-h2 { font-size: clamp(1.5rem, 4.4vw, 2rem); }
-h3 { font-size: 1.25rem; }
+h1 { font-size: 1.5rem; }
+h2 { font-size: 1.375rem; }
+h3 { font-size: 1.1875rem; }
 p { margin: 0; }
 a { color: var(--bar); text-underline-offset: 3px; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
-code { font-family: var(--mono); font-size: 0.9em; direction: ltr; unicode-bidi: isolate; overflow-wrap: anywhere; }
+code { font: inherit; font-weight: 700; direction: ltr; unicode-bidi: isolate; overflow-wrap: anywhere; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* Header */
-.top { display: grid; gap: 8px; }
-.eyebrow { font-size: 0.9375rem; font-weight: 700; letter-spacing: 0.05em; color: var(--ink-3); }
-.lede { color: var(--ink-2); max-width: 60ch; }
+/* Header band: the lesson and its goal, the lesson menu, view settings and help */
+.band { background: #0b6a97; color: #fff; --focus: #fff; }
+.band-in { max-width: 1160px; margin: 0 auto; padding: 14px 18px 18px; display: flex; flex-direction: column-reverse; gap: 10px; }
+.band-title { min-width: 0; }
+.band h1:focus { outline: none; }
+.goal { margin-top: 6px; max-width: 72ch; line-height: 1.5; }
+.band-tools { display: flex; align-items: center; gap: 4px 18px; flex-wrap: wrap; }
+.picker { margin-inline-end: auto; }
+.pop { position: relative; }
+.pop > summary, .band-btn { list-style: none; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; background: none; color: #fff; font: inherit; font-size: 1rem; font-weight: 600; cursor: pointer; }
+.pop > summary::-webkit-details-marker { display: none; }
+.picker > summary { background: #fff; color: #0b6a97; border-radius: 5px; padding: 0 14px; font-weight: 700; }
+.chev { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pop-body { position: absolute; z-index: 9; top: calc(100% + 6px); inset-inline-start: 0; width: min(30rem, calc(100vw - 36px)); max-height: 76vh; overflow: auto; background: var(--bg); color: var(--ink); border: 1px solid var(--edge); border-radius: 6px; padding: 14px 16px; --focus: var(--bar); }
+.picker-course { color: var(--ink-3); padding-bottom: 10px; }
+.tabs { display: grid; }
+.tab { font: inherit; display: grid; gap: 1px; text-align: start; padding: 10px 8px; background: none; color: var(--ink); border: 0; border-top: 1px solid var(--rule); cursor: pointer; }
+.tab .t-n { font-weight: 700; }
+.tab .t-p { font-size: 1rem; color: var(--ink-3); }
+.tab:hover, .tab[aria-current] { background: var(--bar-soft); }
+.tab[aria-current] .t-n { color: var(--bar); }
+html[data-wide="1"] .band-in { flex-direction: row; align-items: center; justify-content: space-between; gap: 36px; padding: 18px 28px 20px; }
+html[data-wide="1"] .band h1 { font-size: 1.875rem; }
+html[data-wide="1"] .band-tools { flex: none; flex-wrap: nowrap; }
+html[data-wide="1"] .pop-body { inset-inline: auto 0; }
+html[data-wide="0"] .band-tools { position: relative; }
+html[data-wide="0"] .pop { position: static; }
+html[data-wide="0"] .pop-body { inset-inline: 0 auto; width: 100%; max-width: 30rem; }
+.shell { min-height: 60vh; }
+.tools:not([open]) { display: none; }
+.tools { border-top: 0; border-bottom: 1px solid var(--rule); }
+
+/* Lesson 8: the stage bar */
+.stages { background: var(--bg); border-bottom: 1px solid var(--rule); }
+.stages ol { list-style: none; margin: 0 auto; max-width: 1160px; padding: 0 18px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.stages button { width: 100%; min-height: 44px; display: grid; align-content: start; border: 0; background: none; color: var(--ink-3); font: inherit; font-size: 1rem; line-height: 1.35; text-align: start; padding: 0; cursor: pointer; }
+.stages button::before { content: ""; display: block; height: 6px; border-radius: 2px; background: var(--rule); }
+.stages button[data-state="done"]::before, .stages button[aria-current]::before { background: var(--bar); }
+.stages button[data-state="done"]:not([aria-current])::before { opacity: .55; }
+.stages button[aria-disabled="true"] { cursor: default; }
+.stages button > * { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.stage-now { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 14px 18px 8px; color: var(--ink-3); }
+.stage-now b { font-family: var(--display); font-weight: 400; font-size: 1.25rem; color: var(--ink); }
+html[data-wide="1"] .stages { position: sticky; top: 0; z-index: 5; }
+html[data-wide="1"] .stages ol { padding: 0 18px; gap: 0; grid-template-columns: 1.22fr 1fr 1.04fr 1.1fr 1.04fr .95fr; }
+html[data-wide="1"] .stages button { height: 100%; padding: 10px; }
+html[data-wide="1"] .stages button::before { display: none; }
+html[data-wide="1"] .stages button > * { position: static; width: auto; height: auto; clip-path: none; }
+html[data-wide="1"] .stages button b { font-weight: 600; }
+html[data-wide="1"] .stages button[aria-current] { background: var(--bar-soft); color: var(--bar); }
+html[data-wide="1"] .stages button[aria-current] b { font-weight: 700; }
+html[data-wide="1"] .stages button[data-state="done"] { color: var(--bar); }
+html[data-wide="1"] .stage-now { display: none; }
+
+/* Lesson 8: one stage, and the side column with the dashboard and the main button */
+.l8-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; min-width: 0; align-content: start; }
+.l8-station { display: grid; grid-template-columns: minmax(0, 1fr); }
+.l8-h:focus { outline: none; }
+.l8-more { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.l8-toggle, .link-btn { font: inherit; font-size: 1rem; font-weight: 600; color: var(--bar); background: none; border: 0; padding: 0; min-height: 44px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; text-align: start; }
+.l8-toggle .chev { width: 18px; height: 18px; transition: transform 160ms ease; }
+.l8-toggle[aria-expanded="true"] .chev { transform: rotate(180deg); }
+.l8-opened { display: grid; gap: 10px; cursor: default; }
+.l8-part { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; background: var(--paper); border-radius: 5px; padding: 12px 14px; font-size: 1rem; }
+.l8-part ul, .l8-part ol { margin: 0; padding-inline-start: 22px; display: grid; gap: 6px; }
+.l8-toggle[aria-expanded="true"] { text-decoration: underline; text-underline-offset: 5px; }
+.l8-shut { justify-self: start; }
+.l8-acts { margin-top: 10px; }
+.l8-act > .l8-more, .l8-act > .l8-opened { grid-column: 2; }
+.l8-checkpoint { border-top: 1px solid var(--rule); padding-top: 20px; display: grid; gap: 8px; scroll-margin-top: 96px; }
+.q-sentence:not(.q-choice) { padding-top: 12px; scroll-margin-top: 96px; }
+.q-sentence h4 { margin: 0; font-size: 1.0625rem; }
+.l8-missing { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; background: var(--bar-soft); border-radius: 5px; padding: 4px 14px; }
+.l8-aside { background: var(--paper); margin-inline: -18px; padding: 22px 18px; }
+.l8-side { display: grid; gap: 12px; }
+.l8-mini { font: inherit; color: inherit; background: none; border: 0; padding: 0; display: grid; gap: 8px; text-align: start; cursor: pointer; }
+.l8-mini b { font-family: var(--display); font-weight: 400; font-size: 1.1875rem; }
+.l8-mini-count { font-size: 1rem; color: var(--ink-3); }
+.l8-frame { display: grid; grid-template: "card table s1" 48px "chart chart s2" 78px / 1fr 1.25fr 1.05fr; gap: 1px; background: var(--rule); border: 1px solid var(--edge); border-radius: 5px; overflow: hidden; }
+.l8-frame > span { display: grid; place-items: center; background: var(--bg); color: var(--ink-3); font-size: 1rem; line-height: 1.2; text-align: center; }
+.l8-frame > span[data-on="1"] { background: var(--bar); color: var(--bg); font-weight: 700; }
+.l8-mini:hover .l8-frame { border-color: var(--bar); }
+.l8-go { width: 100%; min-height: 52px; font-size: 1.125rem; }
+.l8-side .link-btn { justify-content: center; }
+html[data-wide="1"] .app { max-width: 1160px; padding-inline: 28px; }
+html[data-wide="1"][data-stages="0"]:not([data-layout="desktop"]) .app > * { max-width: 820px; }
+html[data-wide="1"][data-stages="1"] .app { padding-block-start: 0; }
+html[data-wide="1"][data-stages="1"] .shell { background: linear-gradient(to right, var(--paper) 0 max(356px, calc(50% - 224px)), transparent 0); }
+html[data-wide="1"][data-stages="1"] .tools, html[data-wide="1"][data-stages="1"] .foot { margin-inline-end: 372px; }
+html[data-wide="1"] .panel.l8 { grid-template-columns: minmax(0, 1fr) 300px; gap: 26px 72px; }
+html[data-wide="1"] .l8-main { padding-block-start: 24px; }
+html[data-wide="1"] .l8-aside { background: none; margin: 0; padding: 0; }
+html[data-wide="1"] .l8-side { position: sticky; top: 76px; padding-block: 24px; }
+html[data-wide="1"] .l8-act { grid-template-columns: 26px minmax(0, 1fr) auto; }
+html[data-wide="1"] .l8-act > .l8-more { grid-column: 3; flex-direction: column; min-width: 92px; }
+html[data-wide="1"] .l8-act .l8-toggle { min-height: 32px; }
+html[data-wide="1"] .l8-act > .l8-opened { grid-column: 2 / -1; }
+@media print { .band-tools, .l8-aside, .stages { display: none; } }
 
 /* Helper accordions */
 .helpers { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-items: start; }
 @media (min-width: 560px) { .helpers { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .help.wide { grid-column: 1 / -1; }
-.help { background: var(--card); border: 1px solid var(--rule); border-radius: 12px; min-width: 0; }
-.help > summary { cursor: pointer; list-style: none; padding: 12px 14px; font-weight: 700; display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+.help { border-top: 1px solid var(--rule); min-width: 0; }
+.help > summary { cursor: pointer; list-style: none; padding: 12px 0; min-height: 44px; font-weight: 700; display: flex; gap: 10px; align-items: center; justify-content: space-between; }
 .help > summary::-webkit-details-marker { display: none; }
-.help > summary::after { content: "+"; font-family: var(--mono); color: var(--bar); font-size: 1.25rem; line-height: 1; }
+.help > summary::after { content: "+"; color: var(--bar); font-size: 1.25rem; line-height: 1; }
 .help[open] > summary::after { content: "−"; }
-.help-body { padding: 0 14px 14px; display: grid; gap: 10px; font-size: 1.0625rem; color: var(--ink-2); }
+.help-body { padding: 0 0 14px; display: grid; gap: 10px; font-size: 1.0625rem; color: var(--ink-2); }
 .help-body ul { margin: 0; padding-inline-start: 20px; display: grid; gap: 6px; }
 .help-body b { color: var(--ink); }
 
-/* Lesson tabs */
-.tabs { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px; }
-.rod-open { justify-self: start; }
 #h-species { scroll-margin-top: 12px; }
-#tab-8 .t-p { font-family: var(--body); }
-@media (max-width: 620px) { .tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.tab { font: inherit; display: grid; gap: 0; justify-items: center; padding: 8px 4px; background: var(--card); color: var(--ink); border: 1.5px solid var(--rule); border-radius: 12px; cursor: pointer; min-width: 0; }
-.tab .t-n { font-family: var(--display); font-size: 1.375rem; line-height: 1.1; }
-.tab .t-l { font-size: 0.875rem; color: var(--ink-3); }
-.tab .t-p { font-family: var(--mono); font-size: 0.875rem; color: var(--ink-3); }
-.tab[aria-selected="true"] { border-color: var(--bar); }
-.tab[data-done="1"] .t-p { color: var(--sage); font-weight: 500; }
+.rod-open { justify-self: start; }
 
 /* Lesson panel */
-.panel { background: var(--card); border: 1px solid var(--rule); border-radius: 16px; box-shadow: var(--shadow); padding: clamp(18px, 3.4vw, 30px); display: grid; gap: 22px; }
-.kicker { font-size: 0.9375rem; font-weight: 700; color: var(--ink-3); letter-spacing: 0.04em; }
-.goal { background: var(--bar-soft); border-radius: 12px; padding: 14px 16px; display: grid; gap: 4px; }
-.goal-label { font-size: 0.875rem; font-weight: 700; color: var(--bar); letter-spacing: 0.05em; }
-.goal p { font-size: 1.1875rem; font-weight: 600; }
+.panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; }
+.panel:focus { outline: none; }
 .intro { color: var(--ink-2); max-width: 64ch; }
 .sec-title { font-family: var(--display); font-size: 1.25rem; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
-.sec-sub { font-family: var(--body); font-size: 0.9375rem; color: var(--ink-3); }
+.sec-sub { font-family: var(--body); font-size: 1rem; color: var(--ink-3); }
 
-.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.step { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; align-items: start; padding: 12px; border: 1px solid var(--rule); border-radius: 12px; cursor: pointer; transition: background 150ms ease; }
-.step:hover { background: var(--bar-soft); }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; }
+.step { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 14px; align-items: start; padding: 16px 0; border-top: 1px solid var(--rule); cursor: pointer; }
+.step:hover > input { outline: 2px solid var(--bar); outline-offset: 2px; }
 .step input[type="checkbox"] { width: 24px; height: 24px; margin: 2px 0 0; accent-color: var(--sage); cursor: pointer; }
-.step[data-done="1"] { background: var(--sage-soft); border-color: transparent; }
 .step[data-done="1"] .s-text { color: var(--ink-2); }
 .step-body { display: grid; gap: 6px; min-width: 0; }
-/* Station headers have no checkbox: give their content the full card width. */
-.step.l8-station { grid-template-columns: minmax(0, 1fr); cursor: default; }
-.l8-station > .step-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-.l8-station .hint > .steps { margin-top: 12px; }
-@media (min-width: 900px) { html[data-layout="desktop"] .l8-station > .step-body { grid-template-columns: minmax(0, 1fr); } }
-.s-num { font-family: var(--mono); font-size: 0.875rem; color: var(--ink-3); }
+.s-num { font-size: 1rem; color: var(--ink-3); }
 .s-text { min-width: 0; white-space: pre-line; }
-.s-badge { display: inline-block; font-size: 0.875rem; font-weight: 700; color: var(--tape-ink); background: var(--tape-soft); border-radius: 4px; padding: 0 8px; margin-inline-end: 6px; }
+.s-badge { display: inline-block; font-size: 1rem; font-weight: 700; color: var(--ink-2); background: var(--chip); border-radius: 4px; padding: 0 8px; margin-inline-end: 6px; }
 .expect { font-size: 1rem; color: var(--ink-2); }
 .expect b { color: var(--sage); font-weight: 700; }
 .hint > summary { cursor: pointer; font-size: 1rem; font-weight: 600; color: var(--bar); width: fit-content; }
 .hint p { font-size: 1rem; color: var(--ink-2); padding-top: 4px; }
 
-/* Copy chips */
-.term-en { direction: ltr; unicode-bidi: isolate; font-weight: 600; }
-.chip { font: inherit; font-family: var(--mono); font-size: 0.82em; line-height: 1.5; direction: ltr; unicode-bidi: isolate; display: inline-flex; align-items: center; gap: 6px; max-width: 100%; vertical-align: baseline; background: var(--chip); color: var(--ink); border: 1px solid var(--rule); border-radius: 6px; padding: 0 7px; margin: 1px 0; cursor: copy; overflow-wrap: anywhere; text-align: start; }
-.chip:hover { border-color: var(--bar); }
-.chip svg { width: 13px; height: 13px; flex: none; opacity: 0.7; }
-.chip[data-copied="1"] { border-color: var(--sage); background: var(--sage-soft); }
+.term-en { direction: ltr; unicode-bidi: isolate; font-weight: 700; }
 
 /* Reversible accordions use native details behavior. */
 #panel details:not([open]) > :not(summary) { display: none !important; }
 #panel details.why { display: block; }
 #panel details.why[open] > p { margin-block-start: 6px; }
-#panel .l8-stage { display: block; min-width: 0; grid-column: 1 / -1; }
-#panel .l8-stage > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; list-style: none; cursor: pointer; }
-#panel .l8-stage > summary::-webkit-details-marker { display: none; }
-#panel .l8-stage > summary::after { content: "+"; color: var(--bar); font-weight: 700; flex: none; }
-#panel .l8-stage[open] > summary::after { content: "−"; }
-#panel .l8-stage[open] > summary { margin-block-end: 12px; }
-#panel .l8-stage > summary:focus-visible { outline: 2px solid var(--bar); outline-offset: 4px; border-radius: 4px; }
-#panel .l8-stage > summary[aria-disabled="true"] { cursor: default; color: var(--ink-3); }
-#panel .l8-stage::details-content { transition: none; }
-.l8-batch-check:disabled { opacity: .55; cursor: default; }
-.l8-batch-check { justify-self: start; }
-
-/* Lesson 8 checkpoints and bilingual instructions */
-.l8-gate-content { display: grid; gap: 12px; min-width: 0; grid-column: 1 / -1; }
-.l8-checkpoint { display: grid; gap: 10px; border-block-start: 2px solid var(--rule); padding-block-start: 12px; min-width: 0; }
-.l8-checkpoint h4 { margin: 0; font-size: 1.125rem; }
-.l8-checkpoint-status, .l8-lock { font-size: 1rem; color: var(--bar); margin: 0; }
-.l8-station[data-locked="1"] { border-style: dashed; }
-.l8-station .s-text { white-space: pre-line; line-height: 1.85; }
+/* Lesson 8 bilingual instructions */
 .l8-station .q-parts { gap: 12px; }
 .l8-en { direction: ltr; unicode-bidi: isolate; display: inline; }
-.l8-station code { direction: ltr; unicode-bidi: isolate; display: inline-block; white-space: normal; margin-inline: 3px; }
-.l8-gate-content[hidden], .l8-lock[hidden] { display: none !important; }
+code { direction: ltr; unicode-bidi: isolate; }
 
 /* Questions */
 .qs { display: grid; gap: 14px; }
 .q { display: grid; gap: 6px; }
 .q label { font-weight: 600; }
-.q-choice { display: block; border: 1px solid var(--rule); border-radius: 12px; background: var(--card); padding: 0 14px; }
+.q-choice { display: block; border-top: 1px solid var(--rule); }
 .q-choice > summary { display: flex; align-items: baseline; gap: 12px; justify-content: space-between; list-style: none; cursor: pointer; padding: 14px 0; font-weight: 700; }
 .q-choice > summary::-webkit-details-marker { display: none; }
-.q-choice > summary::after { content: "+"; flex: none; color: var(--bar); font-family: var(--mono); }
+.q-choice > summary::after { content: "+"; flex: none; color: var(--bar); }
 .q-choice[open] > summary::after { content: "−"; }
 .q-choice > summary:focus-visible { outline: 2px solid var(--bar); outline-offset: 3px; border-radius: 4px; }
 .q-choice[open] { padding-bottom: 14px; }
 .q-choice .q-option { font-weight: 400; cursor: pointer; }
-.q-choice .q-option:has(input:checked) { border-color: var(--bar); background: var(--bar-soft); }
-.q .q-opt { font-size: 0.875rem; font-weight: 700; color: var(--tape-ink); }
+.q-choice .q-option:has(input:checked) { background: var(--bar-soft); }
+.q .q-opt { font-weight: 600; color: var(--ink-3); }
 .q textarea { font: inherit; font-size: 1.125rem; width: 100%; min-height: 84px; resize: vertical; border: 1.5px solid var(--rule); border-radius: 10px; padding: 10px 12px; background: var(--paper); color: var(--ink); }
 .q textarea:focus { border-color: var(--bar); outline: none; box-shadow: 0 0 0 3px var(--bar-soft); }
 
 
 /* Structured answers for lesson 4 */
 .q-options, .q-rows { display: grid; gap: 8px; }
-.q-option, .q-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 8px; }
+.q-option, .q-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; min-height: 44px; border-top: 1px solid var(--rule); }
 .q-option input { flex: none; width: 20px; height: 20px; accent-color: var(--bar); }
 .q-feedback { margin: 8px 0 0; line-height: 1.5; }
 .q-row { flex-wrap: wrap; justify-content: space-between; }
@@ -382,22 +428,22 @@ code { font-family: var(--mono); font-size: 0.9em; direction: ltr; unicode-bidi:
 .assembly { display: grid; gap: 9px; }
 .sentence { display: grid; gap: 10px; }
 .sentence-help { margin: 0; font-size: 1rem; color: var(--ink-2); font-weight: 400; }
-.sentence-label { margin: 0; font-size: .9375rem; font-weight: 700; color: var(--ink-2); }
+.sentence-label { margin: 0; font-size: 1rem; font-weight: 700; color: var(--ink-2); }
 .sentence-line, .sentence-bank { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 52px; padding: 8px; border-radius: 10px; }
-.sentence-line { border: 2px dashed var(--bar); background: var(--card); }
+.sentence-line { border: 1px solid var(--edge); background: var(--bg); }
 .sentence-line { position: relative; }
-.sentence-bank { border: 1px solid var(--rule); }
+.sentence-bank { padding-inline: 0; }
 @media (pointer: coarse) { .sentence-line { column-gap: 16px; } }
 .word-marker { position: absolute; width: 4px; border-radius: 2px; background: var(--bar); pointer-events: none; }
 .sentence-line.drop-over, .sentence-bank.drop-over { background: var(--bar-soft); }
-.sentence-empty { color: var(--ink-3); font-weight: 400; font-size: .9375rem; }
-.word-tile { font: inherit; font-size: 1rem; font-weight: 400; background: var(--bar-soft); color: var(--ink); border: 1px solid var(--bar); border-radius: 8px; padding: 6px 10px; min-height: 40px; cursor: grab; touch-action: none; user-select: none; }
+.sentence-empty { color: var(--ink-3); font-weight: 400; font-size: 1rem; }
+.word-tile { font: inherit; font-size: 1rem; font-weight: 600; background: var(--bg); color: var(--ink); border: 1px solid var(--edge); border-radius: 5px; padding: 6px 14px; min-height: 44px; cursor: grab; touch-action: none; user-select: none; }
 .sentence-line .word-tile { background: var(--paper); }
 .word-tile:focus-visible { outline: 3px solid var(--bar); outline-offset: 2px; }
 .word-tile:disabled { opacity: .5; cursor: default; }
 .word-tile.dragging { opacity: .35; }
 .word-ghost { position: fixed; z-index: 50; pointer-events: none; font-size: 1rem; background: var(--bar); color: #fff; border-radius: 8px; padding: 6px 10px; }
-.frame-line { padding: 10px 12px; border: 2px dashed var(--bar); border-radius: 10px; background: var(--card); line-height: 3.1; }
+.frame-line { line-height: 3.1; }
 .frame-fixed { font-weight: 700; white-space: pre-wrap; }
 .frame-done { display: inline-block; line-height: 1.4; padding: 6px 10px; margin: 0 2px; border-radius: 8px; background: var(--bar); color: var(--card); font-weight: 700; vertical-align: middle; }
 .frame-done::after { content: " ✓"; }
@@ -406,7 +452,7 @@ code { font-family: var(--mono); font-size: 0.9em; direction: ltr; unicode-bidi:
 .frame-tip bdi:first-child { font-weight: 700; }
 .frame-line > .word-tile { background: var(--paper); line-height: 1.4; vertical-align: middle; margin: 0 2px; }
 .l8-learn { justify-self: start; }
-.frame-gap { font: inherit; line-height: 1.4; min-width: 92px; min-height: 40px; vertical-align: middle; border: 2px dashed var(--ink-3); border-radius: 8px; background: transparent; cursor: pointer; }
+.frame-gap { font: inherit; line-height: 1.4; min-width: 120px; min-height: 44px; vertical-align: middle; border: 1px solid var(--edge); border-radius: 5px; background: var(--paper); cursor: pointer; }
 .frame-gap[aria-pressed="true"], .l8-spot[aria-pressed="true"] { border-style: solid; border-color: var(--bar); box-shadow: 0 0 0 2px var(--bar-soft); }
 .frame-gap:focus-visible, .l8-spot:focus-visible { outline: 3px solid var(--bar); outline-offset: 2px; }
 .frame-line .drop-over, .l8-spot.drop-over { border: 2px solid var(--bar); background: var(--bar-soft); }
@@ -436,7 +482,7 @@ code { font-family: var(--mono); font-size: 0.9em; direction: ltr; unicode-bidi:
 .l8-play .pbi-pq-grid th:nth-child(n+2):nth-child(-n+3), .l8-play .pbi-pq-grid td:nth-child(n+2):nth-child(-n+3) { display: none; }
 .sentence-tools { display: flex; flex-wrap: wrap; gap: 8px; }
 .sentence-type { width: 100%; font: inherit; font-size: 1.0625rem; padding: 10px; border: 2px solid var(--bar); border-radius: 10px; background: var(--card); color: var(--ink); }
-.sentence-note { margin: 0; font-size: .9375rem; color: var(--ink-2); font-weight: 400; }
+.sentence-note { margin: 0; font-size: 1rem; color: var(--ink-2); font-weight: 400; }
 .drag-ready { outline: 3px solid var(--bar); }
 .assembly-help { font-size: 1rem; color: var(--ink-2); }
 .assembly-bank { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -448,38 +494,33 @@ code { font-family: var(--mono); font-size: 0.9em; direction: ltr; unicode-bidi:
 .assembly-controls button { font: inherit; min-width: 32px; border: 1px solid var(--rule); border-radius: 6px; background: var(--paper); color: var(--ink); cursor: pointer; }
 
 /* Submission */
-.submit { border: 2px dashed var(--bar); border-radius: 14px; padding: 16px; display: grid; gap: 10px; }
-.submit-label { font-size: 0.875rem; font-weight: 700; letter-spacing: 0.05em; color: var(--bar); }
-.submit-what { font-size: 1.1875rem; font-weight: 600; }
+.submit { border-top: 1px solid var(--rule); padding-top: 22px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.submit-label { font-size: 1.375rem; }
+.submit-what { font-weight: 600; }
 .submit-how { font-size: 1rem; color: var(--ink-2); }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.btn { font: inherit; font-weight: 700; font-size: 1.0625rem; border-radius: 999px; border: 1.5px solid var(--bar); background: var(--bar); color: var(--card); padding: 8px 18px; cursor: pointer; }
-.btn.ghost { background: transparent; color: var(--bar); }
-.btn.warn { border-color: var(--tape); background: var(--tape); color: var(--on-tape); }
-/* צהוב = פעולה ותשומת לב (מערכת העיצוב): כפתור ראשי אחד בכל מסך, קו תחתון לכותרת, קצה למטרה ולשונית נבחרת */
+.btn { font: inherit; font-weight: 700; font-size: 1.0625rem; border-radius: 5px; border: 1px solid var(--bar); background: var(--bar); color: var(--bg); min-height: 44px; padding: 8px 18px; cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--bar); border-color: var(--edge); }
+.btn.warn { border-color: var(--down); background: var(--down); color: var(--bg); }
+/* צהוב = הכפתור הראשי בלבד, אחד בכל מסך */
 .btn.go { border-color: var(--tape); background: var(--tape); color: var(--on-tape); }
-.top h1::after { content: ""; display: block; width: 4.5rem; height: 5px; border-radius: 3px; background: var(--tape); margin-top: 12px; }
-.goal { border-inline-start: 5px solid var(--tape); }
-.tab[aria-selected="true"] { box-shadow: inset 0 -4px 0 var(--tape); }
 .btn:hover { filter: brightness(1.08); }
 .status { font-size: 1rem; color: var(--sage); font-weight: 600; }
 
 .pager { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.pager .btn { border-color: transparent; padding-inline: 0; }
 
 /* Footer */
 .foot { display: grid; gap: 10px; font-size: 1rem; color: var(--ink-3); }
-.confirm { display: grid; gap: 10px; background: var(--tape-soft); border-radius: 12px; padding: 12px 14px; color: var(--ink); }
+.confirm { display: grid; gap: 10px; background: var(--paper); border-radius: 5px; padding: 12px 14px; color: var(--ink); }
 
-.toast { position: fixed; inset-inline: 0; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); margin-inline: auto; width: fit-content; max-width: calc(100% - 32px); background: var(--ink); color: var(--paper); font-size: 1rem; padding: 8px 16px; border-radius: 999px; box-shadow: var(--shadow); }
+.toast { position: fixed; inset-inline: 0; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); margin-inline: auto; width: fit-content; max-width: calc(100% - 32px); background: var(--ink); color: var(--paper); font-size: 1rem; padding: 8px 16px; }
 
-/* Audience badge and header actions */
-.who { display: inline-block; font-size: 0.875rem; font-weight: 700; letter-spacing: 0.04em; border-radius: 999px; padding: 1px 10px; margin-inline-end: 8px; color: var(--sage); background: var(--sage-soft); }
 .top-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
-.head { display: grid; gap: 8px; }
-.stepsec { display: grid; gap: 10px; }
+.stepsec { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 
 /* Learning report */
-.report-label { font-size: 0.9375rem; font-weight: 700; color: var(--ink-2); }
+.report-label { font-size: 1rem; font-weight: 700; color: var(--ink-2); }
 /* תיבת הסיכום: דף בהיר קבוע (גם במצב כהה), כדי שמה שרואים הוא מה שמודבק: כתב כהה על רקע לבן, כותרות מודגשות */
 .report-prev { margin: 0; padding: 12px 16px; background: #fff; color: #1b1b1b; color-scheme: light; border: 1px solid var(--rule); border-radius: 10px; font-family: var(--body); font-size: 1rem; line-height: 1.6; font-weight: 400; }
 .report-prev p { margin: 0 0 0.9em; }
@@ -491,18 +532,18 @@ code { font-family: var(--mono); font-size: 0.9em; direction: ltr; unicode-bidi:
 .rep-table-wrap { overflow-x: auto; border-radius: 12px; }
 .rep-table { border-collapse: collapse; width: 100%; font-size: 1.0625rem; font-variant-numeric: tabular-nums; }
 .rep-table th, .rep-table td { padding: 9px 10px; border-bottom: 1px solid var(--rule); text-align: start; }
-.rep-table th { font-size: 0.875rem; color: var(--ink-3); font-weight: 600; }
+.rep-table th { font-size: 1rem; color: var(--ink-3); font-weight: 600; }
 .rep-open { font: inherit; font-weight: 700; color: var(--bar); background: none; border: 0; padding: 0; cursor: pointer; text-align: start; text-decoration: underline; text-underline-offset: 3px; }
 .ok { color: var(--sage); font-weight: 700; }
-.miss { color: var(--tape-ink); font-weight: 700; }
+.miss { color: var(--ink-3); font-weight: 600; }
 
 /* Tour, for projecting in class */
-.tour-target { outline: 4px solid var(--focus) !important; outline-offset: 6px; border-radius: 12px; box-shadow: 0 0 0 12px var(--tape-soft) !important; }
+.tour-target { outline: 4px solid var(--focus) !important; outline-offset: 6px; border-radius: 12px; box-shadow: 0 0 0 12px var(--bar-soft) !important; }
 .tourbar { position: fixed; inset-inline: 0; bottom: 0; z-index: 10; background: var(--ink); color: var(--paper); padding: 16px 20px calc(16px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -10px 30px -16px var(--ink); }
 .tourbar-in { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 20px; align-items: center; }
 @media (max-width: 700px) { .tourbar-in { grid-template-columns: 1fr; } }
 .tour-copy { display: grid; gap: 4px; min-width: 0; }
-.tour-count { font-family: var(--mono); font-size: 0.875rem; opacity: 0.8; }
+.tour-count { font-size: 1rem; opacity: 0.8; }
 .tour-title { font-family: var(--display); font-size: 1.5rem; line-height: 1.2; }
 .tour-text { font-size: 1.125rem; }
 .tourbar .btn { background: var(--paper); color: var(--ink); border-color: var(--paper); }
@@ -513,29 +554,26 @@ code { font-family: var(--mono); font-size: 0.9em; direction: ltr; unicode-bidi:
 html { font-size: calc(16px * var(--fs, 1)); }
 html[data-size="l"] { --fs: 1.15; }
 html[data-size="xl"] { --fs: 1.3; }
-.viewset > summary { cursor: pointer; list-style: none; display: inline-flex; gap: 8px; align-items: center; font-weight: 700; font-size: 1rem; color: var(--bar); border: 1.5px solid var(--rule); background: var(--card); border-radius: 999px; padding: 0.3rem 0.95rem; }
-.viewset > summary::-webkit-details-marker { display: none; }
-.viewset[open] > summary { border-color: var(--bar); }
-.viewset-body { margin-top: 8px; display: grid; gap: 12px; background: var(--card); border: 1px solid var(--rule); border-radius: 12px; padding: 12px 14px; box-shadow: var(--shadow); width: fit-content; max-width: 100%; }
-.vs-label { font-size: 0.875rem; font-weight: 700; color: var(--ink-3); margin-bottom: 4px; }
+.viewset-body { display: grid; gap: 14px; }
+.vs-label { font-size: 1rem; font-weight: 700; color: var(--ink-3); margin-bottom: 4px; }
 .vs-seg { display: flex; flex-wrap: wrap; gap: 6px; }
-.vs-btn { font: inherit; font-size: 0.9375rem; font-weight: 600; border: 1.5px solid var(--rule); background: var(--card); color: var(--ink); border-radius: 999px; padding: 0.3rem 0.85rem; cursor: pointer; }
+.vs-btn { font: inherit; font-size: 1rem; font-weight: 600; border: 1px solid var(--edge); background: var(--bg); color: var(--ink); border-radius: 5px; min-height: 44px; padding: 0.3rem 0.85rem; cursor: pointer; }
 .vs-btn[aria-pressed="true"] { border-color: var(--bar); background: var(--bar-soft); }
 
 /* Rodent cards */
 .rodents { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 @media (min-width: 600px) { .rodents { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.rod { border: 1px solid var(--rule); border-radius: 12px; padding: 12px 14px; display: grid; gap: 6px; align-content: start; background: var(--card); min-width: 0; color: var(--ink); }
+.rod { border-top: 1px solid var(--rule); padding: 14px 0; display: grid; gap: 6px; align-content: start; min-width: 0; color: var(--ink); }
 .rod-top { display: flex; gap: 10px; align-items: center; }
-.rod-code { flex: none; width: 2.75rem; height: 2.75rem; border-radius: 50%; display: grid; place-items: center; font-family: var(--mono); font-weight: 500; font-size: 0.95rem; color: var(--bar); background: var(--bar-soft); }
+.rod-code { flex: none; width: 2.75rem; height: 2.75rem; border-radius: 50%; display: grid; place-items: center; font-weight: 500; font-size: 1rem; color: var(--bar); background: var(--bar-soft); }
 .rod-names { min-width: 0; }
 .rod-he { font-family: var(--display); font-weight: 400; font-size: 1.15rem; margin: 0; line-height: 1.25; }
-.rod-en, .rod-sci { direction: ltr; text-align: right; font-size: 0.9375rem; color: var(--ink-3); line-height: 1.35; }
-.rod-sci { font-size: 0.875rem; }
-.rod-w { font-size: 0.9375rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.rod-en, .rod-sci { direction: ltr; text-align: right; font-size: 1rem; color: var(--ink-3); line-height: 1.35; }
+.rod-sci { font-size: 1rem; }
+.rod-w { font-size: 1rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .rod-fact { font-size: 1rem; }
-.rod-links { font-size: 0.9375rem; display: flex; flex-wrap: wrap; gap: 6px 8px; margin-top: 2px; }
-.rod-links a { display: inline-flex; align-items: center; min-height: 2.1rem; padding: 0.1rem 0.75rem; border: 1.5px solid var(--rule); border-radius: 999px; font-weight: 600; text-decoration: none; }
+.rod-links { font-size: 1rem; display: flex; flex-wrap: wrap; gap: 6px 8px; margin-top: 2px; }
+.rod-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0.1rem 0.75rem; border: 1px solid var(--edge); border-radius: 5px; font-weight: 600; text-decoration: none; }
 .rod-links a:hover { border-color: var(--bar); }
 .rod-links a.rod-photo { background: var(--bar-soft); border-color: transparent; }
 html[data-layout="mobile"] .rodents { grid-template-columns: minmax(0, 1fr); }
@@ -544,8 +582,7 @@ html[data-layout="mobile"] .rodents { grid-template-columns: minmax(0, 1fr); }
 /* Layout: phone or half a screen */
 html[data-layout="mobile"] .app { max-width: 34rem; }
 html[data-layout="mobile"] .helpers { grid-template-columns: minmax(0, 1fr); }
-html[data-layout="mobile"] .tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-html[data-layout="mobile"] .step { grid-template-columns: 2.25rem minmax(0, 1fr); padding: 14px 12px; }
+html[data-layout="mobile"] .step { grid-template-columns: 2rem minmax(0, 1fr); }
 html[data-layout="mobile"] .step input[type="checkbox"] { width: 1.75rem; height: 1.75rem; }
 html[data-layout="mobile"] .btn { min-height: 2.75rem; }
 
@@ -561,21 +598,21 @@ html[data-layout="mobile"] .btn { min-height: 2.75rem; }
 @media (min-width: 701px) { html[data-board="1"]:not([data-size="xl"]) { --fs: 1.25; } }
 .panel, .help-body { overflow-wrap: anywhere; }
 html[data-board="1"] .app { max-width: 1240px; padding-block-end: 16rem; }
-html[data-board="1"] .tools, html[data-board="1"] .foot, html[data-board="1"] .top-tools { display: none; }
+html[data-board="1"] .tools, html[data-board="1"] .foot, html[data-board="1"] .band-btn { display: none; }
 
 /* Lesson subtitle, the why box under a step, sub-questions */
 .l-sub { color: var(--ink-2); font-size: 1.0625rem; max-width: 64ch; }
 .s-main { display: grid; gap: 8px; min-width: 0; }
-.why { background: var(--chip); border-inline-start: 3px solid var(--bar); border-radius: 8px; padding: 8px 12px; display: grid; gap: 2px; color: var(--ink-2); font-size: 1rem; cursor: default; }
-.why-label { display: inline-flex; gap: 6px; align-items: center; font-size: 0.9375rem; font-weight: 700; color: var(--bar); }
+.why { background: var(--paper); border-radius: 5px; padding: 10px 14px; display: grid; gap: 2px; color: var(--ink-2); font-size: 1rem; cursor: default; }
+.why-label { display: inline-flex; gap: 6px; align-items: center; font-size: 1rem; font-weight: 700; color: var(--bar); }
 .why-label svg { width: 1.05em; height: 1.05em; flex: none; }
-.think { background: var(--tape-soft); border-inline-start: 3px solid var(--tape); border-radius: 8px; padding: 8px 12px; display: grid; gap: 2px; color: var(--ink); font-size: 1.0625rem; cursor: default; }
-.think-label { font-size: 0.9375rem; font-weight: 700; color: var(--tape-ink); }
+.think { background: var(--bar-soft); border-radius: 5px; padding: 10px 14px; display: grid; gap: 2px; color: var(--ink); cursor: default; }
+.think-label { font-weight: 700; color: var(--bar); }
 .think-label .s-num { color: var(--ink-3); font-weight: 400; margin-inline-end: 4px; }
 .why-late > summary { cursor: pointer; width: fit-content; }
 .why-late[open] > summary { margin-bottom: 4px; }
 .q-parts { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; color: var(--ink-2); font-size: 1.0625rem; }
-.toast { border-radius: 14px; text-align: center; line-height: 1.5; }
+.toast { border-radius: 6px; text-align: center; line-height: 1.5; }
 @media (min-width: 900px) {
   html[data-layout="desktop"] .step-body > .s-main { grid-column: 1; grid-row: 1 / span 2; }
 }
@@ -587,32 +624,30 @@ html[data-layout="mobile"] .lex-cols { grid-template-columns: minmax(0, 1fr); }
 .lex { display: grid; gap: 6px; align-content: start; min-width: 0; }
 .lex h4 { font-family: var(--display); font-weight: 400; font-size: 1.125rem; margin: 0; color: var(--ink); }
 .lex ul { margin: 0; padding-inline-start: 20px; display: grid; gap: 6px; }
-.lex bdi { font-family: var(--mono); font-size: 0.9em; }
+.lex bdi { font-size: 1rem; }
 
 
 /* Help-and-tools area */
 .step, .q, .submit { scroll-margin-top: 16px; }
-.tools-sub { display: block; font-weight: 500; font-size: 0.9375rem; color: var(--ink-3); }
+.tools-sub { display: block; font-weight: 500; font-size: 1rem; color: var(--ink-3); }
 .tools-body { gap: 14px; }
 .tools-intro { color: var(--ink-2); }
 
 /* Data files to download (same pattern as the teacher journey app) */
 .files { display: grid; gap: 10px; }
-.file { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; align-items: center; border: 1px solid var(--rule); border-radius: 12px; padding: 12px 14px; background: var(--card); }
+.file { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; align-items: center; border-top: 1px solid var(--rule); padding: 12px 0; }
 @media (max-width: 620px) { .file { grid-template-columns: 1fr; } }
-.file-name { font-family: var(--mono); font-size: 1rem; font-weight: 500; color: var(--ink); direction: ltr; unicode-bidi: isolate; overflow-wrap: anywhere; text-align: end; justify-self: start; }
+.file-name { font-size: 1rem; font-weight: 500; color: var(--ink); direction: ltr; unicode-bidi: isolate; overflow-wrap: anywhere; text-align: end; justify-self: start; }
 .file-meta { font-size: 1rem; color: var(--ink-2); }
-.file-when { display: inline-block; font-size: 0.875rem; font-weight: 700; color: var(--bar); background: var(--bar-soft); border-radius: 4px; padding: 0 8px; margin-inline-end: 6px; }
-.file-when[data-late="1"] { color: var(--tape-ink); background: var(--tape-soft); }
+.file-when { display: inline-block; font-size: 1rem; font-weight: 700; color: var(--bar); background: var(--bar-soft); border-radius: 4px; padding: 0 8px; margin-inline-end: 6px; }
+.file-when[data-late="1"] { color: var(--ink-2); background: var(--chip); }
 .file-act { display: grid; gap: 4px; justify-items: end; }
 @media (max-width: 620px) { .file-act { justify-items: start; } }
-.dl-status { font-size: 0.875rem; color: var(--ink-3); min-height: 1em; }
-.file-note { grid-column: 1 / -1; font-size: 0.9375rem; color: var(--ink-2); background: var(--paper); border-radius: 8px; padding: 8px 10px; }
+.dl-status { font-size: 1rem; color: var(--ink-3); min-height: 1em; }
+.file-note { grid-column: 1 / -1; font-size: 1rem; color: var(--ink-2); background: var(--paper); border-radius: 8px; padding: 8px 10px; }
 .file a.btn { text-decoration: none; display: inline-block; }
 html[data-layout="mobile"] .file { grid-template-columns: minmax(0, 1fr); }
 html[data-layout="mobile"] .file-act { justify-items: start; }
-
-.top-tools { margin-top: 4px; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 /* ===== שכבת תנועה וחומרים לפי apple-design (9.10.2026). CSS בלבד, בלי שינוי בתוכן, במזהים ובמפתחות השמירה ===== */
@@ -626,14 +661,12 @@ button, summary, .step, .checks label, .q label, .rod-links a, .qlinks a, .link-
   transition: transform 450ms var(--smooth), background-color 160ms ease, border-color 160ms ease, box-shadow 280ms var(--smooth), color 160ms ease, filter 160ms ease, opacity 200ms ease;
 }
 button:not(:disabled):active, .rod-links a:active, .qlinks a:active, .link-btn:active { transform: scale(0.94); transition: transform 70ms ease-out; }
-button.tab:not(:disabled):active, button.wk:not(:disabled):active, button.dot:not(:disabled):active { transform: scale(0.97); }
+button.wk:not(:disabled):active, button.dot:not(:disabled):active { transform: scale(0.97); }
 button.dot:not(:disabled):active { transform: scale(0.88); }
 summary:active, .step:active:not(:has(:active)), .checks label:active, .q label:active { transform: scale(0.985); transition: transform 70ms ease-out; }
-.tab[aria-selected="true"] { transform: translateY(-2px); }
-button.tab[aria-selected="true"]:not(:disabled):active { transform: translateY(-2px) scale(0.97); }
 
 /* 2. טיפוגרפיה: בעברית אין אותיות גדולות, ולכן אין צורך במרווח אותיות בתוויות. כותרות גדולות מקבלות רווח שורות הדוק */
-.eyebrow, .kicker, .goal-label, .goals-label, .submit-label, .who, .st-kicker, .qg-title, .idea-label, .next-label, .cont-label, .proto { letter-spacing: 0; }
+.goals-label, .submit-label, .st-kicker, .qg-title, .idea-label, .next-label, .cont-label, .proto { letter-spacing: 0; }
 h1 { line-height: 1.08; }
 h2 { line-height: 1.12; }
 p { text-wrap: pretty; }
@@ -641,7 +674,6 @@ p { text-wrap: pretty; }
 /* 3. חומרים: אלמנטים צפים מעומעמים, כדי שהתוכן יישאר מורגש מתחתם */
 .tourbar, .gbar { background: color-mix(in srgb, var(--ink) 92%, transparent); -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%); border-top: 1px solid color-mix(in srgb, var(--paper) 22%, transparent); transition: transform 460ms var(--smooth), opacity 240ms ease; }
 .toast { background: color-mix(in srgb, var(--ink) 93%, transparent); -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%); transition: transform 380ms var(--smooth), opacity 200ms ease; }
-.viewset-body { background: color-mix(in srgb, var(--card) 88%, transparent); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); }
 
 /* 4. עקביות מרחבית: הסרגל נכנס מלמטה, וההודעה עולה ממקומה */
 @starting-style { .tourbar, .gbar { transform: translateY(100%); opacity: 0; } .toast { transform: translateY(14px) scale(0.96); opacity: 0; } }
@@ -655,15 +687,13 @@ details[open]::details-content { opacity: 1; block-size: auto; }
 @media (prefers-reduced-transparency: reduce) {
   .tourbar, .gbar { background: var(--ink); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .toast { background: var(--ink); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .viewset-body { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (prefers-contrast: more) {
   :root { --rule: #6b6b6e; }
-  .step, .tab, .panel, .viewset-body, .wk, .card { border-color: var(--ink-3); }
+  .step, .pop-body, .wk, .card { border-color: var(--ink-3); }
 }
 @media (prefers-reduced-motion: reduce) {
   button:not(:disabled):active, .rod-links a:active, .qlinks a:active, .link-btn:active, summary:active, .step:active, .checks label:active, .q label:active { transform: none; opacity: 0.7; }
-  .tab[aria-selected="true"] { transform: none; }
   details::details-content { transition: none; }
 }
 
@@ -679,15 +709,23 @@ details[open]::details-content { opacity: 1; block-size: auto; }
 
 </style>
 
-<div class="app" dir="rtl" lang="he">
-  <header class="top">
-    <p class="eyebrow"><span class="who">לתלמיד</span>קורס Power BI, 8 שיעורים</p>
-    <h1>מבוא ל-PBI</h1>
-    <p class="lede">זה דוח הלמידה שלכם לנושא הראשון בקורס. בכל שיעור יש מטרה, צעדים לסימון, שאלות והגשה במודל.</p>
-    <div class="top-tools">
-    <details class="viewset" id="viewset">
-      <summary>תצוגה: גודל טקסט ורקע כהה</summary>
-      <div class="viewset-body">
+<div class="page" dir="rtl" lang="he">
+  <header class="band"><div class="band-in">
+    <div class="band-title">
+      <h1 id="pageTitle" tabindex="-1"></h1>
+      <p class="goal" id="pageGoal"></p>
+    </div>
+    <div class="band-tools">
+    <details class="pop picker" id="picker">
+      <summary><span id="pickerNow"></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="pop-body">
+        <p class="picker-course">מבוא ל-PBI, קורס Power BI, 8 שיעורים</p>
+        <nav class="tabs" id="tabs" aria-label="השיעורים בדוח"></nav>
+      </div>
+    </details>
+    <details class="pop viewset" id="viewset">
+      <summary>תצוגה</summary>
+      <div class="viewset-body pop-body">
         <div class="vs-group"><p class="vs-label" id="vsSize">גודל טקסט</p>
           <div class="vs-seg" role="group" aria-labelledby="vsSize">
             <button type="button" class="vs-btn" data-set-size="m">רגיל</button>
@@ -708,13 +746,16 @@ details[open]::details-content { opacity: 1; block-size: auto; }
           </div></div>
       </div>
     </details>
+    <button type="button" class="band-btn" id="toolsBtn" aria-controls="tools" aria-expanded="false">עזרה וכלים</button>
     </div>
-  </header>
+  </div></header>
+  <nav class="stages" id="stageBar" aria-label="שלבי השיעור" hidden></nav>
 
+  <div class="shell"><div class="app">
   <details class="help tools" id="tools">
     <summary><span>עזרה וכלים<span class="tools-sub">סיור באפליקציה, סיכום כללי, קבצי נתונים, מילים ואיפה הכפתור</span></span></summary>
     <div class="help-body tools-body">
-      <p class="tools-intro">לא מוצאים כפתור ב-Power BI? לחצו בדוח על שם הכפתור (הוא מופיע במסגרת אפורה). השם יועתק, ותופיע הודעה שאומרת איפה הכפתור נמצא.</p>
+      <p class="tools-intro">זה דוח הלמידה שלכם לנושא הראשון בקורס. בכל שיעור יש מטרה, צעדים לסימון, שאלות והגשה במודל. לא מוצאים כפתור ב-Power BI? פתחו כאן את ״איפה הכפתור?״.</p>
     <div class="top-actions">
       <button type="button" class="btn ghost" id="reportBtn">סיכום כללי</button>
       <button type="button" class="btn ghost" id="tourBtn">סיור באפליקציה</button>
@@ -765,7 +806,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     <details class="help wide" id="h-buttons">
       <summary>איפה הכפתור? כל הכפתורים בדוח</summary>
       <div class="help-body">
-        <p>לחיצה על שם של כפתור במסגרת אפורה, בתוך הצעדים, מעתיקה אותו ואומרת איפה הוא נמצא. כאן כל המיקומים במקום אחד. הם מתאימים לממשק באנגלית.</p>
+        <p>כאן המיקום של כל כפתור שמופיע בצעדים. השמות מתאימים לממשק באנגלית.</p>
         <div class="lex-cols">
           <section class="lex">
             <h4>בחלון Power BI</h4>
@@ -825,9 +866,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     </div>
   </details>
 
-  <nav class="tabs" id="tabs" role="tablist" aria-label="השיעורים בדוח"></nav>
-
-  <main class="panel" id="panel" role="tabpanel" tabindex="-1"></main>
+  <main class="panel" id="panel" tabindex="-1"></main>
 
   <footer class="foot">
     <p>הסימונים והתשובות נשמרים רק בדפדפן הזה, ולא נשלחים לאף אחד. את התוצר מגישים במודל.</p>
@@ -842,6 +881,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       </div>
     </div>
   </footer>
+  </div></div>
   <div class="tourbar" id="tourbar" role="region" aria-label="סיור באפליקציה" hidden>
     <div class="tourbar-in">
       <div class="tour-copy">
@@ -1520,7 +1560,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
   steps: [
     {
       id: "l8-1",
-      t: "הורידו את שני קובצי שיעור 8 מהקישורים שמעל הצעדים ושמרו אותם בתיקייה {{data}}.\nפתחו [[Blank report]] ושמרו אותו ב-work בשם {{L08_Portal_Cohen_Noa.pbix}}, עם שמכם.",
+      t: "הורידו את שני קובצי שיעור 8 ושמרו אותם בתיקייה {{data}}.\nפתחו [[Blank report]] ושמרו אותו ב-work בשם {{L08_Portal_Cohen_Noa.pbix}}, עם שמכם.",
       e: "שני קובצי CSV וקובץ PBIX אישי חדש.",
       w: "הקבצים הוכנו מתוך גרסת העדכון של שיעור 7. הוסרו שורות עם period שלילי או species ריקה, ונבחרו עמודות לתרגול. קובצי המקור נשמרו ללא שינוי."
     },
@@ -1540,7 +1580,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       h: "בשלב הזה שמות הטבלאות עשויים להתחיל ב-L08. אם קשה לראות את שתיהן, גררו את התיבות זו לצד זו או הקטינו את התצוגה.",
       w: "תצוגת המודל מציגה את מבנה הטבלאות והקשרים ביניהן. הקודים הם מועמדים לקשר; לפני הגדרתו נבדוק את הערכים שלהם ב-Power Query.",
       image: "model-view.png",
-      caption: "סמל Model view נמצא בפס שמשמאל. בצילום המלא שמעל הצעדים אפשר לראות טבלאות וקווים המחברים ביניהן.",
+      caption: "סמל Model view נמצא בפס שמשמאל. בצילום המלא שמתחתיו אפשר לראות טבלאות וקווים המחברים ביניהן.",
       source: "https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-modeling-view"
     },
     {
@@ -1644,7 +1684,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       id: "l8-15",
       t: "שמרו את ה-PBIX.\nצלמו את כל המסך ב-[[Model view]], כך ששתי הטבלאות, קו הקשר, הסימונים 1 ו-* וחץ הסינון יהיו גלויים.\nצלמו בנפרד את כל מסך הדוח כשהסינון הוא Rodent.\nודאו ששם הקובץ האישי גלוי לפחות באחד הצילומים.",
       e: "נשמרו שני צילומים מלאים: המודל שבניתם והדוח עם טבלה, כרטיס, מסננים וגרף.",
-      h: "לפני הצילום כדאי לעבור על הרשימה הקצרה לעיצוב הדשבורד שבסוף הדוח."
+      h: "לפני הצילום כדאי לעבור על הרשימה לעיצוב הדשבורד, שנפתחת ליד הצעד הזה."
     },
     {
       id: "l8-16",
@@ -2092,7 +2132,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
   var ORDER_KEY = "pbi-week1-choice-order-v1";
   var REPORT = LESSONS.length + 1;
   var CHARTS = REPORT + 1;
-  var state = { done: {}, ans: {}, sub: {}, order: {}, legacyAnswers: {}, l8mastery: {}, l8points: {}, l8locked: {}, l8read: {}, lesson: 1, lessonCount: LESSONS.length };
+  var state = { done: {}, ans: {}, sub: {}, order: {}, legacyAnswers: {}, l8mastery: {}, l8points: {}, l8locked: {}, l8read: {}, l8stage: -1, lesson: 1, lessonCount: LESSONS.length };
   try {
     var raw = localStorage.getItem(KEY);
     if (raw) {
@@ -2106,6 +2146,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         state.l8locked = s.l8locked || {};
         state.l8read = s.l8read || Object.assign({}, state.l8points); // sections finished before this step existed stay open
         state.l8v = s.l8v || 0;
+        if (s.l8stage >= 0) state.l8stage = s.l8stage;
         state.sub = s.sub || {};
         state.order = {};
         if (s.lesson >= 1 && s.lesson <= CHARTS) state.lesson = s.lesson;
@@ -3112,48 +3153,58 @@ details[open]::details-content { opacity: 1; block-size: auto; }
   // ---------- Tabs ----------
   var tabsEl = document.getElementById("tabs");
   var tourOn = false;
-  function makeTab(n, small, big) {
-    var b = document.createElement("button");
-    b.type = "button"; b.className = "tab"; b.id = "tab-" + n;
-    b.setAttribute("role", "tab"); b.setAttribute("aria-controls", "panel");
-    b.innerHTML = '<span class="t-l"></span><span class="t-n"></span><span class="t-p"></span>';
-    b.querySelector(".t-l").textContent = small;
-    b.querySelector(".t-n").textContent = big;
-    b.addEventListener("click", function () { openLesson(n, true); });
+  function makeTab(n, label) {
+    var b = el("button", "tab"); b.type = "button"; b.id = "tab-" + n;
+    b.appendChild(el("span", "t-n", label)); b.appendChild(el("span", "t-p"));
+    b.addEventListener("click", function () { openLesson(n, true); closePops(); document.getElementById("pageTitle").focus({ preventScroll: true }); });
     b.addEventListener("keydown", function (ev) {
-      if (tourOn) return;
-      var d = ev.key === "ArrowLeft" ? 1 : ev.key === "ArrowRight" ? -1 : 0;
-      if (!d) return;
-      ev.preventDefault();
-      var nx = ((n - 1 + d + CHARTS) % CHARTS) + 1;
-      openLesson(nx, true); document.getElementById("tab-" + nx).focus();
+      var d = ev.key === "ArrowDown" ? "nextElementSibling" : ev.key === "ArrowUp" ? "previousElementSibling" : "";
+      if (tourOn || !d) return;
+      ev.preventDefault(); if (b[d]) b[d].focus();
     });
     tabsEl.appendChild(b);
   }
-  LESSONS.forEach(function (L) { makeTab(L.n, "שיעור", String(L.n)); });
-  makeTab(REPORT, "כל השיעורים", "סיכום");
-  makeTab(CHARTS, "תרגול", "גרפים");
+  LESSONS.forEach(function (L) { makeTab(L.n, L.n + ". " + L.title); });
+  makeTab(REPORT, "סיכום כללי");
+  makeTab(CHARTS, "תרגול גרפים");
   function renderTabs() {
+    function row(n, progress) {
+      var b = document.getElementById("tab-" + n);
+      if (n === state.lesson) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+      b.querySelector(".t-p").textContent = progress;
+    }
     LESSONS.forEach(function (L) {
-      var b = document.getElementById("tab-" + L.n), k = lessonDone(L), t = L.steps.length;
-      b.setAttribute("aria-selected", L.n === state.lesson ? "true" : "false");
-      b.tabIndex = L.n === state.lesson ? 0 : -1;
-      b.dataset.done = k === t ? "1" : "0";
-      b.querySelector(".t-p").textContent = (state.sub[L.n] ? "✓ " : "") + k + "/" + t;
-      b.setAttribute("aria-label", "שיעור " + L.n + ": " + L.title + ". " + k + " מתוך " + t + " צעדים" + (state.sub[L.n] ? ". הוגש" : ""));
+      row(L.n, (L.data === "Portal" ? "Portal, מכרסמים במדבר. " : "BRFSS, סקר פעילות גופנית. ") + lessonDone(L) + " מתוך " + L.steps.length + " צעדים" + (state.sub[L.n] ? ". הוגש" : ""));
     });
-    var c = document.getElementById("tab-" + CHARTS);
-    c.setAttribute("aria-selected", String(state.lesson === CHARTS));
-    c.tabIndex = state.lesson === CHARTS ? 0 : -1;
-    c.querySelector(".t-p").textContent = "משחק התאמה";
-    var r = document.getElementById("tab-" + REPORT);
-    var subs = LESSONS.filter(function (L) { return state.sub[L.n]; }).length;
-    r.setAttribute("aria-selected", state.lesson === REPORT ? "true" : "false");
-    r.tabIndex = state.lesson === REPORT ? 0 : -1;
-    r.dataset.done = subs === LESSONS.length ? "1" : "0";
-    r.querySelector(".t-p").textContent = subs + "/" + LESSONS.length + " הוגשו";
-    r.setAttribute("aria-label", "סיכום כללי. " + subs + " מתוך " + LESSONS.length + " שיעורים הוגשו");
+    row(REPORT, LESSONS.filter(function (L) { return state.sub[L.n]; }).length + " מתוך " + LESSONS.length + " שיעורים הוגשו");
+    row(CHARTS, "משחק התאמה");
+    document.getElementById("pickerNow").textContent = state.lesson === REPORT ? "סיכום" : state.lesson === CHARTS ? "גרפים" : "שיעור " + state.lesson;
   }
+  function setTitle(title, goal) {
+    document.getElementById("pageTitle").textContent = title;
+    var g = document.getElementById("pageGoal"); g.textContent = goal || ""; g.hidden = !goal;
+  }
+  // The two menus in the header close on Escape and on a click outside them.
+  function closePops(except) {
+    document.querySelectorAll(".pop[open]").forEach(function (d) { if (d !== except) d.open = false; });
+  }
+  document.addEventListener("click", function (ev) { closePops(ev.target.closest(".pop")); });
+  document.addEventListener("keydown", function (ev) {
+    var open = ev.key === "Escape" && document.querySelector(".pop[open]");
+    if (open) { closePops(); open.querySelector("summary").focus(); }
+  });
+  var toolsEl = document.getElementById("tools"), toolsBtn = document.getElementById("toolsBtn");
+  toolsBtn.addEventListener("click", function () {
+    toolsEl.open = !toolsEl.open;
+    if (toolsEl.open) toolsEl.scrollIntoView({ block: "nearest" });
+  });
+  toolsEl.addEventListener("toggle", function () { toolsBtn.setAttribute("aria-expanded", String(toolsEl.open)); });
+  // One wide layout (stage names in a row, side column) and one narrow layout, by the room that the text size leaves.
+  function fitLayout() {
+    var fs = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;
+    document.documentElement.dataset.wide = view.layout !== "mobile" && window.innerWidth / fs >= 960 ? "1" : "0";
+  }
+  onViewChange = fitLayout; window.addEventListener("resize", fitLayout); fitLayout();
 
   // ---------- Lesson panel ----------
   var panelEl = document.getElementById("panel");
@@ -3180,56 +3231,118 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     return pg;
   }
 
-  function renderLesson8Overview() {
-    var box = el("section", "l8-overview");
-    box.setAttribute("aria-label", "הקבצים והמושגים של שיעור 8");
-    box.innerHTML = '<figure class="l8-hero"><a href="images/lesson8/portal-fieldwork.png" target="_blank" rel="noopener" aria-label="פתיחת איור המחקר בגודל מלא בחלון חדש"><img src="images/lesson8/portal-fieldwork.png" alt="איור של מכרסמים ליד ציוד מחקר במדבר" width="1672" height="941"></a><figcaption>לחצו על התמונה לפתיחה בגודל מלא. איור שנוצר בבינה מלאכותית להמחשת ההקשר של מחקר השדה.</figcaption></figure>' +
-      '<h3>שתי טבלאות לשאלה אחת</h3>' +
-      '<p>טבלת העובדות, <bdi>Fact</bdi>, מתעדת אירועים. טבלת הממד, <bdi>Dim</bdi>, מתארת את הקבוצות שבעזרתן ננתח אותם.</p>' +
+  function lesson8About(L) {
+    var box = el("div", "l8-about");
+    box.appendChild(lesson8Figure({ src: "images/lesson8/portal-fieldwork.png", alt: "איור של מכרסמים ליד ציוד מחקר במדבר", caption: "איור שנוצר בבינה מלאכותית להמחשת ההקשר של מחקר השדה." }));
+    box.appendChild(el("p", "", L.sub + "."));
+    box.appendChild(el("p", "", L.intro));
+    var map = el("ol", "");
+    ["טוענים שתי טבלאות ומכירים אותן ב-Model view.", "בודקים ב-Power Query את סוגי הנתונים ואת הקודים המשותפים.", "מחברים במודל: קשר פעיל 1:* וסינון חד-כיווני.", "בודקים בדוח: בחירת מין או סיווג משנה את ספירת הלכידות."].forEach(function (t) { map.appendChild(el("li", "", t)); });
+    box.appendChild(map);
+    box.appendChild(el("p", "", "בסוף מגישים קובץ אישי ושני צילומים מלאים: צילום המודל עם הטבלאות והקשר, וצילום הדוח בסינון מכרסמים. המשפטים שתשלימו יפתחו בהדרגה את המשך הצעדים ואת אזור ההגשה."));
+    box.appendChild(el("p", "", "בכיתה מתחילים בשאלה ובדוגמה עם המורה, ממשיכים בצעדים, ומסיימים בסינון עצמאי לפי סיווג. פעולות חדשות מפורטות. בפעולות מוכרות נסו קודם בכוחות עצמכם."));
+    return box;
+  }
+  function lesson8Downloads() {
+    var downloads = el("div", "l8-downloads");
+    [["L08_FactCaptures.csv", "הורדת טבלת הלכידות"], ["L08_DimSpecies.csv", "הורדת טבלת המינים"]].forEach(function (f) {
+      var a = el("a", "", f[1]); a.href = "data/" + f[0]; a.download = f[0];
+      a.insertAdjacentHTML("afterbegin", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>');
+      downloads.appendChild(a);
+    });
+    return downloads;
+  }
+  function lesson8Tables() {
+    var box = el("div", "");
+    box.innerHTML = '<p>טבלת העובדות, <bdi>Fact</bdi>, מתעדת אירועים. טבלת הממד, <bdi>Dim</bdi>, מתארת את הקבוצות שבעזרתן ננתח אותם.</p>' +
       '<table class="l8-table"><thead><tr><th scope="col">טבלה</th><th scope="col">מה מייצגת שורה?</th><th scope="col">עמודת הקשר</th></tr></thead><tbody>' +
       '<tr><th scope="row"><bdi>FactCaptures</bdi></th><td>לכידה מתועדת אחת</td><td><bdi>species</bdi></td></tr>' +
       '<tr><th scope="row"><bdi>DimSpecies</bdi></th><td>קוד זיהוי אחד והתיאורים שלו</td><td><bdi>speciescode</bdi></td></tr></tbody></table>' +
       '<p>שמות הקבצים מתחילים ב־<bdi>L08</bdi>. אחרי הייבוא תתנו לטבלאות את השמות שמופיעים כאן.</p>';
-    var downloads = el("div", "l8-downloads");
-    [["L08_FactCaptures.csv", "הורדת טבלת הלכידות"], ["L08_DimSpecies.csv", "הורדת טבלת המינים"]].forEach(function (f) {
-      var a = el("a", "btn ghost", f[1]); a.href = "data/" + f[0]; a.download = f[0]; downloads.appendChild(a);
-    });
-    box.appendChild(downloads);
-    box.appendChild(el("p", "", "בסוף מגישים קובץ אישי ושני צילומים מלאים: צילום המודל עם הטבלאות והקשר, וצילום הדוח בסינון מכרסמים. שאלות הביניים יפתחו בהדרגה את המשך הצעדים ואת אזור ההגשה."));
-    var modelExample = el("section", "l8-visual");
-    modelExample.setAttribute("aria-label", "היכרות עם Model view");
-    modelExample.appendChild(el("h3", "", "מתחילים ב-Model view: רואים את הטבלאות"));
-    modelExample.appendChild(el("p", "", "אחרי טעינת הקבצים, לחצו על סמל הטבלאות המחוברות בפס שמשמאל. כל תיבה מייצגת טבלה, ובתוכה רשימת העמודות שלה. קו בין תיבות מייצג קשר בין טבלאות."));
-    var modelFigure = el("figure", "");
-    var modelImage = document.createElement("img");
-    modelImage.src = "images/lesson8/model-view-tables.png";
-    modelImage.alt = "צילום Microsoft של Model view: סמל התצוגה משמאל, טבלאות כתיבות ורשת קווי קשר ביניהן";
-    modelImage.width = 1531; modelImage.height = 780; modelImage.loading = "lazy";
-    var modelFull = el("a", ""); modelFull.href = modelImage.src; modelFull.target = "_blank"; modelFull.rel = "noopener";
-    modelFull.setAttribute("aria-label", "פתיחת צילום Model view בגודל מלא");
-    modelFull.appendChild(modelImage); modelFigure.appendChild(modelFull);
-    var modelCaption = el("figcaption", "", "דוגמה מתוך Microsoft Learn. בצילום מופיעות טבלאות מכירות; אצלכם יהיו שתי טבלאות Portal. הקווים והסימונים מתארים קשרים קיימים בדוגמה. לחצו על הצילום להגדלה. ");
-    var modelSource = el("a", "", "למדריך Model view של Microsoft");
-    modelSource.href = "https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-modeling-view"; modelSource.target = "_blank"; modelSource.rel = "noopener";
-    modelCaption.appendChild(modelSource); modelFigure.appendChild(modelCaption); modelExample.appendChild(modelFigure);
-    modelExample.appendChild(el("p", "", "למה עוברים אחר כך ל-Power Query? בתצוגת המודל מתכננים את הקשר; ב-Power Query חוקרים את הנתונים שבטבלאות. נבדוק את סוגי הנתונים ואת ערכי הקודים, ואז נחזור למודל כדי ליצור את הקשר או לבדוק קשר שנוצר אוטומטית."));
-    box.appendChild(modelExample);
-    box.appendChild(el("p", "", "בכיתה מתחילים בשאלה ובדוגמה עם המורה, ממשיכים בצעדים, ומסיימים בסינון עצמאי לפי סיווג. פעולות חדשות מפורטות. בפעולות מוכרות נסו קודם בכוחות עצמכם."));
     return box;
   }
-
-  function lesson8Visual(s) {
-    var detail = el("details", "l8-visual");
-    detail.appendChild(el("summary", "", "לראות את הפעולה בצילום של Microsoft"));
-    var fig = el("figure", "");
-    var img = document.createElement("img"); img.src = "images/lesson8/" + s.image; img.alt = s.caption; img.loading = "lazy";
-    var full = el("a", ""); full.href = img.src; full.target = "_blank"; full.rel = "noopener";
-    full.setAttribute("aria-label", "פתיחת צילום Microsoft בגודל מלא בחלון חדש");
-    full.appendChild(img); fig.appendChild(full);
-    var cap = el("figcaption", "", s.caption + " לחצו על התמונה להגדלה בחלון חדש. ");
-    var a = el("a", "", "למדריך המקורי"); a.href = s.source; a.target = "_blank"; a.rel = "noopener";
-    cap.appendChild(a); fig.appendChild(cap); detail.appendChild(fig);
-    return detail;
+  // Pictures are small inside the step. The button on the picture enlarges it over the page, so the place in the page is kept.
+  function lesson8Figure(s) {
+    var fig = el("figure", "l8-fig"), open = el("button", "l8-thumb"); open.type = "button";
+    var img = document.createElement("img"); img.src = "images/lesson8/" + s.image; img.alt = s.alt || s.caption; img.loading = "lazy";
+    if (s.src) img.src = s.src;
+    open.appendChild(img); open.appendChild(el("span", "", "הגדלה")); open.setAttribute("aria-label", "הגדלת התמונה: " + (s.alt || s.caption));
+    open.addEventListener("click", function () { lesson8Zoom(img, s); });
+    fig.appendChild(open);
+    var cap = el("figcaption", "", s.caption + " ");
+    if (s.source) { var a = el("a", "", "למדריך המקורי"); a.href = s.source; a.target = "_blank"; a.rel = "noopener"; cap.appendChild(a); }
+    fig.appendChild(cap);
+    return fig;
+  }
+  function lesson8Zoom(img, s) {
+    var d = document.createElement("dialog"), head = el("div", "zoom-head"), big = document.createElement("img"), view = el("div", "zoom-view");
+    d.className = "l8-zoom"; d.dir = "rtl"; d.lang = "he"; d.setAttribute("aria-label", "תמונה מוגדלת");
+    var size = el("button", "btn ghost", "להגדיל עוד"), close = el("button", "btn", "סגירה"); size.type = close.type = "button";
+    head.appendChild(close); head.appendChild(size);
+    big.src = img.src; big.alt = img.alt; view.appendChild(big); d.appendChild(head); d.appendChild(view); d.appendChild(el("p", "", s.caption));
+    size.addEventListener("click", function () {
+      var on = d.dataset.full !== "1"; d.dataset.full = on ? "1" : "0"; size.textContent = on ? "להתאים למסך" : "להגדיל עוד";
+    });
+    close.addEventListener("click", function () { d.close(); });
+    d.addEventListener("click", function (ev) { if (ev.target === d) d.close(); });
+    d.addEventListener("close", function () { d.remove(); });
+    document.body.appendChild(d); normalizeLesson8Bidi(d); d.showModal(); close.focus({ preventScroll: true });
+  }
+  function lesson8ModelExample() {
+    var box = el("div", "");
+    box.appendChild(el("p", "", "אחרי טעינת הקבצים, לחצו על סמל הטבלאות המחוברות בפס שמשמאל. כל תיבה מייצגת טבלה, ובתוכה רשימת העמודות שלה. קו בין תיבות מייצג קשר בין טבלאות."));
+    box.appendChild(lesson8Figure({ image: "model-view-tables.png", alt: "צילום Microsoft של Model view: סמל התצוגה משמאל, טבלאות כתיבות ורשת קווי קשר ביניהן",
+      caption: "דוגמה מתוך Microsoft Learn. בצילום מופיעות טבלאות מכירות; אצלכם יהיו שתי טבלאות Portal. הקווים והסימונים מתארים קשרים קיימים בדוגמה.",
+      source: "https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-modeling-view" }));
+    return box;
+  }
+  function lesson8Design() {
+    var design = el("div", "");
+    design.appendChild(el("p", "", "המלצות לפני הצילום. הן משפרות את הקריאות, ואינן תנאי להגשה."));
+    var dl = el("ul", "");
+    ["כתבו כותרת שאומרת מה סופרים ועל מי. מי שרואה את הגרף צריך להבין אותו בלי לשאול.",
+     "השתמשו באותן מילים בכל התצוגות. אם בטבלה כתוב מספר לכידות, כך יהיה כתוב גם בגרף ובכרטיס.",
+     "ציינו את התקופה, ינואר 2016 עד יוני 2026, בכותרת משנה או בתיבת טקסט קטנה.",
+     "הציגו מספר מלא, 14,501 ולא 14.5K, כשהמספר המדויק חשוב לקורא.",
+     "צבעו את כל העמודות באותו צבע. צבע שני שמרו להדגשה של מין שעליו אתם רוצים להצביע.",
+     "רכזו את המסננים בצד אחד, ושימו את הכרטיס במקום שהעין פוגשת ראשון.",
+     "ישרו את התצוגות לאותם קווים והשאירו ביניהן רווחים שווים.",
+     "אם השמות בציר צפופים, הגדילו את הגרף או הפכו אותו לגרף פסים אופקי, כדי שכל שם יהיה קריא גם בצילום."].forEach(function (line) {
+      var li = el("li", ""); li.appendChild(rich(line)); dl.appendChild(li);
+    });
+    design.appendChild(dl);
+    return design;
+  }
+  // Extra material stays closed next to its step: a row of small buttons, and the opened part right under that row.
+  // One part is open at a time. Opening and closing never move the button that was pressed; the close button at the
+  // end of a part returns to the button that opened it.
+  function lesson8More(items) {
+    var bar = el("div", "l8-more"), panels = el("div", "l8-opened"), all = [];
+    function show(pick) {
+      all.forEach(function (x) { var on = x === pick; x.part.hidden = !on; x.b.setAttribute("aria-expanded", String(on)); });
+      panels.hidden = !pick;
+    }
+    function still(button, change) {
+      var before = button.getBoundingClientRect().top; change();
+      window.scrollBy({ top: button.getBoundingClientRect().top - before, behavior: "instant" });
+    }
+    items.forEach(function (item) {
+      var x = { b: el("button", "l8-toggle " + (item.cls || "")), part: el("div", "l8-part") }, b = x.b;
+      b.type = "button"; b.innerHTML = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+      b.appendChild(document.createTextNode(item.label));
+      item.nodes.forEach(function (n) { x.part.appendChild(n); });
+      var shut = el("button", "link-btn l8-shut", "סגירה"); shut.type = "button"; shut.setAttribute("aria-label", "סגירה: " + item.label);
+      shut.addEventListener("click", function () {
+        show(null); b.focus({ preventScroll: true });
+        var top = b.getBoundingClientRect().top, edge = document.documentElement.dataset.wide === "1" ? stageBar.offsetHeight + 24 : 24;
+        if (top < edge) window.scrollBy({ top: top - edge, behavior: "instant" });
+      });
+      x.part.appendChild(shut);
+      b.addEventListener("click", function () { still(b, function () { show(x.part.hidden ? x : null); }); });
+      all.push(x); bar.appendChild(b); panels.appendChild(x.part);
+    });
+    show(items[0].open ? all[0] : null);
+    return { bar: bar, panels: panels };
   }
 
   function normalizeLesson8Bidi(root) {
@@ -3257,69 +3370,130 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       return l8Mastered(q);
     });
   }
-  // The explanation window never opens by itself. After a right check the students read their answers,
-  // open the window when they are ready, and its continue button opens the next section.
-  function lesson8LearnButton(L, index, check, available) {
-    var button = check.parentNode.querySelector(".l8-learn"), last = index === L8_CHECKPOINTS.length;
-    var right = last ? l8Mastered(L.qs.find(function (q) { return q.id === "l8-q2"; })) : lesson8CheckpointComplete(L, L8_CHECKPOINTS[index]);
-    if (!button) {
-      button = el("button", "btn l8-learn", ""); button.type = "button";
-      button.addEventListener("click", function () { showLesson8Reward(L, index, last); });
-      var status = check.parentNode.querySelector(".l8-checkpoint-status"); status.after(button);
+  // Lesson 8 shows one stage at a time. A stage opens after both sentences of the previous one are right
+  // and its explanation was read. Stage 6 ends with the count check and the submission.
+  var L8_STAGES = [
+    ["מכירים את תצוגת המודל", "טענו שתי טבלאות ומצאו את עמודות הקוד שלהן.", "מזהים אילו טבלאות ועמודות יש לפני שמגדירים קשר."],
+    ["בודקים את הקודים", "בדקו את סוגי הנתונים ואת החזרות ב-Power Query.", "בודקים אם הקודים מתאימים לקישור בין הטבלאות."],
+    ["מגדירים קשר במודל", "בדקו את עמודות הקשר, הצד של 1 וכיוון הסינון.", "הקשר מאפשר להעביר סינון בין טבלאות נפרדות."],
+    ["בודקים ספירה וסינון", "בנו טבלה וכרטיס ובדקו מה משתנה בבחירת מין.", "בודקים שהספירה משתנה בהתאם לבחירה."],
+    ["בונים גרף ומסננים", "יישמו את הכותרות שבחרתם וסננו לפי הסיווג.", "מתאימים תצוגה וכותרות למה שהנתונים מודדים."],
+    ["מתעדים ומגישים", "צלמו את המודל והדוח ובדקו את הספירה לפני ההגשה.", "מתעדים את הקשר ואת התוצאה שבניתם בפועל."]
+  ];
+  var L8_LAST = L8_STAGES.length - 1, l8Reviewed = {};
+  function lesson8Steps(L, i) { return L.steps.slice(i ? L8_CHECKPOINTS[i - 1] : 0, i < L8_LAST ? L8_CHECKPOINTS[i] : undefined).filter(function (s) { return !s.opt; }); }
+  function lesson8Questions(L, i) { return L.qs.filter(function (q) { return !q.opt && (i < L8_LAST ? q.checkpointAfter === L8_CHECKPOINTS[i] : !q.checkpointAfter); }); }
+  function lesson8Right(L, i) { return lesson8Questions(L, i).every(l8Mastered); }
+  function lesson8Open(L, i) {
+    for (var k = 0; k < i; k++) if (!lesson8Right(L, k) || !state.l8read[k]) return false;
+    return true;
+  }
+  function lesson8Stage(L) {
+    if (state.l8stage >= 0 && state.l8stage <= L8_LAST && lesson8Open(L, state.l8stage)) return state.l8stage;
+    var i = 0; while (i < L8_LAST && lesson8Open(L, i + 1)) i++;
+    return i;
+  }
+  function lesson8Scroll(node, block) { if (node) node.scrollIntoView({ block: block || "start", behavior: reduceMotion ? "auto" : "smooth" }); }
+  function goLesson8Stage(L, i) {
+    state.l8stage = i; save(); updateLesson8Gates(L);
+    var heading = panelEl.querySelectorAll(".l8-station")[i].querySelector(".l8-h");
+    heading.focus({ preventScroll: true }); stageBar.scrollIntoView({ block: "start" });
+  }
+  var stageBar = document.getElementById("stageBar");
+  function renderStageBar(L) {
+    stageBar.replaceChildren(); stageBar.hidden = false;
+    stageBar.appendChild(el("p", "stage-now"));
+    var ol = el("ol", "");
+    L8_STAGES.forEach(function (st, i) {
+      var li = el("li", ""), b = el("button", ""); b.type = "button";
+      b.appendChild(el("b", "", (i + 1) + ". " + st[0])); b.appendChild(el("span", ""));
+      b.addEventListener("click", function () {
+        if (lesson8Open(L, i)) goLesson8Stage(L, i); else toast("השלב ייפתח אחרי שתענו נכון בשלב הקודם ותקראו מה למדתם בו.");
+      });
+      li.appendChild(b); ol.appendChild(li);
+    });
+    stageBar.appendChild(ol);
+  }
+  function countWord(n, one, many) { return n === 1 ? one : n + " " + many; }
+  function lesson8Missing(L) { return L.steps.filter(function (s) { return !s.opt && !state.done[s.id]; }); }
+  function renderLesson8Aside(L) {
+    var aside = el("aside", "l8-aside"), inner = el("div", "l8-side"); aside.setAttribute("aria-label", "ההתקדמות בשלב");
+    var mini = el("button", "l8-mini"); mini.type = "button";
+    mini.appendChild(el("b", "", "הדשבורד שלכם"));
+    var frame = el("span", "l8-frame"); frame.dir = "ltr"; frame.setAttribute("aria-hidden", "true");
+    [["card", "כרטיס", 4], ["table", "טבלה", 4], ["s1", "מסנן מין", 4], ["chart", "גרף עמודות", 5], ["s2", "מסנן סיווג", 5]].forEach(function (z) {
+      var zone = el("span", "", z[1]); zone.style.gridArea = z[0]; zone.dataset.piece = z[2]; zone.dir = "rtl"; frame.appendChild(zone);
+    });
+    mini.appendChild(frame); mini.appendChild(el("span", "l8-mini-count"));
+    mini.addEventListener("click", function () { var d = document.getElementById("buildBoard"); if (d.showModal) d.showModal(); else d.setAttribute("open", ""); d.scrollTop = 0; });
+    inner.appendChild(mini);
+    var status = el("p", "l8-status"); status.id = "l8Status"; status.setAttribute("role", "status"); inner.appendChild(status);
+    var go = el("button", "btn go l8-go"); go.type = "button"; go.id = "l8Go"; inner.appendChild(go);
+    go.addEventListener("click", function () { lesson8Next(L).run(); });
+    var again = el("button", "link-btn", "לקרוא שוב מה למדנו"); again.type = "button"; again.id = "l8Again"; inner.appendChild(again);
+    again.addEventListener("click", function () { var i = lesson8Stage(L); showLesson8Reward(L, i, i === L8_LAST); });
+    var back = el("button", "link-btn", "לשלב הקודם"); back.type = "button"; back.id = "l8Back"; inner.appendChild(back);
+    back.addEventListener("click", function () { goLesson8Stage(L, lesson8Stage(L) - 1); });
+    aside.appendChild(inner); return aside;
+  }
+  // The main button always says what comes next. The explanation window never opens by itself: after a right check
+  // the students read their answers, open it when they are ready, and its button leads to the next stage.
+  function lesson8Next(L) {
+    var i = lesson8Stage(L), qs = lesson8Questions(L, i), last = i === L8_LAST, station = panelEl.querySelectorAll(".l8-station")[i];
+    function boxOf(q) { return panelEl.querySelector('[data-question-id="' + q.id + '"]'); }
+    if (lesson8Right(L, i)) {
+      if (!state.l8read[i]) return { label: "ראו מה למדתם", text: last ? "המשפט נכון. קראו מה הנכון בו, ואז פתחו את ההסבר. ממנו ממשיכים להגשה." : "שני המשפטים נכונים. קראו מה הנכון בהם, ואז פתחו את ההסבר.",
+        run: function () { showLesson8Reward(L, i, last); } };
+      if (last) return { label: "", text: "סיימתם את כל השלבים. העתיקו את הסיכום והגישו במודל." };
+      return { label: "לשלב " + (i + 2), text: "השלב הושלם.", run: function () { goLesson8Stage(L, i + 1); } };
     }
-    button.hidden = !available || !right; button.disabled = button.hidden;
-    button.classList.toggle("go", !state.l8read[index]); button.classList.toggle("ghost", !!state.l8read[index]);
-    button.textContent = state.l8read[index] ? "לקרוא שוב מה למדנו" : "מוכנים? ראו מה למדתם";
+    if (qs.every(answerComplete)) return { label: last ? "בדיקת התשובה" : "בדיקת התשובות", text: last ? "המשפט מלא. אפשר לבדוק." : "שני המשפטים מלאים. אפשר לבדוק.", run: function () {
+      qs.forEach(function (q) { boxOf(q)._checkAnswer(); });
+      l8Reviewed[i] = !lesson8Right(L, i); updateLesson8Gates(L);
+      lesson8Scroll(boxOf(qs.find(function (q) { return !l8Mastered(q); }) || qs[0]), "center");
+    } };
+    var steps = lesson8Steps(L, i).filter(function (s) { return !state.done[s.id]; }).length, left = qs.filter(function (q) { return !l8Mastered(q); });
+    var text = "נשאר בשלב הזה: " + (steps ? countWord(steps, "פעולה אחת", "פעולות") + ", " : "") + countWord(left.length, "משפט אחד", "משפטים") + ".";
+    if (l8Reviewed[i]) text = last ? "תקנו את המשפט לפי ההערה שמתחתיו." : left.length > 1 ? "תקנו את שני המשפטים לפי ההערות שמתחתיהם." : "תקנו את המשפט ה" + (qs.indexOf(left[0]) ? "שני" : "ראשון") + " לפי ההערה שמתחתיו.";
+    return { label: l8Reviewed[i] ? "לתיקון" : last ? "סיימתי, למשפט" : "סיימתי, למשפטים", text: text, run: function () {
+      var box = boxOf(left[0]); lesson8Scroll(l8Reviewed[i] ? box : box.closest(".l8-checkpoint") || box.closest(".qs"), l8Reviewed[i] ? "center" : "start");
+      var gap = box.querySelector(".frame-gap, .word-tile"); if (gap) gap.focus({ preventScroll: true });
+    } };
   }
   function updateLesson8Gates(L) {
     if (!L.lesson8) return;
-    var available = true;
-    panelEl.querySelectorAll(".l8-station").forEach(function(group, index) {
-      if (index > 0) available = available && lesson8CheckpointComplete(L, L8_CHECKPOINTS[index - 1]) && !!state.l8read[index - 1];
-      group.dataset.locked = available ? "0" : "1";
-      var body = group.querySelector(".l8-gate-content");
-      body.hidden = !available;
-      group.querySelector(".l8-lock").hidden = available;
-      var accordion = group.querySelector(".l8-stage");
-      if (accordion) {
-        accordion.querySelector("summary").setAttribute("aria-disabled", available ? "false" : "true");
-        if (!available) accordion.open = false;
-      }
-      body.querySelectorAll("input, button, select, textarea").forEach(function(control) { control.disabled = !available; });
-      var batchCheck = group.querySelector(".l8-batch-check");
-      if (batchCheck) {
-        var questions = L.qs.filter(function(q) { return q.checkpointAfter === L8_CHECKPOINTS[index]; });
-        batchCheck.disabled = !available || !questions.every(answerComplete); batchCheck.hidden = lesson8CheckpointComplete(L, L8_CHECKPOINTS[index]);
-        lesson8LearnButton(L, index, batchCheck, available);
-      }
-      var status = group.querySelector(".l8-checkpoint-status");
-      if (status) {
-        var complete = lesson8CheckpointComplete(L, L8_CHECKPOINTS[index]);
-        status.textContent = complete ? state.l8read[index] ? "המקטע הבא פתוח." : "שני המשפטים נכונים. קראו מה הנכון בהם, ואז פתחו את ההסבר." : "השלימו את שני המשפטים ולחצו על הבדיקה.";
-      }
+    var stage = lesson8Stage(L), last = stage === L8_LAST;
+    awardLesson8Sections(L);
+    panelEl.querySelectorAll(".l8-station").forEach(function (group, i) {
+      group.hidden = i !== stage; group.dataset.locked = lesson8Open(L, i) ? "0" : "1";
     });
-    var finalQuestions = panelEl.querySelector('[data-lesson8-final="1"]');
-    if (finalQuestions) {
-      finalQuestions.hidden = !available;
-      finalQuestions.querySelectorAll("input, button").forEach(function(control) { control.disabled = !available; });
-      var finalRequired = L.qs.filter(function(q) { return !q.checkpointAfter && !q.opt && q.correct; });
-      var finalAnswered = finalRequired.every(answerComplete);
-      var finalButton = finalQuestions.querySelector(".l8-final-check");
-      if (finalButton) { finalButton.disabled = !available || !finalAnswered; lesson8LearnButton(L, L8_CHECKPOINTS.length, finalButton, available); }
-      var finalStatus = finalQuestions.querySelector(".l8-final-status");
-      if (finalStatus) {
-        var finalComplete = finalRequired.every(l8Mastered);
-        finalStatus.textContent = finalComplete ? state.l8read[L8_CHECKPOINTS.length] ? "אזור ההגשה פתוח." : "משפט הספירה נכון. פתחו את ההסבר, וממנו ממשיכים להגשה." : "השלימו את משפט הספירה ולחצו על הבדיקה. שאלת הספרייה היא רשות.";
-      }
-    }
-    var allRight = available && L.qs.filter(function(q) { return !q.opt; }).every(l8Mastered);
-    var canSubmit = allRight && !!state.l8read[L8_CHECKPOINTS.length];
-    var submission = panelEl.querySelector(".submit");
-    if (submission) {
-      submission.hidden = !canSubmit;
-      submission.querySelectorAll("input, button").forEach(function(control) { control.disabled = !canSubmit; });
-    }
-    awardLesson8Sections(L, allRight);
+    panelEl.querySelector('[data-lesson8-final="1"]').hidden = !last;
+    var submission = panelEl.querySelector(".submit"); submission.hidden = !(last && lesson8Right(L, L8_LAST) && state.l8read[L8_LAST]);
+    var missing = submission.querySelector(".l8-missing"), skipped = lesson8Missing(L); missing.hidden = !skipped.length;
+    missing.replaceChildren(document.createTextNode("צעדים שלא סימנתם: "));
+    skipped.forEach(function (s) {
+      var n = L.steps.indexOf(s), b = el("button", "link-btn", "צעד " + (n + 1)); b.type = "button";
+      b.addEventListener("click", function () {
+        goLesson8Stage(L, L8_CHECKPOINTS.filter(function (c) { return c <= n; }).length);
+        var cb = document.getElementById("cb-" + s.id); cb.focus({ preventScroll: true }); cb.closest("li").scrollIntoView({ block: "center" });
+      });
+      missing.appendChild(b);
+    });
+    stageBar.querySelector(".stage-now").replaceChildren(el("b", "", L8_STAGES[stage][0]), el("span", "", (stage + 1) + " מתוך " + L8_STAGES.length));
+    stageBar.querySelectorAll("button").forEach(function (b, i) {
+      var open = lesson8Open(L, i), steps = lesson8Steps(L, i), qs = lesson8Questions(L, i), total = steps.length + qs.length;
+      var done = steps.filter(function (s) { return state.done[s.id]; }).length + qs.filter(l8Mastered).length;
+      var full = done === total && !!state.l8read[i];
+      b.dataset.state = full ? "done" : open ? "open" : "locked"; b.setAttribute("aria-disabled", String(!open));
+      if (i === stage) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+      b.lastChild.textContent = full ? "הושלם" : open ? done + " מתוך " + total : total + " לביצוע";
+      b.setAttribute("aria-label", b.firstChild.textContent + ", " + b.lastChild.textContent + (open ? "" : ", עוד לא נפתח"));
+    });
+    var next = lesson8Next(L), go = document.getElementById("l8Go"), status = document.getElementById("l8Status");
+    if (status.textContent !== next.text) status.textContent = next.text;
+    go.textContent = next.label; go.hidden = !next.label;
+    document.getElementById("l8Again").hidden = !(lesson8Right(L, stage) && state.l8read[stage]);
+    document.getElementById("l8Back").hidden = !stage;
     updateBuildBoard(L);
   }
 
@@ -3338,14 +3512,11 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     return L8_SECTIONS.map(function(sec, i) { return i; }).filter(function(i) { return !!state.l8points[i]; });
   }
   function lesson8Score() { return lesson8Earned().length * L8_POINTS; }
-  function awardLesson8Sections(L, allRight) {
-    var fresh = [];
-    L8_SECTIONS.forEach(function(sec, i) {
-      var complete = i < L8_CHECKPOINTS.length ? lesson8CheckpointComplete(L, L8_CHECKPOINTS[i]) : allRight;
-      if (complete && !state.l8points[i]) { state.l8points[i] = true; fresh.push(i); }
+  function awardLesson8Sections(L) {
+    var fresh = L8_SECTIONS.filter(function (sec, i) {
+      return !state.l8points[i] && lesson8Right(L, i) && (i < L8_LAST || lesson8Open(L, i)) && (state.l8points[i] = true);
     });
-    if (!fresh.length) return;
-    save();
+    if (fresh.length) save();
   }
   function lesson8Dialog() {
     var dialog = document.getElementById("l8Reward");
@@ -3455,7 +3626,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
   }
   function showLesson8Reward(L, index, finished, replay) {
     var dialog = lesson8Dialog(), total = L8_SECTIONS.length * L8_POINTS;
-    var title = el("h2", "", replay ? L8_PIECES[index].title : finished ? "סיימתם את כל המקטעים בשיעור" : "סיימתם בהצלחה את מקטע " + (index + 1));
+    var title = el("h2", "", replay ? L8_PIECES[index].title : finished ? "סיימתם את כל השלבים בשיעור" : "סיימתם בהצלחה את שלב " + (index + 1));
     title.id = "l8RewardTitle"; dialog.appendChild(title);
     if (!replay) dialog.appendChild(el("p", "l8-reward-points", "+" + L8_POINTS + " נקודות. צברתם " + lesson8Score() + " מתוך " + total + "."));
     dialog.appendChild(lesson8Play(index));
@@ -3465,14 +3636,12 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       all.appendChild(insightsList(lesson8Earned())); dialog.appendChild(all);
     }
     var actions = el("div", "l8-reward-actions");
-    var next = el("button", "btn go", finished ? "קראתי, להגשה" : "קראתי, למקטע " + (index + 2)); next.type = "button";
+    var next = el("button", "btn go", finished ? "קראתי, להגשה" : "קראתי, לשלב " + (index + 2)); next.type = "button";
     next.addEventListener("click", function() {
-      state.l8read[index] = true; save(); updateLesson8Gates(L);
+      state.l8read[index] = true; save();
       dialog.close ? dialog.close() : dialog.removeAttribute("open");
-      var target = finished ? panelEl.querySelector(".submit") : panelEl.querySelectorAll(".l8-station")[index + 1];
-      if (!target) return;
-      var stage = target.querySelector(".l8-stage"); if (stage) stage.open = true;
-      target.scrollIntoView({block: "start", behavior: reduceMotion ? "auto" : "smooth"});
+      if (!finished) { goLesson8Stage(L, index + 1); return; }
+      updateLesson8Gates(L); lesson8Scroll(panelEl.querySelector(".submit"));
     });
     var close = el("button", "btn ghost", replay ? "סגירה" : "חזרה לתשובות"); close.type = "button";
     close.addEventListener("click", function() { dialog.close ? dialog.close() : dialog.removeAttribute("open"); });
@@ -3485,7 +3654,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     var title = el("h2", "", "התובנות שצברתם"); title.id = "l8RewardTitle"; dialog.appendChild(title);
     dialog.appendChild(el("p", "l8-reward-points", "צברתם " + lesson8Score() + " מתוך " + (L8_SECTIONS.length * L8_POINTS) + " נקודות."));
     if (earned.length) dialog.appendChild(insightsList(earned));
-    else dialog.appendChild(el("p", "", "עדיין לא סיימתם מקטע. כשתענו נכון על שתי שאלות הביניים, התובנה הראשונה תופיע כאן."));
+    else dialog.appendChild(el("p", "", "עדיין לא סיימתם שלב. כשתשלימו נכון את שני המשפטים, התובנה הראשונה תופיע כאן."));
     var close = el("button", "btn go", "סגירה"); close.type = "button";
     close.addEventListener("click", function() { dialog.close ? dialog.close() : dialog.removeAttribute("open"); });
     var actions = el("div", "l8-reward-actions"); actions.appendChild(close); dialog.appendChild(actions);
@@ -3659,10 +3828,12 @@ details[open]::details-content { opacity: 1; block-size: auto; }
 
   var l8Selected = null, l8EarnedBefore = null;
   function renderBuildBoard(L) {
-    var board = el("details", "build-board"); board.id = "buildBoard"; board.open = true;
-    var heading = el("summary", "", "הפאזל של השיעור: הדשבורד שלכם");
-    heading.appendChild(el("span", "", "")); board.appendChild(heading);
-    board.appendChild(el("p", "build-note", "הדשבורד נבנה כמו פאזל. בהתחלה רואים רק את המסגרת, וכל מקטע שתצליחו בו מוסיף חתיכה ו-" + L8_POINTS + " נקודות: חלון של הקובץ כפי שאמור להיראות אצלכם ב-Power BI, תובנה על הנתונים ותובנה על העבודה בתוכנה. השוו כל חלון לקובץ שלכם: אותם מספרים ואותן כותרות. הנקודות הן משוב לתרגול ואינן ציון."));
+    var board = document.createElement("dialog"); board.className = "build-board l8-reward"; board.id = "buildBoard"; board.setAttribute("aria-labelledby", "buildTitle");
+    var heading = el("div", "build-head"), name = el("h2", "", "הדשבורד שלכם"); name.id = "buildTitle"; heading.appendChild(name);
+    var shut = el("button", "btn ghost", "סגירה"); shut.type = "button";
+    shut.addEventListener("click", function () { if (board.close) board.close(); else board.removeAttribute("open"); });
+    heading.appendChild(shut); board.appendChild(heading); board.appendChild(el("p", "build-count"));
+    board.appendChild(el("p", "build-note", "הדשבורד נבנה כמו פאזל. בהתחלה רואים רק את המסגרת, וכל שלב שתצליחו בו מוסיף חתיכה ו-" + L8_POINTS + " נקודות: חלון של הקובץ כפי שאמור להיראות אצלכם ב-Power BI, תובנה על הנתונים ותובנה על העבודה בתוכנה. השוו כל חלון לקובץ שלכם: אותם מספרים ואותן כותרות. הנקודות הן משוב לתרגול ואינן ציון."));
     var progress = document.createElement("progress"); progress.max = L8_PIECES.length;
     progress.setAttribute("aria-label", "חתיכות הפאזל שהושלמו"); board.appendChild(progress);
     var pieces = el("ol", "l8-pieces"); board.appendChild(pieces);
@@ -3676,17 +3847,6 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     var c2 = el("section", ""); c2.appendChild(el("h4", "", "על Power BI")); c2.appendChild(el("ul", "l8-ins-pbi"));
     cols.appendChild(c1); cols.appendChild(c2); insights.appendChild(cols); board.appendChild(insights);
     panelEl.appendChild(board);
-    var jump = document.getElementById("buildJump");
-    if (!jump) {
-      jump = el("button", "build-jump"); jump.id = "buildJump"; jump.type = "button";
-      jump.setAttribute("aria-controls", "buildBoard");
-      jump.addEventListener("click", function () {
-        var current = document.getElementById("buildBoard");
-        if (current) { current.open = true; current.scrollIntoView({block:"start", behavior:reduceMotion ? "auto" : "smooth"}); current.querySelector("summary").focus({preventScroll:true}); }
-      });
-      document.body.appendChild(jump);
-    }
-    jump.hidden = false;
     l8Selected = null; l8EarnedBefore = null;
     updateBuildBoard(L);
   }
@@ -3696,17 +3856,18 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     if (l8EarnedBefore !== null && count > l8EarnedBefore) l8Selected = count - 1;
     if (l8Selected !== null && l8Selected >= count) l8Selected = count ? count - 1 : null;
     l8EarnedBefore = count;
-    var score = count + "/" + L8_PIECES.length;
-    board.querySelector("summary span").textContent = score + " חתיכות, " + lesson8Score() + " נקודות";
+    var score = count + " מתוך " + L8_PIECES.length;
+    board.querySelector(".build-count").textContent = score + " חתיכות, " + lesson8Score() + " נקודות";
+    panelEl.querySelector(".l8-mini-count").textContent = score + " חתיכות, " + lesson8Score() + " נקודות";
+    panelEl.querySelectorAll(".l8-frame > span").forEach(function (z) { z.dataset.on = count >= Number(z.dataset.piece) ? "1" : "0"; });
     board.querySelector("progress").value = count;
-    document.getElementById("buildJump").textContent = "הפאזל שלי: " + score;
     var list = board.querySelector(".l8-pieces"); list.replaceChildren();
     var current = l8Selected === null ? (count ? count - 1 : -1) : l8Selected;
     L8_PIECES.forEach(function (piece, i) {
       var li = el("li", ""), btn = el("button", "l8-piece-btn"); btn.type = "button";
       var on = i < count;
       btn.appendChild(el("b", "", String(i + 1)));
-      btn.appendChild(el("span", "", on ? piece.title : (piece.after === "final" ? "נפתח בבדיקת הספירה" : "נפתח אחרי מקטע " + (L8_CHECKPOINTS.indexOf(piece.after) + 1))));
+      btn.appendChild(el("span", "", on ? piece.title : (piece.after === "final" ? "נפתח בבדיקת הספירה" : "נפתח אחרי שלב " + (L8_CHECKPOINTS.indexOf(piece.after) + 1))));
       btn.dataset.on = on ? "1" : "0"; btn.disabled = !on;
       btn.setAttribute("aria-pressed", i === current ? "true" : "false");
       btn.addEventListener("click", function () { l8Selected = i; updateBuildBoard(L); });
@@ -3731,22 +3892,25 @@ details[open]::details-content { opacity: 1; block-size: auto; }
       var b = el("li", ""); b.appendChild(rich(piece.pbi)); pbiList.appendChild(b);
     });
     if (!count) {
-      dataList.appendChild(el("li", "", "התובנה הראשונה תופיע כשתענו נכון על שתי שאלות הביניים במקטע הראשון."));
+      dataList.appendChild(el("li", "", "התובנה הראשונה תופיע כשתשלימו נכון את שני המשפטים בשלב הראשון."));
       pbiList.appendChild(el("li", "", "כאן יצטברו תובנות על העבודה ב-Power BI, שימושיות גם בשיעורים הבאים."));
     }
     panelEl.querySelectorAll(".l8-piece[data-piece]").forEach(function (slot) {
       var i = Number(slot.dataset.piece), on = i < count;
-      if (on && slot.dataset.shown !== "1") { slot.replaceChildren(); slot.appendChild(el("h4", "", "חלון הקובץ שלכם אחרי המקטע")); slot.appendChild(lesson8PieceView(L8_PIECES[i], i, false)); }
+      if (on && slot.dataset.shown !== "1") { slot.replaceChildren(); 
+        // The finished window is long, so it waits closed. Before the submission it is open, for comparing.
+        var w = lesson8More([{ label: "חלון הקובץ שלכם אחרי השלב", open: i === L8_LAST, nodes: [lesson8PieceView(L8_PIECES[i], i, false)] }]);
+        slot.appendChild(w.bar); slot.appendChild(w.panels); }
       if (!on) slot.replaceChildren();
       slot.dataset.shown = on ? "1" : "0"; slot.hidden = !on;
     });
   }
 
   function renderLesson() {
-    var buildJump = document.getElementById("buildJump"); if (buildJump) buildJump.hidden = true;
+    var isL8 = state.lesson !== CHARTS && state.lesson !== REPORT && LESSONS[state.lesson - 1].lesson8;
+    panelEl.classList.toggle("l8", !!isL8); document.documentElement.dataset.stages = isL8 ? "1" : "0"; stageBar.hidden = true;
     if (state.lesson === CHARTS) {
-      panelEl.innerHTML = "";
-      panelEl.setAttribute("aria-labelledby", "tab-" + CHARTS);
+      panelEl.innerHTML = ""; setTitle("תרגול גרפים");
       var frame = document.createElement("iframe");
       frame.src = "../../../../practice/research-question-charts.html";
       frame.title = "משאלת חקר לגרף";
@@ -3758,26 +3922,15 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     if (state.lesson === REPORT) { renderReport(); return; }
     var L = LESSONS[state.lesson - 1];
     panelEl.innerHTML = "";
-    panelEl.setAttribute("aria-labelledby", "tab-" + L.n);
-
-    var head = el("div", "head");
-    head.appendChild(el("p", "kicker", "שיעור " + L.n + " מתוך " + LESSONS.length + ", " + (L.data === "Portal" ? "נתוני Portal: מכרסמים במדבר" : "נתוני BRFSS: סקר פעילות גופנית")));
-    head.appendChild(el("h2", "", L.title));
-    if (L.sub) head.appendChild(el("p", "l-sub", L.sub));
-    panelEl.appendChild(head);
-
-    var goal = el("div", "goal");
-    goal.appendChild(el("span", "goal-label", "המטרה של היום"));
-    goal.appendChild(el("p", "", L.goal));
-    panelEl.appendChild(goal);
-    if (L.n === 8) renderBuildBoard(L);
-    if (L.intro) panelEl.appendChild(el("p", "intro", L.intro));
+    setTitle(L.title, L.goal);
+    var host = panelEl;
     if (L.lesson8) {
-      var map = el("section", "goal");
-      map.appendChild(el("h3", "", "מפת הדרך: מתקדמים ובודקים החלטות"));
-      ["טוענים שתי טבלאות ומכירים אותן ב-Model view.", "בודקים ב-Power Query את סוגי הנתונים ואת הקודים המשותפים.", "מחברים במודל: קשר פעיל 1:* וסינון חד-כיווני.", "בודקים בדוח: בחירת מין או סיווג משנה את ספירת הלכידות."].forEach(function(t,i){ map.appendChild(el("p","",""+(i+1)+". "+t)); });
-      panelEl.appendChild(map);
-      panelEl.appendChild(renderLesson8Overview());
+      renderStageBar(L);
+      host = el("div", "l8-main"); panelEl.appendChild(host); panelEl.appendChild(renderLesson8Aside(L));
+      renderBuildBoard(L);
+    } else {
+      if (L.sub) panelEl.appendChild(el("p", "l-sub", L.sub + "."));
+      if (L.intro) panelEl.appendChild(el("p", "intro", L.intro));
     }
     if (L.rod) {
       var rb = el("button", "btn ghost rod-open", "הכירו את המכרסמים במחקר"); rb.type = "button";
@@ -3792,68 +3945,27 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     }
 
     var stepsSec = el("section", "stepsec");
-    var st = el("h3", "sec-title", "הצעדים");
-    var sub = el("span", "sec-sub", ""); sub.id = "stepCount";
-    st.appendChild(sub);
-    stepsSec.appendChild(st);
-    var ol = el("ol", "steps");
-    var station;
-    var stationIndex = 0;
-    var stations = {
-      0: ["1. מכירים את תצוגת המודל", "טענו שתי טבלאות ומצאו את עמודות הקוד שלהן."],
-      3: ["2. בודקים את הקודים", "בדקו את סוגי הנתונים ואת החזרות ב-Power Query."],
-      6: ["3. מגדירים קשר במודל", "בדקו את עמודות הקשר, הצד של 1 וכיוון הסינון."],
-      9: ["4. בודקים ספירה וסינון", "בנו טבלה וכרטיס ובדקו מה משתנה בבחירת מין."],
-      12: ["5. בונים גרף ומסננים מכרסמים", "יישמו את הכותרות שבחרתם וסננו לפי הסיווג."],
-      14: ["6. מתעדים ומגישים", "צלמו את המודל והדוח ובדקו את הספירה לפני ההגשה."]
-    };
+    if (!L.lesson8) {
+      var st = el("h2", "sec-title", "הצעדים"), sub = el("span", "sec-sub", ""); sub.id = "stepCount";
+      st.appendChild(sub); stepsSec.appendChild(st);
+    }
+    var ol = el(L.lesson8 ? "div" : "ol", L.lesson8 ? "" : "steps"), station, checkpoint;
     L.steps.forEach(function (s, i) {
-      if (L.lesson8 && stations[i]) {
-        var group = el("li","step l8-station");
-        group.dataset.stationIndex = stationIndex++;
-        var content = el("div","step-body");
-        var stageAccordion = el("details", "l8-stage");
-        stageAccordion.open = i === 0;
-        var stageSummary = el("summary", "");
-        stageSummary.appendChild(el("h3", "", stations[i][0]));
-        stageSummary.addEventListener("click", function(ev) {
-          if (stageSummary.getAttribute("aria-disabled") === "true") ev.preventDefault();
-        });
-        stageAccordion.appendChild(stageSummary);
-        content.appendChild(stageAccordion);
-        var description = el("p","expect"); description.appendChild(rich(stations[i][1])); stageAccordion.appendChild(description);
-        var locked = el("p", "l8-lock", "המקטע ייפתח אחרי שתענו נכון במקטע הקודם ותקראו מה למדתם בו.");
-        locked.hidden = true; content.appendChild(locked);
-        var unlocked = el("div", "l8-gate-content");
-        var why = el("details","why");
-        why.appendChild(el("summary","","למה עושים את זה?"));
-        why.appendChild(el("p","",({0:"מזהים אילו טבלאות ועמודות יש לפני שמגדירים קשר.",3:"בודקים אם הקודים מתאימים לקישור בין הטבלאות.",6:"הקשר מאפשר להעביר סינון בין טבלאות נפרדות.",9:"בודקים שהספירה משתנה בהתאם לבחירה.",12:"מתאימים תצוגה וכותרות למה שהנתונים מודדים.",14:"מתעדים את הקשר ואת התוצאה שבניתם בפועל."})[i]));
-        unlocked.appendChild(why);
-        var tech = el("details","hint");
-        tech.appendChild(el("summary","","הוראות טכניות ורמזים: פתחו לפי הצורך וסמנו פעולות שביצעתם"));
-        station = el("ol","steps"); tech.appendChild(station); unlocked.appendChild(tech);
-        if (i < 14) {
-          var checkpoint = el("section", "l8-checkpoint");
-          checkpoint.appendChild(el("h4", "", "עוצרים להחלטה: הפעולה והסיבה"));
+      if (L.lesson8 && (i === 0 || L8_CHECKPOINTS.indexOf(i) >= 0)) {
+        var k = ol.children.length, stage = L8_STAGES[k], group = el("section", "l8-station"), h = el("h2", "l8-h");
+        h.tabIndex = -1; h.appendChild(rich(stage[1].replace(/\.$/, ""))); group.appendChild(h);
+        var extra = [{ label: "למה עושים את זה?", cls: "why-t", nodes: [el("p", "", stage[2])] }];
+        if (!k) extra.push({ label: "על השיעור", nodes: [lesson8About(L)] });
+        var top = lesson8More(extra); group.appendChild(top.bar); group.appendChild(top.panels);
+        station = el("ol", "steps l8-acts"); group.appendChild(station);
+        if (k < L8_LAST) {
+          checkpoint = el("section", "l8-checkpoint");
+          checkpoint.appendChild(el("h3", "", "עוצרים להחלטה: הפעולה והסיבה"));
           checkpoint.appendChild(el("p", "", "השלימו את שני המשפטים. אפשר לנסות כמה פעמים שצריך."));
-          var checkpointStatus = el("p", "l8-checkpoint-status");
-          checkpointStatus.setAttribute("role", "status");
-          var batchCheck = el("button", "btn ghost l8-batch-check", "בדיקת התשובות");
-          batchCheck.type = "button"; batchCheck.disabled = true;
-          batchCheck.addEventListener("click", function(ev) {
-            if (ev.currentTarget.disabled) return;
-            var checkpoint = ev.currentTarget.closest(".l8-checkpoint");
-            checkpoint.dataset.reviewed = "1";
-            checkpoint.querySelectorAll(".q-choice").forEach(function(question) {
-              if (question._checkAnswer) question._checkAnswer();
-            });
-          });
-          checkpoint.appendChild(batchCheck); checkpoint.appendChild(checkpointStatus);
-          var pieceSlot = el("section", "l8-piece"); pieceSlot.dataset.piece = group.dataset.stationIndex; pieceSlot.hidden = true;
-          checkpoint.appendChild(pieceSlot);
-          unlocked.appendChild(checkpoint);
+          group.appendChild(checkpoint);
+          var pieceSlot = el("section", "l8-piece"); pieceSlot.dataset.piece = k; pieceSlot.hidden = true; group.appendChild(pieceSlot);
         }
-        stageAccordion.appendChild(unlocked); group.appendChild(content); ol.appendChild(group);
+        ol.appendChild(group);
       }
       var li = el("li", "step");
       li.dataset.done = state.done[s.id] ? "1" : "0";
@@ -3880,7 +3992,19 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         main.appendChild(pb);
       }
       main.appendChild(tx);
-      if (s.w && s.p) {
+      var more = [];
+      if (L.lesson8) {
+        // Lesson 8: reasons, screenshots and hints wait behind small buttons next to the step.
+        if (s.w) {
+          var wn = [el("p", "")]; wn[0].appendChild(rich(s.w));
+          if (s.id === "l8-4") wn.push(el("p", "", "למה עוברים אחר כך ל-Power Query? בתצוגת המודל מתכננים את הקשר; ב-Power Query חוקרים את הנתונים שבטבלאות. נבדוק את סוגי הנתונים ואת ערכי הקודים, ואז נחזור למודל כדי ליצור את הקשר או לבדוק קשר שנוצר אוטומטית."));
+          more.push({ label: s.p ? "למה? אחרי הביצוע" : "למה", cls: "why-t", nodes: wn });
+        }
+        if (s.image) more.push({ label: "צילום", nodes: [lesson8Figure(s)].concat(s.id === "l8-3" ? [lesson8ModelExample()] : []) });
+        if (s.id === "l8-3") more.push({ label: "מה בכל טבלה", nodes: [lesson8Tables()] });
+        if (s.h) { var hn = el("p", ""); hn.appendChild(rich(s.h)); more.push({ label: "רמז", cls: "hint-t", nodes: [hn] }); }
+        if (s.id === "l8-15") more.push({ label: "רשימה לעיצוב", nodes: [lesson8Design()] });
+      } else if (s.w && s.p) {
         // The why box answers the think question, so it opens only after the student has guessed
         var wd = el("details", "why why-late");
         var ws = el("summary", "why-label"); ws.innerHTML = BULB_ICON;
@@ -3888,20 +4012,21 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         wd.appendChild(ws); var wp2 = el("p", ""); wp2.appendChild(rich(s.w)); wd.appendChild(wp2);
         main.appendChild(wd);
       } else if (s.w) {
-        var wb = el(L.lesson8 ? "details" : "div", "why");
-        var wl = el(L.lesson8 ? "summary" : "span", "why-label"); wl.innerHTML = BULB_ICON;
+        var wb = el("div", "why");
+        var wl = el("span", "why-label"); wl.innerHTML = BULB_ICON;
         wl.appendChild(document.createTextNode("למה עושים את זה?"));
         wb.appendChild(wl); var wp = el("p", ""); wp.appendChild(rich(s.w)); wb.appendChild(wp);
         main.appendChild(wb);
       }
       body.appendChild(main);
+      if (s.id === "l8-1") body.appendChild(lesson8Downloads());
       if (s.e) {
         var ex = el("p", "expect");
         ex.appendChild(el("b", "", "מה אמור להופיע: "));
         ex.appendChild(rich(s.e));
         body.appendChild(ex);
       }
-      if (s.h) {
+      if (s.h && !L.lesson8) {
         var d = el("details", "hint");
         d.appendChild(el("summary", "", "רמז"));
         d.appendChild(el("p", "", s.h));
@@ -3932,31 +4057,32 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         });
         body.appendChild(settings);
       }
-      if (s.image) body.appendChild(lesson8Visual(s));
       li.appendChild(cb); li.appendChild(body);
+      if (L.lesson8) { li.classList.add("l8-act"); if (more.length) { var m = lesson8More(more); li.appendChild(m.bar); li.appendChild(m.panels); } }
       function set(on) {
         if (on) state.done[s.id] = true; else delete state.done[s.id];
         cb.checked = on; li.dataset.done = on ? "1" : "0";
         save(); renderTabs(); updateCount(); updatePreview();
-        if (L.lesson8) normalizeLesson8Bidi(panelEl);
+        if (L.lesson8) { normalizeLesson8Bidi(panelEl); updateLesson8Gates(L); }
       }
       cb.addEventListener("change", function () { set(cb.checked); });
       li.addEventListener("click", function (ev) {
-        if (ev.target.closest("button, a, summary, details, input, textarea, select, code, .q, .why, .think")) return;
+        if (ev.target.closest("button, a, summary, details, input, textarea, select, code, .q, .why, .think, .l8-opened")) return;
         set(!cb.checked);
       });
       (L.lesson8 ? station : ol).appendChild(li);
     });
     stepsSec.appendChild(ol);
-    panelEl.appendChild(stepsSec);
+    host.appendChild(stepsSec);
 
     var qSec = el("section", "qs");
-    qSec.appendChild(el("h3", "sec-title", L.lesson8 ? "בדיקה לסיום ואתגר רשות" : L.n === 4 ? "בדיקת נתונים והסבר" : L.n === 5 ? "בדיקת הבנה ב-Power BI" : "בדיקת הבנה"));
+    qSec.appendChild(el("h2", "sec-title", L.lesson8 ? "בדיקה לסיום ואתגר רשות" : L.n === 4 ? "בדיקת נתונים והסבר" : L.n === 5 ? "בדיקת הבנה ב-Power BI" : "בדיקת הבנה"));
     L.qs.forEach(function (q, i) {
-      var collapsible = q.type === "choice" || q.type === "sentence";
-      var box = el(collapsible ? "details" : "div", q.type === "sentence" ? "q q-choice q-sentence" : collapsible ? "q q-choice" : "q");
+      var inStage = L.lesson8 && !q.opt; // the required sentences of lesson 8 are always open
+      var collapsible = !inStage && (q.type === "choice" || q.type === "sentence");
+      var box = el(collapsible ? "details" : "div", q.type === "sentence" ? "q q-sentence" + (inStage ? "" : " q-choice") : collapsible ? "q q-choice" : "q");
       box.dataset.questionId = q.id;
-      var label = (i + 1) + ". " + q.q + (q.opt && q.type ? " (רשות)" : "");
+      var label = (L.lesson8 ? "" : (i + 1) + ". ") + q.q + (q.opt && q.type ? " (רשות)" : "");
       var feedback = el("p", "q-feedback", ""); feedback.setAttribute("role", "status");
       var checkAnswer = null;
       // Any change of a lesson 8 answer hides the feedback of its pair and locks what follows until checked again.
@@ -3968,12 +4094,10 @@ details[open]::details-content { opacity: 1; block-size: auto; }
           var title = document.getElementById("qt-" + item.id);
           if (title) title.closest(".q").querySelector(".q-feedback").textContent = "";
         });
-        var checkpoint = box.closest(".l8-checkpoint") || box.closest(".qs");
-        if (checkpoint) checkpoint.dataset.reviewed = "0";
         updateLesson8Gates(L);
       }
       if (q.type === "sentence") {
-        var sentenceTitle = el("summary", "q-title"); sentenceTitle.appendChild(rich(label));
+        var sentenceTitle = el(inStage ? "h4" : "summary", "q-title"); sentenceTitle.appendChild(rich(label));
         sentenceTitle.id = "qt-" + q.id;
         box.appendChild(sentenceTitle);
         renderSentence(q, box, function () {
@@ -4075,36 +4199,19 @@ details[open]::details-content { opacity: 1; block-size: auto; }
         };
         check.addEventListener("click", checkAnswer);
         box._checkAnswer = checkAnswer; box._checkButton = check;
-        if (!L.lesson8) box.appendChild(check);
+        if (!inStage) box.appendChild(check);
         box.appendChild(feedback);
         if (L.lesson8 && l8Mastered(q)) feedback.textContent = "נכון. " + q.why;
       }
       if (L.lesson8 && q.checkpointAfter) {
-        var anchor = document.getElementById("tx-l8-" + q.checkpointAfter);
-        var checkpointHost = anchor.closest(".l8-station").querySelector(".l8-checkpoint");
-        checkpointHost.insertBefore(box, checkpointHost.querySelector(".l8-batch-check"));
+        host.querySelectorAll(".l8-checkpoint")[L8_CHECKPOINTS.indexOf(q.checkpointAfter)].appendChild(box);
         return;
       }
       var inlineStep = q.atStep && document.getElementById("tx-" + q.atStep);
       if (inlineStep) inlineStep.closest(".s-main").appendChild(box);
       else qSec.appendChild(box);
     });
-    if (L.lesson8) {
-      var finalCheck = el("button", "btn ghost l8-batch-check l8-final-check", "בדיקת התשובות");
-      finalCheck.type = "button"; finalCheck.disabled = true;
-      finalCheck.addEventListener("click", function(ev) {
-        if (ev.currentTarget.disabled) return;
-        qSec.dataset.reviewed = "1";
-        qSec.querySelectorAll(".q-choice").forEach(function(question) {
-          var item = L.qs.find(function(x) { return x.id === question.dataset.questionId; });
-          if (question._checkAnswer && item && answerComplete(item)) question._checkAnswer();
-        });
-      });
-      var finalStatus = el("p", "l8-checkpoint-status l8-final-status");
-      finalStatus.setAttribute("role", "status");
-      qSec.appendChild(finalCheck); qSec.appendChild(finalStatus);
-    }
-    panelEl.appendChild(qSec);
+    host.appendChild(qSec);
     if (L.lesson8) {
       qSec.dataset.lesson8Final = "1";
       var finalSlot = el("section", "l8-piece"); finalSlot.dataset.piece = String(L8_PIECES.length - 1); finalSlot.hidden = true;
@@ -4112,7 +4219,8 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     }
 
     var sb = el("section", "submit");
-    sb.appendChild(el("span", "submit-label", "מה מגישים במודל"));
+    sb.appendChild(el("h2", "submit-label", "מה מגישים במודל"));
+    if (L.lesson8) { var skipped = el("p", "l8-missing"); skipped.hidden = true; sb.appendChild(skipped); }
     sb.appendChild(el("p", "submit-what", L.submit));
     var screenshotGuide = "פתחו את קובץ ה-PBIX האישי ששמרתם בשם שלכם והגדילו את Power BI למסך מלא. צלמו את כל המסך, בלי חיתוך, כך שהתוצאה הנדרשת תופיע בבירור ושם הקובץ האישי יהיה גלוי לפחות באחד הצילומים. ב-Windows הקישו Win+PrtSc או בחרו צילום מסך מלא בכלי החיתוך; שמרו את התמונה כקובץ. צילום חלקי, תוצאה שאינה גלויה או שם קובץ שאינו תואם להגשה יצריכו בדיקה נוספת. ";
     if (L.n === 4) screenshotGuide += "צלמו פעם אחת את Applied Steps ב-Power Query ופעם נוספת את ארבע שורות 2025 בטבלת הדוח. ";
@@ -4132,24 +4240,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     sc.addEventListener("change", function () { if (sc.checked) state.sub[L.n] = true; else delete state.sub[L.n]; save(); renderTabs(); });
     sl.appendChild(sc); sl.appendChild(el("span", "", "הגשתי את השיעור הזה במודל"));
     sb.appendChild(sl);
-    panelEl.appendChild(sb);
-    if (L.lesson8) {
-      var design = el("section", "goal l8-design");
-      design.appendChild(el("h3", "", "רשימה קצרה לעיצוב הדשבורד"));
-      design.appendChild(el("p", "", "המלצות לפני הצילום. הן משפרות את הקריאות, ואינן תנאי להגשה."));
-      var dl = el("ul", "");
-      ["כתבו כותרת שאומרת מה סופרים ועל מי. מי שרואה את הגרף צריך להבין אותו בלי לשאול.",
-       "השתמשו באותן מילים בכל התצוגות. אם בטבלה כתוב מספר לכידות, כך יהיה כתוב גם בגרף ובכרטיס.",
-       "ציינו את התקופה, ינואר 2016 עד יוני 2026, בכותרת משנה או בתיבת טקסט קטנה.",
-       "הציגו מספר מלא, 14,501 ולא 14.5K, כשהמספר המדויק חשוב לקורא.",
-       "צבעו את כל העמודות באותו צבע. צבע שני שמרו להדגשה של מין שעליו אתם רוצים להצביע.",
-       "רכזו את המסננים בצד אחד, ושימו את הכרטיס במקום שהעין פוגשת ראשון.",
-       "ישרו את התצוגות לאותם קווים והשאירו ביניהן רווחים שווים.",
-       "אם השמות בציר צפופים, הגדילו את הגרף או הפכו אותו לגרף פסים אופקי, כדי שכל שם יהיה קריא גם בצילום."].forEach(function (line) {
-        var li = el("li", ""); li.appendChild(rich(line)); dl.appendChild(li);
-      });
-      design.appendChild(dl); panelEl.appendChild(design);
-    }
+    host.appendChild(sb);
 
     panelEl.appendChild(pager(L.n > 1 ? L.n - 1 : 0, "לשיעור " + (L.n - 1), L.n < LESSONS.length ? L.n + 1 : REPORT, L.n < LESSONS.length ? "לשיעור " + (L.n + 1) : "לסיכום כללי"));
     updateCount();
@@ -4164,11 +4255,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
   // ---------- Learning report for the whole week ----------
   function renderReport() {
     panelEl.innerHTML = "";
-    panelEl.setAttribute("aria-labelledby", "tab-" + REPORT);
-    var head = el("div", "head");
-    head.appendChild(el("p", "kicker", "מבוא ל-PBI, כל השיעורים"));
-    head.appendChild(el("h2", "", "סיכום כללי"));
-    panelEl.appendChild(head);
+    setTitle("סיכום כללי");
     panelEl.appendChild(el("p", "intro", "כאן רואים את כל השיעורים: כמה צעדים סימנתם, על כמה שאלות עניתם, ומה כבר הגשתם במודל. את ההגשה מסמנים בעצמכם, בסוף כל שיעור. לחיצה על שם של שיעור פותחת אותו."));
     var wrap = el("div", "rep-table-wrap");
     var t = el("table", "rep-table");
@@ -4190,7 +4277,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     t.appendChild(tb); wrap.appendChild(t); panelEl.appendChild(wrap);
 
     var sec = el("section", "submit");
-    sec.appendChild(el("span", "submit-label", "כל השיעורים בטקסט אחד"));
+    sec.appendChild(el("h2", "submit-label", "כל השיעורים בטקסט אחד"));
     sec.appendChild(el("p", "submit-how", "כל התשובות של כל השיעורים. אם המורה מבקש סיכום כולל, מעתיקים אותו מכאן ומדביקים במודל. אפשר ללחוץ על הכפתור, או לסמן ולהעתיק עם Ctrl+C."));
     var prev = docBox(weekGroups(), true);
     sec.appendChild(prev);
@@ -4207,8 +4294,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     state.lesson = n; save();
     renderTabs(); renderLesson();
     if (scroll && !tourOn) {
-      var top = tabsEl.getBoundingClientRect().top;
-      if (top < 0) tabsEl.scrollIntoView({ block: "start", behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: "instant" });
     }
   }
 
@@ -4218,6 +4304,8 @@ details[open]::details-content { opacity: 1; block-size: auto; }
   document.getElementById("confirmNo").addEventListener("click", function () { confirmBox.hidden = true; });
   document.getElementById("confirmYes").addEventListener("click", function () {
     state.done = {}; state.ans = {}; state.sub = {}; state.order = {};
+    // Lesson 8 keeps its locked parts and opened stages separately. Without this they stayed solved with no answer behind them.
+    state.l8mastery = {}; state.l8points = {}; state.l8locked = {}; state.l8read = {}; state.l8stage = -1; l8Reviewed = {}; frameTried = {};
     try { localStorage.removeItem(KEY); sessionStorage.removeItem(ORDER_KEY); } catch (e) { }
     confirmBox.hidden = true;
     renderTabs(); renderLesson();
@@ -4227,12 +4315,12 @@ details[open]::details-content { opacity: 1; block-size: auto; }
   // ---------- Guided tour, for projecting on the class board ----------
   var TOUR = [
     { view: "lesson", sel: "#viewset", title: "גודל טקסט ורקע כהה", text: "קשה לקרוא? כאן מגדילים את הטקסט, עוברים לרקע כהה ובוחרים פריסה לטלפון. ההגדרה נשמרת במכשיר הזה." },
-    { view: "lesson", sel: "#tabs", title: "בוחרים שיעור", text: "כל שיעור הוא כפתור. המספר הקטן אומר כמה צעדים כבר סימנתם." },
-    { view: "lesson", sel: "#panel .goal", title: "המטרה של היום", text: "מה תדעו לעשות בסוף השיעור. קוראים אותה לפני שמתחילים." },
+    { view: "lesson", sel: "#picker", title: "בוחרים שיעור", text: "התפריט מציג את כל השיעורים. ליד כל שיעור כתוב כמה צעדים כבר סימנתם." },
+    { view: "lesson", sel: "#pageGoal", title: "המטרה של היום", text: "מה תדעו לעשות בסוף השיעור. קוראים אותה לפני שמתחילים." },
     { view: "lesson", sel: "#panel .step", title: "צעד אחרי צעד", text: "מבצעים ב-Power BI את מה שכתוב בצעד, ובודקים שעל המסך מופיע מה שכתוב ב\"מה אמור להופיע\". רק אז מסמנים את הצעד. כדי לסמן צעד, אפשר ללחוץ בכל מקום עליו, ולא רק בתיבה." },
-    { view: "lesson", sel: "#panel .why", title: "למה עושים את זה?", text: "ליד חלק מהצעדים יש הסבר קצר: למה עושים את הפעולה. כדאי לקרוא אותו לפני שממשיכים." },
-    { view: "lesson", sel: "#panel .hint", title: "רמז", text: "נתקעתם? פותחים את הרמז. לא חייבים." },
-    { view: "lesson", sel: "#panel .qs", title: "שאלות ובדיקה", text: "בוחרים, מתאימים או מקלידים לפי סוג השאלה. בשיעור 4 יש גם הסבר קצר במילים שלכם; הסיכום שומר תשובות מובנות לבדיקה." },
+    { view: "lesson", sel: "#panel .why, #panel .why-t", title: "למה עושים את זה?", text: "ליד חלק מהצעדים יש הסבר קצר, ולפעמים הוא נפתח בלחיצה: למה עושים את הפעולה. כדאי לקרוא אותו לפני שממשיכים." },
+    { view: "lesson", sel: "#panel .hint, #panel .hint-t", title: "רמז", text: "נתקעתם? פותחים את הרמז. לא חייבים." },
+    { view: "lesson", sel: "#panel .qs, #panel .l8-checkpoint", title: "שאלות ובדיקה", text: "בוחרים, מתאימים או מקלידים לפי סוג השאלה. בשיעור 4 יש גם הסבר קצר במילים שלכם; הסיכום שומר תשובות מובנות לבדיקה." },
     { view: "lesson", sel: "#panel .submit", title: "מה מגישים במודל", text: "צלמו ושמרו לפי ההוראות של השיעור. אחר כך העתיקו את הסיכום, הדביקו אותו במטלה במודל וצרפו את התמונות." },
     { view: "lesson", sel: "#panel .report-prev", title: "הסיכום של השיעור", text: "כך ייראה מה שתדביקו במודל. לפני ההגשה עוברים עליו: נשאר \"(לא עניתי)\"? כל תשובה מובנת למי שלא היה בכיתה?" },
     { view: "lesson", sel: "#panel .subm", title: "סימון הגשה", text: "אחרי שהגשתם במודל, מסמנים כאן. כך תראו בסיכום כללי מה כבר הוגש." },
@@ -4255,7 +4343,7 @@ details[open]::details-content { opacity: 1; block-size: auto; }
     document.getElementById("tourText").textContent = st.text;
     document.getElementById("tourPrev").disabled = tourI === 0;
     document.getElementById("tourNext").textContent = tourI === TOUR.length - 1 ? "סיום" : "הבא";
-    var t = document.querySelector(st.sel);
+    var t = Array.prototype.find.call(document.querySelectorAll(st.sel), function (n) { return n.getClientRects().length; });
     if (t) { t.classList.add("tour-target"); scrollToTarget(t); }
   }
   // Center the highlighted part in the space above the tour bar. A tall part starts at the top.
@@ -4309,7 +4397,6 @@ details[open]::details-content { opacity: 1; block-size: auto; }
   if (start) state.lesson = start;
   renderTabs(); renderLesson();
   if ((location.hash || "") === "#board") setTimeout(startTour, 80);
-  else if (start) setTimeout(function () { tabsEl.scrollIntoView({ block: "start" }); }, 60);
 })();
 </script>
 
