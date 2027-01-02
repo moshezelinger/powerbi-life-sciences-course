@@ -254,8 +254,8 @@ select { font: inherit; color: inherit; background: var(--paper); border: 1px so
       { k: "p4.sFile", pts: 1, l: "שמות הקבצים", h: function (f) { return "\u200eEX_" + S.form + "_Portal_\u200e והשם, גם ב-pbix וגם ב-docx"; }, miss: "שמות הקבצים אינם לפי התבנית." },
       { k: "p4.s1", pts: 2, part: "חסר בצילום שם הקובץ או חלק מהחלון", l: "צילום של כל החלון", h: "רואים את כל Applied Steps ואת שם הקובץ", miss: "בצילום Power Query חסרים חלק מהחלון, Applied Steps או שם הקובץ.", tip: "מה שלא נראה, לבדוק ב-pbix" },
       { k: "p1.cols", pts: 3, part: "עמודה אחת מיותרת או חסרה", l: "ארבע עמודות בלבד", h: "recordID, month, period, species", miss: "בטבלה לא נשארו ארבע העמודות שנדרשו." },
-      { k: "p1.neg", pts: 3, part: "הוסר רק חלק מהשורות השליליות", l: "הוסרו סבבים שליליים", h: "Filtered Rows על period. ב-pbix, בלי בחירת חודש: 107 בכרטיס תקין, 108 לא נוקה", miss: "לא הוסרו השורות עם סבב שלילי.", why: [{ id: "clear", t: "התא נוקה והשורה נשארה", d: "כשהסבב שלילי מסירים את כל השורה." }] },
-      { k: "p1.blank", pts: 3, part: "הוסרו גם שורות NA, או שהוסר רק חלק מהריקות", l: "הוסרו שורות בלי מין", h: "NA נשאר. ב-pbix, Count של מזהה לכידה בלי מסננים: 14,492", miss: "לא הוסרו השורות שבהן המין ריק.", why: [{ id: "clear", t: "התא מולא והשורה נשארה", d: "כשאין מין מסירים את כל השורה." }] },
+      { k: "p1.neg", pts: 3, part: "הוסר רק חלק מהשורות השליליות", l: "הוסרו סבבים שליליים", h: "Filtered Rows על period", miss: "לא הוסרו השורות עם סבב שלילי.", why: [{ id: "clear", t: "התא נוקה והשורה נשארה", d: "כשהסבב שלילי מסירים את כל השורה." }] },
+      { k: "p1.blank", pts: 3, part: "הוסרו גם שורות NA, או שהוסר רק חלק מהריקות", l: "הוסרו שורות בלי מין", h: "NA נשאר", miss: "לא הוסרו השורות שבהן המין ריק.", why: [{ id: "clear", t: "התא מולא והשורה נשארה", d: "כשאין מין מסירים את כל השורה." }] },
       { k: "p1.types", pts: 2, part: "עמודה אחת לא מתאימה", l: "סוג הנתונים מתאים", h: "ABC. בדוח: החודשים במסנן מסודרים 1, 10, 11, 12, 2. גם מספר מתקבל, אם החישובים נכונים", miss: "סוג הנתונים לא מתאים בחלק מהעמודות." },
       { k: "p1.names", pts: 2, part: "שניים או שלושה שמות נכונים", l: "שמות העמודות בעברית", h: "מזהה לכידה, חודש, סבב, מין", miss: "שמות העמודות אינם לפי המקרא." },
       { k: "p1.species", pts: 2, part: "רק מין אחד הוחלף נכון", l: function (f) { return f.c1 + " ו-" + f.c2 + " בשמות המלאים"; }, h: function (f) { return f.n1 + ", " + f.n2 + ". שאר הקודים לא שונו"; }, miss: function (f) { return "צריך להחליף רק את " + f.c1 + " ו-" + f.c2 + " בשמות המלאים."; },
@@ -504,13 +504,25 @@ select { font: inherit; color: inherit; background: var(--paper); border: 1px so
     }
     var tot = el("div", "total"); tot.appendChild(el("span", null, "נצברו " + t.total)); tot.appendChild(el("span", null, "ירדו " + t.lost)); host.appendChild(tot);
   }
+  var CLEAN = [["14,492", "סינון על סבב ועל מין", "yes", "yes"], ["14,579", "סינון רק על מין", "no", "yes"], ["15,021", "סינון רק על סבב", "yes", "no"], ["15,120", "אין סינון", "no", "no"], ["14,378", "הוסר גם NA", "yes", "half"]];
+  function cleaning() {
+    var d = el("div", "item"), ch = el("div", "chips"), N = ALL["p1.neg"], B = ALL["p1.blank"];
+    d.appendChild(el("b", null, "ניקוי השורות")); d.appendChild(el("span", "hint", "לפי Applied Steps, או לפי מספר השורות ב-pbix"));
+    function is(c, v) { var a = S.a[c.k]; return !!a && !a.ai && (v === "half" ? a.w === "half" : a.v === v); }
+    CLEAN.forEach(function (x, i) {
+      var on = is(N, x[2]) && is(B, x[3]), pts = (x[2] === "yes" ? 3 : 0) + (x[3] === "yes" ? 3 : x[3] === "half" ? halfPts(B) : 0);
+      var b = btn("chip", x[1], function () { if (on) { set(N.k, null); set(B.k, null); } else { choose(N, x[2]); choose(B, x[3]); } redraw(); }, "clean" + i);
+      b.appendChild(el("small", null, x[0] + " שורות, " + pts + " מתוך 6")); b.setAttribute("aria-pressed", String(on)); ch.appendChild(b);
+    });
+    d.appendChild(ch); return d;
+  }
   function drawStep() {
     var s = STEPS[S.step], n = left(s), wrap = el("div", "step"), card = el("section", "card"), hd = el("div");
     view.appendChild(rail());
     hd.appendChild(el("h2", null, s.t)); hd.appendChild(el("p", "small", s.look)); card.appendChild(hd);
     if (S.months && S.step > 1) card.appendChild(el("p", "say", "לפי החודשים שנבחרו: " + (S.months.length ? S.months.join(", ") : "כולם")));
     var list = el("div", "items"), first = s.items.filter(open)[0], pending = s.items.filter(pend);
-    s.items.forEach(function (c) { list.appendChild(item(c, c === first)); }); card.appendChild(list);
+    s.items.forEach(function (c) { if (c.k === "p1.neg") list.appendChild(cleaning()); list.appendChild(item(c, c === first)); }); card.appendChild(list);
     if (s.id === "qs" && calcWrong() && open(ALL["p5.q1"])) card.insertBefore(el("p", "say", "על אותה טעות כבר ירדו 4 בכרטיס"), list);
     if (s.sample) { var d = el("details"); d.appendChild(el("summary", null, "תשובה לדוגמה לשאלה 2")); d.appendChild(el("p", null, F().sample)); card.appendChild(d); }
     var nav = el("div", "row"), next = function () { go(S.step + 1); };
